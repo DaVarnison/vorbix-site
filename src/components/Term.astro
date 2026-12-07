@@ -1,0 +1,15 @@
+---
+// A line of text styled like a terminal prompt: "> text_".
+// public/site.js types the visible copy in, broken characters first, when it
+// scrolls into view. Screen readers get the hidden plain copy instead, and
+// visitors who prefer reduced motion see the text in full straight away.
+interface Props {
+  text: string;
+  as?: 'h1' | 'h2' | 'h3' | 'p';
+  caret?: 'blink' | 'once';
+  class?: string;
+  id?: string;
+}
+const { text, as: Tag = 'h2', caret = 'once', class: cls, id } = Astro.props;
+---
+<Tag class:list={['term', cls]} id={id}><span class="pr" aria-hidden="true">&gt;</span><span class="sr">{text}</span><span class="typed" aria-hidden="true" data-text={text}>{text}</span><span class:list={['caret', caret]} aria-hidden="true"></span></Tag>

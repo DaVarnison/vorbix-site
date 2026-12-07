@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Term from '../components/Term.astro';
+---
+<Base title="Projects" description="What Vorbix Studios is building: apps, websites, platforms and games.">
+  <div class="w">
+    <header class="page-head rv">
+      <span class="kick"><b>~</b>/vorbix/projects</span>
+      <Term as="h1" text="Projects" caret="blink" />
+      <p class="sub">What we're building right now. Everything here is made by Vorbix Studios.</p>
+    </header>
+
+    <section class="rv">
+      <div class="cards">
+        <a class="card" href="https://github.com/DaVarnison/vorbix-clipper" rel="noopener">
+          <span class="icon" aria-hidden="true">▶</span>
+          <ul class="tags"><li>open source</li><li>free</li><li>video</li></ul>
+          <h3>Vorbix Clipper</h3>
+          <p>A free, open-source video clipper. It turns long videos and streams into ranked, captioned, vertical clips — ready to post.</p>
+          <span class="go">→ view on github</span>
+        </a>
+        <a class="card dashed" href="/contact/">
+          <span class="icon" aria-hidden="true">+</span>
+          <h3>More on the way</h3>
+          <p>New apps, sites and games are in the works. Want to hear about them first, or have one you'd like us to build?</p>
+          <span class="go">→ get in touch</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</Base>

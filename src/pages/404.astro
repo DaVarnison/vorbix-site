@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Term from '../components/Term.astro';
+---
+<Base title="Page not found" description="This page doesn't exist.">
+  <div class="w">
+    <header class="page-head rv">
+      <span class="kick"><b>~</b>/vorbix/404</span>
+      <Term as="h1" text="404: page not found" caret="blink" />
+      <p class="sub">That page doesn't exist, or it moved.</p>
+      <div class="btns left"><a class="btn p" href="/">Back home</a></div>
+    </header>
+  </div>
+</Base>

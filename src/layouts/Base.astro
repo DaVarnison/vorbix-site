@@ -1,0 +1,91 @@
+---
+import '../styles/site.css';
+import { email, links } from '../site';
+
+interface Props {
+  title?: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const fullTitle = title ? `${title} — Vorbix Studios` : 'Vorbix Studios';
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL('/images/vorbix-og.jpg', Astro.site).href;
+const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isHere = (href: string) => (href.replace(/\/+$/, '') || '/') === here;
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': 'https://vorbixstudios.com/#org',
+  name: 'Vorbix Studios',
+  url: 'https://vorbixstudios.com/',
+  logo: 'https://vorbixstudios.com/images/vorbix-emblem-512.png',
+  description: 'Vorbix Studios builds apps, websites, platforms and games.',
+  email,
+};
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{fullTitle}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vorbix Studios">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content={fullTitle}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={canonical}>
+<meta property="og:image" content={ogImage}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vorbix Studios logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={fullTitle}>
+<meta name="twitter:description" content={description}>
+<meta name="twitter:image" content={ogImage}>
+<meta name="twitter:image:alt" content="Vorbix Studios logo">
+<meta name="author" content="Vorbix Studios">
+<meta name="theme-color" content="#0b1224">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="sitemap" href="/sitemap-index.xml">
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />
+<slot name="head" />
+<!-- Not deferred on purpose: it's tiny, and running it before the body is drawn avoids a flash of content before the fade-ins. -->
+<script is:inline src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="pill">
+  <a class="brand" href="/" aria-label="Vorbix Studios — home"><img src="/images/vorbix-emblem-96.webp" alt="" width="36" height="36"></a>
+  <div class="lnks">
+    {links.map((l) => (
+      <a href={l.href} aria-current={isHere(l.href) ? 'page' : undefined}>{l.label}{l.more && <span class="more">{l.more}</span>}</a>
+    ))}
+  </div>
+</div></nav>
+
+<main id="main">
+  <slot />
+</main>
+
+<footer><div class="w"><div class="foot">
+  <div class="fbrand">
+    <img src="/images/vorbix-emblem-96.webp" alt="" width="44" height="44" loading="lazy">
+    <div><b>Vorbix Studios</b><span class="mono">every day · every hour · every program</span></div>
+  </div>
+  <div class="flinks">
+    {links.map((l) => <a href={l.href}>{l.label}{l.more}</a>)}
+  </div>
+  <a class="femail mono" href={`mailto:${email}`}>{email}</a>
+</div>
+<div class="fbase"><span>© {new Date().getFullYear()} Vorbix Studios</span><span class="mono">built by vorbix studios</span></div>
+</div></footer>
+</body>
+</html>

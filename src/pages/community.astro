@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Term from '../components/Term.astro';
+import { mailto } from '../site';
+
+const boards = [
+  { icon: '!', name: 'Announcements', text: 'News, releases and updates from the Vorbix team.' },
+  { icon: '?', name: 'Help & support', text: 'Questions about Vorbix Clipper and our other projects.' },
+  { icon: '★', name: 'Show & tell', text: 'Share what you’ve made — clips, builds, games, anything.' },
+  { icon: '~', name: 'Ideas & feedback', text: 'Tell us what to build next and what to make better.' },
+];
+---
+<Base title="Community Forums" description="The Vorbix Studios community forums: share what you're making, get help, and talk with the team.">
+  <div class="w">
+    <header class="page-head rv">
+      <span class="kick"><b>~</b>/vorbix/community</span>
+      <Term as="h1" text="Community Forums" caret="blink" />
+      <p class="sub">A place to share what you're making, get help, and talk with the Vorbix team and each other.</p>
+    </header>
+
+    <section class="rv">
+<pre class="code"><span class="c"># the forums are being set up</span>
+<span class="k">$</span> vorbix forums --status
+status   <span class="s">opening soon</span>
+access   <span class="s">free, everyone welcome</span></pre>
+    </section>
+
+    <section class="rv">
+      <div class="sec-head"><span class="kick"><b>//</b> planned boards</span><Term text="What's inside" /></div>
+      <div class="cards">
+        {boards.map((b) => (
+          <div class="card">
+            <span class="icon" aria-hidden="true">{b.icon}</span>
+            <h3>{b.name}</h3>
+            <p>{b.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="rv">
+      <div class="sec-head"><span class="kick"><b>//</b> early access</span><Term text="Want in early?" /></div>
+      <div class="panel">
+        <p class="lead">Drop us a line and we'll let you know the moment the forums open.</p>
+        <div class="btns left">
+          <a class="btn p" href={mailto('Community Forums early access')}>Notify me</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>

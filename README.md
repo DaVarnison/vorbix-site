@@ -1,23 +1,30 @@
 # Vorbix Studios — website
 
-Coming Soon page for [vorbixstudios.com](https://vorbixstudios.com), built with
-Astro and deployed to GitHub Pages on every push to `main`
-(`.github/workflows/deploy.yml`).
+The site for [vorbixstudios.com](https://vorbixstudios.com), built with
+Astro 7 and deployed to GitHub Pages on every push to `main`
+(`.github/workflows/deploy.yml`, Node 26).
 
 ## Structure
 
-- `src/pages/index.astro` — the Coming Soon page. The site is built
-  multi-page-ready: add more pages under `src/pages/` (About, Products, …)
-  and link them from the nav pill when they're ready.
-- `public/` — static files served as-is (`CNAME`, `favicon.svg`, `site.js`,
-  `images/`, `video/`). The logo and the animated loop are ordinary files in
-  `public/images/` and `public/video/`; to swap one, replace the file.
-- Link assets with a leading slash (`/images/...`, `/site.js`) so they keep
-  working on nested pages.
-- The contact address (`admin@vorbixstudios.com`) is set once at the top of
-  `src/pages/index.astro`.
+- `src/layouts/Base.astro` — the shell every page shares: `<head>` tags, the
+  nav pill (logo · Home · Projects · Community Forums · Contact) and footer.
+- `src/pages/` — one file per page: `index` (Home), `projects`, `community`,
+  `contact`, `404`. A new page is a new file here that wraps its content in
+  `<Base>`; add it to the nav in `src/site.ts`.
+- `src/components/Term.astro` — the terminal-style "> text_" headings, which
+  type themselves in as they scroll into view.
+- `src/styles/site.css` — all styling, one stylesheet for the whole site.
+- `src/site.ts` — the contact email and the nav links.
+- `public/` — static files served as-is (`CNAME`, favicons, `site.js`,
+  `images/`). The logo files in `public/images/` (hero logo, emblem sizes,
+  social card `vorbix-og.jpg`) are all cut from the master logo in
+  `brand/vorbix-logo.webp`, which is kept out of `public/` so it isn't served.
+- `public/site.js` — reveal-on-scroll. It's an external file so the page's
+  Content-Security-Policy can keep a strict `script-src 'self'`.
 
 ## Develop
+
+Needs Node 22.23 or newer.
 
 ```sh
 npm install

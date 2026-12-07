@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Term from '../components/Term.astro';
+import { email, mailto } from '../site';
+
+const topics = [
+  { icon: '+', name: 'Start a project', text: 'An app, site, platform or game you want built.', subject: 'Project inquiry' },
+  { icon: '▶', name: 'Vorbix Clipper', text: 'Questions, bugs or ideas for the clipper.', subject: 'Vorbix Clipper' },
+  { icon: '#', name: 'Community', text: 'Forums early access, or something to share.', subject: 'Community' },
+  { icon: '@', name: 'Just say hi', text: 'Anything else — we’d love to hear from you.', subject: 'Hello' },
+];
+---
+<Base title="Contact" description="Get in touch with Vorbix Studios about a project, Vorbix Clipper, or anything else.">
+  <div class="w">
+    <header class="page-head rv">
+      <span class="kick"><b>~</b>/vorbix/contact</span>
+      <Term as="h1" text="Contact" caret="blink" />
+      <p class="sub">Email is the best way to reach us. Pick a topic and your email app opens with the subject filled in.</p>
+    </header>
+
+    <section class="rv">
+      <div class="cards">
+        {topics.map((t) => (
+          <a class="card" href={mailto(t.subject)}>
+            <span class="icon" aria-hidden="true">{t.icon}</span>
+            <h3>{t.name}</h3>
+            <p>{t.text}</p>
+            <span class="go">→ email us</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="rv">
+      <div class="sec-head"><span class="kick"><b>//</b> direct</span><Term text="Or write to us directly" /></div>
+<pre class="code"><span class="k">const</span> contact = {'{'}
+  email: <a href={mailto()}>"{email}"</a>,
+  reply: <span class="s">"we'll get back to you"</span>,
+{'}'};</pre>
+    </section>
+  </div>
+</Base>
