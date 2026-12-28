@@ -26,21 +26,27 @@ Astro 7 and deployed to GitHub Pages on every push to `main`
 
 Games are listed in `src/site.ts` (`games`) and each has a page in `src/pages/arcade/`.
 
-**Stickfront** (`src/games/stickfront/`) is a turn-based stick figure battle:
+**Cloudreach** (`src/games/stickfront/`, from when it was called Stickfront) is an adventure across floating
+islands, with turn-based battles. The world, its history and its people are in
+[docs/cloudreach-guide.md](docs/cloudreach-guide.md).
 
-- `data.js` — weapons, sides, classes, maps (with their lakes and bridges) and rules. Start here to add or tweak things.
-- `story.js` — the prologue, story chapters, dialogue, characters and ending.
-  Each scene lists a place, who stands where, and what they say and do.
-- `sim.js` — the rules, with no drawing. The browser and the online server both run it.
-- `ai.js` — the computer opponent.
-- `world/` — the 3D world, built in code with Three.js: `kit.js` (islands, castles, clouds,
-  skies), `figures.js` (stick figures), `motion.js` (recorded human movement), `places.js` (the sky, battlefields and story sets),
-  `scene.js` (plays story scenes), `stage.js` (camera). `render.js` draws a battle with them.
-- `main.js` — menus and controls. `sound.js`, `net.js` — audio and online play.
-- `public/arcade/stickfront/` — music, sound files and map pictures. Licences are in its
+- `quest.js` — islands, people, missions, shops and folklore. Start here to add to the adventure.
+- `isles.js` — the islands, built from blocks. `land.js` is the block types and what's solid.
+- `adventure.js` — walking, talking, shops, sailing, world events and the journal.
+- `account.js` and `server/players.js` — logging in, saving to an account, and friends.
+- `data.js` — weapons, spells, classes, nations and battle maps. `sim.js` is the rules, with no drawing:
+  the browser and the online server both run it. `ai.js` is the computer opponent.
+- `story.js` — *The Broken Chain*, the first version's story, now under Play offline.
+- `world/` — the 3D world, built in code with Three.js: `blocks.js` (block islands), `chart.js` (the world map),
+  `figures.js` (stick figures and bosses), `motion.js` (recorded human movement), `stage.js` (camera), and
+  `kit.js`, `places.js`, `scene.js` for the older battlefields. `render.js` draws a battle with them.
+- `main.js` — menus and battle controls. `settings.js` — settings and keys. `sound.js`, `net.js` — audio and online play.
+- `scripts/block-textures.py` — makes `blocks.png` from Kenney's Voxel Pack.
+- `public/arcade/stickfront/` — music, sound files, block pictures and map pictures. Licences are in its
   `CREDITS.md`; the music credit on the game page has to stay.
 
-`npm test` checks the rules, that every map can be crossed, and that story chapters can be won.
+`npm test` checks the rules, that every map can be crossed, that story chapters can be won, that every person,
+item and coin in the adventure can be reached on foot, and that no quest points at something missing.
 
 ### Online play
 
@@ -52,6 +58,9 @@ from Cloudflare Workers:
 npm run cf:dev      # try it locally, online play included
 npm run cf:deploy   # put it on Cloudflare (asks you to sign in)
 ```
+
+That Worker also runs the accounts. Passwords are hashed and never stored as typed. To switch on "Forgot password",
+add a Cloudflare Email Sending binding called `EMAIL` and a `MAIL_FROM` variable to `wrangler.jsonc`.
 
 ## Develop
 

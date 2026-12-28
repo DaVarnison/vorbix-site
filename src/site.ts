@@ -16,8 +16,8 @@ export const links = [
 /** Games on the Arcade page. Add one here, then give it a page in src/pages/arcade/. */
 export const games = [
   {
-    href: '/arcade/stickfront/', name: 'Stickfront', image: '/images/arcade/stickfront.webp',
-    tags: ['3D', 'turn-based', '1–2 players', 'story mode'],
-    about: 'Stick figure nations at war on islands above the clouds. Fight a friend or the computer, or play The Broken Chain, an animated story in 8 chapters.',
+    href: '/arcade/cloudreach/', name: 'Cloudreach', image: '/images/arcade/cloudreach.webp',
+    tags: ['3D', 'adventure', 'turn-based battles', '1–2 players'],
+    about: 'Explore floating islands, join the Anchorguard, sail the clouds, and find out what somebody scratched off every map.',
   },
 ];

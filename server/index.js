@@ -4,6 +4,9 @@
 import { DurableObject } from 'cloudflare:workers';
 import { FACTIONS, MAPS } from '../src/games/stickfront/data.js';
 import { Sim, TICK } from '../src/games/stickfront/sim.js';
+import { Player, accounts } from './players.js';
+
+export { Player };
 
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
 const WAIT_MS = 10 * 60_000;  // how long a room waits for a friend
@@ -20,6 +23,7 @@ export default {
       if (request.headers.get('Origin') !== url.origin) return new Response('Wrong site', { status: 403 });
       return env.ROOMS.getByName(code).fetch(request);
     }
+    if (url.pathname.startsWith('/arcade-api/account/')) return accounts(request, env, url);
     if (url.pathname.startsWith('/arcade-api/')) return new Response('Not found', { status: 404 });
     return env.ASSETS.fetch(request);
   },

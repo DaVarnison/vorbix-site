@@ -37,3 +37,7 @@ They are cut down and packed into `src/games/stickfront/world/motion.js`.
   (Huerta Tipográfica), SIL Open Font License 1.1.
 
 The world, islands, characters and airships are original and generated in code.
+
+## Blocks
+
+`blocks.png` is made from the [Voxel Pack](https://kenney.nl/assets/voxel-pack) by [Kenney](https://kenney.nl) (CC0 1.0).

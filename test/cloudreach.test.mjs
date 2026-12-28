@@ -1,0 +1,81 @@
+// The adventure: is the story sound, can everything be reached on foot, and can every fight be fought?
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Computer } from '../src/games/stickfront/ai.js';
+import { CLASSES } from '../src/games/stickfront/data.js';
+import { footing } from '../src/games/stickfront/land.js';
+import { ALSO, EDGES, FOLK, GOODS, GOSSIP, LORE, PARTS, SHOPS, TREASURES, VOYAGE, WORLD } from '../src/games/stickfront/quest.js';
+import { Sim } from '../src/games/stickfront/sim.js';
+
+const mid = (c) => c * 20 + 10, col = (p, s) => (typeof p.c === 'function' ? p.c(s) : p.c);
+const state = (o = {}) => ({ name: 'Ash', notes: [], own: {}, clues: [], step: { mirrormere: 0, highcrown: 0, quay: 0, sunspire: 0, emberfell: 0, ...o } });
+const cast = new Set(Object.values(WORLD).flatMap((w) => w.people.map((p) => p.name)));
+const speakers = (lines) => (Array.isArray(lines) ? lines : lines?.lines ?? []).forEach((l) => { if (Array.isArray(l)) assert.ok(['', 'me'].includes(l[0]) || cast.has(l[0]) || ['Kit', 'Nub', 'Sef'].includes(l[0]), `nobody is called ${l[0]}`); });
+
+test('every step of every quest points at something that exists', () => {
+  for (const [k, w] of Object.entries(WORLD)) {
+    const people = new Set(w.people.map((p) => p.id)), things = new Set(w.things.map((t) => t.id)), items = new Set(w.items.map((i) => i.id)), chats = new Set(w.people.map((p) => p.id));
+    assert.equal(chats.size, w.people.length, `${k}: two people share an id`);
+    w.quest.forEach((q, n) => {
+      const where = `${k} step ${n}`, there = (o) => n >= (o.from ?? 0) && n < (o.to ?? Infinity);
+      if (q.at) { const o = [...w.people, ...w.things].find((x) => x.id === q.at); assert.ok(o, `${where}: ${q.at}`); assert.ok(there(o), `${where}: ${q.at} isn't there yet`); }
+      for (const i of q.get ?? []) { assert.ok(TREASURES[i], `${where}: ${i}`); assert.ok(items.has(i) || i === 'shard3', `${where}: ${i} can't be found`); }
+      for (const l of q.levers ?? []) assert.ok(w.things.some((t) => t.lever === l && there(t)), `${where}: lever ${l}`);
+      for (const c of Object.keys(q.clues ?? {})) assert.ok(people.has(c), `${where}: ${c}`);
+      if (q.exit) assert.ok(w[q.exit]?.to, where); assert.ok(q.goal, where);
+      speakers(typeof q.talk === 'function' ? q.talk({ s: state(), has: () => false }) : q.talk);
+    });
+    assert.ok(w.quest.at(-1).end || w.quest.at(-1).exit, k); for (const t of things) assert.ok(t);
+    for (const p of w.people) if (p.shop) { assert.ok(SHOPS[p.shop], p.shop); for (const g of SHOPS[p.shop].goods) assert.ok(GOODS[g], g); }
+    if (w.quarter) assert.ok(TREASURES[w.quarter]); assert.ok(FOLK[k] && GOSSIP[k], k);
+  }
+});
+test('the notebook, the journal and the map all line up', () => {
+  const sources = new Set(Object.values(WORLD).flatMap((w) => [...w.people, ...w.things].map((p) => p.id))), taught = new Set([...sources, ...Object.values(ALSO).flat()]);
+  for (const k of Object.keys(LORE)) assert.ok(taught.has(k), `nobody tells you "${k}"`);
+  for (const k of Object.keys(ALSO)) assert.ok(sources.has(k), k); for (const l of Object.values(ALSO).flat()) assert.ok(LORE[l], l);
+  const hints = new Set([...taught, ...Object.values(EDGES).map((e) => e[0]), ...Object.keys(TREASURES), 'evermade']); for (const p of PARTS) assert.ok(p.isle ? WORLD[p.isle] : hints.has(p.hint), p.name);
+});
+
+/** Walks and jumps everywhere the real rules allow, from the start. Returns every place touched and whether each one leads back. */
+function explore(land, x0, y0, [lo, hi]) {
+  const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'A', x: x0, y: y0 }] }, { faction: 'tide', fighters: [] }] }), u = sim.units[0], key = (x, y) => `${Math.round(x / 10)},${Math.round(y / 10)}`;
+  const start = key(x0, y0), nodes = new Map([[start, [x0, y0]]]), queue = [start], touched = new Map(), back = new Map();
+  const moves = []; for (const d of [-1, 1]) moves.push([d, 0, 2, 9], [d, 0, 5, 9], [d, 1, 40, 40], [d, 1, 40, 3], [d, 1, 6, 40], [d, 1, 10, 40]); moves.push([0, 1, 0, 40]); for (const d of [-1, 1]) moves.push([d, 2, 40, 40]); // last kind: straight up first, then across
+  while (queue.length) {
+    const k = queue.shift(), [x, y] = nodes.get(k);
+    for (const [d, jump, go, hold] of moves) {
+      Object.assign(u, { x, y, vx: 0, vy: 0, ground: true, loose: false, hop: false, off: 0 }); sim.want = 0; sim.held = false; let lost = false;
+      for (let t = 0; t < 46; t++) { sim.command(0, { c: 'move', mx: t < go && !(jump === 2 && t < 5) ? d : 0, jump: !!jump && t < hold }); sim.step(); sim.events = []; if (u.y > 640 || u.x < lo || u.x > hi) { lost = true; break; } touched.set(`${Math.round(u.x / 8)},${Math.round(u.y / 8)}`, [u.x, u.y]); if (t > 2 && u.ground && (jump || t >= go)) break; }
+      if (lost || !u.ground) continue; const to = key(u.x, u.y); if (!back.has(to)) back.set(to, new Set()); back.get(to).add(k); if (!nodes.has(to)) { nodes.set(to, [u.x, u.y]); queue.push(to); }
+    }
+  }
+  const home = new Set([start]), q = [start]; while (q.length) for (const p of back.get(q.pop()) ?? []) if (!home.has(p)) { home.add(p); q.push(p); }
+  return { touched: [...touched.values()], stuck: [...nodes].filter(([k]) => !home.has(k)).map(([, p]) => p) };
+}
+const near = (list, x, y, r, u) => list.some(([a, b]) => Math.abs(a - x) < r && Math.abs(b - y) < u);
+const cases = Object.entries(WORLD).map(([k, w]) => [k, w, k === 'mirrormere' ? { fell: true, raised: true } : {}]); cases.push(['the ship', { ...VOYAGE, people: [VOYAGE.captain], things: [], items: [], coins: [], quest: [] }, {}]);
+for (const [name, w, how] of cases) test(`everything on ${name} can be reached, and nobody gets stuck`, () => {
+  const land = w.build(how).land, ship = name === 'the ship', { touched, stuck } = explore(land, mid(w.start), footing(land, { c: w.start, r: ship ? 44 : undefined }), ship ? [180, 1160] : [10, land.w - 10]), bad = [];
+  for (const p of w.people) for (const n of [0, 9]) { const c = col(p, state({ mirrormere: n })), y = footing(land, { c, r: p.r ?? (ship ? 44 : undefined) }); if (!near(touched, mid(c), y, 48, 56)) bad.push(p.id); }
+  for (const t of w.things) if (!near(touched, mid(t.c), footing(land, t), 46, 54)) bad.push(t.id);
+  for (const t of w.items) if (!near(touched, mid(t.c), footing(land, t) + 20, 28, 48)) bad.push(t.id);
+  w.coins.forEach(([c, up, r], i) => { if (!near(touched, mid(c), footing(land, { c, r }) - 22 - up * 44 + 20, 25, 42)) bad.push(`coin ${i} at ${c}`); });
+  assert.deepEqual(bad, [], 'out of reach'); assert.deepEqual(stuck.map((p) => p.map(Math.round)).slice(0, 5), [], 'no way back from here');
+});
+
+test('every fight can be started and finished', () => {
+  for (const [k, w] of Object.entries(WORLD)) for (const [f, F] of Object.entries(w.fights)) {
+    const land = w.build({ fell: true }).land, at = mid(F.near ?? F.c[0] + 20), y = footing(land, { c: F.near ?? F.c[0] + 20, r: F.r }), foes = typeof F.foes === 'function' ? F.foes({}) : F.foes;
+    const sim = new Sim({ land, crates: false, flood: 999, teams: [{ faction: 'vanguard', fighters: [{ name: 'Ash', cls: 'mage', x: at, y }] }, { faction: F.side ?? 'ember', fighters: foes.map(([name, c, hp, o, r]) => ({ name, hp, x: mid(c), y: footing(land, { c, r }), ...o })) }] }), bots = [new Computer(0, 'normal'), new Computer(1, F.level)];
+    let n = 0; while (sim.winner === null && n++ < 20 * 60 * 8) { for (const b of bots) b.step(sim); sim.step(); sim.events = []; } assert.notEqual(sim.winner, null, `${k}: ${f} never ended`);
+  }
+});
+test('a broken or tampered save turns into a playable one', async () => {
+  globalThis.matchMedia ??= () => ({ matches: false }); const { mend, fresh } = await import('../src/games/stickfront/adventure.js');
+  for (const bad of [null, 5, [], { v: 2 }, { v: 1, isle: '__proto__', cls: 'constructor', look: { cloth: 99, body: -1 }, coins: 'lots', name: 'x'.repeat(99) }, { v: 1, step: null, notes: {}, lvl: NaN }]) {
+    const s = mend(bad); assert.ok(WORLD[s.isle]); assert.ok(s.cls === null || CLASSES[s.cls]); assert.equal(typeof s.coins, 'number'); assert.ok(s.name.length <= 12); assert.ok(Array.isArray(s.notes)); assert.equal(typeof s.step.mirrormere, 'number'); assert.ok(s.lvl >= 1);
+  }
+  assert.deepEqual(mend({ ...fresh(), coins: 7 }).coins, 7);
+});
+test('every class has something to hold', () => { for (const c of Object.values(CLASSES)) assert.ok(c.weapon && c.perks.length); });

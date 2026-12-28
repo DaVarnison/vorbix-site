@@ -1,6 +1,6 @@
 // The rules of a battle: no drawing, no DOM, no timers. The browser runs this for local
 // games and server/index.js runs the very same file for online ones.
-import { CLASSES, FACTIONS, MAPS, NAMES, RULES, WEAPONS, WORLD_H, WORLD_W, buildMap, poolsOf } from './data.js';
+import { ARMS, BOSSES, CLASSES, FACTIONS, MANA, MAPS, NAMES, RULES, WEAPONS, WORLD_W, buildMap, poolsOf } from './data.js';
 
 export const TICK = 1 / 20;
 const SUB = 3, DT = TICK / SUB;
@@ -10,31 +10,36 @@ const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 
 /**
  * teams: two of { faction, fighters?: [{ name, x?, hp?, cls? }], size?, ammo? }   cls is a key of CLASSES
+ *   fighters can also have power (damage), walk (steps) and mana (extra), for levels in the adventure
+ * land: a block island (land.js) to fight on instead of a map. Its blocks break.
+ * roam: just walking around, no turns.
  * goal (story only): { type: 'survive', rounds } | { type: 'reach' | 'peace', x, who }
  *   'hero' names a side-0 fighter who must not fall. Without a goal, last side standing wins.
  */
 export class Sim {
-  constructor({ map = 'hollow', teams, goal = null, hero = null, flood = RULES.floodFrom, first = 0, crates = true, rng = Math.random }) {
-    this.mapKey = map; this.map = MAPS[map]; this.boxes = buildMap(map); this.pools = poolsOf(map).filter((p) => (p[3] ?? 'water') === 'water');
+  constructor({ map = 'hollow', teams, goal = null, hero = null, flood = RULES.floodFrom, first = 0, crates = true, land = null, roam = false, rng = Math.random }) {
+    this.land = land; this.roam = roam; this.map = land ?? MAPS[map]; this.width = land ? land.w : WORLD_W; this.walls = []; this.fires = [];
+    this.boxes = land ? [] : buildMap(map); this.pools = land ? land.pools : poolsOf(map).filter((p) => (p[3] ?? 'water') === 'water');
     this.rng = rng; this.goal = goal; this.hero = hero; this.floodFrom = flood; this.crateDrops = crates;
     this.g = RULES.gravity * (this.map.gravity ?? 1);
-    this.water = RULES.water; this.t = 0; this.nextId = 1; this.events = []; this.shots = []; this.crates = [];
+    this.water = land?.water ?? RULES.water; this.t = 0; this.nextId = 1; this.events = []; this.shots = []; this.crates = [];
     this.winner = null; this.broken = false; this.fallen = [];
     this.teams = teams.map((t) => {
       const f = FACTIONS[t.faction], ammo = {};
       for (const [k, w] of Object.entries(WEAPONS)) ammo[k] = t.ammo?.[k] ?? (w.ammo < 0 ? -1 : w.ammo + (f.extra?.[k] ?? 0));
-      return { faction: f, ammo, next: 0 };
+      return { faction: f, ammo, next: 0, bag: { ...t.bag } };
     });
     this.units = [];
     teams.forEach((t, side) => {
       const list = t.fighters ?? NAMES[side].slice(0, t.size ?? 3).map((name) => ({ name }));
       list.forEach((f, i) => {
-        const cls = CLASSES[f.cls] ?? {}, ammo = this.teams[side].ammo;
+        const cls = CLASSES[f.cls] ?? BOSSES[f.cls] ?? {}, ammo = this.teams[side].ammo;
         for (const [k, n] of Object.entries(cls.ammo ?? {})) if (ammo[k] >= 0) ammo[k] += n;
         const x = f.x ?? (side ? WORLD_W - this.map.spots[i % 5] : this.map.spots[i % 5]);
         const hp = Math.round((f.hp ?? RULES.hp) * (this.teams[side].faction.hp ?? 1) * (cls.hp ?? 1));
-        this.units.push({ id: this.nextId++, side, name: f.name, x, y: this.floorAt(x) ?? 100, vx: 0, vy: 0, hp, maxHp: hp,
-          face: side ? -1 : 1, ground: true, loose: false, calm: false, pose: 0, off: 0, hop: false, cls, pick: cls.weapon ?? 'rifle' });
+        this.units.push({ id: this.nextId++, side, name: f.name, x, y: f.y ?? this.floorAt(x) ?? 100, vx: 0, vy: 0, hp, maxHp: hp,
+          face: side ? -1 : 1, ground: true, loose: false, calm: false, pose: 0, off: 0, hop: false, cls, clsKey: cls.name ? f.cls : '', pick: cls.weapon ?? 'rifle', power: f.power ?? 1, steps: f.walk ?? 1,
+          manaMax: MANA.max + (f.mana ?? 0), mana: MANA.start + (f.mana ?? 0) - MANA.turn, chill: false });
       });
     });
     this.turn = 0; this.side = 1 - first;
@@ -45,11 +50,16 @@ export class Sim {
   clone() {
     const c = Object.create(Sim.prototype);
     Object.assign(c, this, { events: [], units: this.units.map((u) => ({ ...u })), shots: this.shots.map((s) => ({ ...s })),
-      crates: this.crates.map((s) => ({ ...s })), fallen: this.fallen.slice(), input: { ...this.input },
-      teams: this.teams.map((t) => ({ ...t, ammo: { ...t.ammo } })), trial: true });
+      crates: this.crates.map((s) => ({ ...s })), fallen: this.fallen.slice(), input: { ...this.input }, land: this.land?.clone() ?? null, fires: this.fires.map((f) => ({ ...f })),
+      teams: this.teams.map((t) => ({ ...t, ammo: { ...t.ammo }, bag: { ...t.bag } })), trial: true });
     return c;
   }
 
+  /** Is this in the fighter's hands, with ammo or mana to use it? */
+  can(u, w) {
+    if (!own(ARMS, w) || !(u.cls.kit ?? Object.keys(WEAPONS)).includes(w)) return false;
+    return ARMS[w].cost ? u.mana >= ARMS[w].cost : this.teams[u.side].ammo[w] !== 0;
+  }
   get active() { return this.units.find((u) => u.id === this.actId); }
   alive(side) { return this.units.filter((u) => u.side === side); }
 
@@ -63,40 +73,53 @@ export class Sim {
     if (cmd.c === 'aim') return true;
     if (cmd.c === 'move') { this.input = { mx: Math.sign(Number(cmd.mx) || 0), jump: cmd.jump === true }; return true; } // jump: is the button down?
     if (cmd.c === 'weapon') {
-      if (!own(WEAPONS, cmd.w) || this.teams[side].ammo[cmd.w] === 0) return false;
+      if (!this.can(u, cmd.w)) return false;
       this.weapon = u.pick = cmd.w;
       return true;
     }
     if (cmd.c === 'fire') { this.fire(u, clamp(Number(cmd.p) || 0, 0, 1)); return true; }
     if (cmd.c === 'skip') { this.settle(); return true; }
+    if (cmd.c === 'use') { // something from the bag; it doesn't end the turn
+      const bag = this.teams[side].bag;
+      if (!own(bag, cmd.k) || !(bag[cmd.k] > 0)) return false;
+      bag[cmd.k]--;
+      if (cmd.k === 'health') u.hp = Math.min(u.maxHp, u.hp + 50); else { this.walk += RULES.walk * .6; this.walkMax = Math.max(this.walkMax, this.walk); u.mana = Math.min(u.manaMax, u.mana + 4); }
+      this.events.push(['heal', u.x, u.y, cmd.k === 'health' ? '+50 health' : 'Full of beans']); return true;
+    }
     if (cmd.c === 'calm') { u.calm = true; this.events.push(['lower', u.x, u.y]); this.settle(); return true; }
     return false;
   }
 
   nextTurn() {
+    if (this.roam) { const u = this.alive(0)[0]; Object.assign(this, { side: 0, actId: u.id, phase: 'aim', left: Infinity, walk: Infinity, walkMax: 1, weapon: u.pick, el: 0, held: false, want: 0, input: { mx: 0, jump: false } }); return; }
     if (!this.alive(0).length || !this.alive(1).length) return;
     this.turn++;
     this.side = 1 - this.side;
     const team = this.teams[this.side], list = this.alive(this.side);
     const u = list.find((x) => x.id > team.next) ?? list[0];
     team.next = u.id; this.actId = u.id;
-    this.phase = 'aim'; this.left = RULES.turnTime; this.walk = RULES.walk * (team.faction.walk ?? 1) * (u.cls.walk ?? 1); this.walkMax = this.walk;
+    this.phase = 'aim'; this.left = RULES.turnTime; this.walk = RULES.walk * (team.faction.walk ?? 1) * (u.cls.walk ?? 1) * u.steps; this.walkMax = this.walk;
+    if (u.chill) { this.walk *= .2; u.chill = false; }
+    u.mana = Math.min(u.manaMax, u.mana + MANA.turn);
     this.input = { mx: 0, jump: false }; this.held = false; this.want = 0; this.el = 0.15;
-    this.weapon = team.ammo[u.pick] === 0 ? 'rifle' : u.pick;
+    this.weapon = this.can(u, u.pick) ? u.pick : (u.cls.kit ?? ['rifle']).find((w) => this.can(u, w));
+    for (const f of this.fires) { if (Math.abs(f.x - u.x) < 44 && Math.abs(f.y - u.y) < 40) this.hurt(u, 8); f.turns--; }
+    this.fires = this.fires.filter((f) => f.turns > 0);
     if (this.turn > 1 && this.turn >= this.floodFrom) { this.water -= RULES.floodStep; this.events.push(['flood']); }
     if (this.crateDrops && this.turn % RULES.crateEvery === 0 && this.crates.length < 4) this.dropCrate();
     this.events.push(['turn', this.side]);
   }
   dropCrate() {
-    const b = this.boxes[Math.floor(this.rng() * this.boxes.length)];
-    const x = clamp(b[0] + 15 + this.rng() * (b[2] - 30), 30, WORLD_W - 30);
-    this.crates.push({ id: this.nextId++, x, y: -30, vy: 0, kind: ['medkit', 'grenade', 'rocket', 'shotgun'][Math.floor(this.rng() * 4)] });
+    const b = this.boxes[Math.floor(this.rng() * this.boxes.length)], who = this.units[Math.floor(this.rng() * this.units.length)];
+    const x = b ? clamp(b[0] + 15 + this.rng() * (b[2] - 30), 30, WORLD_W - 30) : clamp(who.x + (this.rng() - .5) * 260, 30, this.width - 30);
+    this.crates.push({ id: this.nextId++, x, y: this.land ? who.y - 420 : -30, vy: 0, kind: ['medkit', 'grenade', 'rocket', 'shotgun'][Math.floor(this.rng() * 4)] });
   }
   settle() { this.phase = 'fly'; this.wait = 0; this.input = { mx: 0, jump: false }; }
 
   step() {
     if (this.winner !== null) return;
     this.t += TICK;
+    if (this.roam) { for (let i = 0; i < SUB; i++) { const u = this.active; this.drive(u); this.moveUnit(u); } return; }
     if (this.phase === 'aim' && (this.left -= TICK) <= 0) this.settle();
     for (let i = 0; i < SUB; i++) this.sub();
     this.reap();
@@ -125,7 +148,7 @@ export class Sim {
   }
 
   /** In a pool, below the surface? */
-  wading(u) { return this.pools.some(([x, y, w]) => u.x > x && u.x < x + w && u.y > y + 6 && u.y < y + 40); }
+  wading(u) { return this.pools.some(([x, y, w]) => u.x > x && u.x < x + w && u.y > y + 6 && u.y < y + 44); }
 
   drive(u) {
     if (u.loose) { this.want = 0; return; }
@@ -140,7 +163,7 @@ export class Sim {
     }
     if (u.hop && !jump && u.vy < -170) u.vy = -170; // let go early for a small hop
     if (!u.ground && this.walk <= 0 && mx) return; // out of steps mid-jump: glide on, or let go to drop
-    const to = this.walk > 0 ? mx * RULES.speed * (wet ? RULES.wade : 1) : 0, by = (to ? (u.ground ? 2800 : 1700) : 3800) * DT;
+    const to = this.walk > 0 ? mx * RULES.speed * (this.roam ? 1.3 : 1) * (wet ? RULES.wade : 1) : 0, by = (to ? (u.ground ? 2800 : 1700) : 3800) * DT;
     u.vx += clamp(to - u.vx, -by, by);
   }
 
@@ -152,7 +175,7 @@ export class Sim {
     const wall = u.vx && this.solid(nx - HALF, u.y - TALL, HALF * 2, TALL - 0.5);
     if (wall) {
       const lift = u.y - wall[1];
-      const reach = u.loose ? 0 : u.ground ? 16 : 30; // step up, or grab a ledge you nearly made
+      const reach = u.loose ? 0 : u.ground ? (this.land ? 21 : 16) : 30; // step up, or grab a ledge you nearly made
       if (lift > 0 && lift <= reach && !this.solid(nx - HALF, wall[1] - TALL, HALF * 2, TALL - 0.5)) { u.y = wall[1]; u.vy = Math.min(u.vy, 0) * 0.3; }
       else { nx = u.x; u.vx *= u.loose ? -0.35 : 0; }
     }
@@ -179,26 +202,37 @@ export class Sim {
 
   /** First block overlapping a rectangle. */
   solid(x, y, w, h) {
+    for (const b of this.walls) if (x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1]) return b;
+    if (this.land) return this.land.solid(x, y, w, h);
     for (const b of this.boxes) if (x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1]) return b;
     return null;
   }
   /** Highest surface at x. */
   floorAt(x) {
+    if (this.land) return this.land.floorAt(x);
     let y = null;
     for (const b of this.boxes) if (x >= b[0] && x <= b[0] + b[2] && (y === null || b[1] < y)) y = b[1];
     return y;
   }
 
   fire(u, p) {
-    const w = this.weapon, def = WEAPONS[w], team = this.teams[u.side];
-    if (team.ammo[w] === 0) return;
-    if (team.ammo[w] > 0) team.ammo[w]--;
+    const w = this.weapon, def = ARMS[w], team = this.teams[u.side];
+    if (!this.can(u, w)) return;
+    if (def.free) return this.trick(u, w, def);
+    if (def.cost) u.mana -= def.cost; else if (team.ammo[w] > 0) team.ammo[w]--;
     if (u.side === 0) this.broken = true;
     const x = u.x + u.face * 10, y = u.y - CHEST, dx = Math.cos(this.el) * u.face, dy = -Math.sin(this.el);
     this.events.push(['shot', w, x, y]);
     u.pose = 0.5;
-    this.dmgK = (team.faction.dmg ?? 1) * (u.cls.dmg?.[w] ?? 1);
-    if (def.charge) {
+    this.dmgK = (team.faction.dmg ?? 1) * (u.cls.dmg?.[w] ?? 1) * u.power;
+    if (def.strike) {
+      const px = clamp(x + u.face * (def.reach[0] + (def.reach[1] - def.reach[0]) * p), 5, this.width - 5), head = this.units.filter((e) => Math.abs(e.x - px) < HALF + 6).map((e) => e.y - TALL);
+      let py = u.y - 420; while (py < this.water && !this.solid(px, py, .1, 5) && !head.some((h) => h < py + 5)) py += 5; // the first thing under the sky
+      this.events.push(['bolt', px, py]); this.blast({ x: px, y: py, kind: w }, def);
+    } else if (w === 'gust') {
+      this.events.push(['gust', x, y, u.face]);
+      for (const e of this.units) { const d = (e.x - u.x) * u.face; if (e !== u && d > -6 && d < def.range && Math.abs(e.y - u.y) < 70) { this.shove(e, u.face * def.knock * (1 - d / def.range * .5), -210); this.hurt(e, def.dmg * this.dmgK); } }
+    } else if (def.charge) {
       const v = def.speed[0] + (def.speed[1] - def.speed[0]) * p;
       this.shots.push({ id: this.nextId++, kind: w, by: u.id, x, y, vx: dx * v, vy: dy * v, t: 0 });
     } else if (w === 'kick') {
@@ -214,6 +248,23 @@ export class Sim {
     this.settle();
   }
 
+  /** Spells that help you move or hide. The turn goes on afterwards. */
+  trick(u, w, def) {
+    if (w === 'wall') {
+      const x = u.x + u.face * 46 - 11; let y = u.y - 44;
+      while (y < u.y + 60 && !this.solid(x, y, 22, 2)) y += 2;
+      if (y >= u.y + 60 || y < u.y - 42 || this.units.some((e) => e !== u && Math.abs(e.x - x - 11) < 11 + HALF && Math.abs(e.y - y) < 60)) return; // no ground there, or somebody is standing on it
+      this.walls = [...this.walls, [x, y - 62, 22, 62]]; this.events.push(['wall', x + 11, y]);
+    } else {
+      const dx = Math.cos(this.el) * u.face, dy = -Math.sin(this.el); let to = null;
+      for (let d = def.range; d > 30 && !to; d -= 6) { const x = u.x + dx * d, y = u.y + dy * d; if (x > 5 && x < this.width - 5 && !this.solid(x - HALF, y - TALL, HALF * 2, TALL - .5)) to = [x, y]; }
+      if (!to) return;
+      this.events.push(['blink', u.x, u.y, ...to]); [u.x, u.y] = to; u.vy = 0; u.ground = false; u.hop = true;
+    }
+    u.mana -= def.cost; u.pose = .4;
+    this.weapon = u.pick = this.can(u, 'fireball') ? 'fireball' : this.can(u, 'frost') ? 'frost' : 'gust';
+  }
+
   ray(u, x, y, el, def) {
     const dx = Math.cos(el) * u.face, dy = -Math.sin(el);
     let d = 0, hit = null;
@@ -224,15 +275,15 @@ export class Sim {
     }
     const ex = x + dx * d, ey = y + dy * d;
     this.events.push(['ray', x, y, ex, ey, hit === 'wall' ? 1 : 0]);
-    if (hit && hit !== 'wall') { const push = def.knock * (u.cls.knock?.[this.weapon] ?? 1); this.shove(hit, dx * push, dy * push * 0.5 - 90); this.hurt(hit, def.dmg * this.dmgK); }
+    if (hit && hit !== 'wall') { const push = def.knock * (u.cls.knock?.[this.weapon] ?? 1); this.shove(hit, dx * push, dy * push * 0.5 - 90); if (def.chill) { hit.chill = true; this.events.push(['chill', hit.x, hit.y]); } this.hurt(hit, def.dmg * this.dmgK); }
   }
 
   moveShot(s) {
-    const def = WEAPONS[s.kind];
+    const def = ARMS[s.kind];
     s.t += DT; s.vy += this.g * def.drop * DT;
     const nx = s.x + s.vx * DT, ny = s.y + s.vy * DT;
-    if (ny > this.water || nx < -300 || nx > WORLD_W + 300) { s.done = true; if (ny > this.water) this.events.push(['splash', nx]); return; }
-    if (s.kind === 'rocket') {
+    if (ny > this.water || nx < -300 || nx > this.width + 300) { s.done = true; if (ny > this.water) this.events.push(['splash', nx]); return; }
+    if (s.kind !== 'grenade') {
       const e = this.units.find((o) => (o.id !== s.by || s.t > 0.25) && Math.abs(nx - o.x) < HALF + 5 && ny < o.y + 2 && ny > o.y - TALL - 4);
       if (e || this.solid(nx, ny, 0.1, 0.1) || s.t > 8) return this.blast(s, def);
     } else {
@@ -246,7 +297,10 @@ export class Sim {
 
   blast(s, def) {
     s.done = true;
-    this.events.push(['boom', s.x, s.y, def.radius]);
+    this.events.push(['boom', s.x, s.y, def.radius, s.kind]);
+    if (this.walls.length) this.walls = this.walls.filter((b) => Math.hypot(clamp(s.x, b[0], b[0] + b[2]) - s.x, clamp(s.y, b[1], b[1] + b[3]) - s.y) > def.radius * .5);
+    if (this.land) { const gone = this.land.carve(s.x, s.y, def.radius * .62); if (gone.length) this.events.push(['dig', ...gone]); }
+    if (def.burn) this.fires = [...this.fires, { x: s.x, y: s.y, turns: 2 }];
     for (const e of this.units) {
       const cx = e.x - s.x, cy = e.y - 22 - s.y, d = Math.max(0, Math.hypot(cx, cy) - 14);
       if (d >= def.radius) continue;
@@ -279,7 +333,7 @@ export class Sim {
     const gone = this.units.filter((u) => u.hp <= 0 || u.y > this.water + 26);
     for (const u of gone) {
       const wet = u.y > this.water;
-      this.events.push(['die', u.x, wet ? this.water : u.y, u.side, u.face, wet ? 1 : 0]);
+      this.events.push(['die', u.x, wet ? this.water : u.y, u.side, u.face, wet ? 1 : 0, u.name]);
       this.fallen.push({ side: u.side, name: u.name });
     }
     if (gone.length) this.units = this.units.filter((u) => !gone.includes(u));
@@ -309,9 +363,9 @@ export class Sim {
     return {
       t: r(this.t), w: this.winner, e, ph: this.phase, side: this.side, act: this.phase === 'aim' ? this.actId : 0, n: this.turn,
       left: Math.ceil(this.left), mv: Math.round(this.walk / this.walkMax * 100), water: this.water, wp: this.weapon, el: Math.round(this.el * 100) / 100,
-      ammo: this.teams.map((t) => ({ ...t.ammo })),
+      ammo: this.teams.map((t) => ({ ...t.ammo })), cls: this.active?.clsKey ?? '', mana: this.active?.mana ?? 0, bag: { ...this.teams[this.side].bag }, k: this.walls, f: this.fires.map((f) => [r(f.x), r(f.y)]),
       u: this.units.map((u) => [u.id, u.side, r(u.x), r(u.y), Math.max(0, Math.ceil(u.hp / u.maxHp * 100)), u.face,
-        u.loose ? 3 : !u.ground ? 2 : u.id === this.actId && this.phase === 'aim' && this.input.mx && u.vx ? 1 : 0, u.name, u.calm ? 1 : 0, u.pose > 0 ? 1 : 0]),
+        u.loose ? 3 : !u.ground ? 2 : u.id === this.actId && this.phase === 'aim' && this.input.mx && u.vx ? 1 : 0, u.name, u.calm ? 1 : 0, u.pose > 0 ? 1 : 0, u.chill ? 1 : 0, u.clsKey]),
       p: this.shots.map((s) => [s.id, s.kind, r(s.x), r(s.y), Math.round(Math.atan2(s.vy, s.vx) * 100) / 100]),
       c: this.crates.map((c) => [c.id, r(c.x), r(c.y), c.kind, c.ground ? 1 : 0]),
     };

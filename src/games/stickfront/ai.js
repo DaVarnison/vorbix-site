@@ -1,6 +1,6 @@
 // The computer opponent. It tries moves on copies of the battle, using the real rules,
 // then plays the best one it found through sim.command(), exactly like a person would.
-import { WEAPONS } from './data.js';
+import { ARMS, SPELLS, WEAPONS } from './data.js';
 import { CHEST, HALF, TALL, TICK } from './sim.js';
 
 export const LEVELS = {
@@ -88,7 +88,7 @@ export class Computer {
         c.command(this.side, { c: 'fire', ...shot });
         for (let i = 0; i < 170 && c.phase !== 'done' && c.winner === null; i++) c.step();
         const gain = theirs - total(c, 1 - this.side), cost = mine - total(c, this.side);
-        const thrift = WEAPONS[shot.weapon].ammo > 0 ? 4 : 0;
+        const thrift = ARMS[shot.weapon].ammo > 0 ? 4 : ARMS[shot.weapon].cost ?? 0;
         const won = c.winner === this.side ? 200 : 0;
         found.push({ ...shot, x: u.x, score: gain + won - cost * 1.4 + picked - danger - thrift + this.rng() * 3, gain });
         yield;
@@ -106,16 +106,16 @@ export class Computer {
 
   /** Shots worth trying from where `u` stands. */
   * options(s, u, foes) {
-    const ammo = s.teams[this.side].ammo;
+    if (u.cls.kit && !u.cls.brute) return yield* this.magic(s, u, foes);
     for (const f of foes) {
       const dx = f.x - u.x, dy = (u.y - CHEST) - (f.y - 24), face = dx < 0 ? -1 : 1, d = Math.hypot(dx, dy), el = Math.atan2(dy, Math.max(1, Math.abs(dx) - 10));
       if (Math.abs(el) > 1.4) continue;
-      yield { weapon: 'rifle', el, face, p: 0 };
-      if (ammo.shotgun && d < 230) yield { weapon: 'shotgun', el, face, p: 0 };
+      if (s.can(u, 'rifle')) yield { weapon: 'rifle', el, face, p: 0 };
+      if (s.can(u, 'shotgun') && d < 230) yield { weapon: 'shotgun', el, face, p: 0 };
       if (Math.abs(dx) < WEAPONS.kick.range && Math.abs(f.y - u.y) < 42) yield { weapon: 'kick', el: 0, face, p: 0 };
       if (d < 60) continue;
       for (const w of ['grenade', 'rocket']) {
-        if (!ammo[w]) continue;
+        if (!s.can(u, w)) continue;
         const { speed: [lo, hi], drop } = WEAPONS[w], g = s.g * drop, X = Math.abs(dx) - 10;
         for (const a of [0.25, 0.6, 0.95, 1.2]) { // solve for the throw that lands on them
           const k = X * Math.tan(a) - dy;
@@ -124,6 +124,19 @@ export class Computer {
           for (const q of w === 'grenade' ? [p, p - 0.1] : [p]) if (q >= 0 && q <= 1) yield { weapon: w, el: a, face, p: q };
         }
       }
+    }
+  }
+
+  /** The same for a mage. */
+  * magic(s, u, foes) {
+    for (const f of foes) {
+      const dx = f.x - u.x, dy = (u.y - CHEST) - (f.y - 24), face = dx < 0 ? -1 : 1, d = Math.hypot(dx, dy), el = Math.atan2(dy, Math.max(1, Math.abs(dx) - 10)), at = Math.abs(dx) - 10;
+      if (s.can(u, 'frost') && Math.abs(el) < 1.4) yield { weapon: 'frost', el, face, p: 0 };
+      if (Math.abs(dx) < SPELLS.gust.range) yield { weapon: 'gust', el: 0, face, p: 0 };
+      if (d < 80) continue;
+      const [near, far] = SPELLS.strike.reach, q = (at - near) / (far - near);
+      if (s.can(u, 'strike') && q >= 0 && q <= 1) yield { weapon: 'strike', el: 0, face, p: q };
+      if (s.can(u, 'fireball')) for (const a of [.25, .6, .95]) { const { speed: [lo, hi], drop } = SPELLS.fireball, k = at * Math.tan(a) - dy, v = Math.sqrt(s.g * drop * at * at / (2 * Math.cos(a) ** 2 * k)), p = (v - lo) / (hi - lo); if (k > 0 && p >= 0 && p <= 1) yield { weapon: 'fireball', el: a, face, p }; }
     }
   }
 

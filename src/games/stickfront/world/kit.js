@@ -254,7 +254,7 @@ export function sky(key) {
 }
 
 /** Soft puffs, all drawn in one go. list: [x, y, z, radius]. They bob gently on their own. */
-export function puffs(list, key, { fogNear = 45, fogFar = 210 } = {}) {
+export function puffs(list, key, { fogNear = 45, fogFar = 210, geo = new THREE.IcosahedronGeometry(1, 2) } = {}) {
   const s = SKIES[key], mat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, hi: { value: new THREE.Color(s.cloud) }, lo: { value: new THREE.Color(s.under) }, fog: { value: new THREE.Color(s.fog) }, sun: { value: V(...s.sunAt).normalize() }, tint: { value: new THREE.Color(s.sun) }, near: { value: fogNear }, far: { value: fogFar } },
     vertexShader: `varying vec3 n; varying float z; varying vec3 e; uniform float t;
       void main(){ vec4 w = instanceMatrix * vec4(position, 1.); vec3 o = instanceMatrix[3].xyz;
@@ -265,7 +265,7 @@ export function puffs(list, key, { fogNear = 45, fogFar = 210 } = {}) {
         c += tint * pow(1. - max(0., dot(m, e)), 3.) * .16; gl_FragColor = vec4(mix(c, fog, smoothstep(near, far, z)), 1.);
         #include <colorspace_fragment>
       }` });
-  const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), mat, list.length);
+  const mesh = new THREE.InstancedMesh(geo, mat, list.length);
   list.forEach(([x, y, z, r], i) => mesh.setMatrixAt(i, M.compose(V(x, y, z), Q.identity(), V(r * 1.25, r * .8, r))));
   mesh.frustumCulled = false; mesh.tick = (t) => { mat.uniforms.t.value = t; }; return mesh;
 }

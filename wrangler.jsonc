@@ -1,15 +1,17 @@
 {
-  // Serves the built site and the arcade's online rooms from one Cloudflare Worker.
+  // Serves the built site, the arcade's online rooms and Cloudreach accounts from one Cloudflare Worker.
+  // Password reset emails also need an email binding called EMAIL and a MAIL_FROM variable. Until then, that button says so.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "vorbix-site",
   "main": "server/index.js",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "run_worker_first": ["/arcade-api/*"]
   },
-  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "PLAYERS", "class_name": "Player" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Player"] }]
 }

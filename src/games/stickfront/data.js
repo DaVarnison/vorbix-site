@@ -13,6 +13,22 @@ export const WEAPONS = {
   kick:    { name: 'Kick',     about: 'Boot them off a ledge', ammo: -1, dmg: 14, range: 50, knock: 235 },
 };
 
+/**
+ * A mage's spells. They use mana (see MANA) instead of ammo. `free` spells don't end the turn.
+ * lob: thrown like a bomb. ray: a straight shot. strike: hold to choose how far away it lands.
+ */
+export const SPELLS = {
+  fireball: { name: 'Fireball', about: 'Hold to throw. Leaves the ground burning', cost: 3, charge: true, dmg: 34, radius: 82, knock: 300, speed: [300, 760], drop: .5, burn: true },
+  frost:    { name: 'Frost',    about: 'Freezes: they can barely walk next turn', cost: 2, dmg: 17, range: 900, knock: 60, chill: true },
+  strike:   { name: 'Lightning', about: 'Hold for distance. Falls from the sky', cost: 4, charge: true, dmg: 38, radius: 58, knock: 260, reach: [70, 760], strike: true },
+  gust:     { name: 'Gust',     about: 'A huge shove, close up', cost: 1, dmg: 5, range: 220, knock: 520 },
+  wall:     { name: 'Raise stone', about: 'A wall to hide behind. You still get to attack', cost: 2, free: true },
+  blink:    { name: 'Blink',    about: 'Jump through the air, right through walls. You still get to attack', cost: 2, range: 170, free: true },
+};
+export const MANA = { max: 6, start: 5, turn: 2 };
+/** Everything that can be in a fighter's hands. */
+export const ARMS = { ...WEAPONS, ...SPELLS };
+
 /** The nations. Each has one perk. */
 export const FACTIONS = {
   vanguard: { name: 'Aurel',     title: 'The Kingdom of Aurel', about: 'Castles, meadows and a very old crown.', perk: '+15% health',  color: '#8b7bff', dark: '#5546d6', hp: 1.15 },
@@ -21,13 +37,17 @@ export const FACTIONS = {
   ember:    { name: 'Cindral',   title: 'The Clans of Cindral', about: 'Raiders who live on a smoking mountain.', perk: '+18% damage',  color: '#f0604d', dark: '#ab2f20', dmg: 1.18 },
 };
 
-/** What Ash can become in the prologue. ammo is added to the squad's; dmg multiplies one weapon's damage. */
+/** What Ash can become. ammo is added to the squad's; dmg multiplies one weapon's damage; kit replaces the usual weapons. */
 export const CLASSES = {
   ranger:  { name: 'Ranger',     weapon: 'rifle',   about: 'Patient. Sees a long way.', perks: ['Longbolts hit 35% harder', 'Longbolts shove 50% further'], dmg: { rifle: 1.35 }, knock: { rifle: 1.5 } },
   runner:  { name: 'Skirmisher', weapon: 'shotgun', about: 'Fast, close, gone again.', perks: ['4 extra Scatterbow shots', 'Walks 35% further, jumps higher'], ammo: { shotgun: 4 }, dmg: { shotgun: 1.15 }, walk: 1.35, jump: 1.12 },
   storm:   { name: 'Stormhand',  weapon: 'grenade', about: 'Throws weather at people.', perks: ['3 extra storm bombs', 'Storm bombs hit 15% harder'], ammo: { grenade: 3 }, dmg: { grenade: 1.15 } },
   breaker: { name: 'Skybreaker', weapon: 'rocket',  about: 'Hard to move. Loud.', perks: ['2 extra skyrockets', '+30% health'], ammo: { rocket: 2 }, hp: 1.3 },
+  mage:    { name: 'Mage',       weapon: 'fireball', about: 'Asks the skystone nicely.', perks: ['6 spells, powered by mana', '15% less health'], kit: Object.keys(SPELLS), hp: .85 },
 };
+
+/** Fighters only the story has. A brute hits like a door and throws bombs, but has no bow. */
+export const BOSSES = { brute: { name: 'Brute', weapon: 'grenade', kit: ['kick', 'grenade'], brute: true, ammo: { grenade: 4 }, dmg: { kick: 1.6 }, knock: { kick: 1.3 } } };
 
 export const NAMES = [['Ash', 'Dex', 'Moss', 'Bea', 'Pip'], ['Juno', 'Bram', 'Odell', 'Sable', 'Finch']];
 

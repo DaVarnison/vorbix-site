@@ -1,27 +1,25 @@
 // Menus, controls and game flow. The rules are in sim.js and the drawing is in render.js.
 import { Computer, LEVELS } from './ai.js';
-import { CLASSES, FACTIONS, MAPS, WEAPONS } from './data.js';
+import { friendsPage, hasServer, loginSheet, me, sync, wakeUp } from './account.js';
+import { createAdventure, mend } from './adventure.js';
+import { ARMS, CLASSES, FACTIONS, MAPS, SPELLS, WEAPONS } from './data.js';
+import { playIntro } from './intro.js';
 import { connect, newCode, onlineReady } from './net.js';
+import { WORLD, WORLD_NAME } from './quest.js';
 import { BattleView } from './render.js';
+import { action, hold, keyFor, prefs, settingsSheet, startSettings } from './settings.js';
 import { CHEST, Sim, TICK } from './sim.js';
 import * as sound from './sound.js';
 import { CAST, CHOICE, INTRO, LIVES, MISSIONS, TITLE, ending, scenes } from './story.js';
+import { btn, h } from './ui.js';
+import { loadBlocks } from './world/blocks.js';
+import { overview } from './world/chart.js';
 import { fieldOf } from './world/places.js';
 import { Scene } from './world/scene.js';
 import { CALM, Stage } from './world/stage.js';
 
 const root = document.getElementById('stickfront');
-sound.setBase(root.dataset.assets);
-
-/** h('button.big', { onclick }, 'text', child) */
-function h(sel, props = {}, ...kids) {
-  const [tag, ...cls] = sel.split('.'), el = document.createElement(tag || 'div');
-  if (cls.length) el.className = cls.join(' ');
-  for (const [k, v] of Object.entries(props)) { if (k.startsWith('on') || k in el) el[k] = v; else el.setAttribute(k, v); }
-  el.append(...kids.flat().filter((c) => c != null && c !== false));
-  return el;
-}
-const btn = (sel, label, onclick, props = {}) => h(`button.${sel}`, { type: 'button', ...props, onclick: (e) => { sound.wake(); sound.play('click'); onclick(e); } }, label);
+sound.setBase(root.dataset.assets); loadBlocks(`${root.dataset.assets}blocks.png`);
 
 // ---------- saved progress ----------
 const KEY = 'stickfront-story';
@@ -35,16 +33,17 @@ const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } c
 const gl = h('canvas.sf-gl', { 'aria-hidden': 'true' });
 const canvas = h('canvas.sf-canvas', { 'aria-label': 'Battlefield' }), view = h('.sf-screen'), fade = h('.sf-fade', { 'aria-hidden': 'true' });
 const top = h('.sf-top'), banner = h('.sf-banner', { 'aria-live': 'polite' }), overlay = h('.sf-overlay', { hidden: true }), hud = h('.sf-hud');
-const field = h('.sf-stage', { hidden: true }, canvas, top, banner, hud), talkBox = h('.sf-talk', { hidden: true, 'aria-live': 'polite' });
+const field = h('.sf-stage', { hidden: true }, canvas, top, banner, hud), talkBox = h('.sf-talk', { hidden: true, 'aria-live': 'polite' }), walkBox = h('.sf-walk', { hidden: true });
 const credits = document.getElementById('stickfront-credits');
-root.replaceChildren(gl, field, talkBox, view, overlay, fade);
+root.replaceChildren(gl, field, walkBox, talkBox, view, overlay, fade);
 let stage;
-try { stage = new Stage(gl); } catch (e) { root.replaceChildren(h('.sf-screen', {}, h('h1', {}, 'Stickfront needs 3D graphics'), h('p', {}, 'Your browser has WebGL turned off. Try turning on hardware acceleration, or use another browser.'))); throw e; }
+try { stage = new Stage(gl); } catch (e) { root.replaceChildren(h('.sf-screen', {}, h('h1', {}, `${WORLD_NAME} needs 3D graphics`), h('p', {}, 'Your browser has WebGL turned off. Try turning on hardware acceleration, or use another browser.'))); throw e; }
 const battle = new BattleView(canvas, stage);
+startSettings(root, () => { stage.steady = !prefs.shake; });
 let match = null, scene = null;
 
-function show(kind, ...kids) { field.hidden = talkBox.hidden = overlay.hidden = true; view.hidden = false; view.className = `sf-screen ${kind}`; view.replaceChildren(...kids); view.scrollTop = 0; }
-function quit() { match?.net?.close(); match = null; overlay.hidden = true; battle.cur = null; scene?.stop(); scene = null; }
+function show(kind, ...kids) { walkBox.hidden = true; field.hidden = talkBox.hidden = overlay.hidden = true; view.hidden = false; view.className = `sf-screen ${kind}`; view.replaceChildren(...kids.filter(Boolean)); view.scrollTop = 0; }
+function quit() { adventure.quit(); match?.net?.close(); match = null; overlay.hidden = true; battle.cur = null; scene?.stop(); scene = null; }
 /** Go to the open sky behind the menus. The islands sit lower the further the war has gone. */
 function sky(where, cut = stage.place !== stage.home) { stage.sky(); stage.home.sinkTo = save.done >= MISSIONS.length ? -2 : save.done * .45; stage.visit(where, { cut }); }
 /** Hide a change of place behind a bank of cloud. */
@@ -56,19 +55,42 @@ function through(fn) {
 
 const muteBtn = () => { const b = btn('sf-small', '', () => { sound.setMuted(!sound.isMuted()); label(); }); const label = () => { b.textContent = sound.isMuted() ? 'Sound: off' : 'Sound: on'; }; label(); return b; };
 
+const adventure = createAdventure({ stage, through, talkBox, view, overlay, walkBox, field, title, sync, result, begin: (o) => begin(o), endFight() { match = null; battle.cur = null; field.hidden = overlay.hidden = true; }, fighting: () => match?.fighting,
+  friends: (redraw) => friendsPage(redraw, () => through(() => { quit(); account(); }), () => setup('online')) });
+
+/** The camera for the front page: over the world, with the menu's side kept clear. */
+const front = (o) => { const tall = stage.w / stage.h < 1; stage.world(overview).bridge = adventure.save.step.mirrormere >= 10; stage.shot(tall ? [0, 118, 128] : [-34, 46, 74], tall ? [0, 0, 26] : [-30, 0, 2], { ease: .9, drift: .1, ...o }); };
+let opened = false; // the opening plays once each time you load the page
 function title() {
-  const away = !!(match || scene) || stage.place !== stage.home, go = () => {
-    quit(); sound.music('story'); sky('world');
-    const item = (cls, name, about, fn) => btn(`sf-item${cls}`, [h('b', {}, name), h('span', {}, about)], fn);
-    show('home', h('h1.sf-logo', {}, 'Stickfront'), h('p.sf-tag', {}, 'A war above the clouds, one shot at a time.'),
-      h('.sf-menu', { role: 'navigation', 'aria-label': 'Main menu' },
-        item('.main', save.done && save.done < MISSIONS.length ? 'Continue the story' : 'Story', save.done ? `${TITLE}: ${Math.min(save.done, MISSIONS.length) - 1} of ${MISSIONS.length - 1} chapters finished` : `${TITLE}, in ${MISSIONS.length - 1} chapters`, () => (save.seen ? chapters() : intro(true))),
-        item('', 'Quick battle', 'Lead a nation against the computer', () => setup('solo')),
-        item('', 'Two players', 'Take turns on this device', () => setup('local')),
-        item('', 'Online', 'Send a friend a 5-letter code', () => setup('online'))),
-      h('.sf-foot', {}, muteBtn(), h('a.sf-small', { href: root.dataset.home ?? '/arcade/' }, 'Back to Arcade'), credits));
+  const go = () => {
+    quit(); sound.music('story'); view.hidden = overlay.hidden = field.hidden = talkBox.hidden = true;
+    if (!opened && !CALM) { opened = true; stage.world(overview); return playIntro(root, stage, { land: () => { front({ ease: 1.1 }); home(); }, done: () => view.querySelector('.sf-join')?.focus({ preventScroll: true }) }); }
+    opened = true; front({ cut: true }); home();
   };
-  away ? through(go) : go();
+  match || scene || adventure.on || (stage.place && stage.place !== stage.chart) ? through(go) : go();
+}
+function home() {
+  const a = adventure.save, back = adventure.had && a.made;
+  show('home', h('h1.sf-lead', {}, h('span', {}, back ? `Welcome back, ${a.name}, to the world of` : 'Join the world of'), h('b.sf-logo', {}, WORLD_NAME)), h('p.sf-tag', {}, 'A war above the clouds.'),
+    h('.sf-enter', {}, btn('sf-join', back ? 'Return' : 'Join', join), hasServer() ? btn('sf-who2', me.on ? `Logged in as ${me.name}` : 'Log in', () => (me.on ? through(join) : account())) : null),
+    h('.sf-foot', {}, muteBtn(), btn('sf-small', 'Settings', () => show('sheet', ...settingsSheet(home))), btn('sf-small', 'Play offline', offline), btn('sf-small', 'Made with', madeWith), h('a.sf-small', { href: root.dataset.home ?? '/arcade/' }, 'Back to Arcade')));
+}
+const enter = () => through(() => adventure.enter());
+function join() { if (hasServer() && !me.on && !adventure.had) account('signup'); else enter(); }
+function account(kind = 'login') { loginSheet(kind, { show, back: title, guest: enter, done(save) { const mine = adventure.save; if (save && (!adventure.had || !mine.made || (save.at ?? 0) >= mine.at)) adventure.save = mend(save); else if (adventure.had) sync(mine); enter(); } }); }
+wakeUp(onlineReady).then((save) => { if (save && (!adventure.had || (save.at ?? 0) > adventure.save.at) && !adventure.on) adventure.save = mend(save); if (!view.hidden && view.classList.contains('home')) home(); });
+
+/** The first version of the game: battles on one screen, no account and no server. */
+function offline() {
+  const item = (name, about, fn) => btn('sf-choice', [h('b', {}, name), h('span', {}, about)], fn);
+  show('sheet', h('.sf-row', {}, btn('sf-small', 'Back', title)), h('h1', {}, 'Play offline'), h('.sf-choices.one', {}, item('Quick battle', 'Lead a nation against the computer', () => setup('solo')), item('Two players', 'Take turns on this device', () => setup('local')),
+    item(TITLE, save.done ? `The first story, told in battles. ${Math.min(save.done, MISSIONS.length) - 1} of ${MISSIONS.length - 1} chapters finished` : `The first story, told in ${MISSIONS.length - 1} battles`, () => (save.seen ? chapters() : intro(true)))));
+}
+function madeWith() {
+  const part = (name, about, href) => h('li', {}, h('a', { href, rel: 'noopener', target: '_blank' }, name), ` ${about}`);
+  show('sheet', h('.sf-row', {}, btn('sf-small', 'Back', home)), h('h1', {}, 'Made with'), h('p', {}, `${WORLD_NAME} is built with free things that generous people share. Thank you.`), h('ul.sf-notes', {},
+    part('Voxel Pack by Kenney', 'is most of the blocks (CC0).', 'https://kenney.nl/assets/voxel-pack'), part('Three.js', 'draws the world (MIT).', 'https://threejs.org'), part('Astro', 'builds the site (MIT).', 'https://astro.build'),
+    part('Alegreya Sans', 'and Grenze Gotisch are the lettering (SIL Open Font License).', 'https://github.com/huertatipografica/Alegreya-Sans')), credits, h('p.sf-fine', {}, 'The stick figures, islands, story and spells were made for this game by Vorbix Studios.'));
 }
 
 // ---------- quick battle setup ----------
@@ -90,7 +112,7 @@ function crest(k) {
 const thumb = (map) => h('img', { src: `${root.dataset.assets}maps/${map}.webp`, alt: '', width: 480, height: 216, loading: 'lazy' });
 
 function setup(mode) {
-  if (match || scene) return through(() => { quit(); setup(mode); });
+  if (match || scene || adventure.on) return through(() => { quit(); setup(mode); });
   sky(pick.sides[0]); sound.music('story');
   const other = (i) => pick.sides[1 - i];
   const blocks = [];
@@ -104,7 +126,7 @@ function setup(mode) {
   const mapPick = choices('Map', Object.entries(MAPS).filter(([, m]) => !m.story), () => pick.map, (k) => { pick.map = k; }, (k, m) => [thumb(k), h('b', {}, m.name), h('span', {}, m.about)]);
   const sizePick = choices('Fighters each', [[3], [4], [5]], () => pick.size, (k) => { pick.size = k; }, (k) => h('b', {}, String(k)));
   sizePick.lastChild.classList.add('slim');
-  const kids = [h('.sf-row', {}, btn('sf-small', 'Back', title)), h('h1', {}, { solo: 'Quick battle', local: 'Two players', online: 'Online' }[mode])];
+  const kids = [h('.sf-row', {}, btn('sf-small', 'Back', offline)), h('h1', {}, { solo: 'Quick battle', local: 'Two players', online: 'Online' }[mode])];
   if (mode === 'online') return online(kids, side, mapPick, sizePick);
   kids.push(side(0)); if (mode === 'local') kids.push(side(1));
   kids.push(mapPick, sizePick);
@@ -182,7 +204,7 @@ function talk(list, done) {
       h('.sf-row', {}, btn('sf-go', 'Next', next), btn('sf-small.sf-skip', 'Skip scene', finish)));
     talkBox.hidden = false; talkBox.querySelector('.sf-go').focus({ preventScroll: true });
     clearInterval(typing); let k = 0;
-    if (CALM) { typing = null; text.textContent = full; } else typing = setInterval(() => { k += 2; text.textContent = full.slice(0, k); if (k >= full.length) { clearInterval(typing); typing = null; } }, 32);
+    if (CALM || prefs.words === 'now') { typing = null; text.textContent = full; } else typing = setInterval(() => { k += 2; text.textContent = full.slice(0, k); if (k >= full.length) { clearInterval(typing); typing = null; } }, 32);
   };
   document.addEventListener('keydown', key, true); open();
 }
@@ -197,11 +219,11 @@ function chooseClass(done) {
     stage.shot(low ? [2.1, 1.7, 5.2] : tall ? [1.2, 2.2, 8.6] : [.6, 2, 6.6], low ? [1.7, .85, 0] : tall ? [.2, -.6, 0] : [.2, -.12, 0], { cut: true });
     let cls = save.cls ?? 'ranger'; const take = btn('sf-go', '', () => {
       save.cls = cls; store(); const s = CHOICE.scene;
-      through(() => talk([{ ...s, cast: { ...s.cast, Ash: [0, .5, 'aim', { weapon: CLASSES[cls].weapon }] }, lines: [['Dex', CHOICE.ready[cls]]] }], done));
+      through(() => talk([{ ...s, cast: { ...s.cast, Ash: [0, .5, 'aim', { weapon: cls === 'mage' ? 'staff' : CLASSES[cls].weapon }] }, lines: [['Dex', CHOICE.ready[cls]]] }], done));
     });
     const cards = h('.sf-classes', { role: 'group', 'aria-label': 'Class' }), paint = () => {
-      ash.weapon = CLASSES[cls].weapon; take.textContent = `Be a ${CLASSES[cls].name}`;
-      cards.replaceChildren(...Object.entries(CLASSES).map(([k, c]) => btn(`sf-choice${k === cls ? '.on' : ''}`, [h('b', {}, c.name), h('em', {}, WEAPONS[c.weapon].name), ...c.perks.map((p) => h('span', {}, p))], () => { cls = k; paint(); cards.querySelector('.on').focus({ preventScroll: true }); }, { 'aria-pressed': String(k === cls) })));
+      ash.weapon = cls === 'mage' ? 'staff' : CLASSES[cls].weapon; take.textContent = `Be a ${CLASSES[cls].name}`;
+      cards.replaceChildren(...Object.entries(CLASSES).map(([k, c]) => btn(`sf-choice${k === cls ? '.on' : ''}`, [h('b', {}, c.name), h('em', {}, ARMS[c.weapon].name), ...c.perks.map((p) => h('span', {}, p))], () => { cls = k; paint(); cards.querySelector('.on').focus({ preventScroll: true }); }, { 'aria-pressed': String(k === cls) })));
     };
     paint(); talkBox.replaceChildren(h('.sf-rack', {}, h('h2', {}, 'What feels right?'), h('p', {}, "This is Ash's class for the story. You can change it later on the chapters page."), cards, h('.sf-row', {}, take))); talkBox.hidden = false; take.focus({ preventScroll: true });
   };
@@ -211,7 +233,7 @@ function chooseClass(done) {
 function chapters() {
   if (match || scene) return through(() => { quit(); chapters(); });
   sound.music('story'); sky('tide');
-  show('sheet broad', h('.sf-row', {}, btn('sf-small', 'Back', title)), h('h1', {}, TITLE),
+  show('sheet broad', h('.sf-row', {}, btn('sf-small', 'Back', offline)), h('h1', {}, TITLE),
     h('.sf-chapters', {}, MISSIONS.map((m, i) => {
       const open = i <= save.done;
       return btn(`sf-choice.sf-chapter${i === save.done ? '.on' : ''}`, [open ? thumb(m.map) : h('.sf-locked', {}, 'Locked'), h('b', {}, open ? (m.prologue ? `Prologue: ${m.title}` : `${i}. ${m.title}`) : `Chapter ${i}`), h('span', {}, i < save.done ? 'Finished. Play again?' : open ? m.brief : 'Finish the chapter before it')], () => mission(i), { disabled: !open });
@@ -267,8 +289,8 @@ function say(text, secs = 2) { banner.textContent = text; banner.classList.add('
 function begin(o) {
   match = { paused: false, done: false, acc: 0, snap: null, ...o };
   view.hidden = talkBox.hidden = overlay.hidden = true; field.hidden = false; banner.classList.remove('on');
-  battle.start(match); battle.onStep = () => sound.play(fieldOf(match.map).step);
-  buildHud(); sound.wake(); sound.music(match.music); aim.charge = null; keys.clear();
+  battle.start(match); battle.onStep = () => sound.play(match.place ? 'step-grass' : fieldOf(match.map).step);
+  buildHud(); sound.wake(); sound.music(match.music); aim.charge = null; keys.clear(); measure();
   if (match.sim) receive(match.sim.snapshot(), TICK);
 }
 function result(head, text, ...buttons) { overlay.hidden = false; overlay.replaceChildren(h('.sf-result', {}, h('h2', {}, head), h('p', {}, text), h('.sf-row', {}, buttons))); overlay.querySelector('button')?.focus({ preventScroll: true }); }
@@ -279,7 +301,8 @@ function order(c) { if (!match) return; if (match.net) match.net.send({ t: 'cmd'
 function receive(s, gap) {
   const m = match, old = m.snap; m.snap = s; battle.push(s, gap, performance.now() / 1000);
   for (const e of s.e) {
-    if (e[0] === 'shot') sound.play({ grenade: 'throw', kick: 'throw' }[e[1]] ?? e[1]);
+    if (e[0] === 'shot') sound.play({ grenade: 'throw', kick: 'throw', fireball: 'rocket', frost: 'spark', strike: 'throw', gust: 'throw' }[e[1]] ?? e[1]);
+    else if (OTHER[e[0]]) sound.play(OTHER[e[0]]);
     else if (e[0] === 'ray') sound.play(e[5] ? 'spark' : 'hurt');
     else if (e[0] === 'pick') sound.play('pickup');
     else if (e[0] === 'flood') say('The cloud is rising', 2.5);
@@ -296,29 +319,39 @@ function receive(s, gap) {
   if (s.w !== null && !m.done) { m.done = true; paintHud(); setTimeout(() => match === m && m.over(s.w), 1300); }
 }
 
+const OTHER = { bolt: 'boom', wall: 'crate', blink: 'spark', chill: 'spark', heal: 'pickup', gust: 'kick' };
 let ui;
 function buildHud() {
   ui = { hp: [h('i'), h('i')], clock: h('b.sf-clock'), goal: h('span.sf-goal', {}, match.brief ?? ''), walk: h('i'), weapons: {} };
-  const team = (i) => h(`.sf-team${i ? '.right' : ''}`, { style: `--c:${FACTIONS[match.factions[i]].color}` }, h('span', {}, match.mode === 'story' ? ['Your squad', { ember: 'Cindral raiders', tide: 'Veyra', sunforge: "Quill's guards" }[match.factions[1]]][i] : FACTIONS[match.factions[i]].name), h('.sf-meter', {}, ui.hp[i]));
+  const team = (i) => h(`.sf-team${i ? '.right' : ''}`, { style: `--c:${FACTIONS[match.factions[i]].color}` }, h('span', {}, match.names ? match.names[i] : match.mode === 'story' ? ['Your squad', { ember: 'Cindral raiders', tide: 'Veyra', sunforge: "Quill's guards" }[match.factions[1]]][i] : FACTIONS[match.factions[i]].name), h('.sf-meter', {}, ui.hp[i]));
   top.replaceChildren(team(0), h('.sf-mid', {}, ui.clock, ui.goal), team(1));
   const hold = (cls, text, label, name) => h(`button.sf-pad.${cls}`, { type: 'button', 'aria-label': label, oncontextmenu: (e) => e.preventDefault(),
     onpointerdown(e) { e.preventDefault(); this.setPointerCapture(e.pointerId); sound.wake(); press(name); }, onpointerup: () => release(name), onpointercancel: () => release(name) }, text);
   const peace = match.goal?.type === 'peace';
   hud.replaceChildren(
-    h('.sf-weapons', {}, Object.entries(WEAPONS).map(([k, w], i) => { const n = h('small'); const b = btn('sf-weapon', [h('kbd', {}, String(i + 1)), h('b', {}, w.name), n], () => choose(k), { title: w.about }); ui.weapons[k] = { b, n }; return b; })),
+    ui.rack = h('.sf-weapons'),
     h('.sf-pads', {}, hold('walk', '◀', 'Walk left', 'left'), hold('walk', '▶', 'Walk right', 'right'), hold('jump', 'Jump', 'Jump', 'jump'), hold('fire', 'Fire', 'Fire', 'fire')),
-    h('.sf-row', {}, h('.sf-steps', {}, 'Steps left', h('.sf-meter', {}, ui.walk)), ui.end = btn('sf-small', [peace ? 'Stand still' : 'End turn', h('kbd', {}, 'E')], () => { if (myTurn()) order({ c: 'skip' }); }), muteBtn(), btn('sf-small', 'Quit', () => (match?.mode === 'story' ? chapters() : title()))),
-    h('p.sf-help', {}, h('kbd', {}, 'A'), h('kbd', {}, 'D'), ' walk  ', h('kbd', {}, 'Space'), ' jump, hold to go higher  ', 'Mouse to aim, click to fire. Hold the click for bombs and rockets.  No mouse: ', h('kbd', {}, 'R'), h('kbd', {}, 'F'), ' aim, ', h('kbd', {}, 'Enter'), ' fire'));
+    h('.sf-row', {}, h('.sf-steps', {}, 'Steps left', h('.sf-meter', {}, ui.walk)), ui.bag = h('.sf-row'), ui.end = btn('sf-small', [peace ? 'Stand still' : 'End turn', h('kbd', {}, keyFor('end'))], () => { if (myTurn()) order({ c: 'skip' }); }), muteBtn(), btn('sf-small', match.mode === 'adventure' ? 'Leave' : 'Quit', () => (match?.mode === 'story' ? chapters() : title()))),
+    h('p.sf-help', {}, h('kbd', {}, keyFor('left')), h('kbd', {}, keyFor('right')), ' walk  ', h('kbd', {}, keyFor('jump')), ' jump, hold to go higher  ', prefs.charge === 'tap' ? 'Mouse to aim, click to fire. Click twice for bombs and spells.  No mouse: ' : 'Mouse to aim, click to fire. Hold the click for bombs, rockets and some spells.  No mouse: ', h('kbd', {}, keyFor('up')), h('kbd', {}, keyFor('down')), ' aim, ', h('kbd', {}, keyFor('fire')), ' fire'));
+  ui.kit = null;
+}
+/** Whatever the person whose turn it is can use: weapons, or a mage's spells. */
+const kit = () => (CLASSES[match?.snap?.cls]?.kit && match.controls.includes(match.snap.side) ? SPELLS : WEAPONS);
+function paintRack() {
+  const k = kit(); if (ui.kit === k) return; ui.kit = k; ui.weapons = {}; ui.rack.classList.toggle('six', k === SPELLS);
+  ui.rack.replaceChildren(...Object.entries(k).map(([w, d], i) => { const n = h('small'), b = btn('sf-weapon', [h('kbd', {}, String(i + 1)), h('b', {}, d.name), n], () => choose(w), { title: d.about }); ui.weapons[w] = { b, n }; return b; }));
 }
 function paintHud() {
-  const s = match.snap, mine = myTurn();
+  const s = match.snap, mine = myTurn(); paintRack();
   match.full ??= [0, 1].map((i) => s.u.filter((u) => u[1] === i).length * 100);
   for (const i of [0, 1]) ui.hp[i].style.width = `${s.u.reduce((n, u) => n + (u[1] === i ? u[4] : 0), 0) / match.full[i] * 100}%`;
   ui.clock.textContent = s.act ? s.left : '·'; ui.clock.classList.toggle('low', !!s.act && s.left <= 5);
   if (match.goal?.type === 'survive') ui.goal.textContent = `Round ${Math.min(match.goal.rounds, Math.floor(s.n / 2) + 1)} of ${match.goal.rounds}`;
   ui.walk.style.width = `${mine ? s.mv : 0}%`; ui.end.disabled = !mine; hud.classList.toggle('idle', !mine);
   const ammo = s.ammo[mine ? s.side : match.controls[0]];
-  for (const [k, { b, n }] of Object.entries(ui.weapons)) { n.textContent = ammo[k] < 0 ? '∞' : `× ${ammo[k]}`; b.disabled = !mine || ammo[k] === 0; b.classList.toggle('on', mine && s.wp === k); }
+  for (const [k, { b, n }] of Object.entries(ui.weapons)) { const cost = SPELLS[k]?.cost; n.textContent = cost ? `${cost} mana` : ammo[k] < 0 ? '∞' : `× ${ammo[k]}`; b.disabled = !mine || (cost ? s.mana < cost : ammo[k] === 0); b.classList.toggle('on', mine && s.wp === k); }
+  const bag = mine ? Object.entries(s.bag).filter(([, n]) => n > 0) : [], text = JSON.stringify([bag, mine && kit() === SPELLS ? s.mana : -1]);
+  if (ui.bagText !== text) { ui.bagText = text; ui.bag.replaceChildren(...(mine && kit() === SPELLS ? [h('b.sf-mana', {}, `Mana ${s.mana}`)] : []), ...bag.map(([k, n]) => btn('sf-small', `${{ health: 'Health potion', swift: 'Swift tonic' }[k]} × ${n}`, () => { if (myTurn()) order({ c: 'use', k }); }))); }
 }
 function choose(w) { if (myTurn()) { aim.charge = null; order({ c: 'weapon', w }); if (match.sim) { match.snap.wp = match.sim.weapon; paintHud(); } } }
 
@@ -326,25 +359,24 @@ function choose(w) { if (myTurn()) { aim.charge = null; order({ c: 'weapon', w }
 function press(k) {
   if (!myTurn()) return;
   if (k === 'jump') { aim.jump = true; keys.add(k); }
-  else if (k === 'fire') { if (aim.charge == null) { aim.charge = 0; aim.from = performance.now(); } }
-  else { keys.add(k); if (k === 'left') aim.face = -1; if (k === 'right') aim.face = 1; }
+  else if (k === 'fire') { if (aim.charge == null) { aim.charge = 0; aim.from = performance.now(); aim.tap = prefs.charge === 'tap' && !!ARMS[match.snap.wp]?.charge; } else if (aim.tap) { aim.tap = false; release('fire'); } }
+  else { hold(keys, k, true); if (k === 'left') aim.face = -1; if (k === 'right') aim.face = 1; }
   aim.dirty = true;
 }
 function release(k) {
-  keys.delete(k); aim.dirty = true;
-  if (k !== 'fire' || aim.charge == null) return;
+  if (k !== 'fire') hold(keys, k, false); aim.dirty = true;
+  if (k !== 'fire' || aim.charge == null || aim.tap) return;
   const p = aim.charge; aim.charge = null;
   if (myTurn()) order({ c: 'fire', el: aim.el, face: aim.face, p });
 }
-const KEYS = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'jump', ArrowUp: 'jump', Space: 'jump', KeyR: 'up', KeyF: 'down', Enter: 'fire', NumpadEnter: 'fire' };
 addEventListener('keydown', (e) => {
   if (!match || !overlay.hidden || field.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
-  const k = KEYS[e.code], n = Object.keys(WEAPONS)[Number(e.code.replace('Digit', '')) - 1];
-  if (!k && !n && e.code !== 'KeyE') return;
+  const k = action(e.code, true), n = Object.keys(kit())[Number(e.code.replace('Digit', '')) - 1];
+  if (!k && !n) return;
   e.preventDefault(); if (e.repeat) return; sound.wake();
-  if (k) press(k); else if (n) choose(n); else if (myTurn()) order({ c: 'skip' });
+  if (k === 'end') { if (myTurn()) order({ c: 'skip' }); } else if (k) press(k); else choose(n);
 });
-addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (match && k) { if (overlay.hidden) e.preventDefault(); release(k); } });
+addEventListener('keyup', (e) => { const k = action(e.code, true); if (match && k && k !== 'end') { if (overlay.hidden) e.preventDefault(); release(k); } });
 addEventListener('blur', () => { keys.clear(); aim.charge = null; aim.dirty = true; });
 
 function point(e) {
@@ -366,7 +398,7 @@ let was = performance.now();
 function frame(ms) {
   requestAnimationFrame(frame);
   const dt = Math.min(.1, (ms - was) / 1000), now = performance.now() / 1000; was = ms;
-  if (!match?.snap) return stage.draw(now, dt);
+  if (!match?.snap) { adventure.frame(now, dt); return stage.draw(now, dt); }
   if (now > sayUntil) banner.classList.remove('on');
   const mine = myTurn();
   if (mine) {
@@ -381,10 +413,11 @@ function frame(ms) {
     while (match.acc >= TICK && !match.done) { match.acc -= TICK; match.ai?.step(match.sim); match.sim.step(); receive(match.sim.snapshot(), TICK); }
   }
   if (!match) return;
+  if (match.mode === 'adventure') adventure.frame(now, dt);
   battle.draw(now, dt, mine ? { el: aim.el, face: aim.face, charge: aim.charge } : null, pads);
   stage.draw(now, dt);
 }
-stage.sky(); stage.visit('world', { cut: true }); if (!CALM) stage.pos.set(-6, 34, 78); // drift in on arrival
 title();
 requestAnimationFrame(frame);
 document.fonts?.load('700 16px "Alegreya Sans"');
+if (import.meta.env?.DEV || root.dataset.test != null) globalThis.cloudreach = { adventure, stage, get match() { return match; } };

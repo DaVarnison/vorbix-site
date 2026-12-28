@@ -68,7 +68,7 @@ export const CHOICE = {
   scene: { at: 'muster', sky: 'gloom', cast: { Ash: [0, .5], Dex: [3.4, .1] }, lines: [['Dex', '']] },
   ready: {
     ranger: "Longbolt. The patient sort, then. Breathe out, and fire.", runner: "Quick feet. Good. Get close, get loud, get out.",
-    storm: 'Storm bombs. Throw them AT somebody. Not near me.', breaker: "The big one? You can lift that? ...Huh. All right.",
+    storm: 'Storm bombs. Throw them AT somebody. Not near me.', breaker: "The big one? You can lift that? ...Huh. All right.", mage: 'It lit up when you touched it. It has never done that for me. ...Mind the eyebrows.',
   },
 };
 
