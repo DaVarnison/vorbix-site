@@ -10,10 +10,16 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "node --test test/*.test.mjs",
+    "cf:dev": "astro build && wrangler dev",
+    "cf:deploy": "astro build && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
     "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
   }
 }

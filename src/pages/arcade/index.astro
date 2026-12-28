@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import Term from '../../components/Term.astro';
+import { games } from '../../site';
+---
+<Base title="Arcade" description="Free games by Vorbix Studios that you can play right in your browser.">
+  <div class="w">
+    <header class="page-head rv">
+      <span class="kick"><b>~</b>/vorbix/arcade</span>
+      <Term as="h1" text="Arcade" caret="blink" />
+      <p class="sub">Games made by Vorbix Studios. Free, in your browser, nothing to install.</p>
+    </header>
+    <section class="rv">
+      <div class="cards">
+        {games.map((g) => (
+          <a class="card game" href={g.href}>
+            <img src={g.image} alt="" width="800" height="360">
+            <ul class="tags">{g.tags.map((t) => <li>{t}</li>)}</ul>
+            <h3>{g.name}</h3>
+            <p>{g.about}</p>
+            <span class="go">→ play</span>
+          </a>
+        ))}
+        <a class="card dashed" href="/contact/">
+          <span class="icon" aria-hidden="true">+</span>
+          <h3>More games coming</h3>
+          <p>Remember an old browser game you miss? Tell us about it.</p>
+          <span class="go">→ suggest one</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</Base>

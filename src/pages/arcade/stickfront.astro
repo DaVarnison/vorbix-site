@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/stickfront.css';
+---
+<Base title="Stickfront" description="A free turn-based stick figure battle game with a story mode. Play against the computer or a friend, in your browser.">
+  <div class="sf-page">
+    <div id="stickfront" data-assets="/arcade/stickfront/"><p>Loading Stickfront…</p></div>
+    <noscript><p>Stickfront needs JavaScript to run.</p></noscript>
+    <p class="sf-credits">Music: <a href="https://github.com/tannerhelland/free-music" rel="noopener">Tanner Helland</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, re-encoded) and <a href="https://opengameart.org/content/battle-theme-a" rel="noopener">cynicmusic</a>. Sound effects: <a href="https://kenney.nl" rel="noopener">Kenney</a> and OpenGameArt contributors (CC0).</p>
+  </div>
+  <script>import '../../games/stickfront/main.js';</script>
+</Base>

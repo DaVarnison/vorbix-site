@@ -286,7 +286,9 @@ html.js .rv.in .bubble { animation: blow .85s cubic-bezier(.3, 1.55, .5, 1) calc
   .bubble:nth-child(n) { --s: 100px; }
   .foot { padding: 22px; }
 }
-@media (max-width: 380px) { .lnks a { padding: 7px 7px; } .brand img { width: 32px; height: 32px; } }
+@media (max-width: 460px) { .lnks { gap: 0; } .lnks a { padding: 7px 6px; font-size: 12.5px; } }
+@media (max-width: 340px) { .brand { display: none; } }
+@media (max-width: 380px) { .lnks a { padding: 7px 4px; font-size: 11.5px; } .brand img { width: 32px; height: 32px; } }
 
 /* ---------- reduced motion: everything still, text shown in full ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -298,3 +300,8 @@ html.js .rv.in .bubble { animation: blow .85s cubic-bezier(.3, 1.55, .5, 1) calc
   .btn, .card, .brand img, .bubble { transition: none; }
   .btn:hover, a.card:hover { transform: none; }
 }
+
+/* ---------- arcade ---------- */
+.card.game { padding: 0 0 22px; overflow: hidden; }
+.card.game img { display: block; width: 100%; height: auto; }
+.card.game > :not(img) { margin-left: 22px; margin-right: 22px; }
