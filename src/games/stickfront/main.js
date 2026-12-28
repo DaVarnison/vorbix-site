@@ -1,11 +1,11 @@
 // Menus, controls and game flow. The rules are in sim.js and the drawing is in render.js.
 import { Computer, LEVELS } from './ai.js';
-import { FACTIONS, MAPS, WEAPONS } from './data.js';
+import { CLASSES, FACTIONS, MAPS, WEAPONS } from './data.js';
 import { connect, newCode, onlineReady } from './net.js';
 import { BattleView } from './render.js';
 import { CHEST, Sim, TICK } from './sim.js';
 import * as sound from './sound.js';
-import { CAST, INTRO, LIVES, MISSIONS, TITLE, ending, scenes } from './story.js';
+import { CAST, CHOICE, INTRO, LIVES, MISSIONS, TITLE, ending, scenes } from './story.js';
 import { fieldOf } from './world/places.js';
 import { Scene } from './world/scene.js';
 import { CALM, Stage } from './world/stage.js';
@@ -25,8 +25,10 @@ const btn = (sel, label, onclick, props = {}) => h(`button.${sel}`, { type: 'but
 
 // ---------- saved progress ----------
 const KEY = 'stickfront-story';
-let save = { done: 0, fell: {}, seen: false };
-try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch {}
+const blank = () => ({ v: 2, done: 0, fell: {}, seen: false, cls: null }); // done counts the prologue
+let save = blank();
+try { const old = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (old) save = { ...save, ...old, v: 2, done: old.v || !old.done ? old.done ?? 0 : old.done + 1 }; } catch {} // v1 had no prologue
+if (!Object.hasOwn(CLASSES, save.cls ?? '')) save.cls = null;
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
 
 // ---------- screens ----------
@@ -60,7 +62,7 @@ function title() {
     const item = (cls, name, about, fn) => btn(`sf-item${cls}`, [h('b', {}, name), h('span', {}, about)], fn);
     show('home', h('h1.sf-logo', {}, 'Stickfront'), h('p.sf-tag', {}, 'A war above the clouds, one shot at a time.'),
       h('.sf-menu', { role: 'navigation', 'aria-label': 'Main menu' },
-        item('.main', save.done && save.done < MISSIONS.length ? 'Continue the story' : 'Story', save.done ? `${TITLE}: ${Math.min(save.done, MISSIONS.length)} of ${MISSIONS.length} chapters finished` : `${TITLE}, in ${MISSIONS.length} chapters`, () => (save.seen ? chapters() : intro())),
+        item('.main', save.done && save.done < MISSIONS.length ? 'Continue the story' : 'Story', save.done ? `${TITLE}: ${Math.min(save.done, MISSIONS.length) - 1} of ${MISSIONS.length - 1} chapters finished` : `${TITLE}, in ${MISSIONS.length - 1} chapters`, () => (save.seen ? chapters() : intro(true))),
         item('', 'Quick battle', 'Lead a nation against the computer', () => setup('solo')),
         item('', 'Two players', 'Take turns on this device', () => setup('local')),
         item('', 'Online', 'Send a friend a 5-letter code', () => setup('online'))),
@@ -184,7 +186,27 @@ function talk(list, done) {
   };
   document.addEventListener('keydown', key, true); open();
 }
-function intro() { sound.music('story'); through(() => talk(INTRO, () => { save.seen = true; store(); through(chapters); })); }
+/** first: carry straight on into the prologue. */
+function intro(first) { sound.music('story'); through(() => { quit(); talk(INTRO, () => { save.seen = true; store(); first ? mission(0) : through(chapters); }); }); }
+
+/** The weapon rack. Ash tries on whatever you look at. */
+function chooseClass(done) {
+  const go = () => {
+    scene?.stop(); view.hidden = overlay.hidden = field.hidden = true; scene = new Scene(stage, CHOICE.scene); scene.beat(['Ash', '']);
+    const ash = scene.people.get('Ash'), tall = stage.w / stage.h < 1, low = stage.h < 480; ash.pose = 'aim'; ash.el = .12;
+    stage.shot(low ? [2.1, 1.7, 5.2] : tall ? [1.2, 2.2, 8.6] : [.6, 2, 6.6], low ? [1.7, .85, 0] : tall ? [.2, -.6, 0] : [.2, -.12, 0], { cut: true });
+    let cls = save.cls ?? 'ranger'; const take = btn('sf-go', '', () => {
+      save.cls = cls; store(); const s = CHOICE.scene;
+      through(() => talk([{ ...s, cast: { ...s.cast, Ash: [0, .5, 'aim', { weapon: CLASSES[cls].weapon }] }, lines: [['Dex', CHOICE.ready[cls]]] }], done));
+    });
+    const cards = h('.sf-classes', { role: 'group', 'aria-label': 'Class' }), paint = () => {
+      ash.weapon = CLASSES[cls].weapon; take.textContent = `Be a ${CLASSES[cls].name}`;
+      cards.replaceChildren(...Object.entries(CLASSES).map(([k, c]) => btn(`sf-choice${k === cls ? '.on' : ''}`, [h('b', {}, c.name), h('em', {}, WEAPONS[c.weapon].name), ...c.perks.map((p) => h('span', {}, p))], () => { cls = k; paint(); cards.querySelector('.on').focus({ preventScroll: true }); }, { 'aria-pressed': String(k === cls) })));
+    };
+    paint(); talkBox.replaceChildren(h('.sf-rack', {}, h('h2', {}, 'What feels right?'), h('p', {}, "This is Ash's class for the story. You can change it later on the chapters page."), cards, h('.sf-row', {}, take))); talkBox.hidden = false; take.focus({ preventScroll: true });
+  };
+  through(go);
+}
 
 function chapters() {
   if (match || scene) return through(() => { quit(); chapters(); });
@@ -192,10 +214,10 @@ function chapters() {
   show('sheet broad', h('.sf-row', {}, btn('sf-small', 'Back', title)), h('h1', {}, TITLE),
     h('.sf-chapters', {}, MISSIONS.map((m, i) => {
       const open = i <= save.done;
-      return btn(`sf-choice.sf-chapter${i === save.done ? '.on' : ''}`, [open ? thumb(m.map) : h('.sf-locked', {}, 'Locked'), h('b', {}, open ? `${i + 1}. ${m.title}` : `Chapter ${i + 1}`), h('span', {}, i < save.done ? 'Finished. Play again?' : open ? m.brief : 'Finish the chapter before it')], () => mission(i), { disabled: !open });
+      return btn(`sf-choice.sf-chapter${i === save.done ? '.on' : ''}`, [open ? thumb(m.map) : h('.sf-locked', {}, 'Locked'), h('b', {}, open ? (m.prologue ? `Prologue: ${m.title}` : `${i}. ${m.title}`) : `Chapter ${i}`), h('span', {}, i < save.done ? 'Finished. Play again?' : open ? m.brief : 'Finish the chapter before it')], () => mission(i), { disabled: !open });
     })),
-    h('.sf-row', {}, save.done >= MISSIONS.length ? btn('sf-go', 'The ending', () => through(epilogue)) : null, btn('sf-small', 'Watch the opening', intro), save.done ? btn('sf-small', 'Start the story over', (e) => {
-      if (e.target.dataset.sure) { save = { done: 0, fell: {}, seen: false }; store(); intro(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Erase progress? Click again'; }
+    h('.sf-row', {}, save.done >= MISSIONS.length ? btn('sf-go', 'The ending', () => through(epilogue)) : null, btn('sf-small', 'Watch the opening', () => intro(false)), save.cls ? btn('sf-small', `Class: ${CLASSES[save.cls].name}. Change`, () => chooseClass(() => through(chapters))) : null, save.done ? btn('sf-small', 'Start the story over', (e) => {
+      if (e.target.dataset.sure) { save = blank(); store(); intro(true); } else { e.target.dataset.sure = 1; e.target.textContent = 'Erase progress? Click again'; }
     }) : null));
 }
 
@@ -204,8 +226,8 @@ function mission(i, skip = false) {
   for (const f of m.us) if (CAST[f.name] && CAST[f.name].side !== 'vanguard') tints[f.name] = CAST[f.name].side;
   const fight = () => {
   quit();
-  const sim = new Sim({ map: m.map, goal: m.goal, hero: m.hero, flood: m.flood, crates: m.crates ?? true, teams: [{ faction: 'vanguard', fighters: m.us }, { faction: foe, fighters: m.them }] });
-  begin({ mode: 'story', map: m.map, factions: ['vanguard', foe], tints, sim, ai: new Computer(1, m.level), controls: [0], music: m.music, brief: m.brief, goal: m.goal, marker: m.goal?.x ?? null,
+  const sim = new Sim({ map: m.map, goal: m.goal, hero: m.hero, flood: m.flood, crates: m.crates ?? true, teams: [{ faction: 'vanguard', fighters: m.us.map((f) => (f.name === 'Ash' && save.cls ? { ...f, cls: save.cls } : f)) }, { faction: foe, fighters: m.them }] });
+  begin({ mode: 'story', map: m.map, factions: ['vanguard', foe], tints, gear: save.cls ? { Ash: CLASSES[save.cls].weapon } : {}, tips: [...(matchMedia('(hover: none)').matches ? m.touchTips : m.tips) ?? []], sim, ai: new Computer(1, m.level), controls: [0], music: m.music, brief: m.brief, goal: m.goal, marker: m.goal?.x ?? null,
     over(w) {
       const menu = btn('sf-small', 'Chapters', chapters), retry = btn('sf-go', 'Try again', () => mission(i, true));
       if (w !== 0) {
@@ -220,12 +242,12 @@ function mission(i, skip = false) {
       sound.music(m.finale ? 'home' : 'story');
       through(() => { quit(); talk(scenes(m.after), () => {
         if (m.finale) return epilogue();
-        overlay.hidden = false; overlay.replaceChildren(h('.sf-result', {}, h('h2', {}, 'Chapter finished'), people('Fell', fell), people('Went home', spared), h('.sf-row', {}, btn('sf-go', 'Next chapter', () => mission(i + 1)), menu)));
+        overlay.hidden = false; overlay.replaceChildren(h('.sf-result', {}, h('h2', {}, m.prologue ? 'Prologue finished' : 'Chapter finished'), people('Fell', fell), people('Went home', spared), h('.sf-row', {}, btn('sf-go', m.prologue ? 'Chapter 1' : 'Next chapter', () => mission(i + 1)), menu)));
       }); });
     } });
-  say(m.brief, 5);
+  if (!m.tips) say(m.brief, 5);
   };
-  through(() => { quit(); if (skip) return fight(); sound.music('story'); talk(scenes(m.before), () => through(fight)); });
+  through(() => { quit(); if (skip) return fight(); sound.music('story'); talk(scenes(m.before), () => (m.choose || !save.cls ? chooseClass(() => through(fight)) : through(fight))); });
 }
 const people = (label, names) => (names.length ? h('.sf-people', {}, h('h3', {}, label), h('ul', {}, names.map((n) => h('li', {}, h('b', {}, n), ` ${LIVES[n]}`)))) : null);
 
@@ -238,7 +260,7 @@ function epilogue() {
 
 // ---------- the battle screen ----------
 const keys = new Set();
-const aim = { el: .15, face: 1, charge: null, from: null, sent: 0, dirty: false, jump: false };
+const aim = { el: .15, face: 1, charge: null, from: null, sent: 0, dirty: false, jump: false }; // jump: pressed since the last message, even if already let go
 let sayUntil = 0;
 function say(text, secs = 2) { banner.textContent = text; banner.classList.add('on'); sayUntil = performance.now() / 1000 + secs; }
 
@@ -262,9 +284,10 @@ function receive(s, gap) {
     else if (e[0] === 'pick') sound.play('pickup');
     else if (e[0] === 'flood') say('The cloud is rising', 2.5);
     else if (['boom', 'kick', 'hurt', 'splash', 'bounce', 'jump', 'crate', 'lower'].includes(e[0])) sound.play(e[0]);
+    else if (e[0] === 'wade') sound.play('splash');
     else if (e[0] === 'turn') {
       const who = s.u.find((u) => u[0] === s.act)?.[7];
-      if (m.controls.includes(e[1]) && who) { sound.play('turn'); if (!m.paused) say(m.mode === 'local' ? `${FACTIONS[m.factions[e[1]]].name}: ${who}'s turn` : `Your turn: ${who}`); }
+      if (m.controls.includes(e[1]) && who) { sound.play('turn'); if (!m.paused) m.tips?.length ? say(m.tips.shift(), 7) : say(m.mode === 'local' ? `${FACTIONS[m.factions[e[1]]].name}: ${who}'s turn` : `Your turn: ${who}`); }
     }
   }
   if (!old || old.act !== s.act) { aim.charge = null; aim.jump = false; const u = s.u.find((x) => x[0] === s.act); if (u) { aim.el = .15; aim.face = u[5]; } }
@@ -285,7 +308,7 @@ function buildHud() {
     h('.sf-weapons', {}, Object.entries(WEAPONS).map(([k, w], i) => { const n = h('small'); const b = btn('sf-weapon', [h('kbd', {}, String(i + 1)), h('b', {}, w.name), n], () => choose(k), { title: w.about }); ui.weapons[k] = { b, n }; return b; })),
     h('.sf-pads', {}, hold('walk', '◀', 'Walk left', 'left'), hold('walk', '▶', 'Walk right', 'right'), hold('jump', 'Jump', 'Jump', 'jump'), hold('fire', 'Fire', 'Fire', 'fire')),
     h('.sf-row', {}, h('.sf-steps', {}, 'Steps left', h('.sf-meter', {}, ui.walk)), ui.end = btn('sf-small', [peace ? 'Stand still' : 'End turn', h('kbd', {}, 'E')], () => { if (myTurn()) order({ c: 'skip' }); }), muteBtn(), btn('sf-small', 'Quit', () => (match?.mode === 'story' ? chapters() : title()))),
-    h('p.sf-help', {}, h('kbd', {}, 'A'), h('kbd', {}, 'D'), ' walk  ', h('kbd', {}, 'W'), ' jump  ', 'Mouse to aim, click to fire. Hold the click for bombs and rockets.  No mouse: ', h('kbd', {}, '↑'), h('kbd', {}, '↓'), ' aim, ', h('kbd', {}, 'Space'), ' fire'));
+    h('p.sf-help', {}, h('kbd', {}, 'A'), h('kbd', {}, 'D'), ' walk  ', h('kbd', {}, 'Space'), ' jump, hold to go higher  ', 'Mouse to aim, click to fire. Hold the click for bombs and rockets.  No mouse: ', h('kbd', {}, 'R'), h('kbd', {}, 'F'), ' aim, ', h('kbd', {}, 'Enter'), ' fire'));
 }
 function paintHud() {
   const s = match.snap, mine = myTurn();
@@ -302,7 +325,7 @@ function choose(w) { if (myTurn()) { aim.charge = null; order({ c: 'weapon', w }
 // ---------- controls ----------
 function press(k) {
   if (!myTurn()) return;
-  if (k === 'jump') aim.jump = true;
+  if (k === 'jump') { aim.jump = true; keys.add(k); }
   else if (k === 'fire') { if (aim.charge == null) { aim.charge = 0; aim.from = performance.now(); } }
   else { keys.add(k); if (k === 'left') aim.face = -1; if (k === 'right') aim.face = 1; }
   aim.dirty = true;
@@ -313,7 +336,7 @@ function release(k) {
   const p = aim.charge; aim.charge = null;
   if (myTurn()) order({ c: 'fire', el: aim.el, face: aim.face, p });
 }
-const KEYS = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'jump', ArrowUp: 'up', ArrowDown: 'down', Space: 'fire' };
+const KEYS = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'jump', ArrowUp: 'jump', Space: 'jump', KeyR: 'up', KeyF: 'down', Enter: 'fire', NumpadEnter: 'fire' };
 addEventListener('keydown', (e) => {
   if (!match || !overlay.hidden || field.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = KEYS[e.code], n = Object.keys(WEAPONS)[Number(e.code.replace('Digit', '')) - 1];
@@ -351,7 +374,7 @@ function frame(ms) {
     if (tilt) { aim.el = Math.max(-1.45, Math.min(1.5, aim.el + tilt * dt * 1.1)); aim.dirty = true; }
     if (aim.charge != null) { const t = (performance.now() - aim.from) / 1300 % 2; aim.charge = t > 1 ? 2 - t : t; } // fills, then drains, so timing matters
     const walk = keys.has('right') - keys.has('left'), wait = match.net ? 90 : 0;
-    if ((aim.dirty || aim.jump) && ms - aim.sent > wait) { order({ c: 'move', mx: walk, jump: aim.jump, el: aim.el, face: aim.face }); aim.sent = ms; aim.dirty = aim.jump = false; }
+    if (aim.jump || (aim.dirty && ms - aim.sent > wait)) { const tap = aim.jump && !keys.has('jump'); order({ c: 'move', mx: walk, jump: aim.jump || keys.has('jump'), el: aim.el, face: aim.face }); aim.sent = ms; aim.dirty = tap; aim.jump = false; }
   }
   if (match.sim && !match.paused && !match.done) {
     match.acc += dt;

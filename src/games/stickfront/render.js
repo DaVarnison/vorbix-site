@@ -1,19 +1,19 @@
 // Draws a battle from sim snapshots: the 3D world goes to the stage, names, bars and aiming to a flat canvas on top.
 import { FACTIONS, MAPS, WEAPONS, WORLD_H, WORLD_W, buildMap } from './data.js';
 import { CHEST } from './sim.js';
-import { figure } from './world/figures.js';
+import { Figure } from './world/figures.js';
 import { X, Y, battlefield, fieldOf } from './world/places.js';
 import { CALM } from './world/stage.js';
 
-const TAU = Math.PI * 2, FONT = '"Alegreya Sans", system-ui, sans-serif', SIZE = 1.15, U = 1 / 40;
+const TAU = Math.PI * 2, FONT = '"Alegreya Sans", system-ui, sans-serif', SIZE = 1.15, U = 1 / 40, TURN = .5; // fighters stand turned a little toward you
 const HATS = { Pip: 'none', Ash: 'none', Moss: 'hood', Bea: 'cap', Juno: 'hood', Rook: 'plume' };
 
 export class BattleView {
   constructor(canvas, stage) { this.canvas = canvas; this.stage = stage; this.ctx = canvas.getContext('2d'); }
 
-  /** tints: { fighterName: faction } for people who don't wear their side's colour. */
-  start({ map, factions, tints = {}, marker = null }) {
-    Object.assign(this, { map, marker, tints, nations: factions, look: fieldOf(map), gravity: 1000 * (MAPS[map].gravity ?? 1) });
+  /** tints: { fighterName: faction } for people who don't wear their side's colour. gear: { fighterName: weapon } they carry between turns. */
+  start({ map, factions, tints = {}, gear = {}, marker = null }) {
+    Object.assign(this, { map, marker, tints, gear, nations: factions, look: fieldOf(map), gravity: 1000 * (MAPS[map].gravity ?? 1) });
     this.prev = this.cur = null; this.fx = []; this.walks = new Map(); this.cam = WORLD_W / 2; this.focus = null; this.onStep = null;
     this.place = this.stage.go(battlefield(map)); this.stage.jolt = 0;
     this.flagY = marker == null ? 0 : Math.min(...buildMap(map).filter((b) => marker >= b[0] && marker <= b[0] + b[2]).map((b) => b[1]));
@@ -36,7 +36,9 @@ export class BattleView {
     else if (k === 'kick') { spray(10, '#ffffff', 240); jolt(.2); }
     else if (k === 'pick') add({ k: 'text', x, y: y - 66, text: e[3] === 'medkit' ? '+35 health' : `+1 ${WEAPONS[e[3]].name}`, color: '#d6ffc4', life: 1.4 });
     else if (k === 'splash') for (let i = 0; i < 6; i++) add({ k: 'puff', x: x + (i - 3) * 9, y: this.cur.water, r: .4 + Math.random() * .4, life: 1 });
-    else if (k === 'die') { if (e[5]) for (let i = 0; i < 9; i++) add({ k: 'puff', x: x + (i - 4) * 9, y: y - Math.random() * 22, r: .4 + Math.random() * .5, life: 1.2 }); else add({ k: 'body', x, y, side: e[3], face: e[4], life: 2.4 }); }
+    else if (k === 'die') { if (e[5]) for (let i = 0; i < 9; i++) add({ k: 'puff', x: x + (i - 4) * 9, y: y - Math.random() * 22, r: .4 + Math.random() * .5, life: 1.2 }); else add({ k: 'body', x, y, side: e[3], face: e[4], life: 2.4, body: new Figure() }); }
+    else if (k === 'wade') { spray(12, '#dff6ff', 190, x, y - 20, .07); spray(8, '#8fd3f5', 150, x, y - 20, .09, false); }
+    else if (k === 'jump') for (let i = 0; i < 4; i++) add({ k: 'puff', x: x + (i - 1.5) * 7, y: y - 2, r: .1 + Math.random() * .08, life: .4 });
     else if (k === 'lower') add({ k: 'text', x, y: y - 66, text: 'lowers their weapon', color: '#fff0cf', life: 2 });
   }
 
@@ -73,10 +75,12 @@ export class BattleView {
     for (const u of cur.u) {
       const o = this.old.get(u[0]) ?? u, x = lerp(o[2], u[2]), y = lerp(o[3], u[3]), [id, side, , , hp, , anim, name, calm, fired] = u;
       const isAct = u === act, mine = isAct && ctl, face = mine ? ctl.face : u[5], nation = this.nation(side, name), color = FACTIONS[nation].color;
-      const w = this.walks.get(id) ?? { x, p: id, s: 0, yaw: face > 0 ? 0 : Math.PI }, d = Math.abs(x - w.x); w.x = x; w.p += d / 8.5; walks.set(id, w);
-      if (anim === 1 && (w.s += d) > 30) { w.s = 0; this.onStep?.(); }
-      w.yaw += ((face > 0 ? -.3 : Math.PI + .3) - w.yaw) * Math.min(1, dt * 14);
-      figure(b, { x: X(x), y: Y(y), yaw: w.yaw, s: SIZE * (name === 'Pip' ? .86 : 1), nation, ink: this.look.ink, hat: HATS[name] ?? 'helm', weapon: calm ? null : isAct || fired ? cur.wp : 'rifle', el: mine ? ctl.el : cur.el, pose: anim === 1 ? 'walk' : isAct && !calm ? 'aim' : 'idle', walk: w.p, air: anim === 2, tumble: anim === 3 ? Math.sin(now * 9 + id) * .6 + .01 : 0, fired: !!fired, calm: !!calm, time: now + id });
+      const w = this.walks.get(id) ?? { x, s: 0, yaw: face > 0 ? -TURN : TURN - Math.PI, v: 0, body: new Figure() }, d = Math.abs(x - w.x), held = calm ? null : isAct || fired ? cur.wp : this.gear[name] ?? 'rifle'; w.x = x; walks.set(id, w);
+      if (anim === 1 && (w.s += d) > 32) { w.s = 0; this.onStep?.(); }
+      if (dt) w.v += (d / dt * U - w.v) * Math.min(1, dt * 18);
+      w.yaw += ((face > 0 ? -TURN : TURN - Math.PI) - w.yaw) * Math.min(1, dt * 13); // always turns to face you on the way round
+      const vx = (u[2] - o[2]) / this.gap, vy = (o[3] - u[3]) / this.gap;
+      w.body.draw(b, dt, { x: X(x), y: Y(y), yaw: w.yaw, s: SIZE * (name === 'Pip' ? .86 : 1), nation, ink: this.look.ink, hat: HATS[name] ?? 'helm', weapon: held, el: mine ? ctl.el : cur.el, pose: anim === 1 ? 'walk' : isAct && !calm ? 'aim' : 'idle', speed: w.v, vy, air: anim === 2 || (anim === 3 && Math.abs(vy) > 50), loose: anim === 3, push: vx * face, charge: mine ? ctl.charge ?? 0 : 0, fired: !!fired, calm: !!calm, time: now + id });
       if (isAct) for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + now * 1.4; b.spark([X(x) + Math.cos(a) * .62, Y(y) + .06, Math.sin(a) * .42], .055 + Math.sin(now * 5 + i) * .015, color); }
       const up = y - 66;
       ctx.save(); ctx.translate(x, up); ctx.scale(big, big);
@@ -96,7 +100,7 @@ export class BattleView {
         if (Math.random() < .6) this.fx.push({ k: 'puff', x, y, r: .16, born: now, life: .7 });
       } else { b.ball(P, .17, '#3f6fb5'); b.spark([P[0] + Math.sin(now * 20) * .06, P[1] + .2, 0], .07, '#9ff4ff'); if (Math.random() < .3) this.fx.push({ k: 'bit', x, y, vx: 0, vy: -20, vz: 0, born: now, life: .3, color: '#9ff4ff', r: .05, hot: true }); }
     }
-    for (const f of this.fx) this.paintFx(b, f, now, sea, big);
+    for (const f of this.fx) this.paintFx(b, f, now, sea, big, dt);
     this.fx = this.fx.filter((f) => now - f.born < f.life);
     if (this.viewW < WORLD_W - 1) this.radar(cur, half, top + (pads.top + 6) / s);
   }
@@ -138,7 +142,7 @@ export class BattleView {
     for (let i = 0; i < 12; i++) { const k = (t * .4 + i / 12) % 1; b.spark([x + Math.cos(i * 2.4) * .5, y + k * 3, Math.sin(i * 2.4) * .4], .06 * (1 - k), '#ffe9a8'); }
   }
 
-  paintFx(b, f, now, sea, big) {
+  paintFx(b, f, now, sea, big, dt) {
     const { ctx } = this, a = now - f.born, q = Math.min(1, Math.max(0, a / f.life));
     if (q >= 1) return;
     if (f.k === 'bit') { const p = [X(f.x + f.vx * a), Y(f.y + f.vy * a + 350 * a * a), f.vz * a]; f.hot ? b.spark(p, f.r * (1 - q), f.color) : b.ball(p, f.r * (1 - q), f.color); }
@@ -148,7 +152,7 @@ export class BattleView {
     else if (f.k === 'ball') { const g = f.r * U * (.4 + .6 * Math.sqrt(q)) * (1 - q ** 3); for (const [c, r, z] of [['#ff7a2e', 1, 0], ['#ffc64a', .74, .45], ['#fff6d0', .46, .9]]) b.spark([X(f.x), Y(f.y - 14 * q), z * g], r * g, c); }
     else if (f.k === 'ring') { ctx.globalAlpha = 1 - q; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (.3 + .8 * q), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
     else if (f.k === 'text') { ctx.save(); ctx.translate(f.x, f.y - q * 34); ctx.scale(big, big); ctx.globalAlpha = Math.min(1, (1 - q) * 2.5); ctx.font = `800 24px ${FONT}`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(58,18,40,.85)'; ctx.fillStyle = f.color; ctx.strokeText(f.text, 0, 0); ctx.fillText(f.text, 0, 0); ctx.restore(); }
-    else if (f.k === 'body') { const d = Math.min(1, a / .32); figure(b, { x: X(f.x), y: Y(f.y) - d * .42 - Math.max(0, q - .7) * 3, yaw: f.face > 0 ? 0 : Math.PI, s: SIZE, nation: this.nations[f.side], ink: this.look.ink, pose: 'lie', tumble: d * d * 1.5 }); }
+    else if (f.k === 'body') { f.body.draw(b, dt, { x: X(f.x), y: Y(f.y) - Math.max(0, q - .7) * 3, time: now, yaw: f.face > 0 ? -TURN : TURN - Math.PI, s: SIZE, nation: this.nations[f.side], ink: this.look.ink, pose: 'lie' }); }
   }
 
   /** Whole-map strip for small screens. */

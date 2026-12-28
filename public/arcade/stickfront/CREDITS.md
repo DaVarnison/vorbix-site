@@ -20,6 +20,15 @@ All CC0 1.0, via the `game-sound-effects` package. Most are by
 Sounds, Music Jingles). `rifle`, `shotgun`, `throw` and `splash` are by
 [OpenGameArt](https://opengameart.org) contributors.
 
+## Movement
+
+Running, walking, jumping, kicking, throwing and the story poses are real people, from the
+[CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), free for commercial use
+(BVH conversion by Bruce Hahne). The requested acknowledgement: *The data used in this project was
+obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.*
+Recordings used: 09_01, 14_31, 16_05, 16_15, 19_08, 23_03, 79_69, 79_71, 82_08, 113_24, 135_04, 140_06.
+They are cut down and packed into `src/games/stickfront/world/motion.js`.
+
 ## 3D engine and fonts
 
 - [Three.js](https://threejs.org), MIT licence.

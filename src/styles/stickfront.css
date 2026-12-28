@@ -85,6 +85,13 @@ body:has(#stickfront) > :is(nav, footer) { display: none; }
 .sf-read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sf-talk > .sf-row { margin-top: 10px; justify-content: flex-end; flex-direction: row-reverse; justify-content: flex-start; }
 
+.sf-rack { padding: 18px 22px; border-radius: 12px; background: var(--paper); box-shadow: 0 8px 26px rgba(30, 20, 80, .35); }
+#stickfront .sf-rack h2 { font: 700 2rem/1.05 'Grenze Gotisch', serif; }
+.sf-rack p { color: var(--soft) !important; }
+.sf-talk:has(.sf-rack) { width: min(1020px, calc(100% - 20px)); }
+.sf-classes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+.sf-classes em { font-style: normal; font-weight: 700; color: #a3502c; margin-bottom: 3px; }
+
 /* battle */
 .sf-canvas { touch-action: none; cursor: crosshair; background: linear-gradient(rgba(38, 28, 104, .5), transparent 110px, transparent calc(100% - 190px), rgba(38, 28, 104, .66)); }
 .sf-top, .sf-hud { position: absolute; left: 50%; translate: -50% 0; width: min(1180px, calc(100% - 20px)); pointer-events: none; }
@@ -120,6 +127,16 @@ body:has(#stickfront) > :is(nav, footer) { display: none; }
 #stickfront .sf-help kbd { background: rgba(38, 28, 92, .6); text-shadow: none; }
 .sf-pads { display: none; }
 
+@media (max-height: 480px) and (min-width: 600px) { /* a phone on its side: the rack goes next to Ash */
+  .sf-talk:has(.sf-rack) { left: auto; right: 8px; bottom: 8px; translate: none; width: 58%; }
+  .sf-classes { grid-template-columns: 1fr 1fr; gap: 6px; margin: 7px 0; } .sf-classes .sf-choice { padding: 5px 9px; } .sf-classes span { font-size: .84rem; line-height: 1.2; }
+  .sf-rack { padding: 10px 13px; } #stickfront .sf-rack h2 { font-size: 1.4rem; } .sf-rack > p { font-size: .86rem; }
+}
+@media (max-width: 760px) {
+  .sf-classes { grid-template-columns: 1fr 1fr; gap: 7px; }
+  .sf-classes .sf-choice { padding: 7px 9px; } .sf-classes span { font-size: .87rem; line-height: 1.2; }
+  .sf-rack { padding: 12px 13px; } #stickfront .sf-rack h2 { font-size: 1.6rem; } .sf-rack > p { font-size: .95rem; }
+}
 @media (hover: none), (max-width: 700px) {
   .sf-pads { display: grid; grid-template-columns: 1fr 1fr 1fr 1.6fr; gap: 6px; }
   .sf-pad { min-height: 58px; border: 0; border-radius: 10px; background: rgba(253, 247, 232, .92); font-weight: 800 !important; font-size: 1.1rem !important; user-select: none; -webkit-user-select: none; touch-action: none !important; }

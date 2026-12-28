@@ -115,10 +115,80 @@ export const put = {
   crate(b, x, y, z, s = 1, ry = 0) { b.add(box, '#b98249', x, y + .3 * s, z, { sx: .6 * s, sy: .6 * s, sz: .6 * s, ry }); b.add(box, '#8a5b30', x, y + .3 * s, z, { sx: .64 * s, sy: .1 * s, sz: .64 * s, ry }); },
 };
 
-/** Fills an island with a nation's buildings. Returns spots for things that move. */
-export function town(b, nation, { x, y, z, w, d }, R) {
+/** A box stretched between two points. */
+const beam = (b, p, q, sy, sz, color) => { const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], flat = Math.hypot(dx, dz); b.parts.push(new Build().add(box, color, 0, 0, 0, { sx: Math.hypot(flat, dy) + .02, sy, sz, rz: Math.atan2(dy, flat) }).parts[0].applyMatrix4(M.compose(V((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2), Q.setFromEuler(E.set(0, -Math.atan2(dz, dx), 0)), V(1, 1, 1)))); };
+Object.assign(put, {
+  /** Planks and ropes from p to q. sag 0 keeps the deck flat, which is what people stand on in a battle. */
+  ropeBridge(b, p, q, { wide = 1.8, sag = .5, post = 1.1 } = {}) {
+    const L = Math.hypot(q[0] - p[0], q[2] - p[2]), n = Math.max(4, Math.round(L / .4)), nx = -(q[2] - p[2]) / L, nz = (q[0] - p[0]) / L, at = (k, side = 0, up = 0, s = sag) => [p[0] + (q[0] - p[0]) * k + nx * side, p[1] + (q[1] - p[1]) * k - Math.sin(k * Math.PI) * s + up, p[2] + (q[2] - p[2]) * k + nz * side];
+    for (let i = 0; i < n; i++) { const a = at((i + .06) / n), c = at((i + .9) / n); beam(b, [a[0], a[1] - .06, a[2]], [c[0], c[1] - .06, c[2]], .12, wide * (.94 + (i * 7 % 5) * .025), i % 3 ? '#a87b4f' : '#94683f'); }
+    for (const s of [-1, 1]) {
+      const side = s * wide * .5, dip = sag + .28;
+      for (const k of [0, 1]) { const f = at(k, side), t = at(k, side, post); beam(b, [f[0], f[1] - .3, f[2]], [t[0] + .001, t[1] + .1, t[2]], .13, .13, '#6b4a30'); }
+      for (let i = 0; i < 10; i++) { beam(b, at(i / 10, side, post - .1, dip), at((i + 1) / 10, side, post - .1, dip), .055, .055, '#e6d3a5'); if (i) beam(b, at(i / 10, side, 0), at(i / 10 + .0001, side, post - .1, dip), .035, .035, '#cdb988'); }
+    }
+  },
+  /** A stone bridge that humps over water, centred on x, z. */
+  archBridge(b, x, y, z, len, { wide = 1.6, rise = len * .17, ry = 0, stone = '#cfc6d6', dark = '#a99fb5' } = {}) {
+    const c = Math.cos(ry), n = Math.sin(ry), at = (k, side, up) => [x + (k - .5) * len * c + side * n, y + Math.sin(k * Math.PI) * rise + up, z - (k - .5) * len * n + side * c], N = 11;
+    for (let i = 0; i < N; i++) {
+      const k = i / N, j = (i + 1) / N; beam(b, at(k, 0, .04), at(j, 0, .04), .3, wide, i % 2 ? stone : '#d9d1df');
+      for (const s of [-1, 1]) { beam(b, at(k, s * wide * .5, .34), at(j, s * wide * .5, .34), .42, .16, i % 2 ? dark : stone); if (i % 5 === 0) { const p = at((k + j) / 2, s * wide * .5, .68); b.add(box, '#e6dfea', ...p, { sx: .3, sy: .34, sz: .26, ry }); } }
+    }
+    for (const k of [.2, .8]) { const p = at(k, 0, 0); b.add(box, dark, p[0], y + rise * .2, p[2], { sx: len * .1, sy: rise * .95, sz: wide * .92, ry }); }
+  },
+  /** A deck on posts standing in water; `foot` is the height of the ground under it. */
+  pier(b, x, y, z, w, d, foot) {
+    const n = Math.round(w / .42); for (let i = 0; i < n; i++) b.add(box, i % 2 ? '#b08457' : '#9a6f45', x - w / 2 + (i + .5) * w / n, y - .1, z, { sx: w / n * .92, sy: .2, sz: d * (.96 + (i * 5 % 4) * .02) });
+    for (let i = 0; i < 3; i++) for (const s of [-1, 1]) b.add(cyl, '#6b4a30', x + (i - 1) * w * .44, (y + foot) / 2 + .1, z + s * d * .42, { sx: .1, sy: y - foot + .5, sz: .1 });
+    for (const s of [-1, 1]) beam(b, [x - w * .44, foot + .2, z + s * d * .42], [x, y - .3, z + s * d * .42], .08, .08, '#7d5836');
+    beam(b, [x - w * .44, y + .55, z - d * .42], [x + w * .44, y + .55, z - d * .42], .08, .08, '#7d5836');
+  },
+  reeds(b, x, y, z, R) { for (let i = 0; i < 5; i++) { const a = x + (R() - .5) * .5, c = z + (R() - .5) * .3, h = .5 + R() * .4; b.add(cyl, '#5f9a4e', a, y + h / 2, c, { sx: .025, sy: h, sz: .025, rz: (R() - .5) * .3 }); if (i % 2) b.add(cyl, '#7a4f33', a, y + h, c, { sx: .05, sy: .2, sz: .05 }); } },
+});
+
+// ---------- water ----------
+/** Lakes, streams and waterfalls that move, all in one mesh. Lava is the same thing in another mood. */
+export class Water {
+  pos = []; info = []; // info: [closeness to the edge, across, along, is it falling]
+  quad(a, b, c, d) { for (const [p, i] of [a, b, c, b, d, c]) { this.pos.push(...p); this.info.push(...i); } }
+  /** A lake. bank is a Build that gets the shore. */
+  pond(x, y, z, w, d, { seed = 1, bank = null, shore = '#e4d3a0', square = 2.3, lift = .05 } = {}) {
+    const N = 34, at = (j, k, up) => { const a = j / N * TAU, c = Math.cos(a), s = Math.sin(a), r = k * (1 + Math.sin(a * 3 + seed) * .06 + Math.sin(a * 5 + seed * 2) * .035) / (Math.abs(c) ** square + Math.abs(s) ** square) ** (1 / square); return [x + c * r * w / 2, y + up, z + s * r * d / 2]; };
+    for (let j = 0; j < N; j++) { const I = (e, q) => [e, q / N, 0, 0]; this.pos.push(x, y + lift, z, ...at(j + 1, .72, lift), ...at(j, .72, lift)); this.info.push(...I(0, j), ...I(.72, j + 1), ...I(.72, j)); this.quad([at(j, .72, lift), I(.72, j)], [at(j + 1, .72, lift), I(.72, j + 1)], [at(j, 1, lift), I(1, j)], [at(j + 1, 1, lift), I(1, j + 1)]); }
+    if (bank) { const g = new THREE.BufferGeometry(), p = []; for (let j = 0; j < N; j++) { const o = [x, y + lift * .4, z], a = at(j, 1.09, lift * .4), c = at(j + 1, 1.09, lift * .4); p.push(...o, ...c, ...a); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); bank.add(g, shore); }
+    return this;
+  }
+  /** A ribbon of water along points [x, y, z]. Steep stretches turn to white water. */
+  run(points, w) {
+    let v = 0; const row = points.map((p, i) => { const a = points[Math.max(0, i - 1)], b = points[Math.min(points.length - 1, i + 1)], dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz) || 1, q = points[i - 1]; if (q) v += Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); const fall = Math.min(1, Math.max(0, (a[1] - b[1]) / (L + .01) - .4)), s = w / 2 * (1 + fall * .12); return [[[p[0] - dz / L * s, p[1], p[2] + dx / L * s], [.9, 0, v, fall]], [[p[0] + dz / L * s, p[1], p[2] - dx / L * s], [.9, 1, v, fall]]]; });
+    for (let i = 1; i < row.length; i++) this.quad(row[i - 1][1], row[i - 1][0], row[i][1], row[i][0]); return this;
+  }
+  /** From a lake at z0 to the front edge of the island, and over it. */
+  spill(x, y, z0, edge, w, h) { return this.run([[x, y + .06, z0], [x, y + .06, (z0 + edge) / 2], [x, y + .05, edge - .15], [x, y - .06, edge + .12], [x, y - .45, edge + .34], [x, y - 1.2, edge + .48], [x, y - h * .5, edge + .6], [x, y - h, edge + .7]], w); }
+  mesh(key, { lava = false, ice = false, near = 60, far = 260 } = {}) {
+    if (!this.pos.length) return Object.assign(new THREE.Group(), { flow() {} });
+    const s = SKIES[key], dark = s.stars, col = (c) => ({ value: new THREE.Color(c) }), g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('info', new THREE.Float32BufferAttribute(this.info, 4));
+    const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+      uniforms: { t: { value: 0 }, deep: col(lava ? '#c22a10' : ice ? '#8fc4e6' : dark ? '#1d2f7a' : '#1f7fbe'), pale: col(lava ? '#ff8a2a' : ice ? '#c9e8f8' : dark ? '#3f63b8' : '#57c1e0'), foam: col(lava ? '#ffe07a' : dark ? '#b9c8ff' : '#ffffff'), sky: col(lava ? '#ffb347' : s.low), fog: col(s.fog), near: { value: near }, far: { value: far } },
+      vertexShader: 'attribute vec4 info; varying vec4 i; varying vec3 w; varying float z; void main(){ i = info; vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; vec4 v = viewMatrix * p; z = -v.z; gl_Position = projectionMatrix * v; }',
+      fragmentShader: `varying vec4 i; varying vec3 w; varying float z; uniform float t, near, far; uniform vec3 deep, pale, foam, sky, fog;
+        void main(){ float a = sin(w.x * 2.1 + t * 1.1 + sin(w.z * 3.1 - t * .7) * 1.3), b = sin(w.z * 5.3 - t * .9 + sin(w.x * 1.7 + t * .5) * 1.7);
+          vec3 c = mix(deep, pale, smoothstep(.1, 1., i.x) * .75 + .1); c = mix(c, sky, smoothstep(.86, 1., a * .5 + b * .5) * .8 + .1); c = mix(c, foam, smoothstep(.93, .97, i.x + a * .012) * .8 * (1. - step(.0001, i.z)));
+          float s = sin(i.y * 23. + sin(i.y * 7.) * 3.) * .5 + sin(i.z * 2.6 - t * 7. + sin(i.y * 11.) * 2.4) * .5, e = smoothstep(.0, .14, min(i.y, 1. - i.y));
+          c = mix(c, mix(pale, foam, smoothstep(-.35, .45, s) * .75 + (1. - e) * .3 + .1), clamp(i.w + step(.0001, i.z) * .3, 0., 1.));
+          gl_FragColor = vec4(mix(c, fog, smoothstep(near, far, z)), 1.);
+          #include <colorspace_fragment>
+        }` });
+    const mesh = new THREE.Mesh(g, m); mesh.flow = (t) => { m.uniforms.t.value = ice ? 0 : t; }; return mesh;
+  }
+}
+
+/** Fills an island with a nation's buildings, except where keep(x, z) says to leave room. Returns spots for things that move. */
+export function town(b, nation, { x, y, z, w, d, keep = () => false }, R) {
   const live = { mills: [], smoke: [] }, P = (a, r) => [x + Math.cos(a) * w / 2 * r, z + Math.sin(a) * d / 2 * r];
-  const scatter = (n, lo, hi, fn) => { for (let i = 0; i < n; i++) { const [px, pz] = P(i / n * TAU + R() * .5, lo + R() * (hi - lo)); fn(px, pz, i); } };
+  const scatter = (n, lo, hi, fn) => { for (let i = 0; i < n; i++) { const [px, pz] = P(i / n * TAU + R() * .5, lo + R() * (hi - lo)); if (!keep(px, pz)) fn(px, pz, i); } };
   if (nation === 'vanguard') {
     put.castle(b, x, y, z - d * .1, w / 21);
     scatter(13, .62, .76, (a, c) => put.house(b, a, y, c, .85 + R() * .35, { roof: R() > .5 ? '#8b6bd6' : '#c56a86', ry: R() * 1.2 - .6 }));

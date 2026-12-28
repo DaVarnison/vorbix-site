@@ -1,6 +1,6 @@
 // Plays a story scene: people walk, turn to whoever is talking, and the camera follows.
 import { CAST } from '../story.js';
-import { figure } from './figures.js';
+import { Figure } from './figures.js';
 import { fieldOf, set } from './places.js';
 import { SKIES } from './kit.js';
 
@@ -12,7 +12,7 @@ export class Scene {
     if (def.at === 'sky') { this.place = stage.sky(); if (def.sink != null) this.place.sinkTo = def.sink; }
     else { this.place = stage.go(set(def.at, def.sky)); if (def.chain) this.place.chain = def.chain; }
     for (const [name, [x, z = 0, pose = 'idle', o = {}]] of Object.entries(def.cast ?? {})) {
-      const c = CAST[name] ?? {}; this.people.set(name, { x, z, tx: x, tz: z, yaw: x > 0 ? Math.PI + .7 : -.7, pose, walk: 0, off: x * 1.7, nation: c.side ?? 'vanguard', hat: c.hat ?? 'helm', cape: c.cape, s: c.small ? 1.28 : 1.6, weapon: null, ...o });
+      const c = CAST[name] ?? {}; this.people.set(name, { x, z, tx: x, tz: z, yaw: x > 0 ? .7 - Math.PI : -.7, pose, body: new Figure(), v: 0, off: x * 1.7, nation: c.side ?? 'vanguard', hat: c.hat ?? 'helm', cape: c.cape, s: c.small ? 1.28 : 1.6, weapon: null, ...o });
     }
     const tick = this.tick ??= this.place.tick; // draw our people along with the place
     this.place.tick = (t, dt, cam) => { tick(t, dt, cam); this.update(t, dt); };
@@ -45,12 +45,12 @@ export class Scene {
     for (const [name, a] of this.people) {
       const dx = a.tx - a.x, dz = a.tz - a.z, d = Math.hypot(dx, dz), moving = d > .06, face = -Math.PI / 2;
       let want = a.yaw;
-      if (moving) { const v = Math.min(d, dt * (a.run ? 4.6 : 2.5)); a.x += dx / d * v; a.z += dz / d * v; a.walk += v * 5.4; want = Math.atan2(-dz, dx); }
+      if (moving) { const v = Math.min(d, dt * (a.run ? 4.8 : 2.2)); a.x += dx / d * v; a.z += dz / d * v; if (dt) a.v += (v / dt - a.v) * Math.min(1, dt * 12); want = Math.atan2(-dz, dx); }
       else { const o = a === sp ? (prev && prev !== a ? prev : [...this.people.values()].find((q) => q !== a)) : sp; if (o) want = turn(Math.atan2(-(o.z - a.z), o.x - a.x), face, a === sp ? .42 : .25); else want = turn(a.x > 0 ? Math.PI : 0, face, .5); }
       a.yaw = turn(a.yaw, want, 1 - Math.exp(-dt * 7));
       if (a.pose === 'fall') { a.fall = (a.fall ?? 0) + dt; if (this.place.edge) { this.place.edge.position.y = -1.6 * a.fall * a.fall; this.place.edge.rotation.z = -a.fall * .12; } } // off the edge
-      const lie = a.pose === 'lie', y = a.pose === 'fall' ? -1.6 * a.fall * a.fall : lie ? -.42 : 0;
-      if (y > -30) figure(b, { ...a, y, ink: this.ink, pose: moving ? 'walk' : a.pose === 'fall' ? 'cheer' : a.pose === 'idle' && a === sp ? 'talk' : a.pose, tumble: lie ? 1.45 : a.pose === 'fall' ? Math.max(0, a.fall - 1.2) * .5 : 0, time: t + a.off });
+      const y = a.pose === 'fall' ? -1.6 * a.fall * a.fall : 0;
+      if (y > -30) a.body.draw(b, dt, { ...a, y, ink: this.ink, pose: moving ? 'walk' : a.pose === 'idle' && a === sp && !a.weapon ? 'talk' : a.pose, speed: moving ? a.v : 0, time: t + a.off });
     }
     if (this.place.fire) { const [x, y, z] = this.place.fire; for (let i = 0; i < 9; i++) { const k = (t * 1.3 + i / 9) % 1; b.spark([x + Math.sin(i * 9 + t * 3) * .22 * (1 - k), y + k * 1.1, z + Math.cos(i * 5) * .18], .2 * (1 - k), k < .35 ? '#ffe08a' : '#ff8a3a'); } }
     const age = t - (this.bolt ?? -99);

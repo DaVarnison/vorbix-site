@@ -28,13 +28,13 @@ Games are listed in `src/site.ts` (`games`) and each has a page in `src/pages/ar
 
 **Stickfront** (`src/games/stickfront/`) is a turn-based stick figure battle:
 
-- `data.js` — weapons, sides, maps and rules. Start here to add or tweak things.
-- `story.js` — the story chapters, dialogue, characters and ending.
+- `data.js` — weapons, sides, classes, maps (with their lakes and bridges) and rules. Start here to add or tweak things.
+- `story.js` — the prologue, story chapters, dialogue, characters and ending.
   Each scene lists a place, who stands where, and what they say and do.
 - `sim.js` — the rules, with no drawing. The browser and the online server both run it.
 - `ai.js` — the computer opponent.
 - `world/` — the 3D world, built in code with Three.js: `kit.js` (islands, castles, clouds,
-  skies), `figures.js` (stick figures), `places.js` (the sky, battlefields and story sets),
+  skies), `figures.js` (stick figures), `motion.js` (recorded human movement), `places.js` (the sky, battlefields and story sets),
   `scene.js` (plays story scenes), `stage.js` (camera). `render.js` draws a battle with them.
 - `main.js` — menus and controls. `sound.js`, `net.js` — audio and online play.
 - `public/arcade/stickfront/` — music, sound files and map pictures. Licences are in its

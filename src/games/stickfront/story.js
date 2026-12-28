@@ -1,7 +1,7 @@
 // Story mode. Edit freely: each mission is a map, two teams, a goal, and scenes before and after.
 //
 // A scene is { at, sky, cast, lines }:
-//   at    court, dock, camp, well, snow, ledge, city, chain, or sky (the whole world)
+//   at    home, muster, court, dock, camp, well, snow, ledge, city, chain, or sky (the whole world)
 //   sky   day, dawn, frost, ember, night, gloom
 //   cast  { Name: [x, z, pose] }  x runs -7 (left) to 7 (right); z 2 is near you, -2 is further away
 //   lines [speaker, text, { go: { Name: [x, z] }, pose: { Name: pose }, cam, fx }]
@@ -16,7 +16,7 @@ export const TITLE = 'The Broken Chain';
 
 /** Who is who. side is the nation they come from. */
 export const CAST = {
-  Ash:    { side: 'vanguard', about: 'Signed up this morning', hat: 'none' },
+  Ash:    { side: 'vanguard', about: 'From Mirrormere, one lake, one bridge', hat: 'none' },
   Dex:    { side: 'vanguard', about: 'Seven years in the war', hat: 'helm' },
   Moss:   { side: 'vanguard', about: 'Royal surveyor. Counts everything', hat: 'hood' },
   Bea:    { side: 'vanguard', about: 'Used to teach', hat: 'cap' },
@@ -30,6 +30,7 @@ export const CAST = {
 
 /** Everyone who can stand in your way, and who they are when they're not. */
 export const LIVES = {
+  Skeg: 'came for the stone because his own island had none left', Mott: 'kept bees, before the smoke',
   Bram: 'baked the bread for a whole terrace', Odell: 'was teaching his dog to shake hands',
   Sable: 'had never seen the ground, and planned to', Finch: 'whistled the same tune all day', Tully: 'was saving up for an airship',
   Corin: 'wrote to his sister every Sunday', Wade: 'could fix any clock', Hettie: 'grew the biggest pumpkins in Veyra',
@@ -62,13 +63,59 @@ export const INTRO = [
 const names = (list) => list.map((n) => (Array.isArray(n) ? { name: n[0], x: n[1], hp: n[2] } : { name: n }));
 const veyran = { nation: 'tide' }, aurel = { nation: 'vanguard' };
 
+/** Where Ash picks a class. `ready` is what Dex says to each choice. */
+export const CHOICE = {
+  scene: { at: 'muster', sky: 'gloom', cast: { Ash: [0, .5], Dex: [3.4, .1] }, lines: [['Dex', '']] },
+  ready: {
+    ranger: "Longbolt. The patient sort, then. Breathe out, and fire.", runner: "Quick feet. Good. Get close, get loud, get out.",
+    storm: 'Storm bombs. Throw them AT somebody. Not near me.', breaker: "The big one? You can lift that? ...Huh. All right.",
+  },
+};
+
+// `prologue` is the chapter before chapter 1. `choose` opens the weapon rack after its first scenes.
 export const MISSIONS = [
+  {
+    id: 'mirrormere', title: 'Mirrormere', map: 'lake', level: 'easy', music: 'battle', side: 'ember', prologue: true, choose: true, crates: false,
+    goal: null, brief: 'Drive off both raiders before they reach the anchor stone.',
+    tips: ['Walk with A and D. Jump with Space, and hold it to go higher.', 'Aim with the mouse and click to fire. You get one shot each turn.', 'Pick another weapon with 1 to 5. Bombs and rockets: hold the click for power.'],
+    touchTips: ['Walk with the arrows. Hold Jump to go higher.', 'Drag on the battlefield to aim, then press Fire. One shot each turn.', 'Try another weapon. For bombs and rockets, hold Fire for power.'],
+    us: names([['Ash', 480], ['Dex', 110]]), them: names([['Skeg', 960, 50], ['Mott', 1110, 50]]),
+    before: [{ at: 'home', sky: 'day', cast: { Pip: [2.2, -1.6, 'point'], Ash: [-7, .6] }, lines: [
+      ['', 'Mirrormere. One lake, one bridge, forty-one people, and a goat nobody owns.', { go: { Ash: [-1, .3] }, cam: 'high' }],
+      ['Pip', "Ash! The lake's gone down again. I marked it on the post. That's a whole hand since spring!"],
+      ['Ash', 'Lakes do that.', { pose: { Pip: 'idle' } }],
+      ['Pip', 'Not just on one side.'],
+      ['', 'The whole island drops. Not far. Far enough to leave your stomach behind.', { fx: 'quake', cam: 'high', pose: { Pip: 'kneel' } }],
+      ['Ash', 'Get away from the edge. Pip! To me!', { go: { Pip: [.6, .7] }, pose: { Pip: 'idle' } }],
+    ] }, { at: 'muster', sky: 'gloom', cast: { Thorne: [9, .2], Dex: [10.6, .8], Ash: [-1.4, .5], Pip: [-2.9, .9], g1: [12, -.2, 'idle', { nation: 'vanguard', weapon: 'rifle' }] }, lines: [
+      ['', 'By noon there is a warship over the lake.', { go: { Thorne: [2.2, .2], Dex: [4, .7], g1: [5.6, -.3] }, cam: 'high' }],
+      ['Thorne', 'This island is coming down. A month, my surveyors say. The Crown has stone that could hold it up.'],
+      ['Ash', 'Then give it to us.'],
+      ['Thorne', 'The Crown holds up the islands that hold up the Crown. One fighter from every house. Yours has you.', { pose: { Thorne: 'point' } }],
+      ['Pip', 'It has me too!', { pose: { Pip: 'cheer', Thorne: 'idle' } }],
+      ['Ash', 'It does NOT. ...And if I say no?', { pose: { Pip: 'sad' } }],
+      ['Thorne', 'Then enjoy the view while you have one.'],
+      ['Dex', "Sorry, kid. It's how they got me, too."],
+      ['', 'Then somebody rings the ferry bell, and does not stop.', { fx: 'quake', cam: 'sea' }],
+      ['Dex', "Cindral raiders! They're after the anchor stone. If that goes, you haven't got a month. You've got tonight.", { pose: { Dex: 'point' } }],
+      ['Dex', "There's the rack. Take whatever feels right. Be quick about it.", { pose: { Dex: 'idle' }, go: { Ash: [-.4, .2] } }],
+    ] }],
+    after: { at: 'muster', sky: 'dawn', cast: { Ash: [-1, .5], Dex: [1.5, .3, 'sit'], Pip: [-8, .9, 'idle', { run: true }], Thorne: [7.6, -.2] }, lines: [
+      ['Dex', "They're gone, and the stone's still in. Not bad for somebody who said no."],
+      ['Ash', 'So it holds. The island holds.'],
+      ['Dex', "It holds while the Crown sends stone. And the Crown sends stone while you're in the line. That's the trick of it."],
+      ['Pip', 'Take this. So I can spot you from here.', { go: { Pip: [-2.4, .8] }, pose: { Pip: 'point' } }],
+      ['', 'It is a headband. She has sewn it badly, and in a hurry.', { cam: 'Ash', pose: { Pip: 'sad' } }],
+      ['Ash', "Keep marking the post, Pip. I'll be back before it's down another hand."],
+      ['', 'You never joined the war. It came and stood on your island until you did.', { go: { Ash: [8.4, .6], Dex: [9.6, .2] }, pose: { Dex: 'idle', Pip: 'wave' }, cam: 'high' }],
+    ] },
+  },
   {
     id: 'first-day', title: 'First Day', map: 'hollow', level: 'easy', music: 'battle',
     goal: null, brief: 'Beat both Veyran scouts.',
     us: names([['Ash', 340], ['Dex', 220]]), them: names([['Bram', 1130, 65], ['Odell', 1290, 65]]),
     before: { at: 'dock', sky: 'day', cast: { Dex: [1.4, .2], Ash: [-7, .8] }, lines: [
-      ['Dex', "You're the new one? Ash, right? Stand behind something. That's lesson one.", { go: { Ash: [-1.2, .5] } }],
+      ['Dex', "Slept? No? Nobody does. First proper day, so here's lesson one. Stand behind something.", { go: { Ash: [-1.2, .5] } }],
       ['Ash', "What's lesson two?"],
       ['Dex', "Nobody's lived long enough to write it. Kidding. Mostly."],
       ['Dex', 'You walk, you aim, you shoot once. Then they get a go. Funny sort of war, very polite.', { pose: { Dex: 'point' } }],
@@ -158,7 +205,7 @@ export const MISSIONS = [
   {
     id: 'high-water', title: 'Rising Cloud', map: 'frost', level: 'normal', music: 'battle2', flood: 7, side: 'ember',
     goal: { type: 'survive', rounds: 6 }, hero: 'Ash', brief: 'The island is sinking. Stay above the cloud, and last 6 rounds.',
-    us: names([['Ash', 300, 170], ['Juno', 230, 150]]), them: names([['Vance', 1300, 60], ['Kit', 1170, 60], ['Sorrel', 1490, 60]]),
+    us: names([['Ash', 300, 170], ['Juno', 230, 150]]), them: names([['Vance', 1300, 50], ['Kit', 1170, 50], ['Sorrel', 1490, 50]]),
     before: { at: 'snow', sky: 'gloom', cast: { Ash: [-.7, .5, 'sit'], Juno: [6.5, .2] }, lines: [
       ['Juno', "Don't shoot. I'm a healer. Also you're bleeding on my island.", { go: { Juno: [1.5, .4] } }],
       ['Ash', "You're Veyran."],
@@ -232,7 +279,7 @@ export const MISSIONS = [
 /** The closing words, which depend on how you played. */
 export function ending(fell, home) {
   if (!fell.length) return 'You reached the end without taking anyone out of the sky. Every one of them is on the Chain today, arguing about nails.';
-  if (fell.length <= 8) return `${fell.length} ${fell.length === 1 ? 'person' : 'people'} did not live to see it mended. ${home.length} did, because at some point you chose to walk past them.`;
+  if (fell.length <= 10) return `${fell.length} ${fell.length === 1 ? 'person' : 'people'} did not live to see it mended. ${home.length} did, because at some point you chose to walk past them.`;
   return 'The new Chain took a year. They carved these names into the rail, from one island to the other, so that nobody could cross without reading them.';
 }
 /** Every scene of a chapter as a list. */

@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Sim } from '../src/games/stickfront/sim.js';
 import { Computer, walkInput } from '../src/games/stickfront/ai.js';
-import { CAST, INTRO, LIVES, MISSIONS, scenes } from '../src/games/stickfront/story.js';
-import { FACTIONS, MAPS, RULES } from '../src/games/stickfront/data.js';
+import { CAST, CHOICE, INTRO, LIVES, MISSIONS, scenes } from '../src/games/stickfront/story.js';
+import { CLASSES, FACTIONS, MAPS, RULES } from '../src/games/stickfront/data.js';
 
 const seeded = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const F = Object.keys(FACTIONS);
@@ -69,10 +69,37 @@ test('ammo runs out', () => {
   assert.equal(sim.command(0, { c: 'weapon', w: 'rocket' }), false);
 });
 test('a kick at the edge sends someone into the cloud', () => {
-  const sim = fresh({ teams: [{ faction: 'tide', fighters: [{ name: 'A', x: 625 }] }, { faction: 'ember', fighters: [{ name: 'B', x: 652 }] }] });
-  sim.command(0, { c: 'weapon', w: 'kick' }); sim.command(0, { c: 'fire', face: 1 });
+  const sim = fresh({ teams: [{ faction: 'tide', fighters: [{ name: 'A', x: 80 }] }, { faction: 'ember', fighters: [{ name: 'B', x: 54 }] }] });
+  sim.command(0, { c: 'weapon', w: 'kick' }); sim.command(0, { c: 'fire', face: -1 });
   run(sim, 100);
   assert.equal(sim.winner, 0);
+});
+
+// ---------- movement ----------
+const alone = (o = {}) => fresh({ map: 'frost', crates: false, teams: [{ faction: 'sunforge', fighters: [{ name: 'A', x: 300, ...o }] }, { faction: 'ember', fighters: [{ name: 'B', x: 1300 }] }] });
+const hop = (sim, held, ticks = 40) => { const y = sim.active.y; let top = 0, jumps = 0; for (let i = 0; i < ticks; i++) { sim.command(0, { c: 'move', mx: 0, jump: held(i) }); sim.step(); top = Math.max(top, y - sim.active.y); jumps += sim.events.filter((e) => e[0] === 'jump').length; sim.events = []; } return { top, jumps }; };
+test('holding jump goes higher than a tap, and holding it down jumps once', () => {
+  const tap = hop(alone(), (i) => i < 1), full = hop(alone(), () => true);
+  assert.ok(tap.top > 20 && tap.top < 45, `tap ${tap.top}`); assert.ok(full.top > 70, `full ${full.top}`); assert.equal(full.jumps, 1);
+});
+test('jump pressed just before landing still counts', () => assert.equal(hop(alone(), (i) => i < 12 || (i > 13 && i < 24)).jumps, 2));
+test('jump pressed just after stepping off an edge still counts', () => {
+  const sim = alone({ x: 455 }); sim.command(0, { c: 'move', mx: 1 });
+  for (let i = 0; i < 60 && sim.active.ground; i++) sim.step();
+  sim.command(0, { c: 'move', mx: 1, jump: true }); sim.step(); assert.ok(sim.active.vy < 0);
+});
+test('water slows you down and you can walk out the other side', () => {
+  const sim = fresh({ map: 'lake', crates: false, teams: [{ faction: 'tide', fighters: [{ name: 'A', x: 120 }] }, { faction: 'ember', fighters: [{ name: 'B', x: 1300 }] }] });
+  sim.command(0, { c: 'move', mx: 1 }); let low = 0, wet = 0;
+  for (let i = 0; i < 400 && sim.active?.name === 'A' && sim.active.x < 480; i++) { sim.step(); low = Math.max(low, sim.active.y); wet += sim.wading(sim.active); }
+  assert.equal(low, 568); assert.ok(wet > 40); assert.equal(sim.units[0].y, 540);
+});
+test('each class changes the fight', () => {
+  const by = (cls) => alone({ cls });
+  assert.equal(by('storm').teams[0].ammo.grenade, by().teams[0].ammo.grenade + 3); assert.equal(by('breaker').active.maxHp, 130); assert.ok(by('runner').walk > by().walk);
+  for (const [k, c] of Object.entries(CLASSES)) assert.equal(by(k).weapon, c.weapon);
+  const shot = (cls) => { const s = fresh({ map: 'frost', teams: [{ faction: 'tide', fighters: [{ name: 'A', x: 300, cls }] }, { faction: 'ember', fighters: [{ name: 'B', x: 360 }] }] }); s.command(0, { c: 'fire', el: 0, face: 1 }); return 100 - s.units[1].hp; };
+  assert.ok(shot('ranger') > shot());
 });
 
 test('every map can be crossed on foot, both ways', () => {
@@ -96,9 +123,10 @@ test('everyone you can fight has a life story, and a name used once', () => {
   for (const n of all) assert.ok(LIVES[n], n);
 });
 test('every story scene only uses people, places and directions that exist', () => {
-  const AT = ['court', 'dock', 'camp', 'well', 'snow', 'ledge', 'city', 'chain', 'sky'], SKY = ['day', 'dawn', 'frost', 'ember', 'night', 'gloom'];
+  const AT = ['home', 'muster', 'court', 'dock', 'camp', 'well', 'snow', 'ledge', 'city', 'chain', 'sky'], SKY = ['day', 'dawn', 'frost', 'ember', 'night', 'gloom'];
   const CAM = ['wide', 'high', 'sea', 'edge', 'world', 'low', ...F], FX = ['quake', 'bolt', 'break', 'mend'], POSE = ['idle', 'talk', 'kneel', 'sit', 'cheer', 'point', 'sad', 'wave', 'hold', 'lie', 'fall'];
-  for (const s of [...INTRO, ...MISSIONS.flatMap((m) => [...scenes(m.before), ...scenes(m.after), ...scenes(m.broken ?? [])])]) {
+  assert.deepEqual(Object.keys(CHOICE.ready), Object.keys(CLASSES));
+  for (const s of [CHOICE.scene, ...INTRO, ...MISSIONS.flatMap((m) => [...scenes(m.before), ...scenes(m.after), ...scenes(m.broken ?? [])])]) {
     const here = Object.keys(s.cast ?? {});
     assert.ok(AT.includes(s.at), s.at); if (s.at !== 'sky') assert.ok(SKY.includes(s.sky), s.sky);
     for (const [who, text, d = {}] of s.lines) {

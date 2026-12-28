@@ -1,6 +1,6 @@
 // The computer opponent. It tries moves on copies of the battle, using the real rules,
 // then plays the best one it found through sim.command(), exactly like a person would.
-import { RULES, WEAPONS } from './data.js';
+import { WEAPONS } from './data.js';
 import { CHEST, HALF, TALL, TICK } from './sim.js';
 
 export const LEVELS = {
@@ -13,11 +13,13 @@ export const LEVELS = {
 export function walkInput(sim, u, x) {
   const mx = Math.abs(x - u.x) < 5 ? 0 : Math.sign(x - u.x);
   if (!mx) return { c: 'move', mx: 0 };
+  const under = (px) => sim.solid(px - 5, u.y, 10, 170);
+  if (!u.ground && u.vy > -60 && under(u.x) && !under(u.x + mx * (22 + u.vy * 0.07))) return { c: 'move', mx: 0 }; // about to overshoot: drop here
   const ahead = u.x + mx * 14;
   const gap = u.ground && !sim.solid(ahead - 2, u.y - 4, 4, 90);
   const wall = u.ground && sim.solid(ahead - HALF, u.y - TALL + 2, HALF * 2, TALL - 20);
-  if (gap && sim.walk < RULES.jumpCost) return { c: 'move', mx: 0 }; // not enough left to clear it
-  return { c: 'move', mx, jump: !!(gap || wall) };
+  if (gap && sim.walk < 60) return { c: 'move', mx: 0 }; // not enough left to clear it
+  return { c: 'move', mx, jump: !!(gap || wall || (!u.ground && u.vy < 0)) }; // keep holding for the full height
 }
 
 export class Computer {
@@ -42,7 +44,7 @@ export class Computer {
     const p = this.plan, u = sim.active;
     if (!u) return;
     if (p.stage === 'walk') {
-      if (Math.abs(u.x - p.x) >= 5 && (p.wait += TICK) < 6 && sim.walk > 0) return sim.command(this.side, walkInput(sim, u, p.x));
+      if (Math.abs(u.x - p.x) >= 5 && (p.wait += TICK) < 8 && sim.walk > 0) return sim.command(this.side, walkInput(sim, u, p.x));
       sim.command(this.side, { c: 'move', mx: 0 });
       if (!u.ground) return;
       p.stage = 'aim'; p.wait = 0;

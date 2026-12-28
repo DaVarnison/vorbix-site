@@ -1,6 +1,6 @@
 // The rules of a battle: no drawing, no DOM, no timers. The browser runs this for local
 // games and server/index.js runs the very same file for online ones.
-import { FACTIONS, MAPS, NAMES, RULES, WEAPONS, WORLD_H, WORLD_W, buildMap } from './data.js';
+import { CLASSES, FACTIONS, MAPS, NAMES, RULES, WEAPONS, WORLD_H, WORLD_W, buildMap, poolsOf } from './data.js';
 
 export const TICK = 1 / 20;
 const SUB = 3, DT = TICK / SUB;
@@ -9,13 +9,13 @@ const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 
 /**
- * teams: two of { faction, fighters?: [{ name, x?, hp? }], size?, ammo? }
+ * teams: two of { faction, fighters?: [{ name, x?, hp?, cls? }], size?, ammo? }   cls is a key of CLASSES
  * goal (story only): { type: 'survive', rounds } | { type: 'reach' | 'peace', x, who }
  *   'hero' names a side-0 fighter who must not fall. Without a goal, last side standing wins.
  */
 export class Sim {
   constructor({ map = 'hollow', teams, goal = null, hero = null, flood = RULES.floodFrom, first = 0, crates = true, rng = Math.random }) {
-    this.mapKey = map; this.map = MAPS[map]; this.boxes = buildMap(map);
+    this.mapKey = map; this.map = MAPS[map]; this.boxes = buildMap(map); this.pools = poolsOf(map).filter((p) => (p[3] ?? 'water') === 'water');
     this.rng = rng; this.goal = goal; this.hero = hero; this.floodFrom = flood; this.crateDrops = crates;
     this.g = RULES.gravity * (this.map.gravity ?? 1);
     this.water = RULES.water; this.t = 0; this.nextId = 1; this.events = []; this.shots = []; this.crates = [];
@@ -29,10 +29,12 @@ export class Sim {
     teams.forEach((t, side) => {
       const list = t.fighters ?? NAMES[side].slice(0, t.size ?? 3).map((name) => ({ name }));
       list.forEach((f, i) => {
+        const cls = CLASSES[f.cls] ?? {}, ammo = this.teams[side].ammo;
+        for (const [k, n] of Object.entries(cls.ammo ?? {})) if (ammo[k] >= 0) ammo[k] += n;
         const x = f.x ?? (side ? WORLD_W - this.map.spots[i % 5] : this.map.spots[i % 5]);
-        const hp = Math.round((f.hp ?? RULES.hp) * (this.teams[side].faction.hp ?? 1));
+        const hp = Math.round((f.hp ?? RULES.hp) * (this.teams[side].faction.hp ?? 1) * (cls.hp ?? 1));
         this.units.push({ id: this.nextId++, side, name: f.name, x, y: this.floorAt(x) ?? 100, vx: 0, vy: 0, hp, maxHp: hp,
-          face: side ? -1 : 1, ground: true, loose: false, calm: false, pose: 0 });
+          face: side ? -1 : 1, ground: true, loose: false, calm: false, pose: 0, off: 0, hop: false, cls, pick: cls.weapon ?? 'rifle' });
       });
     });
     this.turn = 0; this.side = 1 - first;
@@ -59,10 +61,10 @@ export class Sim {
     if (Number.isFinite(cmd.el)) this.el = clamp(cmd.el, -1.45, 1.5);
     if (cmd.face === 1 || cmd.face === -1) u.face = cmd.face;
     if (cmd.c === 'aim') return true;
-    if (cmd.c === 'move') { this.input = { mx: Math.sign(Number(cmd.mx) || 0), jump: cmd.jump === true }; return true; }
+    if (cmd.c === 'move') { this.input = { mx: Math.sign(Number(cmd.mx) || 0), jump: cmd.jump === true }; return true; } // jump: is the button down?
     if (cmd.c === 'weapon') {
       if (!own(WEAPONS, cmd.w) || this.teams[side].ammo[cmd.w] === 0) return false;
-      this.weapon = cmd.w;
+      this.weapon = u.pick = cmd.w;
       return true;
     }
     if (cmd.c === 'fire') { this.fire(u, clamp(Number(cmd.p) || 0, 0, 1)); return true; }
@@ -78,9 +80,9 @@ export class Sim {
     const team = this.teams[this.side], list = this.alive(this.side);
     const u = list.find((x) => x.id > team.next) ?? list[0];
     team.next = u.id; this.actId = u.id;
-    this.phase = 'aim'; this.left = RULES.turnTime; this.walk = RULES.walk * (team.faction.walk ?? 1); this.walkMax = this.walk;
-    this.input = { mx: 0, jump: false }; this.el = 0.15;
-    if (!this.weapon || team.ammo[this.weapon] === 0) this.weapon = 'rifle';
+    this.phase = 'aim'; this.left = RULES.turnTime; this.walk = RULES.walk * (team.faction.walk ?? 1) * (u.cls.walk ?? 1); this.walkMax = this.walk;
+    this.input = { mx: 0, jump: false }; this.held = false; this.want = 0; this.el = 0.15;
+    this.weapon = team.ammo[u.pick] === 0 ? 'rifle' : u.pick;
     if (this.turn > 1 && this.turn >= this.floodFrom) { this.water -= RULES.floodStep; this.events.push(['flood']); }
     if (this.crateDrops && this.turn % RULES.crateEvery === 0 && this.crates.length < 4) this.dropCrate();
     this.events.push(['turn', this.side]);
@@ -122,19 +124,28 @@ export class Sim {
     this.crates = this.crates.filter((c) => !c.done);
   }
 
+  /** In a pool, below the surface? */
+  wading(u) { return this.pools.some(([x, y, w]) => u.x > x && u.x < x + w && u.y > y + 6 && u.y < y + 40); }
+
   drive(u) {
-    if (u.loose) return;
-    const { mx, jump } = this.input;
+    if (u.loose) { this.want = 0; return; }
+    const { mx, jump } = this.input, wet = this.wading(u);
     if (mx) u.face = mx;
-    if (u.ground || this.walk > 0) u.vx = this.walk > 0 ? mx * RULES.speed : 0; // out of steps mid-jump: glide on
-    if (jump && u.ground && this.walk >= RULES.jumpCost) {
-      u.vy = -RULES.jump; u.ground = false; this.walk -= RULES.jumpCost;
-      this.events.push(['jump', u.x, u.y]);
+    if (u.ground) { u.off = 0; u.hop = false; } else u.off += DT;
+    if (jump && !this.held) this.want = 0.15; // a press just before landing still counts
+    this.held = jump; this.want -= DT;
+    if (this.want > 0 && !u.hop && u.off < 0.1) { // and so does one just after stepping off an edge
+      u.vy = -RULES.jump * (u.cls.jump ?? 1) * (wet ? 0.86 : 1); u.ground = false; u.hop = true; this.want = 0;
+      this.events.push([wet ? 'wade' : 'jump', u.x, u.y]);
     }
-    if (jump) this.input.jump = false;
+    if (u.hop && !jump && u.vy < -170) u.vy = -170; // let go early for a small hop
+    if (!u.ground && this.walk <= 0 && mx) return; // out of steps mid-jump: glide on, or let go to drop
+    const to = this.walk > 0 ? mx * RULES.speed * (wet ? RULES.wade : 1) : 0, by = (to ? (u.ground ? 2800 : 1700) : 3800) * DT;
+    u.vx += clamp(to - u.vx, -by, by);
   }
 
   moveUnit(u) {
+    const dry = !u.ground && u.vy > 60 && this.pools.length && !this.wading(u);
     if (u.ground && !u.vx && u.vy >= 0 && this.solid(u.x - HALF, u.y, HALF * 2, 1)) { u.vy = 0; return; }
     u.vy += this.g * DT;
     let nx = u.x + u.vx * DT;
@@ -163,6 +174,7 @@ export class Sim {
       } else u.ground = false;
     } else if (this.solid(u.x - HALF, ny - TALL, HALF * 2, TALL - 1)) { ny = u.y; u.vy = 0; }
     u.y = ny;
+    if (dry && this.wading(u)) this.events.push(['wade', u.x, u.y]);
   }
 
   /** First block overlapping a rectangle. */
@@ -185,7 +197,7 @@ export class Sim {
     const x = u.x + u.face * 10, y = u.y - CHEST, dx = Math.cos(this.el) * u.face, dy = -Math.sin(this.el);
     this.events.push(['shot', w, x, y]);
     u.pose = 0.5;
-    this.dmgK = team.faction.dmg ?? 1;
+    this.dmgK = (team.faction.dmg ?? 1) * (u.cls.dmg?.[w] ?? 1);
     if (def.charge) {
       const v = def.speed[0] + (def.speed[1] - def.speed[0]) * p;
       this.shots.push({ id: this.nextId++, kind: w, by: u.id, x, y, vx: dx * v, vy: dy * v, t: 0 });
@@ -212,7 +224,7 @@ export class Sim {
     }
     const ex = x + dx * d, ey = y + dy * d;
     this.events.push(['ray', x, y, ex, ey, hit === 'wall' ? 1 : 0]);
-    if (hit && hit !== 'wall') { this.shove(hit, dx * def.knock, dy * def.knock * 0.5 - 90); this.hurt(hit, def.dmg * this.dmgK); }
+    if (hit && hit !== 'wall') { const push = def.knock * (u.cls.knock?.[this.weapon] ?? 1); this.shove(hit, dx * push, dy * push * 0.5 - 90); this.hurt(hit, def.dmg * this.dmgK); }
   }
 
   moveShot(s) {
