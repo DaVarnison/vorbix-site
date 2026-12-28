@@ -155,6 +155,8 @@ export class Sim {
     const { mx, jump } = this.input, wet = this.wading(u);
     if (mx) u.face = mx;
     if (u.ground) { u.off = 0; u.hop = false; } else u.off += DT;
+    if (u.twice && u.ground) u.stepped = false;
+    if (u.twice && jump && !this.held && !u.ground && !u.stepped && (u.hop || u.off >= 0.1)) { u.vy = -RULES.jump * .94 * (u.cls.jump ?? 1); u.stepped = u.hop = this.held = true; this.want = 0; this.events.push(['puff', u.x, u.y]); } // a second jump, off a puff of cloud. Only the player's character can
     if (jump && !this.held) this.want = 0.15; // a press just before landing still counts
     this.held = jump; this.want -= DT;
     if (this.want > 0 && !u.hop && u.off < 0.1) { // and so does one just after stepping off an edge

@@ -1,8 +1,8 @@
 // The adventure: is the story sound, can everything be reached on foot, and can every fight be fought?
+import { Brawl, SKILLS, knows, learnable, loadout } from '../src/games/stickfront/brawl.js';
 import { EDGE, LETTERS, ROOMS, roomLand, spotIn } from '../src/games/stickfront/rooms.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Computer } from '../src/games/stickfront/ai.js';
 import { CLASSES } from '../src/games/stickfront/data.js';
 import { footing } from '../src/games/stickfront/land.js';
 import { ALSO, EDGES, FOLK, GOODS, GOSSIP, LORE, PARTS, SHOPS, TREASURES, VOYAGE, WORLD } from '../src/games/stickfront/quest.js';
@@ -13,6 +13,7 @@ const state = (o = {}) => ({ name: 'Ash', notes: [], own: {}, clues: [], step: {
 const cast = new Set(Object.values(WORLD).flatMap((w) => w.people.map((p) => p.name)));
 const speakers = (lines) => (Array.isArray(lines) ? lines : lines?.lines ?? []).forEach((l) => { if (Array.isArray(l)) assert.ok(['', 'me'].includes(l[0]) || cast.has(l[0]) || ['Kit', 'Nub', 'Sef'].includes(l[0]), `nobody is called ${l[0]}`); });
 
+const freshSave = { skills: {}, pick: {}, lvl: 1 };
 test('every step of every quest points at something that exists', () => {
   for (const [k, w] of Object.entries(WORLD)) {
     const people = new Set(w.people.map((p) => p.id)), things = new Set(w.things.map((t) => t.id)), items = new Set(w.items.map((i) => i.id)), chats = new Set(w.people.map((p) => p.id));
@@ -41,13 +42,13 @@ test('the notebook, the journal and the map all line up', () => {
 /** Walks and jumps everywhere the real rules allow, from the start. Returns every place touched and whether each one leads back. */
 function explore(land, x0, y0, [lo, hi]) {
   const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'A', x: x0, y: y0 }] }, { faction: 'tide', fighters: [] }] }), u = sim.units[0], key = (x, y) => `${Math.round(x / 10)},${Math.round(y / 10)}`;
-  const start = key(x0, y0), nodes = new Map([[start, [x0, y0]]]), queue = [start], touched = new Map(), back = new Map();
-  const moves = []; for (const d of [-1, 1]) moves.push([d, 0, 2, 9], [d, 0, 5, 9], [d, 1, 40, 40], [d, 1, 40, 3], [d, 1, 6, 40], [d, 1, 10, 40]); moves.push([0, 1, 0, 40]); for (const d of [-1, 1]) moves.push([d, 2, 40, 40]); // last kind: straight up first, then across
+  const start = key(x0, y0), nodes = new Map([[start, [x0, y0]]]), queue = [start], touched = new Map(), back = new Map(); u.twice = true;
+  const moves = []; for (const d of [-1, 1]) moves.push([d, 0, 2, 9], [d, 0, 5, 9], [d, 1, 40, 40], [d, 1, 40, 3], [d, 1, 6, 40], [d, 1, 10, 40]); moves.push([0, 1, 0, 40]); for (const d of [-1, 1]) moves.push([d, 2, 40, 40], [d, 3, 40, 40]); // last kind: straight up first, then across
   while (queue.length) {
     const k = queue.shift(), [x, y] = nodes.get(k);
     for (const [d, jump, go, hold] of moves) {
-      Object.assign(u, { x, y, vx: 0, vy: 0, ground: true, loose: false, hop: false, off: 0 }); sim.want = 0; sim.held = false; let lost = false;
-      for (let t = 0; t < 46; t++) { sim.command(0, { c: 'move', mx: t < go && !(jump === 2 && t < 5) ? d : 0, jump: !!jump && t < hold }); sim.step(); sim.events = []; if (u.y > 640 || u.x < lo || u.x > hi) { lost = true; break; } touched.set(`${Math.round(u.x / 8)},${Math.round(u.y / 8)}`, [u.x, u.y]); if (t > 2 && u.ground && (jump || t >= go)) break; }
+      Object.assign(u, { x, y, vx: 0, vy: 0, ground: true, loose: false, hop: false, off: 0, stepped: false }); sim.want = 0; sim.held = false; let lost = false;
+      for (let t = 0; t < 46; t++) { sim.command(0, { c: 'move', mx: t < go && !(jump === 2 && t < 5) ? d : 0, jump: !!jump && t < hold && !(jump === 3 && t === 7) }); sim.step(); sim.events = []; if (u.y > 640 || u.x < lo || u.x > hi) { lost = true; break; } touched.set(`${Math.round(u.x / 8)},${Math.round(u.y / 8)}`, [u.x, u.y]); if (t > 2 && u.ground && (jump || t >= go)) break; }
       if (lost || !u.ground) continue; const to = key(u.x, u.y); if (!back.has(to)) back.set(to, new Set()); back.get(to).add(k); if (!nodes.has(to)) { nodes.set(to, [u.x, u.y]); queue.push(to); }
     }
   }
@@ -79,12 +80,34 @@ test('everything inside every room can be reached, and every door is on the stre
   assert.deepEqual(bad, []);
 });
 
-test('every fight can be started and finished', () => {
-  for (const [k, w] of Object.entries(WORLD)) for (const [f, F] of Object.entries(w.fights)) {
-    const land = w.build({ fell: true }).land, at = mid(F.near ?? F.c[0] + 20), y = footing(land, { c: F.near ?? F.c[0] + 20, r: F.r }), foes = typeof F.foes === 'function' ? F.foes({}) : F.foes;
-    const sim = new Sim({ land, crates: false, flood: 999, teams: [{ faction: 'vanguard', fighters: [{ name: 'Ash', cls: 'mage', x: at, y }] }, { faction: F.side ?? 'ember', fighters: foes.map(([name, c, hp, o, r]) => ({ name, hp, x: mid(c), y: footing(land, { c, r }), ...o })) }] }), bots = [new Computer(0, 'normal'), new Computer(1, F.level)];
-    let n = 0; while (sim.winner === null && n++ < 20 * 60 * 8) { for (const b of bots) b.step(sim); sim.step(); sim.events = []; } assert.notEqual(sim.winner, null, `${k}: ${f} never ended`);
-  }
+const seeded = (n) => () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 2 ** 32; };
+/** Plays one fight as a so-so player: keeps a distance, backs off when someone winds up, presses what's ready. */
+function battle(w, F, cls, { idle = false, seed = 1, hp = 100 } = {}) {
+  const land = w.build({ fell: true, raised: true }).land, at = F.near ?? F.c[0] + 20, y = footing(land, { c: at, r: F.r }), foes = typeof F.foes === 'function' ? F.foes({}) : F.foes, s = { ...freshSave, cls }, rng = seeded(seed);
+  const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'Ash', cls, x: mid(at), y }] }, { faction: 'tide', fighters: [] }] }), u = sim.units[0]; u.twice = true;
+  const allies = (typeof F.allies === 'function' ? F.allies({}) : F.allies) ?? [], b = new Brawl({ land, hero: u, water: sim.water, hp, loads: loadout(s), level: F.level, rng, bounds: [mid(F.c[0]), mid(F.c[1])], friends: allies.map((name) => ({ name, x: mid(at), y })), foes: foes.map(([name, c, hp, o = {}, r]) => ({ name, hp, x: mid(c), y: footing(land, { c, r }), kind: o.kind ?? 'grunt' })) });
+  let n = 0, jump = false; const near = SKILLS[b.loads.attack].do === 'swing' ? 40 : cls === 'runner' ? 90 : 170; while (b.over === null && n++ < 20 * 120) {
+    let mx = 0; if (!idle) { const q = b.nearest(b.me), d = q.u.x - u.x, danger = b.foes.some((f) => f.act?.move.reach && Math.abs(f.u.x - u.x) < f.act.move.reach + 20) || b.marks.some((m) => m.side && Math.abs(m.x - u.x) < m.r + 10); mx = danger ? -Math.sign(d) : Math.abs(d) > near ? Math.sign(d) : 0; jump = (danger && n % 12 < 6) || (mx && Math.abs(u.vx) < 5 && n % 14 < 7);
+      if (b.charge) { if (b.charge.t > .5) b.release(); } else if (n % 3 === 0) { b.press('attack'); if (rng() < .1) { b.press('one'); b.press('two'); } } if (u.y > sim.water + 60) { u.x = mid(at); u.y = y; } }
+    sim.command(0, { c: 'move', mx, jump: !!jump }); sim.step(); sim.events = []; b.step(mx); b.events = []; } return { over: b.over, secs: n / 20, hp: b.me.hp };
+}
+test('every fight can be won by every class, and lost by standing still', () => {
+  const bad = []; for (const [k, w] of Object.entries(WORLD)) for (const [f, F] of Object.entries(w.fights)) {
+    for (const cls of Object.keys(CLASSES)) { const tries = [1, 2, 3, 4, 5].map((seed) => battle(w, F, cls, { seed, hp: k === 'mirrormere' ? 100 : 130 })), won = tries.filter((q) => q.over === 0); if (process.env.SHOW) console.log(k, f, cls, tries.map((q) => `${q.over}:${q.secs.toFixed(0)}s:${q.hp}`).join(' ')); if (won.length < 2) bad.push(`${k} ${f} as ${cls}: won ${won.length} of 5`); if (tries.some((q) => q.over === null)) bad.push(`${k} ${f} as ${cls}: never ended`); }
+  } assert.deepEqual(bad, []); assert.equal(battle(WORLD.emberfell, WORLD.emberfell.fights.cave, 'ranger', { idle: true }).over, 1);
+});
+test('every skill can be used, and you can only carry what you know', () => {
+  const land = WORLD.highcrown.build({}).land, y = footing(land, { c: 245 }); for (const [k, S] of Object.entries(SKILLS)) {
+    const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'A', x: mid(245), y }] }, { faction: 'tide', fighters: [] }] }), b = new Brawl({ land, hero: sim.units[0], loads: { attack: k, one: k, two: k }, foes: [{ name: 'B', hp: 300, kind: 'grunt', x: mid(247), y }], rng: seeded(3) }); sim.units[0].face = 1; b.me.hp = 50;
+    assert.equal(b.press('attack'), true, k); if (S.hold) { b.charge.t = 1; b.release(); } for (let i = 0; i < 24; i++) { sim.command(0, { c: 'move', mx: 0, jump: false }); sim.step(); b.step(0); } if (S.dmg) assert.ok(b.foes[0].hp < b.foes[0].maxHp, `${k} hits nobody`); if (S.hp) assert.ok(b.me.hp > 60, k); assert.ok(S.icon && S.about); }
+  for (const cls of Object.keys(CLASSES)) { const q = learnable(cls); for (const k of [...q.attacks, ...q.skills]) assert.ok(SKILLS[k], k); assert.ok(q.attacks.every((k) => SKILLS[k].attack)); const s = { ...freshSave, cls, pick: { attack: 'rocket', one: '__proto__', two: 'meteor' } }, l = loadout(s); assert.ok(knows(s, l.one) && knows(s, l.two) && l.one !== l.two); assert.ok(q.attacks.includes(l.attack)); }
+});
+test('the brass eyes hang in the open, where you can hit them', () => {
+  for (const [k, w] of Object.entries(WORLD)) { assert.ok(w.eyes, k); const land = w.build({ fell: true }).land; for (const [c, up, r, , go = 0] of w.eyes.at) for (const d of [-go, 0, go]) { const x = mid(c) + d, y = footing(land, { c, r }) - up * 40; assert.ok(!land.solid(x - 14, y - 14, 28, 28), `${k}: the eye at ${c} is in a wall`); assert.ok(up < 6.5, 'too high'); } if (w.eyes.order) assert.deepEqual([...w.eyes.order].sort(), w.eyes.at.map((e) => e[3]).sort()); }
+});
+test('you can jump twice, and only you', () => {
+  const land = WORLD.highcrown.build({}).land, top = (twice) => { const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'A', x: mid(245) }] }, { faction: 'tide', fighters: [] }] }), u = sim.units[0], y0 = u.y; let hi = 0, puffs = 0; u.twice = twice; for (let t = 0; t < 60; t++) { sim.command(0, { c: 'move', mx: 0, jump: t !== 7 && t !== 15 && t < 24 }); sim.step(); puffs += sim.events.filter((e) => e[0] === 'puff').length; sim.events = []; hi = Math.max(hi, y0 - u.y); } return [hi, puffs]; };
+  const [one, none] = top(false), [two, puff] = top(true); assert.equal(none, 0); assert.equal(puff, 1); assert.ok(two > one * 1.4, `${one} then ${two}`);
 });
 test('a broken or tampered save turns into a playable one', async () => {
   globalThis.matchMedia ??= () => ({ matches: false }); const { mend, fresh } = await import('../src/games/stickfront/adventure.js');

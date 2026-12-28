@@ -55,7 +55,7 @@ function through(fn, tips = false) { // tips: show the name and a hint while a b
 
 const muteBtn = () => { const b = btn('sf-small', '', () => { sound.setMuted(!sound.isMuted()); label(); }); const label = () => { b.textContent = sound.isMuted() ? 'Sound: off' : 'Sound: on'; }; label(); return b; };
 
-const adventure = createAdventure({ stage, through, talkBox, view, overlay, walkBox, field, title, sync, result, begin: (o) => begin(o), endFight() { match = null; battle.cur = null; field.hidden = overlay.hidden = true; }, fighting: () => match?.fighting,
+const adventure = createAdventure({ stage, through, talkBox, view, overlay, walkBox, field, title, sync, result,
   friends: (redraw) => friendsPage(redraw, () => through(() => { quit(); account(); }), () => setup('online')) });
 
 /** The camera for the front page: over the world, with the menu's side kept clear. */
@@ -331,7 +331,7 @@ function buildHud() {
   hud.replaceChildren(
     ui.rack = h('.sf-weapons'),
     h('.sf-pads', {}, hold('walk', '◀', 'Walk left', 'left'), hold('walk', '▶', 'Walk right', 'right'), hold('jump', 'Jump', 'Jump', 'jump'), hold('fire', 'Fire', 'Fire', 'fire')),
-    h('.sf-row', {}, h('.sf-steps', {}, 'Steps left', h('.sf-meter', {}, ui.walk)), ui.bag = h('.sf-row'), ui.end = btn('sf-small', [peace ? 'Stand still' : 'End turn', h('kbd', {}, keyFor('end'))], () => { if (myTurn()) order({ c: 'skip' }); }), muteBtn(), btn('sf-small', match.mode === 'adventure' ? 'Leave' : 'Quit', () => (match?.mode === 'story' ? chapters() : title()))),
+    h('.sf-row', {}, h('.sf-steps', {}, 'Steps left', h('.sf-meter', {}, ui.walk)), ui.bag = h('.sf-row'), ui.end = btn('sf-small', [peace ? 'Stand still' : 'End turn', h('kbd', {}, keyFor('end'))], () => { if (myTurn()) order({ c: 'skip' }); }), muteBtn(), btn('sf-small', 'Quit', () => (match?.mode === 'story' ? chapters() : title()))),
     h('p.sf-help', {}, h('kbd', {}, keyFor('left')), h('kbd', {}, keyFor('right')), ' walk  ', h('kbd', {}, keyFor('jump')), ' jump, hold to go higher  ', prefs.charge === 'tap' ? 'Mouse to aim, click to fire. Click twice for bombs and spells.  No mouse: ' : 'Mouse to aim, click to fire. Hold the click for bombs, rockets and some spells.  No mouse: ', h('kbd', {}, keyFor('up')), h('kbd', {}, keyFor('down')), ' aim, ', h('kbd', {}, keyFor('fire')), ' fire'));
   ui.kit = null;
 }
@@ -413,7 +413,6 @@ function frame(ms) {
     while (match.acc >= TICK && !match.done) { match.acc -= TICK; match.ai?.step(match.sim); match.sim.step(); receive(match.sim.snapshot(), TICK); }
   }
   if (!match) return;
-  if (match.mode === 'adventure') adventure.frame(now, dt);
   battle.draw(now, dt, mine ? { el: aim.el, face: aim.face, charge: aim.charge } : null, pads);
   stage.draw(now, dt);
 }

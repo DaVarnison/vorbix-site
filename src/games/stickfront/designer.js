@@ -1,4 +1,5 @@
 // Making your character: the designer, and then choosing what you're good at. The figure itself is drawn by adventure.js.
+import { SKILLS, starts } from './brawl.js';
 import { CLASSES } from './data.js';
 import { glyph } from './icons.js';
 import { GOODS, LOOKS } from './quest.js';
@@ -31,6 +32,6 @@ export function designer({ look, name, hats = [], touched, spin, done, back }) {
 /** The second step. chosen(key) shows the figure holding it; done(key) is the final answer. */
 export function classPicker({ name, cls, chosen, done, back }) {
   let now = cls ?? 'ranger'; const row = h('.sf-callings', { role: 'group', 'aria-label': 'What you are good at' });
-  const paint = () => row.replaceChildren(...Object.entries(CLASSES).map(([k, c], i) => btn(`sf-calling${k === now ? '.on' : ''}`, [h('b', {}, c.name), h('em', {}, c.about), h('span', {}, `${c.perks.join('. ')}.`)], () => { now = k; paint(); row.children[i].focus({ preventScroll: true }); chosen(k); }, { 'aria-pressed': String(k === now) }))); paint(); chosen(now);
-  return h('.sf-maker.class', {}, h('.sf-makerleft', {}, h('.sf-makerbox', {}, h('h2', {}, `What are you good at, ${name}?`), h('p.sf-fine', {}, 'This is your class. It decides how you fight.'), row)), h('.sf-makerfoot', {}, btn('sf-round.wide', ['◀', h('span', {}, 'Change my look')], back), btn('sf-play.done', 'Begin', () => done(now))));
+  const paint = () => row.replaceChildren(...Object.entries(CLASSES).map(([k, c], i) => btn(`sf-calling${k === now ? '.on' : ''}`, [h('b', {}, c.name), h('em', {}, c.about), h('span', {}, starts(k).map((q) => SKILLS[q].name).join(', '))], () => { now = k; paint(); row.children[i].focus({ preventScroll: true }); chosen(k); }, { 'aria-pressed': String(k === now) }))); paint(); chosen(now);
+  return h('.sf-maker.class', {}, h('.sf-makerleft', {}, h('.sf-makerbox', {}, h('h2', {}, `What are you good at, ${name}?`), h('p.sf-fine', {}, 'This is your class: an attack and two skills. You can learn more, and swap them.'), row)), h('.sf-makerfoot', {}, btn('sf-round.wide', ['◀', h('span', {}, 'Change my look')], back), btn('sf-play.done', 'Begin', () => done(now))));
 }

@@ -6,9 +6,10 @@ import { btn, cards, h } from './ui.js';
 export const ACTIONS = {
   left: ['Walk left', ['KeyA', 'ArrowLeft']], right: ['Walk right', ['KeyD', 'ArrowRight']], jump: ['Jump (hold to go higher)', ['Space', 'KeyW', 'ArrowUp']],
   use: ['Talk, use, pick up', ['KeyE', 'KeyX']], bag: ['Bag', ['KeyB', 'KeyI']], map: ['World map', ['KeyM']],
-  up: ['Aim up', ['KeyR']], down: ['Aim down', ['KeyF']], fire: ['Fire', ['Enter', 'NumpadEnter']], end: ['End turn', ['KeyE', 'KeyT']],
+  hit: ['Attack (or left mouse button)', ['KeyJ', 'Enter']], one: ['First skill', ['Digit1', 'KeyK']], two: ['Second skill', ['Digit2', 'KeyL']], drink: ['Drink a health potion', ['KeyQ']], tonic: ['Drink a swift tonic', ['KeyC']],
+  up: ['Quick battle: aim up', ['KeyR']], down: ['Quick battle: aim down', ['KeyF']], fire: ['Quick battle: fire', ['Enter', 'NumpadEnter']], end: ['Quick battle: end turn', ['KeyE', 'KeyT']],
 };
-const GROUPS = [['left', 'right', 'jump', 'use', 'bag', 'map'], ['left', 'right', 'jump', 'up', 'down', 'fire', 'end']]; // used at the same time, so keys can't clash inside one
+const GROUPS = [['left', 'right', 'jump', 'use', 'bag', 'map', 'hit', 'one', 'two', 'drink', 'tonic'], ['left', 'right', 'jump', 'up', 'down', 'fire', 'end']]; // used at the same time, so keys can't clash inside one
 const KEY = 'stickfront-settings', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const usual = () => ({ keys: Object.fromEntries(Object.entries(ACTIONS).map(([k, [, c]]) => [k, [...c]])), music: .7, effects: 1, text: 'normal', words: 'type', shake: !still, charge: 'hold', walk: 'hold', camera: 'normal', hints: true });
 export const prefs = usual();
@@ -43,8 +44,8 @@ export function settingsSheet(back) {
   addEventListener('keydown', hear, true); paint();
   return [h('.sf-row', {}, btn('sf-small', 'Back', back)), h('h1', {}, 'Settings'),
     h('.sf-block', {}, h('h2', {}, 'Sound'), slider('Music', 'music'), slider('Effects', 'effects')),
-    h('.sf-block', {}, h('h2', {}, 'Controls'), h('p.sf-fine', {}, 'Click one, then press the new key. In a fight you can also aim and fire with the mouse.'), keys, btn('sf-small', 'Put the usual keys back', () => { prefs.keys = usual().keys; apply(); paint(); })),
-    pick('Walking', 'walk', [['hold', 'Hold the key'], ['tap', 'Tap to start and stop']]), pick('Bombs and spells', 'charge', [['hold', 'Hold, then let go'], ['tap', 'Tap to start, tap to throw']]),
+    h('.sf-block', {}, h('h2', {}, 'Controls'), h('p.sf-fine', {}, 'Click one, then press the new key. You can also aim and attack with the mouse.'), keys, btn('sf-small', 'Put the usual keys back', () => { prefs.keys = usual().keys; apply(); paint(); })),
+    pick('Walking', 'walk', [['hold', 'Hold the key'], ['tap', 'Tap to start and stop']]), pick('Quick battle bombs and spells', 'charge', [['hold', 'Hold, then let go'], ['tap', 'Tap to start, tap to throw']]),
     pick('Text size', 'text', [['normal', 'Normal'], ['large', 'Large']]), pick('Conversations', 'words', [['type', 'Type out'], ['now', 'Show at once']]),
     pick('Camera', 'camera', [['near', 'Close'], ['normal', 'Normal'], ['far', 'Far']]), pick('Screen shake', 'shake', [[true, 'On'], [false, 'Off']]), pick('Arrow to the next goal', 'hints', [[true, 'On'], [false, 'Off']])];
 }
