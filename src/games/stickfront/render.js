@@ -6,7 +6,6 @@ import { X, Y, battlefield, fieldOf } from './world/places.js';
 import { CALM } from './world/stage.js';
 
 const TAU = Math.PI * 2, FONT = '"Alegreya Sans", system-ui, sans-serif', SIZE = 1.15, U = 1 / 40, TURN = .5; // fighters stand turned a little toward you
-const HATS = { Pip: 'none', Ash: 'none', Moss: 'hood', Bea: 'cap', Juno: 'hood', Rook: 'plume' };
 
 export class BattleView {
   constructor(canvas, stage) { this.canvas = canvas; this.stage = stage; this.ctx = canvas.getContext('2d'); }
@@ -88,7 +87,7 @@ export class BattleView {
       if (dt) w.v += (d / dt * U - w.v) * Math.min(1, dt * 18);
       w.yaw += ((face > 0 ? -TURN : TURN - Math.PI) - w.yaw) * Math.min(1, dt * 13); // always turns to face you on the way round
       const vx = (u[2] - o[2]) / this.gap, vy = (o[3] - u[3]) / this.gap;
-      w.body.draw(b, dt, { x: X(x), y: Y(y), yaw: w.yaw, s: SIZE * (name === 'Pip' ? .86 : 1), nation, ink: this.look.ink, hat: HATS[name] ?? 'helm', ...this.looks[name], s: SIZE * (name === 'Pip' ? .86 : this.looks[name]?.tall ?? 1), hit: cur.e.some((q) => q[0] === 'hurt' && Math.abs(q[1] - u[2]) < 6), weapon: held, el: mine ? ctl.el : cur.el, pose: anim === 1 ? 'walk' : cur.w === side ? 'cheer' : isAct && !calm ? 'aim' : 'idle', speed: w.v, vy, air: anim === 2 || (anim === 3 && Math.abs(vy) > 50), loose: anim === 3, push: vx * face, charge: mine ? ctl.charge ?? 0 : 0, fired: !!fired, calm: !!calm, time: now + id });
+      w.body.draw(b, dt, { x: X(x), y: Y(y), yaw: w.yaw, s: SIZE * (name === 'Pip' ? .86 : 1), nation, who: name, hat: 'helm', ...this.looks[name], s: SIZE * (name === 'Pip' ? .86 : this.looks[name]?.tall ?? 1), hit: cur.e.some((q) => q[0] === 'hurt' && Math.abs(q[1] - u[2]) < 6), weapon: held, el: mine ? ctl.el : cur.el, pose: anim === 1 ? 'walk' : cur.w === side ? 'cheer' : isAct && !calm ? 'aim' : 'idle', speed: w.v, vy, air: anim === 2 || (anim === 3 && Math.abs(vy) > 50), loose: anim === 3, push: vx * face, charge: mine ? ctl.charge ?? 0 : 0, fired: !!fired, calm: !!calm, time: now + id });
       if (u[10]) for (let i = 0; i < 5; i++) { const a = i * 1.26 + now; b.box([X(x) + Math.cos(a) * .4, Y(y) + .18 + i * .16, Math.sin(a) * .3], .16, .16, .16, '#c9f4ff', a); } // frozen
       if (isAct) for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + now * 1.4; b.spark([X(x) + Math.cos(a) * .62, Y(y) + .06, Math.sin(a) * .42], .055 + Math.sin(now * 5 + i) * .015, color); }
       const up = y - 66;
@@ -169,7 +168,7 @@ export class BattleView {
     else if (f.k === 'ball') { const g = f.r * U * (.4 + .6 * Math.sqrt(q)) * (1 - q ** 3); for (const [c, r, z] of [['#ff7a2e', 1, 0], ['#ffc64a', .74, .45], ['#fff6d0', .46, .9]]) b.spark([X(f.x), Y(f.y - 14 * q), z * g], r * g, c); }
     else if (f.k === 'ring') { ctx.globalAlpha = 1 - q; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (.3 + .8 * q), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
     else if (f.k === 'text') { ctx.save(); ctx.translate(f.x, f.y - q * 34); ctx.scale(big, big); ctx.globalAlpha = Math.min(1, (1 - q) * 2.5); ctx.font = `800 24px ${FONT}`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(58,18,40,.85)'; ctx.fillStyle = f.color; ctx.strokeText(f.text, 0, 0); ctx.fillText(f.text, 0, 0); ctx.restore(); }
-    else if (f.k === 'body') { f.body.draw(b, dt, { x: X(f.x), y: Y(f.y) - Math.max(0, q - .7) * 3, time: now, yaw: f.face > 0 ? -TURN : TURN - Math.PI, s: SIZE, nation: this.nations[f.side], ink: this.look.ink, ...this.looks[f.name], pose: 'lie' }); }
+    else if (f.k === 'body') { f.body.draw(b, dt, { x: X(f.x), y: Y(f.y) - Math.max(0, q - .7) * 3, time: now, yaw: f.face > 0 ? -TURN : TURN - Math.PI, s: SIZE, nation: this.nations[f.side], who: f.name, hat: 'helm', ...this.looks[f.name], pose: 'lie' }); }
   }
 
   /** Whole-map strip for small screens. */

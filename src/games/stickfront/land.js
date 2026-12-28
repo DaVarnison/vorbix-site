@@ -1,9 +1,9 @@
 // Block islands. A Land is a side-on grid of blocks that you walk on and that bombs can break.
-// No drawing here: world/blocks.js turns blocks into a 3D scene, and sim.js only asks what's solid.
+// No drawing here: world/paper.js paints the island, and sim.js only asks what's solid.
 
 export const CELL = 20; // one block in battlefield units (half a unit in the 3D world)
 
-/** Pictures in blocks.png, in order, 8 to a row. Made by scripts/block-textures.py. */
+/** The names of the looks a block can have. */
 export const TILES = ['grass', 'grass_side', 'dirt', 'stone', 'cobble', 'block', 'brick', 'plank', 'log', 'log_top', 'leaf', 'blossom', 'sand', 'gravel', 'mossy', 'pine_plank',
   'water', 'skystone', 'coal', 'gold', 'purple', 'white', 'blue', 'pink', 'yellow', 'red', 'cyan', 'grey', 'crystal', 'roof', 'dark_plank', 'bedrock',
   'tuft', 'tall_grass', 'dandelion', 'rose', 'viola', 'mushroom', 'wheat', 'torch', 'hay', 'teal_roof', 'plaster', 'path', 'lava', 'sandstone', 'sand_brick', 'sand_block', 'snow', 'snow_side', 'basalt', 'red_rock'];

@@ -12,7 +12,7 @@ export class Scene {
     if (def.at === 'sky') { this.place = stage.sky(); if (def.sink != null) this.place.sinkTo = def.sink; }
     else { this.place = stage.go(set(def.at, def.sky)); if (def.chain) this.place.chain = def.chain; }
     for (const [name, [x, z = 0, pose = 'idle', o = {}]] of Object.entries(def.cast ?? {})) {
-      const c = CAST[name] ?? {}; this.people.set(name, { x, z, tx: x, tz: z, yaw: x > 0 ? .7 - Math.PI : -.7, pose, body: new Figure(), v: 0, off: x * 1.7, nation: c.side ?? 'vanguard', hat: c.hat ?? 'helm', cape: c.cape, s: c.small ? 1.28 : 1.6, weapon: null, ...o });
+      const c = CAST[name] ?? {}; this.people.set(name, { x, z, tx: x, tz: z, yaw: x > 0 ? .7 - Math.PI : -.7, pose, who: name, body: new Figure(), v: 0, off: x * 1.7, nation: c.side ?? 'vanguard', hat: c.hat ?? 'helm', cape: c.cape, s: c.small ? 1.28 : 1.6, weapon: null, ...o });
     }
     const tick = this.tick ??= this.place.tick; // draw our people along with the place
     this.place.tick = (t, dt, cam) => { tick(t, dt, cam); this.update(t, dt); };
@@ -50,7 +50,7 @@ export class Scene {
       a.yaw = turn(a.yaw, want, 1 - Math.exp(-dt * 7));
       if (a.pose === 'fall') { a.fall = (a.fall ?? 0) + dt; if (this.place.edge) { this.place.edge.position.y = -1.6 * a.fall * a.fall; this.place.edge.rotation.z = -a.fall * .12; } } // off the edge
       const y = a.pose === 'fall' ? -1.6 * a.fall * a.fall : 0;
-      if (y > -30) a.body.draw(b, dt, { ...a, y, ink: this.ink, pose: moving ? 'walk' : a.pose === 'idle' && a === sp && !a.weapon ? 'talk' : a.pose, speed: moving ? a.v : 0, time: t + a.off });
+      if (y > -30) a.body.draw(b, dt, { ...a, y, pose: moving ? 'walk' : a.pose === 'idle' && a === sp && !a.weapon ? 'talk' : a.pose, speed: moving ? a.v : 0, time: t + a.off });
     }
     if (this.place.fire) { const [x, y, z] = this.place.fire; for (let i = 0; i < 9; i++) { const k = (t * 1.3 + i / 9) % 1; b.spark([x + Math.sin(i * 9 + t * 3) * .22 * (1 - k), y + k * 1.1, z + Math.cos(i * 5) * .18], .2 * (1 - k), k < .35 ? '#ffe08a' : '#ff8a3a'); } }
     const age = t - (this.bolt ?? -99);

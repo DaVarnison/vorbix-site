@@ -1,0 +1,74 @@
+// What everybody looks like. A look is a small recipe that figures.js knows how to build:
+//   skin, hair, cut (hair style), beard, brow, hat, wear (outfit), top, trim, legs, boots, and a few extras.
+// Named people have their own recipe, the big ones have a kind, and invent() makes up everybody else.
+const rand = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed & 0xffffff) / 0x1000000; };
+export const SKINS = ['#f0b98d', '#fbd3b0', '#d99a6c', '#a8683f', '#7a4a2e', '#8fc46a'];
+export const HAIRS = ['#5a3420', '#23232e', '#b5532a', '#e6b85a', '#9a9aa8', '#7a4fd0'];
+export const CUTS = [['short', 'Short'], ['messy', 'Messy'], ['long', 'Long'], ['bun', 'Bun'], ['braids', 'Braids'], ['mohawk', 'Mohawk'], ['bald', 'None']];
+export const FACES = [['none', 'Clean'], ['stubble', 'Moustache'], ['full', 'Full beard']];
+
+/** The big ones, and a few that aren't people at all. big: how much larger the head is. */
+export const KINDS = {
+  viking: { neck: null, skin: '#f0b27a', hair: '#b5472a', cut: 'long', beard: 'full', brow: 'cross', hat: 'horns', wear: 'fur', top: '#6b4630', trim: '#c9764a', legs: '#5d7a5a', boots: '#6b4630', cuffs: '#6b4630', arms: 'axe' },
+  goblin: { skin: '#7cba3a', hair: '#c02f36', cut: 'mohawk', beard: 'none', brow: 'cross', hat: 'bare', wear: 'hide', top: '#b8743a', trim: '#8a4f24', spots: '#e0a84e', legs: null, boots: null, cuffs: '#a9683a', ears: 'long', rings: true, tusks: true, neck: 'skull', arms: 'mace' },
+  cave:   { skin: '#dc9a70', hair: '#33363f', cut: 'messy', beard: 'full', brow: 'cross', hat: 'nest', wear: 'hide', top: '#dda628', trim: '#a87a14', spots: '#5d4210', legs: null, boots: null, cuffs: '#e8c22e', neck: 'bone', nose: '#d8492f', arms: 'club' },
+  troll:  { skin: '#7fa6cf', hair: '#e9f3fb', cut: 'messy', beard: 'point', brow: 'cross', hat: 'bare', wear: 'hide', top: '#5b6a8a', trim: '#3a4663', spots: '#a9c4e0', legs: null, boots: null, cuffs: '#e9f3fb', ears: 'long', tusks: true, neck: 'bone', nose: '#5f86b3', arms: 'club' },
+  mummy:  { skin: '#e8dab4', hair: '#cbb98a', cut: 'bald', beard: 'none', brow: 'flat', hat: 'nemes', wear: 'wraps', top: '#e8dab4', trim: '#cbb98a', legs: '#e8dab4', boots: null, cuffs: '#e0a93a', eyes: '#7ff0e0', nose: null, neck: 'beads', arms: 'mace' },
+  brass:  { neck: null, skin: '#d9a441', hair: '#8a5f1c', cut: 'bald', beard: 'none', brow: 'flat', hat: 'cog', wear: 'plate', top: '#b98030', trim: '#6b4a1a', legs: '#8a5f1c', boots: '#6b4a1a', cuffs: '#6b4a1a', eyes: '#8ff0ff', nose: null, ears: 'bolt', arms: 'axe' },
+};
+
+const V = '#8b7bff', T = '#2fc4bc', G = '#eeb33f', C = '#f0604d';
+/** Everyone with a name. */
+export const WHO = {
+  // Aurel
+  Ash: { hair: '#5a3420', cut: 'messy' }, Pip: { hair: '#b5532a', cut: 'braids', brow: 'up', freckles: true, wear: 'dress', trim: '#fff4e0' },
+  Maud: { skin: SKINS[1], hair: '#c9c6d2', cut: 'bun', brow: 'up', wear: 'apron', hat: 'bare', glasses: true }, Hob: { hair: '#8a5a34', cut: 'bald', beard: 'stubble', brow: 'up', wear: 'apron', hat: 'straw', top: '#6fae5c', trim: '#4a7f3c' },
+  Dex: { skin: SKINS[2], hair: '#3a2a24', cut: 'short', beard: 'stubble', brow: 'cross', wear: 'mail', scar: true }, Thorne: { hair: '#9a9aa8', cut: 'short', beard: 'point', brow: 'cross', wear: 'plate', hat: 'plume', medal: true, cape: true },
+  Moss: { skin: SKINS[3], hair: '#4a4458', cut: 'short', beard: 'point', brow: 'sad', wear: 'robe', hat: 'hood', glasses: true, top: '#7d9b63', trim: '#4f6a3e' }, Bea: { skin: SKINS[3], hair: '#23232e', cut: 'bun', brow: 'up', wear: 'coat', glasses: true },
+  'Gate guard': { hair: '#b5532a', cut: 'short', beard: 'full', brow: 'cross', wear: 'mail' }, Gwen: { skin: SKINS[2], hair: '#c2502c', cut: 'pony', brow: 'cross', wear: 'apron', hat: 'bare', top: '#7a5a48', trim: '#4a3228', cuffs: '#4a3228' },
+  Alder: { skin: SKINS[4], hair: '#23232e', cut: 'bald', beard: 'full', brow: 'flat', wear: 'plate' }, 'Sister Mallow': { skin: SKINS[1], hair: '#e6b85a', cut: 'long', brow: 'up', wear: 'robe', hat: 'hood', top: '#5fbfa6', trim: '#2f7f6c', neck: 'beads' },
+  Fitch: { hair: '#7a4fd0', cut: 'long', beard: 'point', brow: 'up', wear: 'coat', hat: 'cap', top: '#ef8fbd', trim: '#b04f82', neck: 'scarf' }, 'Nan Tuppence': { skin: SKINS[1], hair: '#eeeaf2', cut: 'bun', brow: 'up', wear: 'dress', hat: 'bare', top: '#a7618f', trim: '#fff4e0', glasses: true, neck: 'scarf' },
+  Orrin: { skin: SKINS[3], hair: '#d8d4e0', cut: 'long', beard: 'long', brow: 'sad', wear: 'robe', hat: 'hood', glasses: true, top: '#5b8fe6', trim: '#2f559e' }, 'Big Tam': { hair: '#c2502c', cut: 'bald', beard: 'full', brow: 'up', wear: 'apron', hat: 'bare', stout: 1.18, top: '#b98a5c', trim: '#fff4e0' },
+  'Captain Wren': { skin: SKINS[2], hair: '#23232e', cut: 'pony', brow: 'cross', wear: 'plate', hat: 'plume', medal: true }, Osric: { hair: '#eeeaf2', cut: 'long', beard: 'full', brow: 'sad', wear: 'fur', hat: 'crown', cape: true, top: '#7a4fd0', trim: '#ffce4a', neck: 'medal' },
+  Tully: { hair: '#e6b85a', cut: 'messy', brow: 'up', wear: 'mail', freckles: true }, Wren: { skin: SKINS[2], hair: '#23232e', cut: 'pony', brow: 'cross', wear: 'plate', hat: 'plume' }, Kit: { hair: '#5a3420', cut: 'messy', brow: 'cross', wear: 'tunic', hat: 'mask', top: '#6d788e', trim: '#3f4658' },
+  // Veyra
+  Lena: { skin: SKINS[3], hair: '#23232e', cut: 'pony', brow: 'up', wear: 'coat', hat: 'goggles' }, Juno: { skin: SKINS[4], hair: '#23232e', cut: 'long', brow: 'flat', wear: 'robe', hat: 'hood', neck: 'beads' }, Rook: { skin: SKINS[1], hair: '#eeeaf2', cut: 'long', brow: 'flat', wear: 'coat', hat: 'tricorn', cape: true, medal: true, neck: 'scarf' },
+  'Town crier': { hair: '#5a3420', cut: 'long', beard: 'stubble', brow: 'up', wear: 'coat', hat: 'tricorn', stout: 1.12, neck: 'scarf' }, Prudence: { skin: SKINS[1], hair: '#b5532a', cut: 'bun', brow: 'flat', wear: 'dress', hat: 'bonnet', glasses: true, trim: '#ffffff' },
+  Ben: { hair: '#c9c6d2', cut: 'long', brow: 'up', wear: 'coat', hat: 'bare', glasses: true, stout: 1.1, top: '#8d6a4b', trim: '#5d4330' }, Hettie: { skin: SKINS[2], hair: '#c2502c', cut: 'braids', brow: 'cross', wear: 'apron', hat: 'cap' }, Silas: { skin: SKINS[1], hair: '#23232e', cut: 'short', beard: 'point', brow: 'cross', wear: 'coat', hat: 'tricorn', top: '#4a4f6a', trim: '#2b2e44' },
+  'Captain Nathaniel': { skin: SKINS[2], hair: '#c9c6d2', cut: 'short', beard: 'full', brow: 'cross', wear: 'coat', hat: 'tricorn', patch: true, medal: true, top: '#2f559e', trim: '#ffce4a' }, Kitty: { skin: SKINS[4], hair: '#23232e', cut: 'braids', brow: 'up', wear: 'tunic', hat: 'bare', freckles: true }, Gus: { hair: '#8a5a34', cut: 'bald', beard: 'stubble', brow: 'cross', wear: 'tunic', hat: 'bandana', stout: 1.12 },
+  // Solhaven
+  Quill: { skin: SKINS[3], hair: '#23232e', cut: 'short', beard: 'point', brow: 'up', wear: 'robe', hat: 'turban', neck: 'beads' }, Kheti: { skin: SKINS[4], hair: '#9a9aa8', cut: 'short', beard: 'point', brow: 'up', wear: 'kilt', hat: 'straw', top: '#fff4e0' }, Nebet: { skin: SKINS[3], hair: '#23232e', cut: 'bob', brow: 'cross', wear: 'apron', hat: 'band', cuffs: '#e0a93a' },
+  Sena: { skin: SKINS[4], hair: '#23232e', cut: 'bob', brow: 'flat', wear: 'robe', hat: 'band', glasses: true, top: '#fff4e0', trim: '#3f7fd6' }, Amunet: { skin: SKINS[3], hair: '#23232e', cut: 'bob', brow: 'flat', wear: 'robe', hat: 'pharaoh', cape: true, neck: 'collar', cuffs: '#ffce4a', top: '#fff4e0', trim: '#ffce4a' }, 'Queen Amunet': null, Tia: { skin: SKINS[4], hair: '#23232e', cut: 'bun', brow: 'up', wear: 'kilt', hat: 'bare', top: '#3f7fd6' },
+  Nub: { kind: 'goblin', tall: .86, top: '#8a6a3a', hat: 'mask', arms: null }, Sef: { skin: SKINS[3], hair: '#23232e', cut: 'short', beard: 'full', brow: 'cross', wear: 'tunic', hat: 'mask', top: '#a8462f', trim: '#5d2418' },
+  // Cindral
+  Skeg: { hair: '#c2502c', cut: 'messy', beard: 'full', brow: 'cross', wear: 'fur', hat: 'horns', cuffs: '#6b4630', top: '#7a5a3a', trim: '#b98a5c' }, 'Jarl Hilda': { skin: SKINS[1], hair: '#e6b85a', cut: 'braids', brow: 'cross', wear: 'fur', hat: 'horncrown', cape: true, neck: 'medal', cuffs: '#ffce4a' }, Runa: { hair: '#c2502c', cut: 'braids', brow: 'up', wear: 'fur', hat: 'fur' },
+  Eyvind: { hair: '#eeeaf2', cut: 'long', beard: 'long', brow: 'sad', wear: 'robe', hat: 'hood', patch: true, top: '#8d5a4a', trim: '#5d3428' }, Bera: { skin: SKINS[2], hair: '#5a3420', cut: 'bun', brow: 'flat', wear: 'apron', hat: 'bare', stout: 1.2, cuffs: '#6b4630' }, Ulf: { hair: '#33363f', cut: 'mohawk', beard: 'full', brow: 'cross', wear: 'fur', hat: 'bare', cuffs: '#6b4630' },
+  Mott: { kind: 'goblin', tall: .9, arms: null }, Vex: { skin: '#b7c98a', hair: '#7a4fd0', cut: 'long', brow: 'cross', ears: 'long', wear: 'robe', hat: 'wizard', top: '#7a3f62', trim: '#45233a' },
+  Grubb: { kind: 'goblin', medal: true }, Bonk: { kind: 'cave' }, Torvald: { kind: 'viking' },
+};
+WHO['King Osric'] = WHO.Osric; WHO['General Thorne'] = WHO.Thorne; WHO['Queen Amunet'] = WHO.Amunet;
+
+// What people in each nation tend to look like, for inventing more of them.
+const LOCAL = {
+  vanguard:  { skins: [0, 1, 2, 3], hats: ['bare', 'bare', 'cap', 'cap', 'straw', 'hood'], wear: ['tunic', 'tunic', 'apron', 'dress', 'coat'], tops: ['#8b7bff', '#6fae5c', '#b98a5c', '#5b8fe6', '#c96a5a'], trims: ['#5546d6', '#4a7f3c', '#6b4630', '#fff4e0'], brows: ['up', 'flat', 'sad'], helm: 'helm' },
+  tide:      { skins: [0, 1, 2, 3, 4], hats: ['tricorn', 'tricorn', 'bonnet', 'bare', 'cap', 'bandana'], wear: ['coat', 'coat', 'dress', 'apron', 'tunic'], tops: ['#2fc4bc', '#5b8fe6', '#c94f4f', '#4a5a8a', '#e8d9b8'], trims: ['#ffffff', '#12857f', '#ffce4a'], brows: ['up', 'flat', 'cross'], helm: 'tricorn' },
+  sunforge:  { skins: [2, 3, 4], hats: ['band', 'turban', 'nemes', 'bare', 'hood'], wear: ['kilt', 'robe', 'robe', 'kilt'], tops: ['#fff4e0', '#eeb33f', '#3f7fd6', '#c9503f', '#2fa89c'], trims: ['#ffce4a', '#3f7fd6', '#a8740f'], brows: ['flat', 'up'], cuts: ['bob', 'short', 'bald', 'bun'], helm: 'nemes' },
+  ember:     { skins: [0, 1, 2], hats: ['horns', 'horns', 'fur', 'bare', 'hood'], wear: ['fur', 'fur', 'tunic', 'apron'], tops: ['#6b4630', '#8a3f30', '#5d6a4a', '#7a5a3a'], trims: ['#c9764a', '#e8dcc4', '#4d3222'], brows: ['cross', 'cross', 'up'], cuts: ['messy', 'braids', 'long', 'mohawk'], beard: .6, helm: 'horns' },
+};
+/** Makes up a person: the same number always gives the same one. mask: covers the face, for bandits. */
+export function invent(seed, nation = 'vanguard', o = {}) {
+  const R = rand(seed * 7919 + 13), L = LOCAL[nation] ?? LOCAL.vanguard, pick = (l) => l[Math.floor(R() * l.length)]; R(); R();
+  if (o.odd !== false && R() < .12) return { kind: { tide: 'goblin', ember: 'troll', sunforge: 'mummy', vanguard: 'goblin' }[nation], tall: .82 + R() * .1, arms: null, hat: R() < .5 && nation !== 'sunforge' ? 'cap' : undefined };
+  const wear = pick(L.wear), lady = wear === 'dress' || R() < .4, cut = lady ? pick(['long', 'bun', 'braids', 'bob', 'pony']) : pick(L.cuts ?? ['short', 'messy', 'bald', 'short', 'long']), old = R() < .22;
+  return { skin: SKINS[pick(L.skins)], hair: old ? '#d8d4e0' : pick(nation === 'sunforge' ? ['#23232e', '#3a2a24'] : HAIRS.slice(0, 5)), cut, beard: lady ? 'none' : R() < (L.beard ?? .4) ? pick(['full', 'full', 'point', 'stubble', 'long']) : 'none', brow: pick(L.brows), hat: pick(L.hats), wear, top: pick(L.tops), trim: pick(L.trims), glasses: R() < .12, freckles: R() < .15, neck: R() < .3 ? pick(['scarf', 'beads']) : null, stout: R() < .25 ? 1.14 : 1, tall: .92 + R() * .14, ...o };
+}
+
+const PLAIN = { skin: SKINS[0], hair: HAIRS[0], cut: 'short', beard: 'none', brow: 'flat', wear: 'tunic', boots: '#5d4330', neck: 'scarf' };
+/** The whole recipe for one figure: its name's look, its kind's look, then whatever was asked for. */
+export function recipe(o) {
+  const me = WHO[o.who], kind = KINDS[o.giant ?? me?.kind ?? o.look?.kind], set = Object.fromEntries(Object.entries({ ...me, ...o.look }).filter(([, v]) => v !== undefined)), f = { color: o.color, dark: o.dark };
+  const r = { ...PLAIN, top: f.color, trim: f.dark, legs: '#6a6480', ...kind, ...set, kind: o.giant ?? me?.kind ?? o.look?.kind };
+  // the hat somebody was given in the story, unless their own look says otherwise
+  if (!set.hat && !kind) r.hat = o.hat === 'helm' ? (LOCAL[o.nation]?.helm ?? 'helm') : o.hat === 'none' ? 'band' : o.hat ?? 'band';
+  r.team = f.color; r.cape = o.cape ?? r.cape; return r;
+}

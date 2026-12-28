@@ -108,7 +108,9 @@ The main ones each start out believing something that isn't true. That's what ch
 
 ## The story so far
 
-1. **The Polite Letter** (Mirrormere). The west field falls off. Maud writes to Highcrown. A general comes, and wants one recruit. You make your character and join the Anchorguard. You find three shards, mend the anchor stone, and beat Skeg, a raider after the same stone. *You choose whether Skeg goes free or to jail, and Emberfell remembers.*
+You start by falling out of the sky onto a tiny island, where you design your character and then choose a class. Then you're in Mirrormere.
+
+1. **The Polite Letter** (Mirrormere). The west field falls off. Maud writes to Highcrown. A general comes, asks what you can do, and you join the Anchorguard. You find three shards, mend the anchor stone, and beat Skeg, a raider after the same stone. *You choose whether Skeg goes free or to jail, and Emberfell remembers.*
 2. **A Word With the King** (Highcrown). You win a bout and Mirrormere gets its stone. You ask about the other three hundred islands. Osric gives you the first quarter of the First Anchor.
 3. **Three Short of a Lamp** (Liberty Quay). Somebody is stealing the light out of the lamps. Three clues point to Silas, the committee's own clerk, paid in cold coins to "turn something back on".
 4. **The House of the Long Sleep** (Sunspire). Three tablets, three levers, a wall with a ruler chipped off it, and tea with a queen who tells you what they did.

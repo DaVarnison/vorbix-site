@@ -87,7 +87,7 @@ export function theSky() {
       const o = ISLES[f.n], g = p.isles[f.n].position, a = f.a + t * f.v, stop = Math.sin(t * .25 + f.o) > .75;
       const dx = -Math.sin(a) * o.w * Math.sign(f.v), dz = Math.cos(a) * o.d * Math.sign(f.v);
       const off = Math.cos(a) * o.w / 2 * f.r - LAKES[f.n][0] * o.w, hump = Math.sin(a) > 0 && Math.abs(off) < 1.45 ? .2 + Math.cos(off / 1.45 * Math.PI / 2) * .5 : 0; // over the stream by the bridge
-      f.body.draw(p.batch, dt, { x: g.x + Math.cos(a) * o.w / 2 * f.r, y: g.y + hump, z: g.z + Math.sin(a) * o.d / 2 * f.r, yaw: Math.atan2(-dz, dx), nation: f.n, hat: f.hat, pose: stop ? 'wave' : 'walk', speed: 1.5, time: t + f.o, s: 1.25 });
+      f.body.draw(p.batch, dt, {  tiny: true, x: g.x + Math.cos(a) * o.w / 2 * f.r, y: g.y + hump, z: g.z + Math.sin(a) * o.d / 2 * f.r, yaw: Math.atan2(-dz, dx), nation: f.n, hat: f.hat, pose: stop ? 'wave' : 'walk', speed: 1.5, time: t + f.o, s: 1.25 });
     }
   };
   return p;

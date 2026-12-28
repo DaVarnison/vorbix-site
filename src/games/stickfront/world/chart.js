@@ -1,68 +1,77 @@
-// All of Cloudreach seen from above: the front page, the opening flyover and the world map.
+// Every island of Cloudreach as one small painting. The front page, the opening, the travel map and the island cards all use them.
 import * as THREE from 'three';
-import { DEPTH, Isle } from '../isles.js';
-import { B } from '../land.js';
-import { carveOut, materials } from './blocks.js';
 import { Batch } from './figures.js';
-import { SKIES, lights, puffs, rand, sky } from './kit.js';
+import { SKIES, lights, rand, sky } from './kit.js';
+import { Art, INK, mix, picture, shade } from './paint.js';
 
 /** Where everything is, as [x, z, size]. The opening's parchment map (intro.js) is drawn from the same numbers. North is -z. */
 export const CHART = { highcrown: [-36, -20, 1.5], quay: [35, -21, 1.5], sunspire: [37, 21, 1.5], emberfell: [-33, 23, 1.5], mirrormere: [-66, 1, .9], thistledown: [-84, 12, .5], frostlight: [4, -45, .7], glass: [71, 4, .9], cogwater: [3, 30, .7], stair: [-4, -23, .6], evermade: [0, 3, 1.4] };
-const S = 30, SMALL = ['mirrormere', 'thistledown', 'frostlight', 'glass', 'cogwater', 'stair'];
+const WIDE = 34, HIGH = 31, G = 12; // a painting is 34 by 31, with the ground 12 up
+const EARTH = { highcrown: ['#8fb344', '#8a5f3c', '#6d5646'], quay: ['#9aba54', '#9a5a44', '#6b4740'], sunspire: ['#ecc983', '#d59a52', '#9a6238'], emberfell: ['#8a7d74', '#5d5058', '#3d3542'], mirrormere: ['#8fb344', '#8a5f3c', '#64503f'], thistledown: ['#a39a58', '#7d6148', '#54443c'], frostlight: ['#f4faff', '#8ea6c4', '#5d7394'], glass: ['#e9d7a8', '#c9a978', '#8f7a78'], cogwater: ['#a89a78', '#7a6450', '#50444a'], stair: ['#a3a2a8', '#77737e', '#4f4c5c'], evermade: ['#7a74b8', '#4d4890', '#312e66'] };
 
-/** A whole town with streets, made to be seen from above. k runs north. */
-function town(kind) {
-  const i = new Isle({ cols: 60, seed: 17 }), small = SMALL.includes(kind), lo = small ? 14 : 1, hi = small ? 45 : 58;
-  const skin = { sunspire: [B.sand, B.sand], emberfell: [B.basalt, B.basalt], frostlight: [B.snow, B.dirt], glass: [B.white, B.sand], cogwater: [B.gravel, B.dirt], stair: [B.block, B.stone] }[kind];
-  i.mass(lo, hi, () => S, small ? 9 : 17, skin);
-  const top = (a, b, k0, k1, b2) => i.box(a, b, S, S, k0, k1, b2), street = (b) => { top(lo + 2, hi - 2, 12, 13, b); top(29, 31, 5, 28, b); };
-  if (kind === 'highcrown') {
-    street(B.cobble); i.box(14, 46, S - 5, S - 1, 20, 21, B.brick); i.box(28, 32, S - 4, S - 1, 20, 21, B.dark_plank); for (const c of [12, 44]) i.tower(c, { w: 5, h: 13, k: 19, d: 5 }); i.tower(26, { w: 8, h: 19, k: 23, d: 6 });
-    for (const [c, k] of [[4, 6], [13, 6], [21, 6], [35, 6], [44, 6], [4, 15], [51, 15], [51, 6]]) i.house(c, { w: 6, k, d: 4, roof: c % 2 ? B.roof : B.red }); top(20, 25, 14, 17, B.sand); i.green(3, 57, { trees: .12, back: 24 });
-  } else if (kind === 'quay') {
-    street(B.brick); for (const [c, k, w] of [[4, 6, B.white], [13, 6, B.red], [21, 6, B.yellow], [4, 16, B.blue], [12, 16, B.white], [20, 16, B.pink], [34, 16, B.white]]) i.board(c, { w: 7, k, d: 4, wall: w });
-    i.board(25, { w: 11, k: 22, d: 4, wall: B.red }); i.box(29, 32, S - 18, S - 10, 23, 26, B.white); i.box(30, 31, S - 22, S - 19, 24, 25, B.teal_roof);
-    i.box(38, 58, S, S + 1, 4, 14, B.water); i.box(38, 58, S + 2, S + 2, 4, 14, B.sand); for (const c of [40, 47]) i.box(c, c + 1, S - 1, S - 1, 9, 14, B.plank); i.ship(41, S - 1, 5, { w: 15 }); i.tower(53, { w: 4, h: 14, k: 17, d: 4, wall: B.white, roof: B.red }); i.green(3, 36, { trees: .08, back: 24 });
-  } else if (kind === 'sunspire') {
-    top(3, 56, 10, 12, B.sand_block); i.box(1, 58, S, S, 14, 16, B.water); i.pyramid(18, 27, 17); i.pyramid(3, 15, 19); i.pyramid(45, 13, 18);
-    for (const [c, a] of [[4, B.blue], [13, B.red], [22, B.cyan], [36, B.purple], [46, B.blue]]) i.flat(c, { w: 7, h: 5, k: 6, d: 3, band: a }); for (const c of [11, 20, 31, 44, 55]) i.palm(c, 8 + c % 3); i.obelisk(33, 13, 8);
-  } else if (kind === 'emberfell') {
-    top(3, 56, 9, 11, B.gravel); for (let q = 0; q < 17; q++) i.box(19 + q, 55 - q, S - 1 - q, S - 1 - q, 13 + (q >> 1), 29 - (q >> 1), q > 13 ? B.red_rock : B.basalt);
-    for (let q = 0; q < 17; q++) i.box(36, 38, S - 1 - q, S - 1 - q, 12 + (q >> 1), 12 + (q >> 1), B.lava); i.box(35, 39, S - 18, S - 18, 21, 23, B.lava); top(36, 38, 5, 12, B.lava);
-    i.hall(4, { w: 13, k: 13, d: 7 }); i.hall(6, { w: 9, k: 6, d: 2, roof: B.leaf }); i.hall(21, { w: 9, k: 6, d: 2 }); i.hall(44, { w: 10, k: 6, d: 3 }); top(5, 14, 23, 28, B.sand);
-  } else if (kind === 'mirrormere') {
-    i.box(24, 34, S, S, 8, 15, B.water); i.house(16, { w: 5, k: 7, d: 3, roof: B.red }); i.house(17, { w: 5, k: 15, d: 3 }); i.box(36, 43, S - 1, S - 1, 7, 12, B.hay); i.box(33, 42, S - 3, S - 1, 19, 26, B.stone); i.box(39, 40, S - 6, S - 1, 15, 16, B.crystal); i.green(16, 44, { trees: .2, back: 17 });
-  } else if (kind === 'thistledown') { // what's left
-    for (let c = 14; c < 46; c++) for (let r = S; r < 56; r++) for (let k = 0; k < DEPTH; k++) if (Math.hypot((c - 30) / 9, (k - 16) / 8) > 1 && (c * 7 + k * 5 + (r >> 1) * 3) % 11) i.put(c, r, k, 0); i.box(27, 31, S - 3, S - 1, 15, 17, B.brick); i.box(28, 28, S - 6, S - 4, 16, 16, B.brick);
-  } else if (kind === 'frostlight') { i.tower(27, { w: 5, h: 17, k: 14, d: 5, wall: B.white, roof: B.cyan }); i.house(17, { w: 6, k: 9, d: 3, roof: B.snow }); }
-  else if (kind === 'glass') for (const [c, k, h] of [[20, 9, 5], [27, 16, 9], [34, 11, 7], [39, 20, 4], [23, 22, 6]]) i.box(c, c + 1, S - h, S - 1, k, k + 1, B.crystal);
-  else if (kind === 'cogwater') { // sheds made of whatever floated up
-    for (const [c, k, w, a] of [[16, 7, 8, B.grey], [27, 6, 7, B.dark_plank], [36, 9, 7, B.gold], [18, 17, 7, B.basalt], [34, 19, 8, B.grey]]) i.flat(c, { w, h: 4 + c % 3, k, d: 4, wall: a, band: B.cyan }); i.box(29, 31, S - 13, S - 1, 16, 18, B.grey); i.box(24, 36, S - 14, S - 14, 17, 17, B.gold); i.box(30, 30, S - 20, S - 8, 17, 17, B.gold);
-  } else if (kind === 'stair') { i.box(23, 37, S, S + 3, 9, 23, 0); for (let q = 0; q < 22; q++) i.box(23 + q % 14, 25 + q % 14, S + (q >> 3), S + (q >> 3), 22, 23, B.brick); i.box(23, 37, S + 4, S + 4, 9, 23, B.basalt); i.box(29, 31, S + 3, S + 3, 15, 17, B.yellow); for (const [c, k] of [[20, 7], [39, 7], [20, 24], [39, 24]]) i.box(c, c + 1, S - 8, S - 1, k, k + 1, B.brick); }
-  return i;
+/** Paints one island. k: how finely. */
+export function vignette(name, k = .4) {
+  const a = new Art(WIDE, HIGH, name.length * 7 + name.charCodeAt(1), 96 * k), g = a.g, R = a.R, [turf, soil, rock] = EARTH[name], small = !['highcrown', 'quay', 'sunspire', 'emberfell'].includes(name), x0 = small ? 5 : 1.4, x1 = WIDE - x0, mid = WIDE / 2, deep = small ? 7 : 10.4;
+  const put = (n, o, x, y, s = .5) => { const p = picture(n, o, Math.min(1, k * s * 1.6)); g.save(); g.translate(x - p.w * s / 2, y + p.h * s); g.scale(1, -1); g.imageSmoothingQuality = 'high'; g.drawImage(p.canvas, 0, 0, p.w * s, p.h * s); g.restore(); };
+  const row = (list) => list.forEach((l) => put(...l)), house = (nation, x, s, o = {}, y = G) => put('house', { nation, w: 5, floors: 1, ...o, n: Math.round(x) }, x, y, s), tree = (x, s = .5, n = 1) => put('tree', { n }, x, G - .1, s);
+  // what stands at the back
+  if (name === 'highcrown') row([['castle', {}, mid, G, .82], ['wall', {}, 5.5, G, .5], ['wall', {}, 28.5, G, .5]]);
+  if (name === 'quay') { put('meeting', {}, 14, G, .95); put('lighthouse', {}, 29, G, .85); }
+  if (name === 'sunspire') { put('pyramid', {}, 13, G, .66); put('palace', {}, 26, G, .6); put('obelisk', {}, 20.4, G, .8); }
+  if (name === 'emberfell') put('volcano', {}, 18.5, G, .84);
+  if (name === 'mirrormere') { put('oldoak', {}, 24.5, G, .62); put('windmill', {}, 9.6, G, 1); a.g.save(); put('sails', { c: '#fff6e2' }, 9.6, G + 4.9 - 3.2, 1); a.g.restore(); }
+  if (name === 'frostlight') put('lighthouse', {}, 19, G, 1);
+  if (name === 'glass') for (const [x, h, w, l] of [[10, 6, 1.4, -.8], [13.6, 11, 2, .6], [17.4, 7.6, 1.7, -.4], [21, 13, 2.1, 1.2], [24.6, 6, 1.4, 1]]) { a.part([[x - w, G - .2], [x + w, G - .2], [x + w * .8 + l, G + h * .74], [x + l * 1.3, G + h], [x - w * .8 + l, G + h * .7]], '#a5e8ee', { lo: .2, dots: 0 }); a.part([[x + w * .2, G], [x + w * .9, G], [x + w * .7 + l, G + h * .72], [x + l * 1.2, G + h * .92]], '#dcfbff', { line: 0, lo: 0, hi: 0, dots: 0 }); }
+  if (name === 'cogwater') { const cog = (x, y, r, c) => { for (let i = 0; i < 10; i++) { const q = i * .6283; a.box(x + Math.cos(q) * r - .32, y + Math.sin(q) * r - .32, .64, .64, c, { dots: 0 }); } a.round(x, y, r, r, c); a.round(x, y, r * .42, r * .42, '#5d4a3a', { dots: 0 }); }; cog(22.5, G + 6.5, 3, '#d9a441'); cog(12, G + 4.6, 2.1, '#b98030'); for (const [x, w, h, c] of [[7, 5, 4, '#8f97a8'], [13, 5.5, 5.5, '#9a6a44'], [19.5, 5, 4, '#7f8f98'], [24, 4, 5, '#b98030']]) { a.box(x, G, w, h, c, { inside: a.boards(c, .5) }); a.box(x - .4, G + h, w + .8, .5, shade(c, -.3)); a.glass(x + w * .3, G + h * .4, 1.3, 1.3, '#5d4a3a', '#8ff0ff'); } }
+  if (name === 'thistledown') { put('house', { nation: 'farm', w: 5, floors: 1 }, 21, G - .3, .8); tree(11.4, .5, 3); g.save(); g.globalCompositeOperation = 'destination-out'; a.path([[17, G + 9], [30, G + 9], [30, G + 2.4], [24, G + 3.6], [22, G + 2.2], [19, G + 3.4], [17.4, G + 2.2]]); g.fill(); g.restore(); }
+  // the chunk of ground itself
+  const bottom = [], n = 17; for (let i = 0; i <= n; i++) { const q = i / n, w = Math.sin(q * Math.PI) ** .72; bottom.push([x1 - (x1 - x0) * q, G - .5 - deep * w * (.78 + R() * .24)]); }
+  const shape = [[x0, G], [x1, G], ...bottom]; g.save(); a.path(shape); const q = g.createLinearGradient(0, G, 0, G - deep); q.addColorStop(0, soil); q.addColorStop(1, rock); g.fillStyle = q; g.fill(); g.clip();
+  for (let i = 0; i < (small ? 12 : 26); i++) { const x = x0 + R() * (x1 - x0), y = G - 1.6 - R() * deep * .8, w = .6 + R() * 1.1, c = mix(rock, '#ffffff', .08 + R() * .1); a.part(Array.from({ length: 6 }, (_, j) => { const t = j / 6 * 6.283 + i, u = w * (.75 + R() * .4); return [x + Math.cos(t) * u, y + Math.sin(t) * u * .65]; }), c, { line: .07, lo: .3, hi: .12, dots: 0 }); }
+  g.fillStyle = 'rgba(20,14,40,.16)'; g.fillRect(0, 0, WIDE, G - deep * .5); g.restore(); a.path(shape); g.lineWidth = .16; g.strokeStyle = INK; g.stroke();
+  const lip = [[x0 - .5, G + .35], [x1 + .5, G + .35]]; for (let x = x1 + .5; x > x0 - .5; x -= .62) lip.push([x, G - .5 - R() * .5]); a.part(lip, turf, { line: .11, lo: 0, hi: .3, dots: .1 });
+  for (const [x, l] of [[x0 + 2, .8], [mid - 3, 1.6], [mid + 5, 1.1]]) if (!['sunspire', 'emberfell', 'glass', 'stair'].includes(name)) { g.strokeStyle = shade(turf, -.35); g.lineWidth = .14; g.beginPath(); g.moveTo(x, G - .7); g.quadraticCurveTo(x + .5, G - 1.4 - l, x - .1, G - 2 - l); g.stroke(); }
+  // and what stands in front
+  if (name === 'highcrown') { [[3.6, .62, { sign: 'POTIONS' }], [8.2, .7, { floors: 2 }], [25.6, .7, { floors: 2 }], [30.4, .62, {}]].forEach(([x, s, o]) => house('aurel', x, s, o)); tree(11.8, .42, 2); tree(22.4, .42, 4); }
+  if (name === 'quay') { [[4, .66, {}], [8.2, .66, { floors: 2 }], [20, .66, {}], [24, .62, { floors: 2 }]].forEach(([x, s, o]) => house('veyra', x, s, o)); tree(11.4, .4, 2); }
+  if (name === 'sunspire') { [[4, .62, {}], [8.6, .66, { floors: 2 }], [20.4, .56, {}], [30.4, .6, {}]].forEach(([x, s, o]) => house('sun', x, s, o)); for (const x of [2.4, 11.6, 17.4, 24.4]) put('palm', { n: Math.round(x) }, x, G, .66); }
+  if (name === 'emberfell') { [[5, .72, {}], [10.4, .62, {}], [28.6, .72, {}]].forEach(([x, s, o]) => house('ember', x, s, o)); put('rune', {}, 14.6, G, .8); put('rune', {}, 23.6, G, .7); }
+  if (name === 'mirrormere') { house('farm', 14.6, .78, { sign: 'SHOP' }); house('farm', 18.8, .66); a.part([[19.6, G + .3], [28, G + .3], [27, G - .8], [20.6, G - .8]], '#58b7e6', { lo: 0, dots: 0 }); }
+  if (name === 'frostlight') { house('aurel', 12.4, .7); tree(24.6, .5, 5); g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(225,240,255,.4)'; g.fillRect(0, G, WIDE, 20); g.restore(); }
+  if (name === 'stair') { for (const [x, h] of [[8, 5], [11.4, 7], [22.6, 7], [26, 4]]) a.box(x - .6, G, 1.2, h, '#b9b5c2', { inside: a.stones('#b9b5c2', .5, 1) }); a.part([[12.6, G + .3], [21.4, G + .3], [20, G - 5.4], [14, G - 5.4]], '#2c2a5e', { lo: 0, hi: 0, dots: 0 }); for (let i = 0; i < 7; i++) a.box(12.8 + (i % 2 ? 3.4 : 0) + i * .15, G - .6 - i * .7, 4.2, .5, '#b9b5c2', { dots: 0 }); a.round(mid, G - 4.6, .7, .5, '#ffe89a', { line: 0, dots: 0, lo: 0 }); }
+  if (name === 'evermade') { for (const [x, w, h] of [[8, 3, 7], [12, 3.4, 12], [16.4, 3.6, 16], [21, 3, 10], [25, 2.6, 6]]) { a.box(x - w / 2, G, w, h, '#8a83cc', { dots: 0 }); a.part([[x - w * .7, G + h], [x + w * .7, G + h], [x, G + h + 2.6]], '#5d57a8', { dots: 0 }); a.glass(x - .5, G + h * .6, 1, 1.4, '#312e66', '#8ff0ff'); } }
+  return a;
 }
 
-/** Built once and kept. at(name) is a point above an island, for labels. bridge: does Mirrormere have one yet? */
+/** A page that already has the island painted on it, for the menus. */
+export function portrait(name, k = .3) { const c = vignette(name, k).canvas; c.className = 'sf-isle'; c.setAttribute('aria-hidden', 'true'); return c; }
+
+/** One soft cloud with a flat bottom. */
+function puff(seed, hi, lo) {
+  const k = document.createElement('canvas'), g = k.getContext('2d'), R = rand(seed * 31 + 5); k.width = 256; k.height = 128; const list = []; for (let i = 0; i < 9; i++) { const q = (i + .5) / 9; list.push([26 + q * 204, 96 - R() * 12, 16 + Math.sin(q * 3.14) * (26 + R() * 16)]); }
+  const all = (dy, s) => { g.beginPath(); for (const [x, y, r] of list) { g.moveTo(x + r, y + dy); g.arc(x, y + dy, r * s, 0, 7); } g.fill(); }; g.save(); g.beginPath(); g.rect(0, 0, 256, 108); g.clip(); g.fillStyle = lo; all(0, 1); g.globalCompositeOperation = 'source-atop'; g.fillStyle = hi; all(-9, .94); g.restore();
+  const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/** The whole world from above, as cut-out paintings that always turn to face you. Built once and kept. bridge: does Mirrormere have one yet? */
 export function overview() {
-  const key = 'day', scene = new THREE.Scene(), dome = sky(key), R = rand(5), list = [], batch = new Batch(scene, 900), { paint, glass } = materials(), sun = lights(scene, key, { span: 70 }); sun.castShadow = false; scene.fog.near = 170; scene.fog.far = 420;
-  for (let n = 0; n < 1700; n++) { const a = R() * 6.283, d = 16 + 230 * R() ** .8; list.push([Math.round(Math.cos(a) * d), Math.round((-4 - R() * 3) * 2) / 2, Math.round(3 + Math.sin(a) * d * .8), 2 + d / 34 + R() * 3]); }
-  const fluff = puffs(list, key, { geo: new THREE.BoxGeometry(1.7, 1.1, 1.7), fogNear: 150, fogFar: 380 }), floor = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshBasicMaterial({ color: SKIES[key].under })); floor.rotation.x = -Math.PI / 2; floor.position.y = -10;
-  const [hx, hz] = CHART.evermade, deep = new THREE.Mesh(new THREE.CircleGeometry(17, 40), new THREE.MeshBasicMaterial({ color: '#2c2a5e' })); deep.rotation.x = -Math.PI / 2; deep.position.set(hx, -9, hz); scene.add(dome, fluff, floor, deep); // the hole in the map
-  const isles = {};
-  for (const [name, [x, z, size]] of Object.entries(CHART)) {
-    if (name === 'evermade') continue;
-    const i = town(name), g = new THREE.Group(), s = .5, { hard, wet } = carveOut((c, r, k) => i.at(c, r, k), 0, 59, 56, DEPTH, s, (c, r, k) => [(c - 30) * s, (S - r) * s, (DEPTH / 2 - k) * s]);
-    g.add(hard.mesh(paint, false)); if (wet.i.length) g.add(wet.mesh(glass, false)); g.position.set(x, 0, z); g.scale.setScalar(size); scene.add(g); isles[name] = g;
-  }
-  const rail = (a, b) => { const [x0, z0] = CHART[a], [x1, z1] = CHART[b]; for (let q = .25; q < .72; q += .04) batch.box([x0 + (x1 - x0) * q, .6 + Math.sin(q * 3.14) * .8, z0 + (z1 - z0) * q], 1.5, .3, 1, '#a99cc9', -Math.atan2(z1 - z0, x1 - x0)); };
+  const key = 'day', s = SKIES[key], scene = new THREE.Scene(), dome = sky(key), R = rand(5), batch = new Batch(scene, 900), sun = lights(scene, key, { span: 70 }); sun.castShadow = false; scene.fog.near = 170; scene.fog.far = 420;
+  const sea = '#c4d8f1', floor = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshBasicMaterial({ color: sea })); floor.rotation.x = -Math.PI / 2; floor.position.y = -12; const [hx, hz] = CHART.evermade, deep = new THREE.Mesh(new THREE.CircleGeometry(17, 48), new THREE.MeshBasicMaterial({ color: '#2c2a5e' })); deep.rotation.x = -Math.PI / 2; deep.position.set(hx, -11, hz); scene.add(dome, floor, deep); // the hole in the map
+  const near = (x, z) => Object.entries(CHART).some(([n, [a, b, q]]) => Math.hypot((x - a) / 1.3, z - b) < (n === 'evermade' ? 23 : 11 * q)), clouds = [0, 1, 2].map((i) => { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 1), new THREE.MeshBasicMaterial({ map: puff(i + 1, i ? '#ffffff' : '#f4f8ff', mix(s.under, '#ffffff', .35)), alphaTest: .5 }), 150); m.frustumCulled = false; m.userData.at = []; scene.add(m); return m; });
+  for (let n = 0; n < 2200 && clouds.some((c) => c.userData.at.length < 150); n++) { const x = (R() - .5) * 420, z = -210 + R() * 330, m = clouds[n % 3].userData.at; if (m.length < 150 && !near(x, z)) m.push([x, -10 + R() * 1.5, z, 7 + R() * 9 + Math.max(0, -z) * .05, R() * 9]); }
+  const isles = {}; for (const [name, [x, z, size]] of Object.entries(CHART)) { if (name === 'evermade') continue; const a = vignette(name, size > 1 ? .42 : .26), t = new THREE.CanvasTexture(a.canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const w = (size > 1 ? 16.5 : 19) * size, m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * HIGH / WIDE).translate(0, w * (HIGH / 2 - G) / WIDE, 0), new THREE.MeshBasicMaterial({ map: t, alphaTest: .4 })); m.position.set(x, 0, z); scene.add(m); isles[name] = m; }
+  const art = picture('ship', { w: 9, sail: '#fff6e2', stripe: '#2fc4bc' }, .5), boat = new THREE.Mesh(new THREE.PlaneGeometry(art.w * .8, art.h * .8), new THREE.MeshBasicMaterial({ map: Object.assign(new THREE.CanvasTexture(art.canvas), { colorSpace: THREE.SRGBColorSpace }), alphaTest: .4, side: THREE.DoubleSide })); scene.add(boat);
+  const M = new THREE.Matrix4(), P = new THREE.Vector3(), S = new THREE.Vector3(), legs = ['highcrown', 'quay', 'sunspire', 'emberfell'];
   const place = { scene, batch, bridge: false,
-    at(name) { const [x, z, s] = CHART[name]; return new THREE.Vector3(x, name === 'evermade' ? -4 : 6 * s + 3, z); },
+    at(name) { const [x, z, q] = CHART[name]; return new THREE.Vector3(x, name === 'evermade' ? -4 : 6 * q + 3, z); },
     tick(t, dt, cam) {
-      dome.position.copy(cam.position); fluff.tick(t); for (const [n, g] of Object.entries(isles)) g.position.y = Math.sin(t * .5 + g.position.x) * .25 - (n === 'thistledown' ? 4 : 0);
-      if (place.bridge) rail('mirrormere', 'highcrown');
-      for (let q = 0; q < 30; q++) { const a = q * 2.4 + t * (.1 + q % 3 * .05), d = 16 - q % 10; batch.box([hx + Math.cos(a) * d, -7.5 + Math.sin(t + q) * .5, hz + Math.sin(a) * d], 2, .8, 2, q % 2 ? '#8d86c9' : '#b9b3e6', a); } // cloud turning round the hole, and something moving in it
-      batch.spark([hx + Math.cos(t * .4) * 5, -6.5, hz + Math.sin(t * .4) * 5], .55 + Math.sin(t * 6.283) * .2, '#8ff0ff');
-      const m = t % 5; if (m < .2 || (m > .5 && m < .7) || (m > 1 && m < 1.2) || (m > 1.6 && m < 2.6)) batch.spark([CHART.frostlight[0], 14, CHART.frostlight[1]], .9, '#fff3b0'); // three short, one long
+      dome.position.copy(cam.position); for (const [n, m] of Object.entries(isles)) { m.quaternion.copy(cam.quaternion); m.position.y = Math.sin(t * .5 + m.position.x) * .25 - (n === 'thistledown' ? 3 : 0); }
+      for (const c of clouds) { c.userData.at.forEach(([x, y, z, w, o], i) => c.setMatrixAt(i, M.compose(P.set(x + Math.sin(t * .1 + o) * 1.6, y + Math.sin(t * .4 + o) * .2, z), cam.quaternion, S.set(w, w, 1)))); c.count = c.userData.at.length; c.instanceMatrix.needsUpdate = true; }
+      const q = t * .025 % 4, a = CHART[legs[Math.floor(q)]], b = CHART[legs[(Math.floor(q) + 1) % 4]], e = q % 1; boat.position.set(a[0] + (b[0] - a[0]) * e, 1 + Math.sin(e * 3.14) * 3, a[1] + (b[1] - a[1]) * e + 9); boat.quaternion.copy(cam.quaternion); boat.scale.x = b[0] >= a[0] ? 1 : -1;
+      if (place.bridge) { const [x0, z0] = CHART.mirrormere, [x1, z1] = CHART.highcrown; for (let i = .22; i < .74; i += .035) batch.box([x0 + (x1 - x0) * i, .4 + Math.sin(i * 3.14) * .8, z0 + (z1 - z0) * i], 1.1, .3, 1.3, '#cbb79a', -Math.atan2(z1 - z0, x1 - x0)); }
+      for (let i = 0; i < 30; i++) { const a = i * 2.4 + t * (.1 + i % 3 * .05), d = 16 - i % 10; batch.box([hx + Math.cos(a) * d, -10.4, hz + Math.sin(a) * d], 2.6, .2, .5, i % 2 ? '#6d66b0' : '#8d86c9', -a - 1.57); } // cloud turning round the hole, and something moving in it
+      batch.spark([hx + Math.cos(t * .4) * 5, -8, hz + Math.sin(t * .4) * 5], .55 + Math.sin(t * 6.283) * .2, '#8ff0ff');
+      const m = t % 5; if (m < .2 || (m > .5 && m < .7) || (m > 1 && m < 1.2) || (m > 1.6 && m < 2.6)) batch.spark([CHART.frostlight[0] + .9, 7.6, CHART.frostlight[1] + 1], 1, '#fff3b0'); // three short, one long
     }, dispose() {} };
   return place;
 }

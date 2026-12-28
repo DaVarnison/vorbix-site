@@ -31,18 +31,20 @@ islands, with turn-based battles. The world, its history and its people are in
 [docs/cloudreach-guide.md](docs/cloudreach-guide.md).
 
 - `quest.js` — islands, people, missions, shops and folklore. Start here to add to the adventure.
-- `isles.js` — the islands, built from blocks. `land.js` is the block types and what's solid.
+- `isles.js` — the shape of each island, on a grid. `land.js` is the block types and what's solid.
 - `adventure.js` — walking, talking, shops, sailing, world events and the journal.
 - `account.js` and `server/players.js` — logging in, saving to an account, and friends.
 - `data.js` — weapons, spells, classes, nations and battle maps. `sim.js` is the rules, with no drawing:
   the browser and the online server both run it. `ai.js` is the computer opponent.
 - `story.js` — *The Broken Chain*, the first version's story, now under Play offline.
-- `world/` — the 3D world, built in code with Three.js: `blocks.js` (block islands), `chart.js` (the world map),
-  `figures.js` (stick figures and bosses), `motion.js` (recorded human movement), `stage.js` (camera), and
+- `designer.js`, `atlas.js`, `icons.js` — making your character, the travel map, and the symbols and item pictures.
+- `world/` — the world: painted scenery at several depths with 3D characters in front (Three.js). `paper.js` paints the
+  islands and towns, `paint.js` is its brushes, `chart.js` is the overview of all the islands, `figures.js` and
+  `wardrobe.js` are the characters and what they can look like, `motion.js` (recorded human movement), `stage.js` (camera), and
   `kit.js`, `places.js`, `scene.js` for the older battlefields. `render.js` draws a battle with them.
 - `main.js` — menus and battle controls. `settings.js` — settings and keys. `sound.js`, `net.js` — audio and online play.
-- `scripts/block-textures.py` — makes `blocks.png` from Kenney's Voxel Pack.
-- `public/arcade/stickfront/` — music, sound files, block pictures and map pictures. Licences are in its
+- `scripts/kit-sheet.py` — packs the CraftPix pictures the game uses into `kit.webp`.
+- `public/arcade/stickfront/` — music, sound files, scenery pictures and map pictures. Licences are in its
   `CREDITS.md`; the music credit on the game page has to stay.
 
 `npm test` checks the rules, that every map can be crossed, that story chapters can be won, that every person,

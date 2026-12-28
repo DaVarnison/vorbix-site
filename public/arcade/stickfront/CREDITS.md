@@ -36,8 +36,12 @@ They are cut down and packed into `src/games/stickfront/world/motion.js`.
   [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) by Juan Pablo del Peral
   (Huerta Tipográfica), SIL Open Font License 1.1.
 
-The world, islands, characters and airships are original and generated in code.
+The world, islands, characters, buildings and airships are original and painted or built in code.
 
-## Blocks
+## Scenery
 
-`blocks.png` is made from the [Voxel Pack](https://kenney.nl/assets/voxel-pack) by [Kenney](https://kenney.nl) (CC0 1.0).
+`kit.webp` holds the doors, windows, fences, bushes and market things painted into the towns. They come from two free
+packs by [CraftPix](https://craftpix.net): *Free Medieval Field Work 2D Tileset for Platformer* and *Free Bush Assets Pixel
+Art Pack*, used under the [CraftPix licence](https://craftpix.net/file-licenses/). The packs themselves must not be shared,
+so only this packed sheet is kept here. The characters are drawn in code, in a style inspired by CraftPix's boss pack;
+none of its pictures are in the game.

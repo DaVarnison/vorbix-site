@@ -5,21 +5,21 @@ import { createAdventure, mend } from './adventure.js';
 import { ARMS, CLASSES, FACTIONS, MAPS, SPELLS, WEAPONS } from './data.js';
 import { playIntro } from './intro.js';
 import { connect, newCode, onlineReady } from './net.js';
-import { WORLD, WORLD_NAME } from './quest.js';
+import { TIPS, WORLD, WORLD_NAME } from './quest.js';
 import { BattleView } from './render.js';
 import { action, hold, keyFor, prefs, settingsSheet, startSettings } from './settings.js';
 import { CHEST, Sim, TICK } from './sim.js';
 import * as sound from './sound.js';
 import { CAST, CHOICE, INTRO, LIVES, MISSIONS, TITLE, ending, scenes } from './story.js';
 import { btn, h } from './ui.js';
-import { loadBlocks } from './world/blocks.js';
 import { overview } from './world/chart.js';
+import { loadKit } from './world/paint.js';
 import { fieldOf } from './world/places.js';
 import { Scene } from './world/scene.js';
 import { CALM, Stage } from './world/stage.js';
 
 const root = document.getElementById('stickfront');
-sound.setBase(root.dataset.assets); loadBlocks(`${root.dataset.assets}blocks.png`);
+sound.setBase(root.dataset.assets); await loadKit(`${root.dataset.assets}kit.webp`); // the pictures are painted from this, so it has to be here first
 
 // ---------- saved progress ----------
 const KEY = 'stickfront-story';
@@ -31,7 +31,7 @@ const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } c
 
 // ---------- screens ----------
 const gl = h('canvas.sf-gl', { 'aria-hidden': 'true' });
-const canvas = h('canvas.sf-canvas', { 'aria-label': 'Battlefield' }), view = h('.sf-screen'), fade = h('.sf-fade', { 'aria-hidden': 'true' });
+const canvas = h('canvas.sf-canvas', { 'aria-label': 'Battlefield' }), view = h('.sf-screen'), tip = h('p'), fade = h('.sf-fade', { 'aria-hidden': 'true' }, h('b.sf-logo', {}, WORLD_NAME), tip);
 const top = h('.sf-top'), banner = h('.sf-banner', { 'aria-live': 'polite' }), overlay = h('.sf-overlay', { hidden: true }), hud = h('.sf-hud');
 const field = h('.sf-stage', { hidden: true }, canvas, top, banner, hud), talkBox = h('.sf-talk', { hidden: true, 'aria-live': 'polite' }), walkBox = h('.sf-walk', { hidden: true });
 const credits = document.getElementById('stickfront-credits');
@@ -48,9 +48,9 @@ function quit() { adventure.quit(); match?.net?.close(); match = null; overlay.h
 function sky(where, cut = stage.place !== stage.home) { stage.sky(); stage.home.sinkTo = save.done >= MISSIONS.length ? -2 : save.done * .45; stage.visit(where, { cut }); }
 /** Hide a change of place behind a bank of cloud. */
 let fading = 0;
-function through(fn) {
-  const id = ++fading; fade.classList.add('on');
-  setTimeout(() => { if (id !== fading) return; fn(); requestAnimationFrame(() => requestAnimationFrame(() => id === fading && fade.classList.remove('on'))); }, CALM ? 0 : 420);
+function through(fn, tips = false) { // tips: show the name and a hint while a big place is being painted
+  const id = ++fading; tip.textContent = TIPS[Math.floor(Math.random() * TIPS.length)]; fade.classList.toggle('tips', tips); fade.classList.add('on');
+  setTimeout(() => { if (id !== fading) return; fn(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => id === fading && fade.classList.remove('on'))), tips && !CALM ? 900 : 0); }, CALM ? 0 : 420);
 }
 
 const muteBtn = () => { const b = btn('sf-small', '', () => { sound.setMuted(!sound.isMuted()); label(); }); const label = () => { b.textContent = sound.isMuted() ? 'Sound: off' : 'Sound: on'; }; label(); return b; };
@@ -59,7 +59,7 @@ const adventure = createAdventure({ stage, through, talkBox, view, overlay, walk
   friends: (redraw) => friendsPage(redraw, () => through(() => { quit(); account(); }), () => setup('online')) });
 
 /** The camera for the front page: over the world, with the menu's side kept clear. */
-const front = (o) => { const tall = stage.w / stage.h < 1; stage.world(overview).bridge = adventure.save.step.mirrormere >= 10; stage.shot(tall ? [0, 118, 128] : [-34, 46, 74], tall ? [0, 0, 26] : [-30, 0, 2], { ease: .9, drift: .1, ...o }); };
+const front = (o) => { const tall = stage.w / stage.h < 1; stage.world(overview).bridge = adventure.save.step.mirrormere >= 10; stage.shot(tall ? [0, 205, 222] : [-36, 90, 110], tall ? [0, 0, 22] : [-42, 0, 3], { ease: .9, drift: .1, ...o }); };
 let opened = false; // the opening plays once each time you load the page
 function title() {
   const go = () => {
@@ -75,7 +75,7 @@ function home() {
     h('.sf-enter', {}, btn('sf-join', back ? 'Return' : 'Join', join), hasServer() ? btn('sf-who2', me.on ? `Logged in as ${me.name}` : 'Log in', () => (me.on ? through(join) : account())) : null),
     h('.sf-foot', {}, muteBtn(), btn('sf-small', 'Settings', () => show('sheet', ...settingsSheet(home))), btn('sf-small', 'Play offline', offline), btn('sf-small', 'Made with', madeWith), h('a.sf-small', { href: root.dataset.home ?? '/arcade/' }, 'Back to Arcade')));
 }
-const enter = () => through(() => adventure.enter());
+const enter = () => through(() => adventure.enter(), true);
 function join() { if (hasServer() && !me.on && !adventure.had) account('signup'); else enter(); }
 function account(kind = 'login') { loginSheet(kind, { show, back: title, guest: enter, done(save) { const mine = adventure.save; if (save && (!adventure.had || !mine.made || (save.at ?? 0) >= mine.at)) adventure.save = mend(save); else if (adventure.had) sync(mine); enter(); } }); }
 wakeUp(onlineReady).then((save) => { if (save && (!adventure.had || (save.at ?? 0) > adventure.save.at) && !adventure.on) adventure.save = mend(save); if (!view.hidden && view.classList.contains('home')) home(); });
@@ -89,8 +89,8 @@ function offline() {
 function madeWith() {
   const part = (name, about, href) => h('li', {}, h('a', { href, rel: 'noopener', target: '_blank' }, name), ` ${about}`);
   show('sheet', h('.sf-row', {}, btn('sf-small', 'Back', home)), h('h1', {}, 'Made with'), h('p', {}, `${WORLD_NAME} is built with free things that generous people share. Thank you.`), h('ul.sf-notes', {},
-    part('Voxel Pack by Kenney', 'is most of the blocks (CC0).', 'https://kenney.nl/assets/voxel-pack'), part('Three.js', 'draws the world (MIT).', 'https://threejs.org'), part('Astro', 'builds the site (MIT).', 'https://astro.build'),
-    part('Alegreya Sans', 'and Grenze Gotisch are the lettering (SIL Open Font License).', 'https://github.com/huertatipografica/Alegreya-Sans')), credits, h('p.sf-fine', {}, 'The stick figures, islands, story and spells were made for this game by Vorbix Studios.'));
+    part('CraftPix', 'made the doors, windows, bushes and market things painted into the towns.', 'https://craftpix.net'), part('Three.js', 'draws the world (MIT).', 'https://threejs.org'), part('Astro', 'builds the site (MIT).', 'https://astro.build'),
+    part('Alegreya Sans', 'and Grenze Gotisch are the lettering (SIL Open Font License).', 'https://github.com/huertatipografica/Alegreya-Sans')), credits, h('p.sf-fine', {}, 'The characters, islands, story and spells were made for this game by Vorbix Studios.'));
 }
 
 // ---------- quick battle setup ----------
