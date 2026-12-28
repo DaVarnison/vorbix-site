@@ -17,7 +17,7 @@ export const links = [
 export const games = [
   {
     href: '/arcade/stickfront/', name: 'Stickfront', image: '/images/arcade/stickfront.webp',
-    tags: ['turn-based', '1–2 players', 'story mode'],
-    about: 'Two squads of stick figures, one shot each. Fight a friend or the computer, or play The Line, a story about a war nobody can quite explain.',
+    tags: ['3D', 'turn-based', '1–2 players', 'story mode'],
+    about: 'Stick figure nations at war on islands above the clouds. Fight a friend or the computer, or play The Broken Chain, an animated story in 8 chapters.',
   },
 ];

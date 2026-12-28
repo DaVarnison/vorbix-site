@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Sim } from '../src/games/stickfront/sim.js';
 import { Computer, walkInput } from '../src/games/stickfront/ai.js';
-import { CAST, LIVES, MISSIONS } from '../src/games/stickfront/story.js';
+import { CAST, INTRO, LIVES, MISSIONS, scenes } from '../src/games/stickfront/story.js';
 import { FACTIONS, MAPS, RULES } from '../src/games/stickfront/data.js';
 
 const seeded = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -68,7 +68,7 @@ test('ammo runs out', () => {
   sim.teams[0].ammo.rocket = 0;
   assert.equal(sim.command(0, { c: 'weapon', w: 'rocket' }), false);
 });
-test('a kick at the edge sends someone into the water', () => {
+test('a kick at the edge sends someone into the cloud', () => {
   const sim = fresh({ teams: [{ faction: 'tide', fighters: [{ name: 'A', x: 625 }] }, { faction: 'ember', fighters: [{ name: 'B', x: 652 }] }] });
   sim.command(0, { c: 'weapon', w: 'kick' }); sim.command(0, { c: 'fire', face: 1 });
   run(sim, 100);
@@ -88,13 +88,27 @@ test('every map can be crossed on foot, both ways', () => {
 });
 
 // ---------- story ----------
-const start = (m, seed) => new Sim({ rng: seeded(seed), map: m.map, goal: m.goal, hero: m.hero, flood: m.flood, crates: m.crates ?? true, teams: [{ faction: 'vanguard', fighters: m.us }, { faction: m.side ?? 'ember', fighters: m.them }] });
+const start = (m, seed) => new Sim({ rng: seeded(seed), map: m.map, goal: m.goal, hero: m.hero, flood: m.flood, crates: m.crates ?? true, teams: [{ faction: 'vanguard', fighters: m.us }, { faction: m.side ?? 'tide', fighters: m.them }] });
 
 test('everyone you can fight has a life story, and a name used once', () => {
   const all = MISSIONS.flatMap((m) => m.them.map((t) => t.name));
   assert.equal(new Set(all).size, all.length);
   for (const n of all) assert.ok(LIVES[n], n);
-  for (const m of MISSIONS) for (const [who] of [...m.before, ...m.after]) assert.ok(!who || CAST[who], who);
+});
+test('every story scene only uses people, places and directions that exist', () => {
+  const AT = ['court', 'dock', 'camp', 'well', 'snow', 'ledge', 'city', 'chain', 'sky'], SKY = ['day', 'dawn', 'frost', 'ember', 'night', 'gloom'];
+  const CAM = ['wide', 'high', 'sea', 'edge', 'world', 'low', ...F], FX = ['quake', 'bolt', 'break', 'mend'], POSE = ['idle', 'talk', 'kneel', 'sit', 'cheer', 'point', 'sad', 'wave', 'hold', 'lie', 'fall'];
+  for (const s of [...INTRO, ...MISSIONS.flatMap((m) => [...scenes(m.before), ...scenes(m.after), ...scenes(m.broken ?? [])])]) {
+    const here = Object.keys(s.cast ?? {});
+    assert.ok(AT.includes(s.at), s.at); if (s.at !== 'sky') assert.ok(SKY.includes(s.sky), s.sky);
+    for (const [who, text, d = {}] of s.lines) {
+      if (who) assert.ok(CAST[who] && here.includes(who), `${who}: ${text}`);
+      for (const n of [...Object.keys(d.go ?? {}), ...Object.keys(d.pose ?? {})]) assert.ok(here.includes(n), `${n}: ${text}`);
+      for (const x of Object.values(d.pose ?? {})) assert.ok(POSE.includes(x), x);
+      if (d.cam) assert.ok(CAM.includes(d.cam) || here.includes(d.cam), d.cam);
+      if (d.fx) assert.ok(FX.includes(d.fx), d.fx);
+    }
+  }
 });
 test('chapters about getting somewhere can be won by walking', () => {
   for (const m of MISSIONS.filter((x) => x.goal?.x)) {

@@ -17,7 +17,10 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
-    "astro": "^7.4.14"
+    "@fontsource/alegreya-sans": "^6.0.1",
+    "@fontsource/grenze-gotisch": "^6.0.1",
+    "astro": "^7.4.14",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "wrangler": "^4.177.0"

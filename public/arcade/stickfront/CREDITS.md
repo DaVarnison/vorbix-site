@@ -19,3 +19,12 @@ All CC0 1.0, via the `game-sound-effects` package. Most are by
 [Kenney](https://kenney.nl) (Impact Sounds, Sci-fi Sounds, RPG Audio, Interface
 Sounds, Music Jingles). `rifle`, `shotgun`, `throw` and `splash` are by
 [OpenGameArt](https://opengameart.org) contributors.
+
+## 3D engine and fonts
+
+- [Three.js](https://threejs.org), MIT licence.
+- [Grenze Gotisch](https://github.com/Omnibus-Type/Grenze-Gotisch) by Omnibus-Type and
+  [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) by Juan Pablo del Peral
+  (Huerta Tipográfica), SIL Open Font License 1.1.
+
+The world, islands, characters and airships are original and generated in code.
