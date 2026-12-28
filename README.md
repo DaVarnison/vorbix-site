@@ -38,6 +38,7 @@ islands, with turn-based battles. The world, its history and its people are in
   the browser and the online server both run it. `ai.js` is the computer opponent.
 - `story.js` — *The Broken Chain*, the first version's story, now under Play offline.
 - `designer.js`, `atlas.js`, `icons.js` — making your character, the travel map, and the symbols and item pictures.
+- `rooms.js` — the insides of buildings and Wick's letters, as data. `world/room.js` paints them.
 - `world/` — the world: painted scenery at several depths with 3D characters in front (Three.js). `paper.js` paints the
   islands and towns, `paint.js` is its brushes, `chart.js` is the overview of all the islands, `figures.js` and
   `wardrobe.js` are the characters and what they can look like, `motion.js` (recorded human movement), `stage.js` (camera), and

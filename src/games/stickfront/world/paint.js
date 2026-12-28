@@ -27,6 +27,8 @@ export class Art {
   beam(x0, y0, x1, y1, w = .14, color = '#7a5632') { const a = Math.atan2(y1 - y0, x1 - x0), n = [-Math.sin(a) * w / 2, Math.cos(a) * w / 2]; this.part([[x0 - n[0], y0 - n[1]], [x1 - n[0], y1 - n[1]], [x1 + n[0], y1 + n[1]], [x0 + n[0], y0 + n[1]]], color, { line: .035, lo: .3, hi: .2, dots: .8 }); }
   /** One of the kit's pictures, standing on y with its middle at x. */
   kit(name, x, y, k = 1, tint) { const at = AT[name]; if (!sheet || !at) return; const w = at[2] / DOT * k, h = at[3] / DOT * k, g = this.g; g.save(); g.translate(x - w / 2, y + h); g.scale(1, -1); g.drawImage(sheet, ...at, 0, 0, w, h); if (tint) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .28; g.fillStyle = tint; g.fillRect(0, 0, w, h); } g.restore(); }
+  /** How much to scale a kit picture so it fills a space. */
+  fit(name, w, h) { const at = AT[name]; return at ? Math.min(w * DOT / at[2], h * DOT / at[3]) : 1; }
   text(s, x, y, size, color = '#fff3d2') { const g = this.g; g.save(); g.translate(x, y); g.scale(1, -1); g.font = `800 ${size}px "Alegreya Sans", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(s, 0, 0); g.restore(); }
 
   // ---- pieces ----

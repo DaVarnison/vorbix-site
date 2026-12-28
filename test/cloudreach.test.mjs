@@ -1,4 +1,5 @@
 // The adventure: is the story sound, can everything be reached on foot, and can every fight be fought?
+import { EDGE, LETTERS, ROOMS, roomLand, spotIn } from '../src/games/stickfront/rooms.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Computer } from '../src/games/stickfront/ai.js';
@@ -31,7 +32,7 @@ test('every step of every quest points at something that exists', () => {
   }
 });
 test('the notebook, the journal and the map all line up', () => {
-  const sources = new Set(Object.values(WORLD).flatMap((w) => [...w.people, ...w.things].map((p) => p.id))), taught = new Set([...sources, ...Object.values(ALSO).flat()]);
+  const sources = new Set(Object.values(WORLD).flatMap((w) => [...w.people, ...w.things].map((p) => p.id))), taught = new Set([...sources, ...Object.values(ALSO).flat(), 'wick']); // Wick's note comes from the five letters
   for (const k of Object.keys(LORE)) assert.ok(taught.has(k), `nobody tells you "${k}"`);
   for (const k of Object.keys(ALSO)) assert.ok(sources.has(k), k); for (const l of Object.values(ALSO).flat()) assert.ok(LORE[l], l);
   const hints = new Set([...taught, ...Object.values(EDGES).map((e) => e[0]), ...Object.keys(TREASURES), 'evermade']); for (const p of PARTS) assert.ok(p.isle ? WORLD[p.isle] : hints.has(p.hint), p.name);
@@ -62,6 +63,20 @@ for (const [name, w, how] of cases) test(`everything on ${name} can be reached, 
   for (const t of w.items) if (!near(touched, mid(t.c), footing(land, t) + 20, 28, 48)) bad.push(t.id);
   w.coins.forEach(([c, up, r], i) => { if (!near(touched, mid(c), footing(land, { c, r }) - 22 - up * 44 + 20, 25, 42)) bad.push(`coin ${i} at ${c}`); });
   assert.deepEqual(bad, [], 'out of reach'); assert.deepEqual(stuck.map((p) => p.map(Math.round)).slice(0, 5), [], 'no way back from here');
+});
+
+test('everything inside every room can be reached, and every door is on the street', () => {
+  const indoors = new Set(Object.values(ROOMS).flatMap((R) => (R.people ?? []).map((p) => p[0])));
+  const bad = []; for (const [key, R] of Object.entries(ROOMS)) {
+    for (const p of [...WORLD[R.isle].people, ...WORLD[R.isle].things]) if (!indoors.has(p.id) && Math.abs((typeof p.c === 'function' ? p.c({ step: {}, own: {} }) : p.c) - R.c) < 4) bad.push(`${p.id} is standing in the door of ${key}`);
+    const land = roomLand(R), at = (x, up) => { const q = spotIn(R, x, up); return [(q.c + .5) * 20, footing(land, q)]; }, { touched, stuck } = explore(land, ...at(R.door), [EDGE * 20, (EDGE + R.w * 2) * 20]), home = WORLD[R.isle];
+    for (const [id, x] of R.people ?? []) { if (!home.people.some((p) => p.id === id)) bad.push(`${key}: nobody called ${id}`); if (!near(touched, ...at(x), 48, 56)) bad.push(id); }
+    for (const [id, x, lines, o = {}] of R.look) { if (!near(touched, ...at(x, o.up), 46, 54)) bad.push(id); if (typeof lines !== 'function') assert.ok(lines.length); }
+    if (R.page) { const [x, y] = at(R.page[1], R.page[2]); assert.ok(LETTERS[R.page[0]]); if (!near(touched, x, y + 6, 28, 48)) bad.push(R.page[0]); }
+    R.coins.forEach(([x, up], i) => { const [a, b] = at(x, up); if (!near(touched, a, b - 22 - (up === 1 && R.loft ? 0 : up * 40) + 20, 25, 42)) bad.push(`${key} coin ${i}`); });
+    if (stuck.length) bad.push(`${key}: stuck at ${stuck[0]}`); const out = home.build({ raised: true }); if (out.top[R.c] == null) bad.push(`${key}: door in the air`);
+  }
+  assert.deepEqual(bad, []);
 });
 
 test('every fight can be started and finished', () => {

@@ -14,6 +14,8 @@ import { btn, h } from './ui.js';
 import { Figure } from './world/figures.js';
 import { paperPlace } from './world/paper.js';
 import { X, Y } from './world/places.js';
+import { roomPlace } from './world/room.js';
+import { EDGE, LETTERS, LOFT, PAGES, ROOMS, spotIn } from './rooms.js';
 import { CALM } from './world/stage.js';
 import { invent } from './world/wardrobe.js';
 
@@ -26,6 +28,8 @@ function mendLook(l) {
 }
 export const fresh = () => ({ v: 1, at: 0, made: false, name: 'You', cls: null, look: plain(), lvl: 1, xp: 0, boosts: {}, coins: 0, gear: {}, bag: {}, hats: [], own: {}, got: {}, won: {}, step: { mirrormere: 0, highcrown: 0, quay: 0, sunspire: 0, emberfell: 0 }, seen: {}, notes: [], birds: 0, trips: 0, isle: 'mirrormere', x: null });
 /** A save from the browser or the account server, made safe to use. */
+/** Who is inside, and where. */
+const INDOORS = Object.fromEntries(Object.entries(ROOMS).flatMap(([key, R]) => (R.people ?? []).map(([id]) => [id, key])));
 export function mend(s) { const f = fresh(); if (!s || typeof s !== 'object' || s.v !== 1) return f; for (const k in f) if (typeof s[k] === typeof f[k] || f[k] === null) f[k] = f[k] && typeof f[k] === 'object' && !Array.isArray(f[k]) ? { ...f[k], ...s[k] } : s[k]; for (const k of ['at', 'lvl', 'xp', 'coins', 'birds', 'trips']) if (!Number.isFinite(f[k]) || f[k] < 0) f[k] = fresh()[k]; f.lvl = Math.max(1, Math.floor(f.lvl)); for (const k in f.step) if (!Number.isInteger(f.step[k]) || f.step[k] < 0 || f.step[k] > WORLD[k]?.quest.length) f.step[k] = 0; if (!Number.isFinite(f.x)) f.x = null; if (!Array.isArray(f.notes)) f.notes = []; if (!Array.isArray(f.hats)) f.hats = []; for (const k of ['skeg', 'clues', 'pulled']) if (s[k] != null) f[k] = s[k]; if (!Object.hasOwn(CLASSES, f.cls ?? '')) f.cls = null; if (!Object.hasOwn(WORLD, f.isle)) f.isle = 'mirrormere'; f.look = mendLook(s.look); f.name = String(f.name).slice(0, 12); return f; }
 export const quarters = (s) => ['seal1', 'seal2', 'seal3', 'seal4'].filter((k) => s.own[k]).length;
 
@@ -33,7 +37,7 @@ export const quarters = (s) => ['seal1', 'seal2', 'seal3', 'seal4'].filter((k) =
 export function createAdventure(ui) {
   const { stage, through, talkBox, view, overlay, walkBox, field } = ui;
   let s = fresh(), had = false; try { const old = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (old) { s = mend(old); had = true; } } catch {}
-  let on = false, mode = 'walk', isle, place, W, sim, hero, acc = 0, from = [0, 0], safe = [0, 0], people = [], things = [], items = [], coins = [], folk = [], busy = false, bits = [], race = null, trip = null, bird = null, balloon = null, nextEvent = 0, now = 0, cool = {}, focus = null, said = null, shotAt = null, raising = null, trying = null, made = null, turned = 0, hop = -9;
+  let on = false, mode = 'walk', isle, place, W, sim, hero, acc = 0, from = [0, 0], safe = [0, 0], people = [], things = [], items = [], coins = [], folk = [], busy = false, bits = [], race = null, trip = null, bird = null, balloon = null, nextEvent = 0, now = 0, cool = {}, focus = null, said = null, shotAt = null, raising = null, trying = null, made = null, inside = null, doors = [], turned = 0, hop = -9;
   const keys = new Set(), body = new Figure(), face = { yaw: -.5, v: 0, step: 0 };
   const step = () => s.step[s.isle] ?? 0, quest = () => W.quest?.[step()] ?? null, call = (f, ...q) => (typeof f === 'function' ? f(...q) : f), words = (t) => t.replaceAll('{me}', s.name);
   const store = () => { s.at = Date.now(); had = true; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} ui.sync?.(s); };
@@ -47,18 +51,36 @@ export function createAdventure(ui) {
     get s() { return s; }, get step() { return step(); }, get quarters() { return quarters(s); }, has: (k) => !!s.own[k],
     give(k) { s.own[k] = 1; sound.play('pickup'); toast(`You got: ${TREASURES[k][0]}`); if (k === 'coin4') note('ticks'); store(); }, take(k) { delete s.own[k]; store(); }, stock(k, n) { s.bag[k] = (s.bag[k] ?? 0) + n; toast(`+${n} ${GOODS[k].name}`); store(); },
     next() { s.step[s.isle]++; s.xp += 12; s.pulled = []; const q = quest(); if (q?.end) sound.play('win'); store(); a.done(); hud(); }, done() { if (mode === 'talk') { mode = 'walk'; hush(); walkBox.hidden = false; } focus = null; },
-    say, ask, map: () => through(openMap), later(lines, cb) { through(() => { say(lines, () => through(cb)); stage.shot([hero.x / 40 - 20, 14, 26], [hero.x / 40 - 20, 2, -20], { cut: true }); shotAt = 'free'; }); },
-    create: (done) => design(done), fight, race: startRace, finale, event,
+    say, ask, map: () => through(openMap), later(lines, cb) { const wait = () => { mode = 'event'; walkBox.hidden = true; }; wait(); through(() => { say(lines, () => { wait(); through(() => { mode = 'walk'; walkBox.hidden = false; shotAt = null; cb(); }); }); stage.shot([hero.x / 40 - 20, 14, 26], [hero.x / 40 - 20, 2, -20], { cut: true }); shotAt = 'free'; }); },
+    create: (done) => design(done), box: toybox, fight, race: startRace, finale, event,
   };
 
   // ---------- coming and going ----------
   function load(name, at = null) {
-    leavePlace(); s.isle = name; W = WORLD[name]; isle = W.build(W.state?.(s) ?? {}); place = stage.go(paperPlace(isle)); trip = null; s.seen[name] = 1;
-    people = W.people.map((p) => ({ ...p, body: new Figure(), yaw: -Math.PI / 2 })); things = W.things.map((t) => ({ ...t, x: mid(t.c), y: footing(isle.land, t) }));
+    leavePlace(); s.isle = name; W = WORLD[name]; isle = W.build(W.state?.(s) ?? {}); place = stage.go(paperPlace(isle)); trip = null; s.seen[name] = 1; doors = Object.entries(ROOMS).filter(([, R]) => R.isle === name).map(([key, R]) => ({ id: `in-${key}`, kind: 'way', x: mid(R.c), y: footing(isle.land, { c: R.c }), label: `Go in: ${R.name}`, exit: () => goIn(key) }));
+    people = W.people.filter((p) => !INDOORS[p.id]).map((p) => ({ ...p, body: new Figure(), yaw: -Math.PI / 2 })); things = W.things.map((t) => ({ ...t, x: mid(t.c), y: footing(isle.land, t) }));
     items = W.items.map((t) => ({ ...t, x: mid(t.c), y: footing(isle.land, t) })); coins = W.coins.map(([c, up, r], i) => ({ id: `${name}${i}`, x: mid(c), y: footing(isle.land, { c, r }) - 22 - up * 44 })).filter((c) => !s.got[c.id]);
     folk = (FOLK[name] ?? []).map(([c0, c1, nation, hat, tall], i) => ({ c0: mid(c0), c1: mid(c1), x: mid((c0 + c1) / 2), dir: i % 2 ? 1 : -1, wait: i, z: -1.15 - (i % 2) * .5, tall, nation, hat, look: invent(i + name.length * 13 + c0, nation, { tall: undefined }), body: new Figure(), yaw: 0, v: 0, gossip: null }));
     const land = isle.land, edge = (d) => { for (let c = d > 0 ? land.cols - 1 : 0; ; c -= d) if (land.floorAt(mid(c)) != null) return mid(c); }; W.edges = { left: edge(-1), right: edge(1) };
     drop(at ?? s.x ?? mid(W.start)); s.x = null; sound.music(W.music); nextEvent = now + 25; bird = balloon = race = null; cool = {}; store(); arrive(W.name, W.about); hud();
+  }
+  /** Through a door. The way back out is the same door. */
+  function goIn(key) { busy = true; keys.clear(); sound.play('crate'); through(() => { busy = false; openRoom(key); }); }
+  function goOut() { const { x } = inside; busy = true; keys.clear(); sound.play('crate'); through(() => { busy = false; load(s.isle, x); }); }
+  function openRoom(key) {
+    const R = ROOMS[key], home = WORLD[s.isle], at = (x, up) => { const q = spotIn(R, x, up); return { c: q.c, x: (q.c + .5) * CELL, y: footing(isle.land, q) }; }; leavePlace(); place = stage.go(roomPlace(R)); isle = { land: place.land, torches: [] }; inside = { key, x: s.x };
+    W = { name: R.name, about: R.about, start: R.door * 2 + EDGE - .5, people: [], fights: {}, quest: home.quest, edges: { left: (EDGE + .7) * CELL, right: (EDGE + R.w * 2 - .7) * CELL } };
+    people = (R.people ?? []).map(([id, x]) => { const p = home.people.find((q) => q.id === id), q = at(x); return { ...p, c: q.c, r: spotIn(R, x).r, body: new Figure(), yaw: -Math.PI / 2, inn: true }; });
+    things = R.look.map(([id, x, lines, o = {}]) => { const q = at(x, o.up); return { id, kind: 'look', x: q.x, y: q.y, lines }; }); doors = [{ id: 'out', kind: 'way', ...at(R.door), label: 'Go outside', exit: goOut }];
+    const P = R.page; items = P && !s.own[P[0]] ? [{ id: P[0], kind: 'page', ...at(P[1], P[2]) }] : []; items.forEach((i) => { i.y -= 14; }); coins = R.coins.map(([x, up], i) => { const q = at(x, up); return { id: `${key}${i}`, x: q.x, y: q.y - 22 - (up === 1 && R.loft ? 0 : up * CELL * 2) }; }).filter((c) => !s.got[c.id]); folk = []; bird = balloon = race = null;
+    { const d = at(R.door); drop(d.x, d.y); } store(); arrive(R.name, R.about); hud();
+  }
+  /** One of Wick's letters. The fifth one knows where it wants to go. */
+  function letter(id) { const all = PAGES.every((k) => s.own[k]); say(LETTERS[id].map((t) => ['', t]), () => { s.coins += 10; store(); if (all) say([['me', 'O. Age eight, sixty years ago. Lives in a castle.'], ['me', 'I think I know who this was meant for.']]); }); }
+  function toybox() {
+    if (s.own.reply) return ['The toy box. The horse has been taken out, and dusted.']; const n = PAGES.filter((k) => s.own[k]).length;
+    if (n < PAGES.length) return ['A toy box, painted by a child. There is an O on the front.', n ? `You think of the letters. You have ${n} of five.` : "A wooden horse with a drawing tucked under its saddle. It's of a lamp, and two people who had never met."];
+    return { lines: [['', 'You put the five letters down next to the horse.'], ['', "Somebody is standing behind you. You don't know how long they've been there."], ['King Osric', 'I told my father about Wick. He said I had dreamed it.'], ['King Osric', 'You believe them, when you are eight.'], ['me', 'It says to write back soon.'], ['King Osric', '...Yes. I am sixty years late.'], ['', 'He writes for a long time. It is mostly the word sorry, and a drawing of a horse.'], ['King Osric', 'There is no address, yet. You seem to be good at finding places.']], then: () => { a.give('reply'); s.coins += 100; s.xp += 40; note('wick'); store(); hud(); } };
   }
   /** Put the player down at a spot. */
   function drop(x, y) {
@@ -66,7 +88,7 @@ export function createAdventure(ui) {
     sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: s.name, cls: s.cls, x, y }] }, { faction: 'tide', fighters: [] }] }); hero = sim.units[0]; from = [x, y]; safe = [x, y]; acc = 0; keys.clear(); mode = 'walk'; shotAt = null;
     const cam = camera(); stage.shot(cam[0], cam[1], { cut: true });
   }
-  function leavePlace() { if (hero && W && !trip && mode !== 'map') s.x = hero.x; bits = []; said = null; bubble.hidden = prompt.hidden = true; raising = trying = null; }
+  function leavePlace() { if (inside) { s.x = inside.x; inside = null; } else if (hero && W && !trip && mode !== 'map') s.x = hero.x; bits = []; said = null; bubble.hidden = prompt.hidden = true; raising = trying = null; }
   function enter() { on = true; view.hidden = field.hidden = overlay.hidden = true; hush(); walkBox.hidden = false; buildHud(); if (s.made) load(s.isle, s.x); else born(); }
   function quit() { if (!on) return; if (mode !== 'fight' && s.made) leavePlace(); store(); on = false; walkBox.hidden = true; hush(); mode = 'walk'; keys.clear(); }
 
@@ -262,20 +284,21 @@ export function createAdventure(ui) {
   function tryMap() { if (trip) return toast('You are already sailing'); through(openMap); }
   /** What the current goal is, and where. */
   function aim() {
-    if (trip) return { text: `Sailing to ${WORLD[trip.to].name}. Jump for anything that floats past` }; if (race) return { text: `Lamp ${race.n + 1} of ${W.race.length}. ${Math.max(0, Math.ceil(race.until - now))} seconds left`, x: mid(W.race[race.n]) };
+    if (inside) { const q = quest(), n = people.find((p) => p.id === q?.at); return { text: q?.goal ?? '', x: n ? n.px : doors[0].x, y: hero.y }; } if (trip) return { text: `Sailing to ${WORLD[trip.to].name}. Jump for anything that floats past` }; if (race) return { text: `Lamp ${race.n + 1} of ${W.race.length}. ${Math.max(0, Math.ceil(race.until - now))} seconds left`, x: mid(W.race[race.n]) };
     const q = quest(); if (!q || q.end || q.wait) { const out = s.isle === 'mirrormere' ? 'Cross the bridge to Highcrown' : null; return { text: q?.wait ? `${q.goal} (${quarters(s)} of 4). Take the road past the castle` : out ?? q?.goal ?? '', x: out || q?.wait ? W.edges.right : null }; }
-    const find = (id) => people.find((p) => p.id === id && here(p)) ?? things.find((t) => t.id === id); let t = q.at ? find(q.at) : null, count = '';
+    const find = (id) => people.find((p) => p.id === id && here(p)) ?? things.find((t) => t.id === id) ?? doors.find((d) => ROOMS[d.id.slice(3)]?.people?.some(([k]) => k === id)); let t = q.at ? find(q.at) : null, count = '';
     if (q.get) { const left = q.get.filter((k) => !s.own[k]); count = ` (${q.get.length - left.length} of ${q.get.length})`; t = items.filter((i) => left.includes(i.id)).sort((m, n) => Math.abs(m.x - hero.x) - Math.abs(n.x - hero.x))[0]; if (!t && left.includes('shard3')) t = find(s.own.apple ? 'goat' : 'apple') ?? items.find((i) => i.id === 'apple'); }
     if (q.clues) { count = ` (${s.clues?.length ?? 0} of ${Object.keys(q.clues).length})`; t = Object.keys(q.clues).filter((k) => !s.clues?.includes(k)).map(find)[0]; } if (q.levers) t = things.find((x) => x.lever === q.levers[0]);
     return { text: q.goal + count, x: q.exit ? W.edges[q.exit] : t ? t.x ?? mid(call(t.c, s)) : null, y: t?.y };
   }
-  const hud = () => { if (!W || !hero) return; const t = aim(); let arrow = ''; if (prefs.hints && t.x != null) { const dx = t.x - hero.x, dy = (t.y ?? hero.y) - hero.y; arrow = Math.abs(dx) > 50 ? (dx < 0 ? '◀' : '▶') : dy < -70 ? '▲' : dy > 70 ? '▼' : '●'; } const text = `${arrow}|${t.text}`; if (chip.dataset.t !== text) { chip.dataset.t = text; chip.replaceChildren(h('b', { 'aria-hidden': 'true' }, arrow), h('span', {}, t.text)); } const p = `${s.lvl}|${s.coins}`; if (purse.dataset.t !== p) { purse.dataset.t = p; purse.setAttribute('aria-label', `Level ${s.lvl}, ${s.coins} coins`); purse.replaceChildren(h('i.sf-star', {}, String(s.lvl)), h('i.sf-coin'), String(s.coins)); } };
+  const hud = () => { if (!W || !hero) return; const t = aim(); let arrow = ''; if (prefs.hints && t.x != null) { const dx = t.x - hero.x, dy = (t.y ?? hero.y) - hero.y; arrow = Math.abs(dx) > 50 ? (dx < 0 ? '◀' : '▶') : dy < -70 ? '▲' : dy > 70 ? '▼' : '●'; } const text = `${arrow}|${t.text}`; if (chip.dataset.t !== text) { chip.dataset.t = text; chip.hidden = !t.text; chip.replaceChildren(h('b', { 'aria-hidden': 'true' }, arrow), h('span', {}, t.text)); } const p = `${s.lvl}|${s.coins}`; if (purse.dataset.t !== p) { purse.dataset.t = p; purse.setAttribute('aria-label', `Level ${s.lvl}, ${s.coins} coins`); purse.replaceChildren(h('i.sf-star', {}, String(s.lvl)), h('i.sf-coin'), String(s.coins)); } };
 
   // ---------- every frame ----------
   const far = () => { const k = { near: .78, normal: 1, far: 1.3 }[prefs.camera]; return (stage.w / stage.h < 1 ? 19 : 14) * k; };
-  function camera() { const x = X(hero.x), y = Y(hero.y), d = far(); if (mode === 'talk') { const p = said && people.find((q) => q.name === said && here(q)), px = p ? X(p.px ?? mid(call(p.c, s))) : x, m = Math.abs(px - x) < 14 ? (x + px) / 2 : x, r = stage.w / stage.h < 1 ? 12 : 9; return [[m + .8, y + 2.9, r], [m, y + 2.05, 0]]; } if (mode === 'sheet' || mode === 'create' || made?.off) { // the panel covers one side (or the bottom on a phone), so stand in the middle of what's left
+  function camera() { const x = X(hero.x), y = Y(hero.y), d = far(); if (mode === 'talk') { const p = said && people.find((q) => q.name === said && here(q)), px = p ? X(p.px ?? mid(call(p.c, s))) : x, r = stage.w / stage.h < 1 ? 12 : 9, R = place.room, half = R ? Math.min(r * .364 * stage.w / stage.h - 1, (R.x1 - R.x0) / 2) : 0, m0 = Math.abs(px - x) < 14 ? (x + px) / 2 : x, m = R ? Math.max(R.x0 + half, Math.min(R.x1 - half, m0)) : m0; return [[m + .8, y + 2.9, r], [m, y + 2.05, 0]]; } if (mode === 'sheet' || mode === 'create' || made?.off) { // the panel covers one side (or the bottom on a phone), so stand in the middle of what's left
       const tall = stage.w < 760 || stage.w / stage.h < 1, panel = made?.off ? 0 : mode === 'create' ? 470 : Math.min(stage.w * .62, view.classList.contains('shop') ? 760 : 560), D = tall ? 12 : mode === 'create' ? 6.6 : 7.4, half = D * .364; if (made?.off) return [[x, y + 1.9, 7], [x, y + 1.3, 0]];
       if (tall) return [[x, y + 1.2 - half * .52, D], [x, y + 1.2 - half * .52, 0]]; const side = -half * stage.w / stage.h * panel / stage.w; return [[x + side, y + 1.9, D], [x + side, y + 1.35, 0]]; }
+    if (place.room) { const r = place.room, wide = stage.w / stage.h, D = Math.min(d + 1, (r.tall + (wide < 1 ? 2.6 : 1.5)) / .728), half = D * .364 * wide, mx = (r.x0 + r.x1) / 2, room = Math.max(0, (r.x1 - r.x0) / 2 + .9 - half), cx = Math.max(mx - room, Math.min(mx + room, x)), low = r.y0 - (wide < 1 ? 1.9 : .75) + D * .364, cy = Math.max(low, Math.min(r.y1 + .75 - D * .364, y + 1.6)); return [[cx, cy + .3, D], [cx, cy, 0]]; }
     return [[x + hero.face * .9, y + 4, d], [x + hero.face * .9, y + 2.75, 0]]; }
 
   function tick() {
@@ -289,19 +312,19 @@ export function createAdventure(ui) {
     if (mode !== 'walk' || busy) return;
     const close = (o, r = 28, u = 52) => Math.abs(o.x - hero.x) < r && Math.abs(o.y - (hero.y - 20)) < u;
     coins = coins.filter((c) => { if (!close(c, 26, 44)) return true; s.coins++; if (!trip) s.got[c.id] = 1; sound.play('spark'); burst(c.x, c.y, '#ffce4a', 6); hud(); return false; });
-    for (const i of items) if (!s.own[i.id] && !s.got[i.id] && here(i) && close(i, 30, 50)) { s.got[i.id] = 1; burst(i.x, i.y, '#8ff0ff', 16); a.give(i.id); hud(); }
+    for (const i of items) if (!s.own[i.id] && !s.got[i.id] && here(i) && close(i, 30, 50)) { s.got[i.id] = 1; burst(i.x, i.y, '#8ff0ff', 16); a.give(i.id); hud(); if (i.kind === 'page') return letter(i.id); }
     if (q?.get?.every((k) => s.own[k])) { say([['me', 'That is all of them.']], a.next); return; } if (q?.wait?.(a)) { a.next(); return; }
     for (const [k, F] of Object.entries(W.fights)) if (F.near && !s.won[k] && s.cls && step() >= (F.from ?? 0)) { const d = Math.abs(hero.x - mid(F.near)); if (cool[k] && d > 170) cool[k] = 0; if (!cool[k] && d < 70 && Math.abs(hero.y - isle.land.top(F.r + 4)) < 110 && hero.ground) { fight(k, null, { near: true }); return; } }
     if (race) { if (Math.abs(hero.x - mid(W.race[race.n])) < 24) { sound.play('spark'); burst(hero.x, hero.y - 60, '#ffe89a'); if (++race.n >= W.race.length) { race = null; const first = !s.won.race; s.won.race = 1; s.coins += first ? 40 : 10; s.xp += 20; sound.play('win'); store(); toast('You rang them all!', `+${first ? 40 : 10} coins`); hud(); return; } } if (now > race.until) { race = null; sound.play('lose'); toast('Too slow!', 'Talk to Kitty to try again.'); } hud(); }
     if (bird && bird.sat && Math.abs(bird.x - hero.x) < 90) { bird.go = true; bird.sat = false; sound.play('spark'); s.birds++; s.coins += 5; burst(bird.x, bird.y, '#ffce4a', 8); toast(['"Tick," says the brass bird. "Islander. Uncounted. Tick."', '"Two hundred and twelve years," says the bird. "Tick. Still blank."', '"The Maker would like to know if you are well," says the bird. It leaves before you can answer.'][Math.min(2, s.birds - 1)], '+5 coins'); if (s.birds === 3) setTimeout(() => on && a.give('feather'), 3200); store(); }
     if (balloon && Math.abs(balloon.x - hero.x) < 30 && Math.abs(balloon.y - hero.y) < 60) { sound.play('crate'); burst(balloon.x, balloon.y - 20, '#ffffff', 12); if (balloon.kind === 'coins') { s.coins += 10; toast('+10 coins', 'No name on it. The box is cold.'); } else a.stock('health', 1); balloon = null; store(); hud(); }
     // the nearest person or thing you could use
-    const list = []; for (const p of people) if (here(p)) list.push({ ...p, x: p.px ?? mid(call(p.c, s)), y: p.y, who: p.name }); for (const t of things) if (here(t) && !(t.kind === 'chest' && s.got[s.isle + t.id])) list.push(t);
+    const list = []; for (const p of people) if (here(p)) list.push({ ...p, x: p.px ?? mid(call(p.c, s)), y: p.y, who: p.name }); for (const t of things) if (here(t) && !(t.kind === 'chest' && s.got[s.isle + t.id])) list.push(t); list.push(...doors);
     for (const d of ['left', 'right']) if (lock(d) && Math.abs(hero.x - W.edges[d]) < 70) { const e = W[d]; if (e.to && Math.abs(hero.x - W.edges[d]) < 24) { busy = true; keys.clear(); if (q?.exit === d) { s.step[s.isle]++; s.xp += 12; } through(() => { busy = false; load(e.to, mid(e.at)); }); return; } if (e.map) list.push({ x: W.edges[d], y: hero.y, exit: a.map, label: 'Board the ship' }); }
     const near = list.filter((o) => Math.abs(o.x - hero.x) < 48 && Math.abs((o.y ?? hero.y) - hero.y) < 56).sort((m, n) => (q?.at === n.id) - (q?.at === m.id) || Math.abs(m.x - hero.x) - Math.abs(n.x - hero.x))[0] ?? null; if (near?.id !== focus?.id || !near) focus = near; else focus = Object.assign(near, {});
-    if (s.cls && s.xp >= need(s.lvl) && !trip) levelUp(); ambient();
+    if (s.cls && s.xp >= need(s.lvl) && !trip) levelUp(); if (!inside) ambient();
   }
-  function barrier(d) { if (now < (cool.wall ?? 0)) return; cool.wall = now + 3; const e = W[d]; sound.play('lower'); const lore = EDGES[`${s.isle}:${d}`]; if (lore) note(lore[0]); if (e?.need) toast(e.to || e.map ? 'Progress to unlock' : 'You can go no further yet', e.need); }
+  function barrier(d) { if (inside) return; if (now < (cool.wall ?? 0)) return; cool.wall = now + 3; const e = W[d]; sound.play('lower'); const lore = EDGES[`${s.isle}:${d}`]; if (lore) note(lore[0]); if (e?.need) toast(e.to || e.map ? 'Progress to unlock' : 'You can go no further yet', e.need); }
 
   function voyage(dt) {
     const T = trip; T.t += dt; place.slide(T.t * 7); stage.jolt = Math.max(stage.jolt, .012); if (T.done) return;
@@ -344,6 +367,7 @@ export function createAdventure(ui) {
     if (step() >= 5 && !s.own.shard3 && s.step.mirrormere < 7) b.spark([x + .98, y + .96 + c * 2, z + .1], .09 + Math.sin(t * 4) * .02, '#8ff0ff'); b.lined = false;
   }
   function thing(b, o, x, y, t, q) {
+    if (o.kind === 'look') { const k = (t * .8 + x) % 1; b.spark([x + Math.sin(x * 9 + Math.floor(t * .8 + x)) * .5, y + .9 + Math.sin(Math.floor(t * .8 + x) * 7) * .4, -1.2], .09 * Math.sin(k * Math.PI), '#ffffff'); return; }
     const z = -1.05; if (q?.at === o.id) mark(b, x, y + 2.1, t);
     if (o.kind === 'sign' || o.kind === 'board') { const w = o.kind === 'board' ? 1.7 : 1, u = o.kind === 'board' ? 1.4 : .95; for (const d of [-1, 1]) b.rod([x + d * w * .38, y, z], [x + d * w * .38, y + u, z], .05, '#7d5230'); b.box([x, y + u, z], w, w * .52, .08, '#b98249'); b.box([x, y + u, z + .05], w - .14, w * .52 - .14, .03, '#f3e4c0'); for (const e of [-.06, .06]) b.box([x, y + u + e * w, z + .07], w * .6, .025, .02, '#8d6a4b'); }
     else if (o.kind === 'chest') { const open = s.got[s.isle + o.id]; b.box([x, y + .2, z + .3], .62, .4, .42, '#8d5f3b'); b.box([x, y + .2, z + .3], .14, .43, .46, '#ffce4a'); open ? b.box([x, y + .55, z + .08], .64, .3, .06, '#7d5230') : b.box([x, y + .47, z + .3], .66, .16, .46, '#7d5230'); if (!open) b.spark([x + Math.sin(t * 2) * .3, y + .75, z + .4], .035, '#ffe89a'); }
@@ -353,7 +377,7 @@ export function createAdventure(ui) {
   }
   function item(b, i, x, y, t) {
     b.spark([x + Math.sin(t * 3) * .4, y + .2, .1], .035, '#ffffff'); const c = Math.cos(t * 1.5), n = Math.sin(t * 1.5);
-    if (i.kind === 'shard') { b.cone([x, y, 0], [x, y + .38, 0], .15, '#8ff0ff'); b.cone([x, y, 0], [x, y - .3, 0], .15, '#5fd0f0'); b.spark([x, y + .05, 0], .1, '#dffbff'); } else if (i.kind === 'apple') { b.ball([x, y, 0], .19, '#e0483a'); b.rod([x, y + .17, 0], [x + .04, y + .3, 0], .02, '#6b5140'); }
+    if (i.kind === 'page') { b.box([x, y, 0], .34, .44, .03, '#fff4d2', Math.sin(t * 1.5) * .7); b.box([x, y, 0], .2, .03, .06, '#7a6650', Math.sin(t * 1.5) * .7); } else if (i.kind === 'shard') { b.cone([x, y, 0], [x, y + .38, 0], .15, '#8ff0ff'); b.cone([x, y, 0], [x, y - .3, 0], .15, '#5fd0f0'); b.spark([x, y + .05, 0], .1, '#dffbff'); } else if (i.kind === 'apple') { b.ball([x, y, 0], .19, '#e0483a'); b.rod([x, y + .17, 0], [x + .04, y + .3, 0], .02, '#6b5140'); }
     else if (i.kind === 'tablet') { b.box([x, y, 0], .42, .52, .1, '#e3c07a', t * 1.5); b.box([x, y, 0], .24, .3, .13, '#a8740f', t * 1.5); } else if (i.kind === 'mushroom') for (const d of [-.16, .14]) { b.rod([x + d, y - .25, 0], [x + d, y, 0], .05, '#fff0dc'); b.ball([x + d, y + .02, 0], .16, '#f0604d', .1); }
     else if (i.kind === 'horn') { b.cone([x - .1, y + .2, 0], [x + .25, y - .25, 0], .14, '#efe2c4'); b.ball([x - .1, y + .2, 0], .13, '#ffce4a', .06); } else { b.ball([x, y, 0], .24, '#b9c8d8', .12); b.cone([x - .4, y, 0], [x - .16, y, 0], .14, '#8fa0b8'); }
   }
@@ -370,11 +394,12 @@ export function createAdventure(ui) {
     const M = mode === 'create' || made?.off ? made : null, drop0 = M ? Math.max(0, M.land - now) : 0, leap = Math.max(0, now - hop), up = drop0 ? drop0 * drop0 * 7 : leap < .42 && (M || mode === 'sheet') ? Math.sin(leap / .42 * Math.PI) * .32 : 0, holding = M?.cls ? (M.cls === 'mage' ? 'staff' : CLASSES[M.cls].weapon) : null, glee = M?.off || (M && leap < 1 && leap > .05 && !holding);
     if (M && !M.landed && now >= M.land && M.t > 0) { M.landed = true; hop = now; stage.jolt = .5; sound.play('boom'); burst(hero.x, hero.y - 8, '#ffffff', 26); }
     body.draw(place.batch, dt, { ...L2, x: X(x), y: Y(y) + up, yaw: face.yaw, s: SIZE * L2.tall, weapon: holding && !M.off ? holding : !M && s.cls === 'mage' ? 'staff' : null, el: .12, pose: drop0 ? 'fall' : glee ? 'cheer' : holding ? 'aim' : said === 'me' ? 'talk' : moving ? 'walk' : 'idle', speed: v, vy: -hero.vy, air: !!drop0 || !hero.ground, edge: idleEdge, time: now });
+    if (mode === 'walk') shotAt = null; // whatever a scene did with the camera, it comes back to you when you can move
     scenery(dt, null); if (shotAt !== 'free') { const c = camera(); stage.shot(c[0], c[1], { ease: mode === 'walk' ? 4.5 : 3 }); }
     if (mode === 'talk') float(); if (now > arriveEnd) banner.classList.remove('on'); if (now > toastEnd) toasts.classList.remove('on'); if (mode === 'walk' && Math.floor(now * 5) !== Math.floor((now - dt) * 5)) hud();
     // the talk prompt over whoever is near, or what a passer-by is saying
     const spot = (el, wx, wy) => { const p = stage.spot(stage.pos.clone().set(X(wx), Y(wy) + 1.75, -.6)); if (p) el.style.translate = `calc(${Math.max(90, Math.min(stage.w - 90, p[0])).toFixed(1)}px - 50%) calc(${Math.max(120, p[1]).toFixed(1)}px - 100%)`; };
-    const f = mode === 'walk' && !busy ? focus : null; prompt.hidden = !f; if (f) { const label = f.label ?? (f.who ? (f.goat ? 'Say hello' : `Talk to ${f.who}`) : { chest: 'Open', lever: `Pull: ${f.name}`, bell: 'Ring the bell', door: 'Look at the door', board: 'Read the road board' }[f.kind] ?? 'Read'); if (prompt.dataset.t !== label) { prompt.dataset.t = label; prompt.replaceChildren(...(touch ? [] : [h('kbd', {}, keyFor('use'))]), label); } spot(prompt, f.x, f.y ?? hero.y); }
+    const f = mode === 'walk' && !busy ? focus : null; prompt.hidden = !f; if (f) { const label = f.label ?? (f.who ? (f.goat ? 'Say hello' : `Talk to ${f.who}`) : { chest: 'Open', lever: `Pull: ${f.name}`, bell: 'Ring the bell', look: 'Look', door: 'Look at the door', board: 'Read the road board' }[f.kind] ?? 'Read'); if (prompt.dataset.t !== label) { prompt.dataset.t = label; prompt.replaceChildren(...(touch ? [] : [h('kbd', {}, keyFor('use'))]), label); } spot(prompt, f.x, f.y ?? hero.y); }
     const g = !f && mode === 'walk' ? folk.find((w) => Math.abs(w.x - x) < 90 && Math.abs((w.y ?? 0) - y) < 80) : null; if (g) { if (!g.gossip || now > g.until) { const l = GOSSIP[s.isle]; g.gossip = l[Math.floor(Math.random() * l.length)]; g.until = now + 9; } if (bubble.textContent !== g.gossip) bubble.textContent = g.gossip; spot(bubble, g.x, g.y); } bubble.hidden = !g;
   }
 
@@ -387,5 +412,5 @@ export function createAdventure(ui) {
   addEventListener('keyup', (e) => { const k = on && action(e.code, false); if (k) hold(keys, k, false); }); addEventListener('blur', () => keys.clear());
   return { enter, quit, frame, get on() { return on; }, get had() { return had; }, get save() { return s; }, set save(v) { s = mend(v); had = true; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} }, erase() { s = fresh(); had = false; try { localStorage.removeItem(KEY); } catch {} },
     /** For tests in the browser. */
-    get debug() { return { a, mode, hero, isle, W, people, things, items, use, sail, trip, drop, load, finishTrip: land }; } };
+    get debug() { return { a, mode, hero, isle, W, people, things, items, use, sail, trip, inside, doors, coins, goIn, goOut, drop, load, finishTrip: land }; } };
 }

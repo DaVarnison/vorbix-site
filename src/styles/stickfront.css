@@ -75,7 +75,7 @@ body:has(#stickfront) > :is(nav, footer) { display: none; }
 .sf-walk :is(button, a) { pointer-events: auto; }
 .sf-walktop { position: absolute; inset: 12px 14px auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .sf-chip { display: flex; gap: 10px; align-items: center; max-width: min(440px, 62vw); padding: 8px 16px 9px 12px; border-radius: 10px; background: rgba(253, 247, 232, .95); font-weight: 700; line-height: 1.25; }
-.sf-chip b { width: 1.2em; text-align: center; color: #c8402c; font-size: 1.15rem; } .sf-chip b:empty { display: none; }
+.sf-chip b { width: 1.2em; text-align: center; color: #c8402c; font-size: 1.15rem; } .sf-chip b:empty { display: none; } .sf-chip[hidden] + * { margin-left: auto; }
 .sf-walkmenu { justify-content: flex-end; } .sf-walkmenu .sf-small { background: rgba(253, 247, 232, .95); }
 .sf-purse { font-weight: 800; white-space: pre; } .sf-walkmenu .sf-purse { padding: 10px 14px; border-radius: 8px; color: #fff; background: rgba(58, 42, 150, .85); }
 .sf-toast { position: absolute; top: 88px; left: 50%; translate: -50% 0; display: grid; width: max-content; max-width: min(560px, 90vw); padding: 8px 28px 10px; text-align: center; color: #fff; background: rgba(58, 42, 150, .92); border-radius: 8px; opacity: 0; transition: opacity .25s; }
