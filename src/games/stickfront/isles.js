@@ -56,17 +56,23 @@ export function mirrormere({ fell = false, raised = false } = {}) {
   // the hill, and the old mine under it
   for (const [a, b, r0, r1] of [[100, 107, 24, 29], [105, 114, 25, 31], [112, 122, 27, 34], [120, 128, 25, 31], [126, 135, 25, 28]]) i.room(a + K, b + K, r0, r1);
   for (const [a, b, r] of [[110, 111, 31], [108, 109, 30], [119, 119, 34], [120, 121, 32], [122, 123, 31], [125, 126, 30], [127, 129, 29]]) i.line(a + K, b + K, r, B.stone); i.line(115 + K, 117 + K, 30, B.dark_plank); for (const c of [103, 109, 116, 124, 131]) i.torches.push([c + K, 26, -1.7]);
-  // the big oak you can climb, by the shrine
-  at('oldoak', 167 + K, {}, -1.7); for (const [a, b, r] of [[161, 164, 27], [169, 173, 25], [162, 166, 22], [168, 172, 19], [161, 165, 16], [156, 160, 13]]) i.line(a + K, b + K, r, B.leaf);
+  // Moss's hut on top of the hill, with a lookout built up the pines behind it, and the miners' door down below
+  at('cabin', 155, {}, -2); for (const [a, b, r] of [[160, 163, S - 15], [165, 168, S - 19], [160, 163, S - 23]]) i.line(a, b, r, B.dark_plank); i.pics.push({ name: 'kit', c: 145, o: { name: 'door1' }, z: -1.5, up: 0, r: S });
+  // the big oak you can climb, by the shrine, and what the children built in it
+  at('oldoak', 167 + K, {}, -1.7); for (const [a, b, r] of [[161, 164, 27], [169, 173, 25], [162, 166, 22], [168, 172, 19], [161, 165, 16], [156, 160, 13]]) i.line(a + K, b + K, r, B.leaf); i.pics.push({ name: 'treehouse', c: 199, o: {}, z: -1.4, up: 0, r: 13 });
   // the village: homes set well apart along one lane, a well in the middle, the shop by the water
-  at('house', 17, { nation: 'farm', n: 1, w: 4.6, floors: 1 }); at('house', 30, { nation: 'farm', n: 2, w: 4.4, floors: 2 }); at('fence', 23.5, { w: 3 }, -2.1); at('well', 43, {}, -2.2); at('kit', 38, { name: 'veg', k: 1.1 }, -2); at('kit', 48, { name: 'cart', k: 1.1 }, -2.1); at('house', 55, { nation: 'farm', n: 4, w: 4.2, floors: 1 }); at('house', 65, { nation: 'farm', n: 0, w: 5, floors: 2, sign: "HOB'S", a: '#c94f4f' }); at('kit', 72.6, { name: 'crate' }, -1.9);
-  const up = i.tier(4, 74, 1.5, -7.5, { stairs: [19.5], wall: '#9c8a6a' }); up('windmill', 14, { nation: 'farm' }); i.row(up, 'farm', [[27, 4, 1], [51, 4.4, 1]]); up('crops', 39, { w: 7 }); up('tree', 62, { n: 1 }); up('tree', 69, { n: 2 }); up('scarecrow', 45); up('tree', 7, { n: 0 });
-  // orchard and wheat, on the far side of the lake
-  for (const c of [112, 119, 126]) at('tree', c, { n: c % 3, s: .9 }, -3.6); at('fence', 134, { w: 4 }, -2); at('kit', 109, { name: 'bale' }, -2); at('kit', 130, { name: 'hay' }, -2.2);
+  at('house', 17, { nation: 'farm', n: 1, w: 4.6, floors: 1 }); at('house', 30, { nation: 'farm', n: 2, w: 4.4, floors: 2 }); at('fence', 23.5, { w: 3 }, -2.1); at('well', 43, {}, -2.2); at('kit', 38, { name: 'veg', k: 1.1 }, -2); at('kit', 47, { name: 'cart', k: 1.1 }, -2.1); at('bigmill', 53, {}, -2.2); at('house', 65, { nation: 'farm', n: 0, w: 5, floors: 2, sign: "HOB'S", a: '#c94f4f' }); at('kit', 72.6, { name: 'crate' }, -1.9);
+  const up = i.tier(4, 74, 1.5, -7.5, { stairs: [19.5], wall: '#9c8a6a' }); up('house', 13, { nation: 'farm', n: 3, w: 3.6, floors: 1 }); i.row(up, 'farm', [[27, 4, 1]]); up('crops', 39, { w: 7 }); up('tree', 62, { n: 1 }); up('tree', 69, { n: 2 }); up('scarecrow', 44); // the mill, with a stair of landings up the outside
+  for (const [a, b, r] of [[46, 49, S - 5], [56, 60, S - 8], [46, 49, S - 12], [56, 60, S - 15], [50, 55, S - 19]]) i.line(a, b, r, B.dark_plank); up('tree', 7, { n: 0 });
+  // the boat hut, on legs in the lake
+  i.line(91, 100, S - 1, B.plank); at('cabin', 96, {}, -1.7, .5); i.line(93, 99, S - 9, B.plank); i.line(101, 104, S - 5, B.plank);
+  // orchard and wheat, on the far side of the lake, and Lena's pigeon loft
+  at('dovecote', 109, {}, -2.1); at('tree', 118, { n: 1, s: 1.75 }, -3.4); at('tree', 126, { n: 0, s: 1.3 }, -3.8); at('tree', 113, { n: 2, s: .9 }, -4);
+  for (const [a, b, r] of [[117, 119, S - 5], [123, 124, S - 9], [117, 119, S - 13], [111, 112, S - 16], [107, 108, S - 19]]) i.line(a, b, r, r < S - 14 ? B.plank : B.leaf); at('fence', 134, { w: 4 }, -2); at('kit', 130, { name: 'hay' }, -2.2);
   i.notch = [111, 135, -4.4]; if (!fell) i.pics.push({ name: 'plot', c: 123, o: { w: 11 }, z: -5.2, up: -6.1, r: S, falls: true });
   // the anchor shrine and the old gate
   at('shrine', 192 + K, {}, -2.1); i.torches.push([187 + K, S - 6, -1.8], [197 + K, S - 6, -1.8]); i.bridge(181, 192, S - 1); at('gatehouse', 281, {}, -2.6);
-  if (raised) i.bridge(288, 310, S - 2, true); i.line(0, 2, S - 1, B.plank);
+  if (raised) { i.bridge(288, 310, S - 2, true); for (const c of [24, 46, 74, 110, 136, 196, 244, 262]) i.torches.push([c, S - 1, -1.8]); at('stall', 249, { a: '#6d63a8', b: '#fff1d0', k: 1 }, -1.95); at('lamp', 25.5, {}, -1.95); at('lamp', 58.8, {}, -1.95); at('bench', 38, {}, -2); at('bench', 243, {}, -2); } i.line(0, 2, S - 1, B.plank);
   i.green(8, 60, { every: 13, z: -5 }); i.green(145, 180, { trees: ['tree', 'kit:pine', 'kit:pine'], every: 5, z: -2.6 }); i.green(194, 272, { trees: ['tree', 'tree', 'kit:pine'], every: 9, z: -4 }); return i;
 }
 

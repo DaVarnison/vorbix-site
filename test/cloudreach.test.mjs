@@ -35,7 +35,7 @@ test('every step of every quest points at something that exists', () => {
   }
 });
 test('the notebook, the journal and the map all line up', () => {
-  const sources = new Set(Object.values(WORLD).flatMap((w) => [...w.people, ...w.things].map((p) => p.id))), taught = new Set([...sources, ...Object.values(ALSO).flat(), 'wick']); // Wick's note comes from the five letters
+  const sources = new Set(Object.values(WORLD).flatMap((w) => [...w.people, ...w.things].map((p) => p.id))), taught = new Set([...sources, ...Object.values(ALSO).flat(), 'wick', 'book']); // these two come from pages
   for (const k of Object.keys(LORE)) assert.ok(taught.has(k), `nobody tells you "${k}"`);
   for (const k of Object.keys(ALSO)) assert.ok(sources.has(k), k); for (const l of Object.values(ALSO).flat()) assert.ok(LORE[l], l);
   const hints = new Set([...taught, ...Object.values(EDGES).map((e) => e[0]), ...Object.keys(TREASURES), 'evermade']); for (const p of PARTS) assert.ok(p.isle ? WORLD[p.isle] : hints.has(p.hint), p.name);
@@ -65,13 +65,14 @@ for (const [name, w, how] of cases) test(`everything on ${name} can be reached, 
   for (const t of w.things) if (!near(touched, mid(t.c), footing(land, t), 46, 54)) bad.push(t.id);
   for (const t of w.items) if (!near(touched, mid(t.c), footing(land, t) + 20, 28, 48)) bad.push(t.id);
   w.coins.forEach(([c, up, r], i) => { if (!near(touched, mid(c), footing(land, { c, r }) - 22 - up * 44 + 20, 25, 42)) bad.push(`coin ${i} at ${c}`); });
+  for (const [k, R] of Object.entries(ROOMS)) if (WORLD[R.isle] === w && !R.from && !near(touched, mid(R.c), footing(land, R), 46, 54)) bad.push(`the door of ${k}`);
   assert.deepEqual(bad, [], 'out of reach'); assert.deepEqual(stuck.map((p) => p.map(Math.round)).slice(0, 5), [], 'no way back from here');
 });
 
 test('everything inside every room can be reached, and every door is on the street', () => {
   const indoors = new Set(Object.values(ROOMS).flatMap((R) => (R.people ?? []).map((p) => p[0])));
   const bad = []; for (const [key, R] of Object.entries(ROOMS)) {
-    for (const p of [...WORLD[R.isle].people, ...WORLD[R.isle].things]) if (!indoors.has(p.id) && Math.abs((typeof p.c === 'function' ? p.c({ step: {}, own: {} }) : p.c) - R.c) < 4) bad.push(`${p.id} is standing in the door of ${key}`);
+    for (const p of [...WORLD[R.isle].people, ...WORLD[R.isle].things]) if (!indoors.has(p.id) && Math.abs((typeof p.c === 'function' ? p.c({ step: {}, own: {} }) : p.c) - R.c) < 4 && !(p.r && Math.abs(p.r - (R.r ?? 30)) > 8)) bad.push(`${p.id} is standing in the door of ${key}`);
     const land = roomLand(R), at = (x, up) => { const q = spotIn(R, x, up); return [(q.c + .5) * 20, footing(land, q)]; }, { touched, stuck } = explore(land, ...at(R.door), [EDGE * 20, (EDGE + R.w * 2) * 20]), home = WORLD[R.isle];
     for (const [id, x] of R.people ?? []) { if (!home.people.some((p) => p.id === id)) bad.push(`${key}: nobody called ${id}`); if (!near(touched, ...at(x), 48, 56)) bad.push(id); }
     for (const [id, x, lines, o = {}] of R.look) { if (!near(touched, ...at(x, o.up), 46, 54)) bad.push(id); if (typeof lines !== 'function') assert.ok(lines.length); }
@@ -149,7 +150,7 @@ test('specials open one at a time, cost life force, and get it back', () => {
 });
 test('awards, side quests and gear steps can all be earned', async () => {
   const { fresh, mend } = await game(), s = fresh(); assert.deepEqual(award(s), []); assert.ok(Object.values(SIDE).every((q) => !q.seen(s)));
-  Object.assign(s, { again: 1, combo: 20, jobs: { apples: 12 }, tags: 5, lvl: 6, coins: 300, trips: 3, birds: 3, hats: ['cap', 'hood', 'helm', 'cape'], notes: Array(12).fill('x'), homes: { quayhome: 1 }, gear: { forge: 2, armour: 1 }, won: { raid: 1, toll: 1, cave: 1, ring: 1, race: 1 } }); for (const k in s.step) s.step[k] = 11; for (const k of ['mirrormere', 'highcrown', 'quay', 'sunspire', 'emberfell']) s.got[`${k}eyes`] = 1; for (const k in TREASURES) s.own[k] = 1;
+  Object.assign(s, { again: 1, combo: 20, jobs: { apples: 12 }, tags: 5, lvl: 6, coins: 300, trips: 3, birds: 3, hats: ['cap', 'hood', 'helm', 'cape'], notes: Array(12).fill('x'), homes: { quayhome: 1 }, gear: { forge: 2, armour: 1 }, won: { raid: 1, toll: 1, cave: 1, ring: 1, race: 1 } }); for (const k in s.step) s.step[k] = 11; for (const k of ['mirrormere', 'highcrown', 'quay', 'sunspire', 'emberfell']) s.got[`${k}eyes`] = 1; for (const k in TREASURES) s.own[k] = 1; s.got.book = 1;
   assert.equal(award(s).length, Object.keys(GOALS).length); assert.deepEqual(award(s), []); for (const q of Object.values(SIDE)) { assert.ok(q.seen(s), q.name); assert.equal(...q.at(s), q.name); }
   for (const [k, U] of Object.entries(UPGRADES)) { assert.ok(GOODS[k].kind === 'kit' && Object.values(SHOPS).some((S) => S.goods.includes(k)), k); for (const st of U.steps) for (const q in st) assert.ok(q === 'lvl' || PARTS_BAG[q], q); }
   const old = (h, own = {}) => mend({ v: 1, made: true, step: { mirrormere: 11, highcrown: h }, own }).step; assert.equal(old(4).highcrown, 6); assert.equal(old(4, { seal2: 1 }).highcrown, 8); assert.equal(old(5).highcrown, 8); assert.equal(old(6).highcrown, 8); assert.equal(old(2).highcrown, 4); assert.equal(old(0).highcrown, 0); assert.equal(old(0).mirrormere, 12);
@@ -225,7 +226,7 @@ test('ranks and standing come from jobs, and the right rank opens an island', as
 test('the diary only knows what you know', async () => {
   const { fresh } = await game(), s = fresh(), order = []; assert.equal(written(s).length, 0); s.step.practice = 7; let had = written(s).length; assert.equal(had, 2);
   for (const [isle, n] of [['mirrormere', 12], ['highcrown', 6], ['quay', 5], ['highcrown', 8], ['sunspire', 7], ['lostisle', 6], ['highcrown', 10], ['emberfell', 5], ['highcrown', 12]]) while (s.step[isle] < n) { s.step[isle]++; const now = written(s); assert.ok(now.length >= had, 'nothing gets rubbed out'); had = now.length; }
-  s.tags = 1; s.got.carried = 1; s.own.whistle = 1; assert.equal(written(s).length, DIARY.length); for (const [, title, text] of DIARY) assert.ok(title && text && !/bloodline|Evermade|water|\bsea\b/i.test(text), title);
+  s.tags = 1; s.got.carried = 1; s.got.book = 1; s.own.whistle = 1; assert.equal(written(s).length, DIARY.length); for (const [, title, text] of DIARY) assert.ok(title && text && !/bloodline|Evermade|water|\bsea\b/i.test(text), title);
   const early = fresh(); early.step.practice = 7; early.step.mirrormere = 9; assert.ok(!written(early).some((d) => /ship had been over|crossed us off/.test(d[2])), 'no spoilers before the price');
 });
 test('Sunspire falls, everybody gets off, and nobody can lose anything by it', async () => {

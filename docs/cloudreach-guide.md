@@ -83,7 +83,7 @@ It is **Year 212**.
 
 | Island | Kingdom | Modelled on | What's there |
 | --- | --- | --- | --- |
-| **Mirrormere** | Aurel | A tiny farm village | The lake, the orchard, the old mine, the big oak, the anchor stone, a goat |
+| **Mirrormere** | Aurel | A tiny farm village | The lake, the mill you can climb, the pigeon loft, the old mine and the deep part under it, the big oak and its tree house, the anchor stone, a goat |
 | **Highcrown** | Aurel, a kingdom | Old English town and castle | **The hub.** Market street, smiths, tailor, potions, inn, bandstand square, hall of records, the baths, the guard hall with the job board, your free room, the training hall and its yard, the castle with the King in it, and the anchor under that. The story comes back here between voyages |
 | **Liberty Quay** | Veyra, a free nation | The thirteen colonies | Painted houses, the red meeting house, docks, tall ships, Kitty's lamp race, Grubb's toll |
 | **Sunspire** | Solhaven, a queendom | Ancient Egypt | River, bazaar, a pyramid you go inside, the big steps, the palace. **Falls at the end of its story** |
@@ -105,11 +105,11 @@ You travel between capitals on **the Second Thoughts**, Captain Nathaniel's ship
 
 ### Insides
 
-Thirty-four places have an inside. You see each one like a doll's house with the front taken off: a thick frame, papered or painted walls, and a door marked *way out*. Who lives there should be plain from the room before anybody speaks. Shopkeepers are inside their shops.
+Forty-four places have an inside. You see each one like a doll's house with the front taken off: a thick frame, papered or painted walls, and a door marked *way out*. Who lives there should be plain from the room before anybody speaks. Shopkeepers are inside their shops.
 
 | Island | Rooms |
 | --- | --- |
-| Mirrormere | The long house (with a loft), Maud's kitchen, Hob's shop |
+| Mirrormere | The long house (with a loft), Maud's kitchen, Hob's shop, the mill, the dry well and the cave under the lake, the pigeon loft, the boat hut, Moss's hut, the miners' room and the deep part under it, the tree house, the old gate (once the bridge is up) |
 | Highcrown | The smithy, Alder's armoury, Potions, the tailor, the Sleeping Anchor inn (with a loft), the castle, the Anchor Hall under it, the hall of records, the guard hall, your room (bed, wardrobe, kitchen, washroom), the training hall with straw men to hit, the baths |
 | Liberty Quay | The school, the meeting house, Rope and sail, the blue house (for sale, 120 coins) |
 | Sunspire | The bazaar, Bronze and gold, the house of the queen, the house by the river (for sale, 160) |
@@ -234,7 +234,8 @@ People disagree about Evermade on purpose. Every story goes in the player's note
 
 **First, rework the five big islands**, one at a time, using the [design notes](#island-design-notes). The Lost Isle was built that way from the start. In this order:
 
-1. **Mirrormere:** more small places inside, and the oak and the mine as proper climbs.
+1. **Mirrormere: done.** Ten new places inside. The mill, the orchard, the boat hut and Moss's lookout can all be climbed. The mine has a room off it and a deep part below. After the bridge there are lamps, a stall, visitors from Highcrown and new things to hear from everybody, and again once you come home from the Lost Isle.
+   - **The measuring book:** the wind took five pages out of Moss's book. Find all five and Moss works out that the island should have sunk twelve years ago. Somebody has been underneath, pushing it back up. *(That's your true family. Nobody says so.)*
 2. **Highcrown:** back lanes and rooftops, and people who treat you differently after the camp arrives.
 3. **Liberty Quay:** ship decks and rigging to climb, rooms above the shops, and a town that changes once Silas is caught.
 4. **Sunspire:** more of the pyramid, and more homes, so there's more to miss when it goes.

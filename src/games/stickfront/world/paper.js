@@ -128,7 +128,7 @@ export function paperPlace(isle) {
     const m = p.mesh = new THREE.Mesh(new THREE.PlaneGeometry(q.w, q.h), q.mat), y = yr(p.r) + p.up; m.position.set(X(p.c * CELL + 10), y + q.h / 2 - .02, p.z); scene.add(m); p.w = q.w;
     if (!['terrace', 'arches', 'rail', 'plot', 'rig', 'ship', 'volcano', 'wall', 'vortex', 'bigstone'].includes(p.name)) { const b = new THREE.Mesh(new THREE.PlaneGeometry(q.w * 1.05, .9), blot); b.rotation.x = -Math.PI / 2; b.position.set(0, -q.h / 2 + .035, .28); b.renderOrder = 2; m.add(b); }
     if (p.name === 'terrace') { const f = new THREE.Mesh(new THREE.PlaneGeometry(q.w - 1, 4), new THREE.MeshBasicMaterial({ color: new THREE.Color(shade(p.o.wall ?? '#b0a896', -.2)).multiply(tint) })); f.position.set(0, -q.h / 2 - 1.95, -.02); m.add(f); }
-    if (p.name === 'windmill') { const id2 = 'sails'; let v = shared.get(id2); if (!v) { const a = picture('sails', { c: isle.nation === 'veyra' ? '#ffffff' : '#fff6e2' }, .6); shared.set(id2, v = { mat: cut(tex(a.canvas)), w: a.w, h: a.h }); } const t = p.sails = new THREE.Mesh(new THREE.PlaneGeometry(v.w, v.h), v.mat); t.position.set(0, 4.9 - q.h / 2, .12); m.add(t); }
+    if (p.name === 'windmill' || p.name === 'bigmill') { const big = p.name === 'bigmill'; const id2 = 'sails'; let v = shared.get(id2); if (!v) { const a = picture('sails', { c: isle.nation === 'veyra' ? '#ffffff' : '#fff6e2' }, .6); shared.set(id2, v = { mat: cut(tex(a.canvas)), w: a.w, h: a.h }); } const t = p.sails = new THREE.Mesh(new THREE.PlaneGeometry(v.w, v.h), v.mat); t.position.set(0, (big ? 10 : 4.9) - q.h / 2, .12); if (big) t.scale.setScalar(1.3); m.add(t); }
   };
   const reach = (p) => 34 + (p.w ?? (p.o.w ?? 5)) / 2 - p.z * .9;
 
