@@ -42,6 +42,8 @@ You are that recruit: a foundling, left in a basket at the long house on Mirrorm
 
 - **The biggest anchor crystal** is a question people don't answer. Ask, and they look at the black spiral turning in the clouds in the middle of the sky, where Evermade was. **The second biggest** is under Highcrown Castle, and you can go down and see it.
 
+- **Who sends the hearts: your true family.** They've been watching from somewhere above. Each heart has a brass wheel on its ribbon, the same as the one from your basket, and a tag in small neat writing. It's also why nobody ever sees who carries you home. **The player must not find this out for a long time.** Until then the game may only hint: the wheel, the handwriting, the tags. Who they are, and why they left you, is still to be written.
+
 ## History
 
 It is **Year 212**.
@@ -158,6 +160,8 @@ Controls can be changed in Settings. These are the ones it starts with.
 
 - **Specials.** Four places. The first opens when Dex teaches you in the first quest, the others at level 3, at five awards and at level 6.
 - **Blocking** stops whatever comes from in front and uses life force while you hold it. A mage's barrier lasts longer but pays more for each hit. A weapon guard burns faster but shrugs hits off. Raise it at the last moment and it's free, and the attacker is left open. Run out and your guard breaks.
+- **Hearts.** You carry up to three. Knocked down in a real fight, you lose one and get back up. Running away costs one too. Practice bouts cost nothing. Lose the last and you wake up in the last capital you were in with one heart, 10 to 50 coins poorer. With no coins, you lose 6 to 15% of your health or life force for 2 to 10 minutes instead.
+- **Finding hearts.** When you're short of one, they fall out of the sky every half minute or so while you walk around. The numbers are in `lives.js`.
 - **The journal** opens at Quests: only the ones you've run into, with finished ones under their own tab. It also has the skill tree, your notebook, awards, friends and settings.
 - **The quest line at the top** points the way, but only if your character knows it. Otherwise you have to ask somebody.
 - **Gear** gets better with sky iron, cloth, skystone dust and your level, or with a kit from a shop. The bag shows what each step needs.
@@ -211,7 +215,7 @@ People disagree about Evermade on purpose. Every story goes in the player's note
 5. **The Listening Stair.** The people who have written down every tick, and worked out what happens at zero.
 6. **Evermade.** Its own expansion. The key finds its door. It should answer *what happened to Evermade*, and leave *what happened before Year 1* as a bigger question.
 
-**Things we've promised players, so they need paying off:** who left the basket, what the little brass wheel turns, who else could step on clouds, what the vortex is, who built the brass eyes, the countdown (twelve), who buys the skystone, what gets turned back on, the key, the bird, the light that goes round in the hole, Grubb's backwards watch, and Bonk's tall lady.
+**Things we've promised players, so they need paying off:** who left the basket, who sends the hearts and signs nothing, what the little brass wheel turns, who else could step on clouds, what the vortex is, who built the brass eyes, the countdown (twelve), who buys the skystone, what gets turned back on, the key, the bird, the light that goes round in the hole, Grubb's backwards watch, and Bonk's tall lady.
 
 ## How we write it
 

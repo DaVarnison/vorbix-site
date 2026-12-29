@@ -91,9 +91,9 @@ export class Brawl {
    * hero: the unit you're already walking around as. loads: { attack, one, two }.
    * foes: [{ name, kind, hp, x, y }], friends: [{ name, x, y }]. bounds: how far anyone can go, in field units.
    */
-  constructor({ land, hero, water = 999, hp = 100, force = 100, power = 1, quick = 1, loads, foes = [], friends = [], bounds = [0, land.w], level = 'normal', rng = Math.random }) {
+  constructor({ land, hero, water = 999, hp = 100, force = 100, lives = 1, power = 1, quick = 1, loads, foes = [], friends = [], bounds = [0, land.w], level = 'normal', rng = Math.random }) {
     Object.assign(this, { land, water, bounds, power, quick, loads, rng, t: 0, shots: [], marks: [], events: [], over: null, level: LEVEL[level] ?? LEVEL.normal, charge: null, swift: 0 });
-    this.me = { you: true, side: 0, u: hero, hp, maxHp: hp, force, maxForce: force, cool: { attack: 0, one: 0, two: 0, three: 0, four: 0 }, wait: { attack: 1, one: 1, two: 1, three: 1, four: 1 }, safe: 0, guard: 0, take: 1, slow: 0, frozen: 0, firedAt: -9, hitAt: -9, el: 0, held: SKILLS[loads.attack].held, ward: SKILLS[loads.attack].held === 'staff' ? 'ward' : 'brace' };
+    this.me = { you: true, lives, rise: 0, side: 0, u: hero, hp, maxHp: hp, force, maxForce: force, cool: { attack: 0, one: 0, two: 0, three: 0, four: 0 }, wait: { attack: 1, one: 1, two: 1, three: 1, four: 1 }, safe: 0, guard: 0, take: 1, slow: 0, frozen: 0, firedAt: -9, hitAt: -9, el: 0, held: SKILLS[loads.attack].held, ward: SKILLS[loads.attack].held === 'staff' ? 'ward' : 'brace' };
     const body = (f, side) => { const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: f.name, x: f.x, y: f.y }] }, { faction: 'tide', fighters: [] }] }), u = sim.units[0]; u.face = side ? -1 : 1; return { sim, u, side, name: f.name, home: [f.x, f.y], safe: 0, guard: 0, take: 1, slow: 0, frozen: 0, firedAt: -9, hitAt: -9, el: 0, rest: .5 + this.rng() * .8, act: null, stuck: 0, cools: [] }; };
     this.foes = foes.map((f) => { const kind = FOES[f.kind] ? f.kind : 'grunt', m = Math.round(f.hp * TOUGH); return { ...body(f, 1), kind, F: FOES[kind], hp: m, maxHp: m, held: FOES[kind].held, big: FOES[kind].big ?? 1 }; });
     this.friends = friends.map((f) => ({ ...body(f, 0), kind: 'friend', F: { walk: .62, keep: 40, moves: [{ do: 'swing', far: 54, wind: .3, dmg: 6, rest: 1.1, reach: 62, push: 90 }] }, hp: 90, maxHp: 90, held: 'kick', big: 1 }));
@@ -135,6 +135,12 @@ export class Brawl {
   block(on) {
     const m = this.me; if (!on) { m.block = false; return; } if (m.block || m.hp <= 0 || m.frozen > 0 || m.dash || m.slam || this.charge || m.broken > 0 || m.force < 8) return; m.block = true; m.blockAt = this.t; this.events.push(['raise', m]);
   }
+  /** Down. That's a heart gone. If there's another, you get back up with room to breathe. */
+  fall(dt) {
+    const m = this.me, u = m.u; this.charge = null; if (!m.rise) { m.lives--; this.events.push(['heart', m, m.lives]); if (m.lives <= 0) this.over = 1; else m.rise = 1.7; return; }
+    if ((m.rise -= dt) > 0) return; m.rise = 0; m.hp = Math.round(m.maxHp * .6); m.force = Math.max(m.force, m.maxForce * .5); m.safe = 2; m.broken = 0; u.loose = false; u.vx = u.vy = 0; this.events.push(['rise', m]);
+    for (const q of this.up(1)) { const d = q.u.x - u.x; q.rest = Math.max(q.rest, 1.2); if (Math.abs(d) < 110) { q.act = null; q.u.vx = (Math.sign(d) || 1) * (q.F.heavy ? 90 : 240); } }
+  }
   heal(f, n) { f.hp = Math.min(f.maxHp, f.hp + n); this.events.push(['heal', f, n]); }
   drink(k) { if (k === 'health') this.heal(this.me, 50); else { this.swift = 10; for (const q in this.me.cool) this.me.cool[q] = 0; this.me.force = this.me.maxForce; this.events.push(['swift', this.me]); } }
 
@@ -165,7 +171,7 @@ export class Brawl {
     for (const f of [...this.foes, ...this.friends]) this.think(f, dt);
     this.fly(dt);
     for (const k of this.marks) if ((k.t += dt) >= k.wait) { k.done = true; this.blast(k.x, k.y - 14, k.r, k.dmg, k.side, k.push ?? 200, k.kind === 'strike' ? 'strike' : 'boom', k.color); } this.marks = this.marks.filter((k) => !k.done);
-    if (this.fighting && this.over === null) { if (m.hp <= 0) this.over = 1; else if (!this.up(1).length) this.over = 0; }
+    if (this.fighting && this.over === null) { if (!this.up(1).length) this.over = 0; else if (m.hp <= 0) this.fall(dt); }
   }
   fence(f) { const [a, b] = this.bounds, u = f.u; if (u.x < a) { u.x = a; u.vx = Math.max(0, u.vx); } if (u.x > b) { u.x = b; u.vx = Math.min(0, u.vx); } }
   fly(dt) {

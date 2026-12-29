@@ -7,6 +7,7 @@ import { CLASSES } from '../src/games/stickfront/data.js';
 import { footing } from '../src/games/stickfront/land.js';
 import { ALSO, EDGES, FOLK, GOODS, GOSSIP, LORE, PARTS, PARTS_BAG, PRACTICE, SHOPS, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, woken } from '../src/games/stickfront/quest.js';
 import { GOALS, award } from '../src/games/stickfront/goals.js';
+import { HEARTS, perish, strength } from '../src/games/stickfront/lives.js';
 import { Sim } from '../src/games/stickfront/sim.js';
 
 const mid = (c) => c * 20 + 10, col = (p, s) => (typeof p.c === 'function' ? p.c(s) : p.c);
@@ -147,7 +148,7 @@ test('specials open one at a time, cost life force, and get it back', () => {
 });
 test('awards, side quests and gear steps can all be earned', async () => {
   const { fresh, mend } = await game(), s = fresh(); assert.deepEqual(award(s), []); assert.ok(Object.values(SIDE).every((q) => !q.seen(s)));
-  Object.assign(s, { lvl: 6, coins: 300, trips: 3, birds: 3, hats: ['cap', 'hood', 'helm', 'cape'], notes: Array(12).fill('x'), homes: { quayhome: 1 }, gear: { forge: 2, armour: 1 }, won: { raid: 1, toll: 1, cave: 1, ring: 1, race: 1 } }); for (const k in s.step) s.step[k] = 11; for (const k of ['mirrormere', 'highcrown', 'quay', 'sunspire', 'emberfell']) s.got[`${k}eyes`] = 1; for (const k in TREASURES) s.own[k] = 1;
+  Object.assign(s, { tags: 5, lvl: 6, coins: 300, trips: 3, birds: 3, hats: ['cap', 'hood', 'helm', 'cape'], notes: Array(12).fill('x'), homes: { quayhome: 1 }, gear: { forge: 2, armour: 1 }, won: { raid: 1, toll: 1, cave: 1, ring: 1, race: 1 } }); for (const k in s.step) s.step[k] = 11; for (const k of ['mirrormere', 'highcrown', 'quay', 'sunspire', 'emberfell']) s.got[`${k}eyes`] = 1; for (const k in TREASURES) s.own[k] = 1;
   assert.equal(award(s).length, Object.keys(GOALS).length); assert.deepEqual(award(s), []); for (const q of Object.values(SIDE)) { assert.ok(q.seen(s), q.name); assert.equal(...q.at(s), q.name); }
   for (const [k, U] of Object.entries(UPGRADES)) { assert.ok(GOODS[k].kind === 'kit' && Object.values(SHOPS).some((S) => S.goods.includes(k)), k); for (const st of U.steps) for (const q in st) assert.ok(q === 'lvl' || PARTS_BAG[q], q); }
   const old = (h, own = {}) => mend({ v: 1, made: true, step: { mirrormere: 11, highcrown: h }, own }).step; assert.equal(old(4).highcrown, 4); assert.equal(old(4, { seal2: 1 }).highcrown, 6); assert.equal(old(5).highcrown, 9); assert.equal(old(6).highcrown, 10); assert.equal(old(2).highcrown, 2); assert.equal(old(4).practice, 7); assert.equal(mend(fresh()).step.practice, 0); const kept = mend({ ...fresh(), step: { ...fresh().step, mirrormere: 11, highcrown: 6 } }); assert.equal(kept.step.highcrown, 6);
@@ -159,4 +160,15 @@ test('blocking stops what comes from in front, and costs life force until it bre
   b = make(); m = b.me; b.block(true); b.t += 1; b.hurt(m, 20, -200, b.foes[0]); assert.equal(m.hp, 100); assert.equal(m.force, 82); m.safe = 0; b.hurt(m, 20, 200); assert.ok(m.hp < 100, 'hits from behind get through'); const hp = m.hp; m.safe = 0; m.force = 5; b.hurt(m, 20, -200); assert.ok(m.hp < hp && !m.block && m.broken > 0); b.block(true); assert.ok(!m.block, 'a broken guard needs a moment'); m.broken = 0; m.force = 50; b.block(true); assert.ok(m.block); assert.ok(b.press('attack')); assert.ok(!m.block, 'attacking drops your guard');
   b = make(); m = b.me; b.foes[0].hp = 0; b.block(true); for (let i = 0; i < 20; i++) b.step(0); assert.ok(Math.abs(m.force - 95) < .01, `a held barrier burns life force: ${m.force}`); m.force = .1; b.step(0); assert.ok(!m.block && m.force === 0);
   const br = make(); br.me.ward = 'brace'; br.block(true); br.t += 1; br.hurt(br.me, 20, -200, br.foes[0]); assert.equal(br.me.force, 93); assert.equal(br.me.hp, 100);
+});
+
+test('a heart gets you back up, and the last one sends you home', async () => {
+  const land = WORLD.highcrown.build({}).land, y = footing(land, { c: 245 }), sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'A', x: mid(245), y }] }, { faction: 'tide', fighters: [] }] }), b = new Brawl({ land, hero: sim.units[0], lives: 2, loads: { attack: 'fire' }, foes: [{ name: 'B', hp: 300, kind: 'grunt', x: mid(247), y }], rng: seeded(3) }), m = b.me, run = (n) => { for (let i = 0; i < n; i++) b.step(0); };
+  b.hurt(m, 999); run(1); assert.equal(m.lives, 1); assert.equal(b.over, null); run(40); assert.ok(m.hp > 0 && b.over === null, 'you get up'); m.safe = 0; b.hurt(m, 999); run(1); assert.equal(m.lives, 0); assert.equal(b.over, 1);
+  const { fresh, mend } = await game(); for (let i = 1; i < 200; i++) {
+    const s = { ...fresh(), hearts: 0, coins: 300 }, r = perish(s, seeded(i), 1000); assert.ok(r.coins >= 10 && r.coins <= 50 && s.coins === 300 - r.coins && !s.weak && s.hearts === 1);
+    const few = { ...fresh(), coins: 4 }; assert.equal(perish(few, seeded(i)).coins, 4); assert.equal(few.coins, 0);
+    const none = { ...fresh(), coins: 0 }, w = perish(none, seeded(i), 1000).weak; assert.ok(w.until - 1000 >= 120000 && w.until - 1000 <= 600000); assert.ok(strength(none, w.k, 2000) >= .85 && strength(none, w.k, 2000) < 1); assert.equal(strength(none, w.k, w.until), 1); assert.equal(strength(none, w.k === 'force' ? 'health' : 'force', 2000), 1);
+  }
+  const far = mend({ ...fresh(), hearts: 9, weak: { k: 'health', pct: 10, until: Date.now() + 1e12 }, city: 'constructor' }); assert.equal(far.hearts, HEARTS); assert.ok(far.weak.until <= Date.now() + 600000); assert.equal(far.city, 'mirrormere'); assert.equal(mend({ ...fresh(), hearts: 0 }).hearts, 1); assert.equal(mend({ v: 1, made: true }).hearts, HEARTS); assert.equal(mend({ ...fresh(), weak: { k: 'health', pct: 90, until: Date.now() + 9999 } }).weak, null); assert.equal(mend({ v: 1, isle: 'quay' }).city, 'quay');
 });
