@@ -17,7 +17,7 @@ export const links = [
 export const games = [
   {
     href: '/arcade/cloudreach/', name: 'Cloudreach', image: '/images/arcade/cloudreach.webp',
-    tags: ['3D', 'adventure', 'turn-based battles', '1–2 players'],
+    tags: ['3D', 'adventure', 'open world', 'real-time fights'],
     about: 'Explore floating islands, join the Anchorguard, sail the clouds, and find out what somebody scratched off every map.',
   },
 ];
