@@ -12,7 +12,7 @@ import { CHEST, Sim, TICK } from './sim.js';
 import * as sound from './sound.js';
 import { CAST, CHOICE, INTRO, LIVES, MISSIONS, TITLE, ending, scenes } from './story.js';
 import { btn, h } from './ui.js';
-import { looseIslands, looseLogo } from './float.js';
+import { looseLogo, looseParts } from './float.js';
 import { overview } from './world/chart.js';
 import { loadKit } from './world/paint.js';
 import { fieldOf } from './world/places.js';
@@ -41,7 +41,7 @@ let stage;
 try { stage = new Stage(gl); } catch (e) { root.replaceChildren(h('.sf-screen', {}, h('h1', {}, `${WORLD_NAME} needs 3D graphics`), h('p', {}, 'Your browser has WebGL turned off. Try turning on hardware acceleration, or use another browser.'))); throw e; }
 const battle = new BattleView(canvas, stage);
 startSettings(root, () => { stage.steady = !prefs.shake; });
-let match = null, scene = null; looseIslands(view, stage);
+let match = null, scene = null; looseParts(view, stage);
 
 function show(kind, ...kids) { walkBox.hidden = true; field.hidden = talkBox.hidden = overlay.hidden = true; view.hidden = false; view.className = `sf-screen ${kind}`; view.replaceChildren(...kids.filter(Boolean)); view.scrollTop = 0; }
 function quit() { adventure.quit(); match?.net?.close(); match = null; overlay.hidden = true; battle.cur = null; scene?.stop(); scene = null; }

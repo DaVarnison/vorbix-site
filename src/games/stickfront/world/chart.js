@@ -1,4 +1,5 @@
 // Every island of Cloudreach as one small painting. The front page, the opening, the travel map and the island cards all use them.
+import { settle, shove } from '../float.js';
 import * as THREE from 'three';
 import { Batch } from './figures.js';
 import { SKIES, lights, rand, sky } from './kit.js';
@@ -67,15 +68,17 @@ export function overview() {
   const isles = {}; for (const [name, [x, z, size]] of Object.entries(CHART)) { if (name === 'evermade' || HIDDEN.includes(name)) continue; const a = vignette(name, size > 1 ? .42 : .26), t = new THREE.CanvasTexture(a.canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const w = (size > 1 ? 23 : 27) * size, m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * HIGH / WIDE).translate(0, w * (HIGH / 2 - G) / WIDE, 0), new THREE.MeshBasicMaterial({ map: t, alphaTest: .4 })); m.position.set(x, 0, z); m.userData = { off: [0, 0], go: [0, 0], w, n: Object.keys(isles).length }; scene.add(m); isles[name] = m; }
   const art = picture('ship', { w: 9, sail: '#fff6e2', stripe: '#2fc4bc' }, .5), boat = new THREE.Mesh(new THREE.PlaneGeometry(art.w * .8, art.h * .8), new THREE.MeshBasicMaterial({ map: Object.assign(new THREE.CanvasTexture(art.canvas), { colorSpace: THREE.SRGBColorSpace }), alphaTest: .4, side: THREE.DoubleSide })); scene.add(boat);
   const M = new THREE.Matrix4(), P = new THREE.Vector3(), S = new THREE.Vector3(), legs = ['highcrown', 'quay', 'sunspire', 'emberfell'];
-  const ray = new THREE.Raycaster(), flat = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), under = (p, stage) => { ray.setFromCamera({ x: p[0] / stage.w * 2 - 1, y: 1 - p[1] / stage.h * 2 }, stage.cam); return ray.ray.intersectPlane(flat, hit); };
   const spot = (n) => (isles[n] ? isles[n].position : new THREE.Vector3(CHART[n][0], 0, CHART[n][1]));
   const place = { scene, batch, bridge: false,
-    /** Which island is under the pointer, if any. look: only asking. */
-    grab(p, stage, look) { ray.setFromCamera({ x: p[0] / stage.w * 2 - 1, y: 1 - p[1] / stage.h * 2 }, stage.cam); const f = ray.intersectObjects(Object.values(isles))[0]; if (!f || look) return f ? 1 : null; const m = f.object, q = under(p, stage); return q ? { m, by: [m.userData.off[0] - q.x, m.userData.off[1] - q.z], was: performance.now(), last: [...m.userData.off] } : null; },
-    drag(o, p, stage) { const q = under(p, stage); if (!q) return; const u = o.m.userData, [x, z] = CHART[Object.keys(isles).find((k) => isles[k] === o.m)], t = performance.now(), k = Math.max(16, t - o.was) / 1000; u.held = true; u.off = [Math.max(-135, Math.min(135, x + q.x + o.by[0])) - x, Math.max(-85, Math.min(85, z + q.z + o.by[1])) - z]; u.go = [(u.off[0] - o.last[0]) / k, (u.off[1] - o.last[1]) / k].map((v) => Math.max(-40, Math.min(40, v))); o.last = [...u.off]; o.was = t; }, let(o) { if (o) o.m.userData.held = false; },
+    /** The pointer went from a to b on the screen: anything it hit goes flying, and drifts back. */
+    knock(a, b, speed, soft, stage) {
+      const px = (v) => { v.project(stage.cam); return [(v.x + 1) / 2 * stage.w, (1 - v.y) / 2 * stage.h]; }; for (const m of Object.values(isles)) {
+        const u = m.userData, c = px(P.copy(m.position).add(S.set(0, u.w * .1, 0))), e = px(P.copy(m.position).add(S.set(u.w / 2, u.w * .1, 0))), wide = Math.abs(e[0] - c[0]); if (!(wide > 2)) continue; const f = shove(c, a, b, wide * .85, speed); if (!f) continue;
+        const per = u.w / 2 / wide; u.go = [u.go[0] + f[0] * per * 1.3 * soft, u.go[1] + f[1] * per * 2 * soft].map((v) => Math.max(-75, Math.min(75, v))); }
+    },
     at(name) { const [x, z, q] = CHART[name]; return new THREE.Vector3(x, name === 'evermade' ? -4 : 8 * q + 4, z); },
     tick(t, dt, cam) {
-      dome.position.copy(cam.position); for (const [n, m] of Object.entries(isles)) { m.quaternion.copy(cam.quaternion); const u = m.userData, [x, z] = CHART[n], w = still ? 0 : 1; if (!u.held) { const f = Math.exp(-dt * 1.6); u.off[0] += u.go[0] * dt; u.off[1] += u.go[1] * dt; u.go = [u.go[0] * f, u.go[1] * f]; }
+      dome.position.copy(cam.position); for (const [n, m] of Object.entries(isles)) { m.quaternion.copy(cam.quaternion); const u = m.userData, [x, z] = CHART[n], w = still ? 0 : 1; settle(u, dt, 6, 1.9);
         m.position.set(x + u.off[0] + Math.sin(t * .11 + u.n * 2.1) * 2.6 * w, -1.5 + Math.sin(t * .5 + u.n * 1.7) * .5 * w, z + u.off[1] + Math.cos(t * .083 + u.n * 1.3) * 2.1 * w); // nothing up here ever really stays put
         if (n === 'thistledown') { const q = (t * .012 + .35) % 1; m.position.y -= 1.5 + q * 12; } } // the lost ones slip under. Nobody up here knows what's down there
       for (const c of clouds) { c.userData.at.forEach(([x, y, z, w, o], i) => c.setMatrixAt(i, M.compose(P.set(x + Math.sin(t * .1 + o) * 1.6, y + Math.sin(t * .4 + o) * .2, z), cam.quaternion, S.set(w, w, 1)))); c.count = c.userData.at.length; c.instanceMatrix.needsUpdate = true; }

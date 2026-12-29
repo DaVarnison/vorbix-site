@@ -172,3 +172,8 @@ test('a heart gets you back up, and the last one sends you home', async () => {
   }
   const far = mend({ ...fresh(), hearts: 9, weak: { k: 'health', pct: 10, until: Date.now() + 1e12 }, city: 'constructor' }); assert.equal(far.hearts, HEARTS); assert.ok(far.weak.until <= Date.now() + 600000); assert.equal(far.city, 'mirrormere'); assert.equal(mend({ ...fresh(), hearts: 0 }).hearts, 1); assert.equal(mend({ v: 1, made: true }).hearts, HEARTS); assert.equal(mend({ ...fresh(), weak: { k: 'health', pct: 90, until: Date.now() + 9999 } }).weak, null); assert.equal(mend({ v: 1, isle: 'quay' }).city, 'quay');
 });
+test('things on the front page get knocked away and come back', async () => {
+  const { settle, shove } = await import('../src/games/stickfront/float.js'); assert.equal(shove([0, 0], [100, 100], [200, 100], 40, 500), null);
+  const f = shove([50, 10], [0, 0], [100, 0], 40, 800); assert.ok(f[0] > 0 && f[1] > 0, 'along with the pointer, and out of its way'); for (const v of shove([0, 0], [0, 0], [0, 0], 40, 700)) assert.ok(Number.isFinite(v));
+  for (const [k, c] of [[26, 3.4], [6, 1.9]]) for (const dt of [1 / 144, 1 / 60, 1 / 15, .5]) { const o = { off: [0, 0], go: [900, -400] }; let far = 0, n = 0; while (settle(o, dt, k, c) && n++ < 90 / dt) far = Math.max(far, Math.hypot(...o.off)); assert.ok(far > 50 && far < 900, `${far}`); assert.deepEqual(o.off, [0, 0]); }
+});

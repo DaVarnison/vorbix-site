@@ -55,14 +55,14 @@ body:has(#stickfront) > :is(nav, footer) { display: none; }
 /* the opening: the travel map draws itself, then melts into the world */
 .sf-intro { position: absolute; inset: 0; z-index: 5; overflow: hidden; cursor: pointer; background: #e6cd98; }
 .sf-intro .sf-parch { position: absolute; top: 0; left: 0; width: max(100%, 900px); min-width: 0; min-height: 0; transition: opacity 1.7s, transform 2.4s cubic-bezier(.5, 0, .8, .5); }
-.sf-intro .sf-spot .sf-isle { animation: sf-sketch 1.5s var(--t) ease-in-out both; } .sf-intro .sf-spot b { animation: sf-in .5s calc(var(--t) + .8s) both; }
+.sf-intro .sf-spot .sf-isle { animation: sf-sketch .97s var(--t) ease-in-out both; } .sf-intro .sf-spot b { animation: sf-in .3s calc(var(--t) + .6s) both; }
 @keyframes sf-sketch { 0% { clip-path: inset(0 100% 0 0); filter: grayscale(1) contrast(1.5) brightness(1.7) sepia(.5); } 55% { clip-path: inset(0 0 0 0); filter: grayscale(1) contrast(1.5) brightness(1.7) sepia(.5); } 100% { clip-path: inset(0 0 0 0); filter: none; } }
 .sf-step { position: absolute; width: 9px; height: 5px; margin: -2px -4px; border-radius: 3px; background: #a3502c; animation: sf-in .15s both; } .sf-rove { position: absolute; width: 20px; height: 20px; margin: -10px; border: 3px solid #fff4d2; border-radius: 50%; background: #d8402c; box-shadow: 0 0 0 3px #5b3a1e; }
 .sf-frame { position: absolute; inset: 14px; border: 3px double #8a5a34; border-radius: 6px; opacity: .7; }
 .sf-intro .sf-parch > svg path { stroke: #2a1a10; stroke-width: 7; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: none; stroke-width: .7; animation: sf-ink .8s linear forwards; }
-.sf-logo.loose { display: block; white-space: nowrap; } .sf-logo.loose span { display: inline-block; position: relative; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; translate: var(--x, 0) var(--y, 0); animation: sf-bob 4.5s calc(var(--i) * -.55s) ease-in-out infinite alternate; } .sf-logo.loose span:hover { color: #ffe9a8; } .sf-logo.loose .held { cursor: grabbing; animation-play-state: paused; z-index: 2; }
+.sf-logo.loose { display: block; white-space: nowrap; } .sf-logo.loose span { display: inline-block; position: relative; touch-action: none; user-select: none; -webkit-user-select: none; cursor: default; animation: sf-bob 4.5s calc(var(--i) * -.55s) ease-in-out infinite alternate; } .sf-logo.loose span:hover { color: #ffe9a8; }
 @keyframes sf-bob { from { transform: translateY(-3px) rotate(-1.2deg); } to { transform: translateY(4px) rotate(1.2deg); } } @media (prefers-reduced-motion: reduce) { .sf-logo.loose span { animation: none; } }
-.sf-screen.home { touch-action: none; } .sf-screen.home.near { cursor: grab; } .sf-screen.home.grab { cursor: grabbing; }
+.sf-screen.home { touch-action: none; }
 .sf-intro .sf-logo { position: absolute; inset: 0; display: grid; place-items: center; margin: 0 !important; color: #fff !important; opacity: 0; font-family: 'Grenze Gotisch', serif; font-weight: 700; }
 .sf-intro.melt { background: none; animation: sf-paper 1.6s; } .sf-intro.melt .sf-parch { opacity: 0; transform: scale(1.5); }
 .sf-intro.melt .sf-logo { animation: sf-settle 2.5s cubic-bezier(.16, .9, .3, 1) forwards; }
