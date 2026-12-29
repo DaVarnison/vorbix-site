@@ -71,7 +71,7 @@ export class Sim {
     if (Number.isFinite(cmd.el)) this.el = clamp(cmd.el, -1.45, 1.5);
     if (cmd.face === 1 || cmd.face === -1) u.face = cmd.face;
     if (cmd.c === 'aim') return true;
-    if (cmd.c === 'move') { this.input = { mx: Math.sign(Number(cmd.mx) || 0), jump: cmd.jump === true }; return true; } // jump: is the button down?
+    if (cmd.c === 'move') { this.input = { mx: Math.sign(Number(cmd.mx) || 0), jump: cmd.jump === true, run: this.roam && cmd.run === true }; return true; } // jump: is the button down? run: sprinting, only when walking around
     if (cmd.c === 'weapon') {
       if (!this.can(u, cmd.w)) return false;
       this.weapon = u.pick = cmd.w;
@@ -152,7 +152,7 @@ export class Sim {
 
   drive(u) {
     if (u.loose) { this.want = 0; return; }
-    const { mx, jump } = this.input, wet = this.wading(u);
+    const { mx, jump, run } = this.input, wet = this.wading(u);
     if (mx) u.face = mx;
     if (u.ground) { u.off = 0; u.hop = false; } else u.off += DT;
     if (u.twice && u.ground) u.stepped = false;
@@ -165,7 +165,7 @@ export class Sim {
     }
     if (u.hop && !jump && u.vy < -170) u.vy = -170; // let go early for a small hop
     if (!u.ground && this.walk <= 0 && mx) return; // out of steps mid-jump: glide on, or let go to drop
-    const to = this.walk > 0 ? mx * RULES.speed * (this.roam ? 1.3 : 1) * (wet ? RULES.wade : 1) : 0, by = (to ? (u.ground ? 2800 : 1700) : 3800) * DT;
+    const to = this.walk > 0 ? mx * RULES.speed * (this.roam ? 1.3 : 1) * (run ? RULES.sprint : 1) * (wet ? RULES.wade : 1) : 0, by = (to ? (u.ground ? 2800 : 1700) : 3800) * DT;
     u.vx += clamp(to - u.vx, -by, by);
   }
 

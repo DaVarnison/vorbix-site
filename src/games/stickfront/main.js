@@ -5,7 +5,7 @@ import { createAdventure, mend } from './adventure.js';
 import { ARMS, CLASSES, FACTIONS, MAPS, SPELLS, WEAPONS } from './data.js';
 import { playIntro } from './intro.js';
 import { connect, newCode, onlineReady } from './net.js';
-import { TIPS, WORLD, WORLD_NAME } from './quest.js';
+import { TIPS, WORLD, WORLD_NAME, fallen } from './quest.js';
 import { BattleView } from './render.js';
 import { action, hold, keyFor, prefs, settingsSheet, startSettings } from './settings.js';
 import { CHEST, Sim, TICK } from './sim.js';
@@ -62,7 +62,7 @@ const adventure = createAdventure({ stage, through, talkBox, view, overlay, walk
   friends: (redraw) => friendsPage(redraw, () => through(() => { quit(); account(); }), () => setup('online')) });
 
 /** The camera for the front page: over the world, with the menu's side kept clear. */
-const front = (o) => { const tall = stage.w / stage.h < 1; stage.world(overview).bridge = adventure.save.step.mirrormere >= 10; stage.shot(tall ? [0, 185, 205] : [-36, 112, 140], tall ? [0, 0, 22] : [-41, 0, 4], { ease: .9, drift: .1, ...o }); };
+const front = (o) => { const tall = stage.w / stage.h < 1; Object.assign(stage.world(overview), { bridge: adventure.save.step.mirrormere >= 10, fallen: fallen(adventure.save) }); stage.shot(tall ? [0, 185, 205] : [-36, 112, 140], tall ? [0, 0, 22] : [-41, 0, 4], { ease: .9, drift: .1, ...o }); };
 let opened = false; // the opening plays once each time you load the page
 function title() {
   const go = () => {

@@ -90,7 +90,7 @@ function paintWall(isle, c0, c1) {
 }
 
 const tex = (canvas, o = {}) => Object.assign(new THREE.CanvasTexture(canvas), { colorSpace: THREE.SRGBColorSpace, anisotropy: 4, ...o });
-const TINT = { day: '#ffffff', dawn: '#fff0dc', ember: '#ffe6d8', frost: '#f2f8ff', night: '#a9a6d8', gloom: '#cfd6e6' }, FAR = { day: ['#8fb9e0', '#a9cbe8'], dawn: ['#c79cb4', '#dab3b8'], ember: ['#a8606a', '#bd7a78'], frost: ['#9dbbdc', '#b5cde6'], night: ['#3a3778', '#4a4490'], gloom: ['#7c89a6', '#939fb8'] };
+const TINT = { day: '#ffffff', dawn: '#fff0dc', ember: '#ffe6d8', doom: '#ffd3bf', frost: '#f2f8ff', night: '#a9a6d8', gloom: '#cfd6e6' }, FAR = { day: ['#8fb9e0', '#a9cbe8'], dawn: ['#c79cb4', '#dab3b8'], ember: ['#a8606a', '#bd7a78'], doom: ['#7d3f52', '#96525c'], frost: ['#9dbbdc', '#b5cde6'], night: ['#3a3778', '#4a4490'], gloom: ['#7c89a6', '#939fb8'] };
 
 /** A whole walkable island, ready for the stage. Also works as the place a battle happens in. */
 export function paperPlace(isle) {

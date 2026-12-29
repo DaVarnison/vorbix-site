@@ -141,6 +141,11 @@ export const PICTURES = {
   scarecrow() { const A = new Art(2.4, 2.8, 2); A.beam(1.2, 0, 1.2, 2, .11); A.beam(.3, 1.45, 2.1, 1.45, .1); A.part([[.6, 1.65], [1.8, 1.65], [1.7, .7], [.7, .7]], '#b8574a'); A.round(1.2, 2.05, .33, .33, '#f0d9a0'); A.part([[.6, 2.25], [1.8, 2.25], [1.2, 2.75]], '#d9a441'); for (const x of [1.08, 1.32]) A.round(x, 2.08, .04, .05, INK, { line: 0 }); return A; },
   target() { const A = new Art(2, 2.4, 2); A.beam(.4, 0, 1, 1.6, .1); A.beam(1.6, 0, 1, 1.6, .1); for (const [r, c] of [[.8, '#f6ead0'], [.55, '#c94f4f'], [.3, '#f6ead0'], [.12, '#c94f4f']]) A.round(1, 1.4, r, r, c, { dots: 0, lo: 0 }); return A; },
   /** A tall ship, seen from the side. head: a longship with a dragon on the front. */
+  /** The little boat off the Lost Isle: one sail, and a brass engine with eleven teeth. */
+  skiff() {
+    const A = new Art(8, 7, 7, 80), x = 4; A.beam(x + .5, 1.2, x + .5, 6.4, .16); A.part([[x + .7, 6.2], [x + .7, 2.3], [x + 3.2, 2.5], [x + 2.6, 4.2]], '#fff4d2', { inside: (g) => { g.fillStyle = '#2fa39a'; g.fillRect(x + .5, 2.3, 3, .5); g.fillRect(x + .5, 3.7, 3, .5); } });
+    A.round(x - 2.5, 1.9, .55, .55, '#d9a441'); A.round(x - 2.5, 1.9, .22, .22, '#6b4a1c'); A.part([[x - 3.5, 1.65], [x + 3.7, 1.95], [x + 2.6, .35], [x - 2.7, .3]], '#a8743f', { inside: A.boards('#a8743f', .26) }); A.box(x - 3.3, 1.42, 6.7, .16, '#2fa39a'); return A;
+  },
   ship({ w = 13, sail = '#fff6e2', head, stripe }) {
     const h = head ? 8 : 12, A = new Art(w + 3, h + 1.4, w, 72), x = 1.4, hull = '#8a5a34'; const mast = (c, H, W) => { A.beam(c, 1.5, c, H, .2); const s = (y, d, W) => A.part([[c - W, y], [c + W, y], [c + W * 1.12, y - d * .55], [c + W * .94, y - d], [c - W * .94, y - d], [c - W * .88, y - d * .5]], sail, { inside: (g) => { if (stripe) { g.fillStyle = stripe; for (let q = -W * 1.2; q < W * 1.2; q += W * .5) g.fillRect(c + q, y - d, W * .25, d); } } }); if (head) s(H - .4, 3.4, W); else { s(H - .5, H * .28, W * .8); s(H * .66, H * .34, W); } for (const y of head ? [H - .4] : [H - .5, H * .66]) A.beam(c - W, y, c + W, y, .12); A.part([[c, H], [c + 1, H + .3], [c, H + .6]], stripe ?? '#2fc4bc', { dots: 0 }); };
     if (head) mast(x + w / 2, h, w * .27); else { mast(x + w * .27, h * .84, w * .17); mast(x + w * .6, h, w * .2); }
