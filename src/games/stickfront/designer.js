@@ -1,5 +1,5 @@
 // Making your character: the designer, and then choosing what you're good at. The figure itself is drawn by adventure.js.
-import { SKILLS, starts } from './brawl.js';
+import { HARD, SKILLS, starts } from './brawl.js';
 import { CLASSES } from './data.js';
 import { glyph } from './icons.js';
 import { GOODS, LOOKS } from './quest.js';
@@ -30,8 +30,14 @@ export function designer({ look, name, hats = [], touched, spin, done, back }) {
 }
 
 /** The second step. chosen(key) shows the figure holding it; done(key) is the final answer. */
+/** The last question: how hard should people hit you? */
+export function hardPicker({ now, back, done }) {
+  const row = h('.sf-callings', { role: 'group', 'aria-label': 'How hard the fights are' });
+  const paint = () => row.replaceChildren(...Object.entries(HARD).map(([k, q], i) => btn(`sf-calling${k === now ? '.on' : ''}`, [h('b', {}, q.name), h('em', {}, `${q.about}.`)], () => { now = k; paint(); row.children[i].focus({ preventScroll: true }); }, { 'aria-pressed': String(k === now) }))); paint();
+  return h('.sf-maker.class', {}, h('.sf-makerleft', {}, h('.sf-makerbox', {}, h('h2', {}, 'How hard should the fights be?'), row, h('p.sf-fine', {}, 'Nobody gets more health on a harder setting. They get quicker, ruder and better at it. You can change your mind at any time, in Settings or when you pause a fight.'))), h('.sf-makerfoot', {}, btn('sf-round.wide', ['◀', h('span', {}, 'Change my class')], back), btn('sf-play.done', 'Begin', () => done(now))));
+}
 export function classPicker({ name, cls, chosen, done, back }) {
   let now = cls ?? 'ranger'; const row = h('.sf-callings', { role: 'group', 'aria-label': 'What you are good at' });
   const paint = () => row.replaceChildren(...Object.entries(CLASSES).map(([k, c], i) => btn(`sf-calling${k === now ? '.on' : ''}`, [h('b', {}, c.name), h('em', {}, c.about), h('span', {}, starts(k).map((q) => SKILLS[q].name).join(', '))], () => { now = k; paint(); row.children[i].focus({ preventScroll: true }); chosen(k); }, { 'aria-pressed': String(k === now) }))); paint(); chosen(now);
-  return h('.sf-maker.class', {}, h('.sf-makerleft', {}, h('.sf-makerbox', {}, h('h2', {}, `What are you good at, ${name}?`), h('p.sf-fine', {}, 'This is your class. You start with the attack, and earn the specials as you go. You can learn more, and swap them.'), row)), h('.sf-makerfoot', {}, btn('sf-round.wide', ['◀', h('span', {}, 'Change my look')], back), btn('sf-play.done', 'Begin', () => done(now))));
+  return h('.sf-maker.class', {}, h('.sf-makerleft', {}, h('.sf-makerbox', {}, h('h2', {}, `What are you good at, ${name}?`), h('p.sf-fine', {}, 'This is your class. You start with the attack, and earn the specials as you go. You can learn more, and swap them.'), row)), h('.sf-makerfoot', {}, btn('sf-round.wide', ['◀', h('span', {}, 'Change my look')], back), btn('sf-play.done', 'Next', () => done(now))));
 }

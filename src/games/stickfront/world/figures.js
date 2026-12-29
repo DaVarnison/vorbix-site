@@ -116,7 +116,7 @@ export class Figure {
     else if (o.climb != null) for (const i of [0, 1]) want[i] = (n) => [n[0] + 2, n[1] + 11 + Math.sin(o.climb / 9 + i * Math.PI) * 5, i ? -1.5 : 1.5]; // hand over hand
     else if (pose === 'wave') want[1] = (n) => [n[0] + 3, n[1] + 13, -7 - Math.sin(t * 9) * 4];
     else if (pose === 'point') want[1] = (n) => [n[0] + 15, n[1] + 1, -3];
-    else if (pose === 'guard') { const j = o.hit ? -3 : 0; want[0] = (n) => [n[0] + 10 + j, n[1] + 3, 3.4]; want[1] = (n) => [n[0] + 12 + j, n[1] - 4, -2.4]; } // both arms up in front
+    else if (pose === 'guard' || o.up) { const j = o.hit ? -3 : 0; want[0] = (n) => [n[0] + 10 + j, n[1] + 3, 3.4]; want[1] = (n) => [n[0] + 12 + j, n[1] - 4, -2.4]; } // both arms up in front
     else if (pose === 'hold') { want[0] = (n) => [n[0] + 10, n[1] - 3, 2.6]; want[1] = (n) => [n[0] + 10, n[1] - 3, -2.6]; }
     else if (weapon === 'staff' || this.r?.arms) want[1] = (n) => pose === 'aim' || o.fired ? [n[0] + 9 + Math.cos(this.el) * 3, n[1] - 5 + Math.sin(this.el) * 3, -4] : [n[0] + 5, n[1] - 8, -13];
     else if (armed && weapon !== 'grenade') { const [c, s] = [Math.cos(this.el), Math.sin(this.el)], at = (n, d, up, side) => [n[0] + 1 + c * d - s * up, n[1] - (weapon === 'rocket' ? 1 : 3) + s * d + c * up, side], kick = o.fired ? 3 : 0; want[1] = (n) => at(n, 6 - kick, -2, -2.2); want[0] = (n) => at(n, 13 - kick, -1.4, .6); }
@@ -165,7 +165,8 @@ export class Figure {
     this.hand = W(hands[1]);
 
     if (pose === 'sit') rod([-1, 0, 0], [-1, h - 3, 0], 6.5, '#8d6a4b'); // something to sit on
-    if (pose === 'guard' && !R.arms && !['staff', 'rifle', 'shotgun', 'rocket'].includes(weapon)) this.buckler(b, W, k, hands[1]);
+    if (o.door) this.door(b, W, k, yaw, o.up || pose === 'guard' ? hands[1] : null, at(-9, 5));
+    else if (o.up && !R.arms) this.buckler(b, W, k, hands[1], 1.5); else if (pose === 'guard' && !R.arms && !['staff', 'rifle', 'shotgun', 'rocket'].includes(weapon)) this.buckler(b, W, k, hands[1]);
     if (pose === 'hold') b.box(W([hands[0][0] + 1.5, hands[0][1] + 3, 0]), 12 * k, 14 * k, .03, '#fff4d2', yaw + Math.PI / 2, .3);
     if (R.arms) { if (pose !== 'lie') this.heavy(b, W, k, R.arms, hands[1]); }
     else if (weapon === 'grenade' && !this.act && !o.fired) { const g = hands[1]; ball([g[0], g[1] + 5, g[2]], 4.6, '#3f6fb5'); b.spark(W([g[0], g[1] + 9.6, g[2]]), 1.8 * k, '#9ff4ff'); }
@@ -267,8 +268,13 @@ export class Figure {
 
   /** An axe, a mace or a club. It follows the arm through a swing. */
   /** For anybody with nothing long enough to hide behind: a small round shield, strapped on. */
-  buckler(b, W, k, hand) {
-    const at = (d, up = 0, side = 0) => W([hand[0] + 2.5 + d, hand[1] + up, hand[2] + side]); b.rod(at(0), at(2), 8.6 * k, '#8b95a8'); b.rod(at(1.4), at(2.6), 7 * k, '#a8713f'); b.ball(at(3), 2.6 * k, '#ffce4a');
+  buckler(b, W, k, hand, big = 1) {
+    const at = (d, up = 0, side = 0) => W([hand[0] + 2.5 + d, hand[1] + up, hand[2] + side]); b.rod(at(0), at(2), 8.6 * big * k, '#8b95a8'); b.rod(at(1.4), at(2.6), 7 * big * k, '#a8713f'); b.ball(at(3), 2.6 * k, '#ffce4a');
+  }
+  /** The front door of the long house, with handles on. In front of him if somebody is about to hit it, and on his back if not. */
+  door(b, W, k, yaw, hand, back) {
+    const [x, y, z] = hand ? [hand[0] + 4, hand[1] - 2, 0] : back, on = hand ? 1 : -1, face = yaw + Math.PI / 2, box = (fwd, up, side, w, h2, col) => b.box(W([x + fwd * on, y + up, z + side]), w * k, h2 * k, 1.6 * k, col, face, .3);
+    box(0, 0, 0, 21, 35, '#a8713f'); for (const s of [-5.2, 0, 5.2]) box(.5, 0, s, .8, 34, '#7d5230'); for (const u of [-11, 11]) box(1.2, u, 0, 21, 3, '#6b4630'); b.ball(W([x + 2.6 * on, y - 1, z + 7]), 1.5 * k, '#ffce4a'); box(1.3, 4.4, 0, 8, 1.8, '#3f4658');
   }
   heavy(b, W, k, kind, hand) {
     const f = this.fore, swing = this.act ? 1 : 0, d = [f[0] * swing + 2.6 * (1 - swing), f[1] * swing + 6.4 * (1 - swing), f[2] * swing * .6 - 3.4 * (1 - swing)], n = Math.hypot(...d) || 1, u = d.map((v) => v / n), at = (l, fwd = 0, side = 0) => [hand[0] + u[0] * l + u[1] * fwd, hand[1] + u[1] * l - u[0] * fwd, hand[2] + u[2] * l + side], rod = (p, q, r, c) => b.rod(W(p), W(q), r * k, c), cone = (p, q, r, c) => b.cone(W(p), W(q), r * k, c);

@@ -1,5 +1,6 @@
 // What players can change: every key, sound, text, camera and motion. Saved in the browser.
 import * as sound from './sound.js';
+import { HARD } from './brawl.js';
 import { btn, cards, h } from './ui.js';
 
 /** Actions, what they're called, and their usual keys (KeyboardEvent.code). */
@@ -11,12 +12,14 @@ export const ACTIONS = {
 };
 const GROUPS = [['left', 'right', 'jump', 'sprint', 'slide', 'use', 'bag', 'map', 'journal', 'hit', 'one', 'two', 'three', 'four', 'guard', 'drink', 'tonic'], ['left', 'right', 'jump', 'up', 'down', 'fire', 'end']]; // used at the same time, so keys can't clash inside one
 const KEY = 'stickfront-settings', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const usual = () => ({ keys: Object.fromEntries(Object.entries(ACTIONS).map(([k, [, c]]) => [k, [...c]])), music: .7, effects: 1, text: 'normal', words: 'type', shake: !still, charge: 'hold', walk: 'hold', move: 'keys', camera: 'normal', hints: true });
+const usual = () => ({ keys: Object.fromEntries(Object.entries(ACTIONS).map(([k, [, c]]) => [k, [...c]])), music: .7, effects: 1, text: 'normal', words: 'type', shake: !still, charge: 'hold', walk: 'hold', move: 'keys', camera: 'normal', hints: true, hard: 'normal' });
 export const prefs = usual();
 try { const old = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (old) for (const k of Object.keys(prefs)) if (typeof old[k] === typeof prefs[k]) prefs[k] = k === 'keys' ? { ...prefs.keys, ...Object.fromEntries(Object.entries(old.keys).filter(([a, c]) => ACTIONS[a] && Array.isArray(c))) } : old[k];
   if (old?.keys && !old.keys.journal) prefs.keys.hit = [...new Set(['KeyF', ...prefs.keys.hit.filter((c) => c !== 'KeyJ')])]; } catch {} // J used to be attack
 let root, tell = () => {};
 const apply = () => { tell(); sound.setLevels(prefs.music, prefs.effects); root?.classList.toggle('large', prefs.text === 'large'); try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
+/** Change one of them from somewhere else in the game. */
+export const setPref = (k, v) => { prefs[k] = v; apply(); };
 export const startSettings = (el, changed) => { root = el; tell = changed; apply(); };
 
 /** What a key does. fighting: in a battle, or walking around? */
@@ -45,6 +48,7 @@ export function settingsSheet(back, restart) {
   };
   addEventListener('keydown', hear, true); paint();
   return [h('.sf-row', {}, btn('sf-small', 'Back', back)), h('h1', {}, 'Settings'),
+    pick('How hard the fights are', 'hard', Object.entries(HARD).map(([k, q]) => [k, q.name])), h('p.sf-fine', {}, `${Object.values(HARD).map((q) => `${q.name}: ${q.about[0].toLowerCase()}${q.about.slice(1)}.`).join(' ')} You can also change it when you pause a fight.`),
     h('.sf-block', {}, h('h2', {}, 'Sound'), slider('Music', 'music'), slider('Effects', 'effects')),
     h('.sf-block', {}, h('h2', {}, 'Controls'), h('p.sf-fine', {}, 'Click one, then press the new key. With a mouse, aim with the pointer, left click to attack and hold right click to block.'), keys, btn('sf-small', 'Put the usual keys back', () => { prefs.keys = usual().keys; apply(); paint(); })),
     pick('Moving around', 'move', [['keys', 'With the keys'], ['mouse', 'With the mouse']]), h('p.sf-fine', {}, 'With the mouse: hold the left button and you walk to the pointer. Hold it far away to sprint, or above you to jump. A quick click attacks, or talks to whoever you click on. The keys still work too.'),

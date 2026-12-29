@@ -19,6 +19,7 @@ export const GOALS = {
   medal: ['It goes with the hat', 'Finish an island, and get the medal for it', (s) => Object.keys(s.medals ?? {}).length > 0],
   off: ['Everybody got off', 'Leave nobody behind', (s) => (s.step.sunspire ?? 0) >= 7], savior: ['Savior of the Lost Isle', 'Lean on something nobody else could wake', (s) => (s.step.lostisle ?? 0) >= 4],
   gear: ['Sharpened both halves', 'Improve your weapon or armour 3 times', (s) => (s.gear.forge ?? 0) + (s.gear.armour ?? 0) >= 3, (s) => [Math.min(3, (s.gear.forge ?? 0) + (s.gear.armour ?? 0)), 3]], rich: ['Heavy pockets', 'Hold 250 coins at once', (s) => s.coins >= 250], hats: ['A better hat', 'Own 4 hats', (s) => s.hats.length >= 4, (s) => [Math.min(4, s.hats.length), 4]],
+  trio: ['It was only a promise', 'Be called the Blessed Trio', (s) => (s.step.lostisle ?? 0) >= 5 && !!s.got.kings],
   house: ['Somewhere to put the hat', 'Buy a house of your own', (s) => Object.keys(s.homes).length > 0], five: ['Look at you', 'Reach level 5', (s) => s.lvl >= 5], four: ['Four seals', 'Carry the seal of every capital', (s) => seals(s) >= 4, (s) => [seals(s), 4]],
 };
 export const earned = (s) => Object.keys(GOALS).filter((k) => s.awards?.[k]).length;
