@@ -126,11 +126,11 @@ export function paperPlace(isle) {
   const show = (p) => {
     const k = p.z > -4 ? .84 : p.z > -7 ? .72 : p.z > -11 ? .5 : .4, id = `${p.name}${JSON.stringify(p.o)}${k}`; let q = shared.get(id); if (!q) { const a = picture(p.name, p.o, touch ? k * .75 : k); shared.set(id, q = { mat: cut(tex(a.canvas)), w: a.w, h: a.h }); }
     const m = p.mesh = new THREE.Mesh(new THREE.PlaneGeometry(q.w, q.h), q.mat), y = yr(p.r) + p.up; m.position.set(X(p.c * CELL + 10), y + q.h / 2 - .02, p.z); scene.add(m); p.w = q.w;
-    if (!['terrace', 'arches', 'rail', 'plot', 'rig', 'ship', 'volcano', 'wall', 'vortex', 'bigstone'].includes(p.name)) { const b = new THREE.Mesh(new THREE.PlaneGeometry(q.w * 1.05, .9), blot); b.rotation.x = -Math.PI / 2; b.position.set(0, -q.h / 2 + .035, .28); b.renderOrder = 2; m.add(b); }
+    if (!['terrace', 'arches', 'rail', 'plot', 'rig', 'ship', 'volcano', 'wall', 'vortex', 'bigstone', 'chunk', 'jetcar'].includes(p.name)) { const b = new THREE.Mesh(new THREE.PlaneGeometry(q.w * 1.05, .9), blot); b.rotation.x = -Math.PI / 2; b.position.set(0, -q.h / 2 + .035, .28); b.renderOrder = 2; m.add(b); }
     if (p.name === 'terrace') { const f = new THREE.Mesh(new THREE.PlaneGeometry(q.w - 1, 4), new THREE.MeshBasicMaterial({ color: new THREE.Color(shade(p.o.wall ?? '#b0a896', -.2)).multiply(tint) })); f.position.set(0, -q.h / 2 - 1.95, -.02); m.add(f); }
     if (p.name === 'windmill' || p.name === 'bigmill') { const big = p.name === 'bigmill'; const id2 = 'sails'; let v = shared.get(id2); if (!v) { const a = picture('sails', { c: isle.nation === 'veyra' ? '#ffffff' : '#fff6e2' }, .6); shared.set(id2, v = { mat: cut(tex(a.canvas)), w: a.w, h: a.h }); } const t = p.sails = new THREE.Mesh(new THREE.PlaneGeometry(v.w, v.h), v.mat); t.position.set(0, (big ? 10 : 4.9) - q.h / 2, .12); if (big) t.scale.setScalar(1.3); m.add(t); }
   };
-  const reach = (p) => 34 + (p.w ?? (p.o.w ?? 5)) / 2 - p.z * .9;
+  const reach = (p) => 34 + (p.o.fly ?? 0) + (p.w ?? (p.o.w ?? 5)) / 2 - p.z * .9;
 
   // ---- the sky beyond: clouds in rows, and other people's islands ----
   const sea = new THREE.Group(), bank = tex(picture('bank', { hi: s.cloud, lo: mix(s.under, s.cloud, .25) }).canvas, { wrapS: THREE.RepeatWrapping }), rows = [];
@@ -150,7 +150,7 @@ export function paperPlace(isle) {
     tick(t, dt, cam) {
       dome.position.copy(cam.position); const f = place.focus, all = first; first = false; let n = all ? 99 : 2;
       for (let q = 0; q * STRIP < land.cols; q++) { const d = Math.abs(xc(q * STRIP + 8) - f); if (d < 34 && !strips[q] && n-- > 0) build(q); else if (d > 70 && strips[q]) drop(q); }
-      for (const p of isle.pics) { const d = Math.abs(X(p.c * CELL + 10) - f), r = reach(p); if (d < r && !p.mesh && n-- > 0) show(p); if (p.mesh) { p.mesh.visible = d < r + 12; if (p.sails) p.sails.rotation.z = t * .45; if (p.falls && fallen) { p.mesh.position.y -= fallen * dt * 9; p.mesh.rotation.z -= fallen * dt * .12; } } } if (fallen) { fallen += dt; if (fallen > 4) { for (const p of isle.pics) if (p.falls && p.mesh) scene.remove(p.mesh); isle.pics = isle.pics.filter((p) => !p.falls); fallen = 0; } }
+      for (const p of isle.pics) { const d = Math.abs(X(p.c * CELL + 10) - f), r = reach(p); if (d < r && !p.mesh && n-- > 0) show(p); if (p.mesh) { p.mesh.visible = d < r + 12; if (p.sails) p.sails.rotation.z = t * .45; if (p.o.fly) { const a = t * .32 + p.c; p.mesh.position.x = X(p.c * CELL + 10) + Math.sin(a) * p.o.fly; p.mesh.position.y += Math.sin(t * 2 + p.c) * .004; p.mesh.scale.x = Math.cos(a) < 0 ? -1 : 1; } if (p.falls && fallen) { p.mesh.position.y -= fallen * dt * 9; p.mesh.rotation.z -= fallen * dt * .12; } } } if (fallen) { fallen += dt; if (fallen > 4) { for (const p of isle.pics) if (p.falls && p.mesh) scene.remove(p.mesh); isle.pics = isle.pics.filter((p) => !p.falls); fallen = 0; } }
       for (const { m, map, k, v } of rows) { map.offset.x = (t * v * 3 + (place.slid ?? 0) / 24 / k) % 1; m.position.y += Math.sin(t * .5 + k * 4) * .0008; } for (const [j, m] of far.entries()) m.position.y = m.userData.y + Math.sin(t * .3 + j * 2) * .35;
       const at = Math.round(f / 2) * 2, high = cam.position.y > 24 ? 9 : cam.position.y - 6; sun.position.set(from.x + at, from.y + high, from.z); sun.target.position.set(at, high, 0); sun.target.updateMatrixWorld(); // shadows follow you, in steps so they don't crawl
       ships.forEach((m, j) => { const q = (t * .006 + j * .4) % 1; m.position.set(mid + (j ? .5 - q : q - .5) * (wide + 60), 25 + j * 5 + Math.sin(t * .6 + j) * .4, -34 - j * 14); });

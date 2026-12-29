@@ -15,6 +15,7 @@ const STYLE = {
   veyra: { wall: '#c9dcd8', panel: '#f4eee0', floor: '#a9764a', beam: '#fbf7ec', frame: '#8f4f42', trim: '#d8cdb6', boards: 1 },
   sun: { wall: '#e9c88f', panel: '#d2a062', floor: '#cfa069', beam: '#a06a34', frame: '#a8753f', trim: '#3f7fc4', band: 1 },
   cave: { wall: '#6f6877', panel: '#5a5462', floor: '#5f5862', beam: '#74502f', frame: '#3f3a48', trim: '#8a6238', stone: 1, rock: 1 },
+  jet: { wall: '#cfeef0', panel: '#fff6ea', floor: '#e9dcc4', beam: '#f3f5f7', frame: '#2f8f94', trim: '#ff8f5a', boards: 1 },
   ember: { wall: '#80593a', panel: '#66452b', floor: '#6f5138', beam: '#4d3420', frame: '#3b2819', trim: '#c94f3a', logs: 1 },
 };
 const O = { dots: 0, line: .035 }, PAL = ['#c94f4f', '#3f7fc4', '#e3a53a', '#5b9a5a', '#7a5fa0', '#2fa39a'], pick = (A, l = PAL) => l[Math.floor(A.R() * l.length) % l.length];
@@ -101,7 +102,7 @@ function paintBack(R, S, H, touch) {
   A.beam(0, H - .12, W, H - .12, .26, S.beam); for (let x = 1; x < W; x += 2) A.box(x - .13, H - .52, .26, .36, S.beam, O);
   if (R.loft) { const [a, b] = R.loft; g.fillStyle = 'rgba(40,20,30,.25)'; g.fillRect(a, LOFT - 1, b - a, .8); }
   const door = R.door, tall = R.style === 'castle' || R.tall; // the way out: light comes in round it
-  glow(A, door, 1.4, 2.6, '255,246,214', .6); A.box(door - (tall ? 1.15 : .85), 0, tall ? 2.3 : 1.7, tall ? 3 : 2.55, S.beam); const kind = { castle: 'gate2', aurel: 'door2', farm: 'door2', veyra: 'door4', sun: 'door3', ember: 'door2', cave: 'door1' }[R.style]; A.kit(kind, door, .02, A.fit(kind, tall ? 2.1 : 1.5, tall ? 2.85 : 2.4)); A.sign(door, tall ? 3.05 : 2.62, 1.3, 'WAY OUT', '#5b7f4a');
+  glow(A, door, 1.4, 2.6, '255,246,214', .6); A.box(door - (tall ? 1.15 : .85), 0, tall ? 2.3 : 1.7, tall ? 3 : 2.55, S.beam); const kind = { castle: 'gate2', aurel: 'door2', farm: 'door2', veyra: 'door4', sun: 'door3', ember: 'door2', cave: 'door1', jet: 'door4' }[R.style]; A.kit(kind, door, .02, A.fit(kind, tall ? 2.1 : 1.5, tall ? 2.85 : 2.4)); A.sign(door, tall ? 3.05 : 2.62, 1.3, 'WAY OUT', '#5b7f4a');
   for (const [k, x, o = {}] of R.set) PIECES[k](A, x, .06 + (o.up ? LOFT : 0), { ...o, top: H - .1 }, fires); return { A, fires };
 }
 const tex = (c) => Object.assign(new THREE.CanvasTexture(c), { colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });

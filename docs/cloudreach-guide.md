@@ -42,8 +42,9 @@ In Mirrormere's case the price is you: a foundling, left in a basket at the long
 - **Baths are shared.** Nobody has one at home. Highcrown's water is warmed by the anchor, and it's getting warmer.
 - **Mages** ask skystone to do things instead of shooting it.
 - **Cold coins** are Evermade money. They never warm up, there's a toothed wheel on each, and they turn to face home.
-- **Sunspire is gone** after its story, for good. Everybody got off. Its people camp along the road outside Highcrown, with their shops, and anything you missed on the island can still be had from them. Three great anchors are left.
-- **The Lost Isle is a secret.** It's where the people go when an island falls. Your character promised not to tell, so nobody at home may know, and the diary only half admits it.
+- **Sunspire is gone** after its story. Everybody got off. Nine days later its broken pieces are pulled into the Lost Isle, and its people move there, with their shops. Anything you missed on Sunspire can still be had from them.
+- **The Lost Isle isn't a secret. It was stuck.** It had the first and biggest anchor there ever was. The anchor went out before anybody wrote things down, and the island dropped too low for ships to reach or boats to leave. When you touch the stone it wakes, the island rises, and the stone pulls in what's left of Sunspire and becomes the strongest anchor in the sky. Afterwards everybody knows about it.
+- **Anchors can't be broken or mended.** Everybody says so. They only go out. Sunspire's did break, *as if something had asked it to*, and nobody knows what.
 - **Ticking** means Evermade is near, or something it made is.
 
 - **The biggest anchor crystal** is a question people don't answer. Ask, and they look at the black spiral turning in the clouds in the middle of the sky, where Evermade was. **The second biggest** is under Highcrown Castle, and you can go down and see it.
@@ -87,7 +88,7 @@ It is **Year 212**.
 | **Highcrown** | Aurel, a kingdom | Old English town and castle | **The hub.** Market street, smiths, tailor, potions, inn, bandstand square, hall of records, the baths, the guard hall with the job board, your free room, the training hall and its yard, the castle with the King in it, and the anchor under that. The story comes back here between voyages |
 | **Liberty Quay** | Veyra, a free nation | The thirteen colonies | Painted houses, the red meeting house, docks, tall ships, Kitty's lamp race, Grubb's toll |
 | **Sunspire** | Solhaven, a queendom | Ancient Egypt | River, bazaar, a pyramid you go inside, the big steps, the palace. **Falls at the end of its story** |
-| **The Lost Isle** | None. People from every island that fell | A village built out of everybody else's houses | You wake up here after Sunspire. A great oak and an old gatehouse to climb, a cave, a cabbage garden with a brass Gardener, a boathouse. No ship calls until you've left it once |
+| **The Lost Isle** | None. People from every island that fell, then Solhaven's too | Grey and shut up at first. Later, a city of round houses on one leg, glass tubes and cars with no wheels, with a pyramid in it | You wake up here after Sunspire. A great oak and an old gatehouse to climb, a cave, a garden with a brass Gardener, and the oldest anchor stone. No ship can reach it until the stone wakes |
 | **Emberfell** | Cindral, the clans | Viking age | Turf halls, longships, a mountain with a river of lava, rune stones, the ring, Bonk |
 
 You travel between capitals on **the Second Thoughts**, Captain Nathaniel's ship. Its keel is four hundred rings old, so somebody was building ships in the Blank.
@@ -105,7 +106,7 @@ You travel between capitals on **the Second Thoughts**, Captain Nathaniel's ship
 
 ### Insides
 
-Forty-four places have an inside. You see each one like a doll's house with the front taken off: a thick frame, papered or painted walls, and a door marked *way out*. Who lives there should be plain from the room before anybody speaks. Shopkeepers are inside their shops.
+Forty-five places have an inside. You see each one like a doll's house with the front taken off: a thick frame, papered or painted walls, and a door marked *way out*. Who lives there should be plain from the room before anybody speaks. Shopkeepers are inside their shops.
 
 | Island | Rooms |
 | --- | --- |
@@ -114,7 +115,7 @@ Forty-four places have an inside. You see each one like a doll's house with the 
 | Liberty Quay | The school, the meeting house, Rope and sail, the blue house (for sale, 120 coins) |
 | Sunspire | The bazaar, Bronze and gold, the house of the queen, the house by the river (for sale, 160) |
 | Emberfell | Bera's kitchen, Runa's trade hall, the great hall (with a loft), the turf house (for sale, 200) |
-| The Lost Isle | Somebody's house (where you wake up), the small room behind it, inside the great oak, the long table, the counting room, the watch room, the boathouse |
+| The Lost Isle | Somebody's house (where you wake up), the small room behind it, inside the great oak, the long table, the counting room, the watch room. After the rebuild: the house on one leg, and a diner called The Two Soups |
 
 A twinkle marks something to look at. Each room has at least one joke and one hint. To add a room, add an entry in `rooms.js`.
 
@@ -153,7 +154,7 @@ The main ones each start out believing something that isn't true. That's what ch
 | **Grubb** | Liberty Quay, at the far end | A goblin who collects tolls nobody asked for. Wears a watch from Cogwater that runs backwards |
 | **Bonk** | Emberfell, under the mountain | Says he was in a cave on the day before Year 1, so he didn't forget. He saw a tall lady with metal hands tell the sky she was sorry. A brass bird lives on his head |
 
-**On the Lost Isle.** *Ansel* looks after the place and is a very bad liar. *The Gardener* is brass, waters cabbages, and guards the boathouse until it notices your wheel. *Perpetua* came from Low Faring, which fell in Year 171. *Joss* keeps the watch log and wrote down your fall. *Little Wen* was born there. They hide behind their curtains until you've worked out where you are. Ansel tells you only that whoever sends the hearts has never once been late.
+**On the Lost Isle.** Eleven people live here, and all of them are frightened of you: things that fall bring the rest down with them. *Ansel* is the keeper of the dead anchor and the only one who'll talk. *The Gardener* is brass, waters cabbages, and guards the stone until it notices your wheel. *Perpetua* came from Low Faring, which fell in Year 171. *Joss* keeps the watch log and saw somebody carrying you. *Little Wen* was born there. Nobody has ever seen who leaves the people from fallen islands in the end house with their boots off. After the rebuild, *Queen Amunet*, *Sena*, *Tia*, *Kheti*, *Quill* and *Nebet* live here too.
 
 **Everyone else** has one job and one odd thing about them. The list is in `quest.js`.
 
@@ -203,10 +204,10 @@ Then it's your birthday.
 2. **A Word With the King** (Highcrown). Everything up to here has been a tutorial, and this finishes it: Dex and the guard hall, the job board, your own room, Captain Wren and the training hall. Then the King shuts the door and tells you why they were looking. Every small island dropped on one morning because something is happening to the four great anchors. He gives you **his seal**, and asks you to make sure each anchor is safe.
 3. **Three Short of a Lamp** (Liberty Quay). Somebody is stealing the light out of the lamps. The lamps are cut from the anchor, so it's going dim with them. Three clues point to Silas, the committee's own clerk, paid in cold coins to "turn something back on".
 4. **The House of the Long Sleep** (Sunspire). The anchor has slipped, and it's locked in a tomb. Three tablets, three levers to set it straight, a wall with a ruler chipped off it, and tea with a queen who tells you what they did. The cup starts to shake. You set the stone straight, and it breaks anyway: *this is the time you lose*. You bang on doors, fetch Tia down off the tallest pillar, and get every last person on to the ships. The dock drops before you can. You jump, and jump again, and it isn't enough. Somebody catches you by the back of the coat. You never see who.
-5. **If You Fall, Fall West** (the Lost Isle). You wake up in a made bed, on what everybody tells you is only a rock. You need a sail, a rope and a lamp, all put up high where only somebody who can jump twice would reach. Your little brass wheel opens the boathouse and starts the boat, and there's a chart in the engine with one more island on it: *NOT LOST. HIDING.* The writing is the same as on the hearts. Nine days later you're home, and Dex had a funeral for you.
+5. **If You Fall, Fall West** (the Lost Isle). You've been asleep for nine days in a made bed. You knock on doors and nobody will open. Ansel, an old man on a wall, tells you where you are and why nobody can leave. You get past the brass Gardener and lean on the dead anchor stone, and it wakes: the island rises, and the pieces of Sunspire fly in and join on to it. Everybody comes out and names you **the Savior of the Lost Isle** (an award). King Osric, Queen Amunet and Dex arrive by ship. Dex had a funeral for you. Sunspire's people move in, six weeks go by, and there's a new city, built from some very old drawings *(the Maker's)*. The King sends you on to Emberfell from there.
 6. **Hit Torvald, It Is Polite** (Emberfell). A feast, a fight, and a mountain that ticks. The anchor is holding, but there's a big brass thing beside it, counting. The key with no door.
 
-The King sends you to Liberty Quay, Sunspire and Emberfell one at a time, by sea ship, and you bring each seal back to him before the next harbour opens.
+The King sends you to Liberty Quay, Sunspire and Emberfell one at a time, by sea ship, and you bring each seal back to him before the next harbour opens. The exception is Emberfell: he sends you there from the Lost Isle.
 
 **On the side: letters from Wick.** Sixty years ago, Evermade's school gave every child a pen friend. Wick, aged eight, got "O.", who lived in a castle. Five letters are hidden indoors, one on each island. They get shorter and sadder until the day the rope was cut: *Write back soon. I will be wherever we end up.* They tell the player what the missing page in every school book says. Take all five to the toy box in the throne room and King Osric, who is O., writes back at last. There is no address for the reply yet, so the next game can deliver it.
 
@@ -236,7 +237,7 @@ People disagree about Evermade on purpose. Every story goes in the player's note
 
 1. **Mirrormere: done.** Ten new places inside. The mill, the orchard, the boat hut and Moss's lookout can all be climbed. The mine has a room off it and a deep part below. After the bridge there are lamps, a stall, visitors from Highcrown and new things to hear from everybody, and again once you come home from the Lost Isle.
    - **The measuring book:** the wind took five pages out of Moss's book. Find all five and Moss works out that the island should have sunk twelve years ago. Somebody has been underneath, pushing it back up. *(That's your true family. Nobody says so.)*
-2. **Highcrown:** back lanes and rooftops, and people who treat you differently after the camp arrives.
+2. **Highcrown:** back lanes and rooftops, and people who treat you differently once you've raised the Lost Isle.
 3. **Liberty Quay:** ship decks and rigging to climb, rooms above the shops, and a town that changes once Silas is caught.
 4. **Sunspire:** more of the pyramid, and more homes, so there's more to miss when it goes.
 5. **Emberfell:** further into the mountain, and a feast hall that remembers whether Skeg went free.
@@ -265,7 +266,7 @@ From looking at how Poptropica's islands are laid out. These are lessons about s
 - **Lots of small places.** Its bigger islands have 14 to 26 places each, most of them small. New islands should have more rooms and back ways before they get wider.
 - **Go up as well as along.** The outdoor place we opened was about a third as tall as it was wide, with things to find at different heights.
 - **Rooms you can climb.** Even a diner has counters to stand on and something bouncy.
-- **People change when you do something.** The same cook has a different face once the villain is beaten. Everybody on an island should look or talk differently after its big moment. On the Lost Isle the curtains open, the lamps are lit and the sky clears.
+- **People change when you do something.** The same cook has a different face once the villain is beaten. Everybody on an island should look or talk differently after its big moment. On the Lost Isle the doors open, the sky clears, and later there's a whole city.
 - **One thing in pieces.** Pages of a handbook, spread over several places, that only help once you have them all.
 
 ## How we write it

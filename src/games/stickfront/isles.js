@@ -77,8 +77,7 @@ export function mirrormere({ fell = false, raised = false } = {}) {
 }
 
 // ---------- Highcrown, capital of Aurel: farms, a wall, a market town, and a castle over all of it ----------
-/** camp: Sunspire's people have moved in outside the wall. */
-export function highcrown({ camp = false } = {}) {
+export function highcrown() {
   const i = new Isle({ nation: 'aurel', cols: 360, seed: 23 }), S = 30, T = S - 5, at = (...a) => i.art(...a);
   i.mass(18, 336, (c) => (c < 258 ? S : c < 268 ? S - Math.floor((c - 256) / 2) : T), 21); i.bridge(0, 17, S, true); i.bridge(337, 359, T, true); i.pave(18, 78, B.path); i.pave(79, 336, B.cobble); i.pave(232, 256, B.sand);
   // outside the wall: fields, with a cottage here and there
@@ -96,7 +95,6 @@ export function highcrown({ camp = false } = {}) {
   const b = i.tier(104, 262, 5.4, -14.5); i.row(b, 'aurel', [110, 118, [127, 4.4, 2], 136, 144, 153, 162, 171, 180, 189, 198, 207, 216, 225, 235, 245, 254]);
   // the castle on its own hill, inside its own wall
   at('bigstone', 302, { h: 15 }, -9.5, 5.5); at('vortex', 250, {}, -46, 15); at('castle', 302, {}, -6.5); at('bandstand', 285, {}, -3.2); at('bench', 276, {}, -2); at('bench', 293, {}, -2); at('bench', 180, {}, -2); at('wall', 302, { w: 44, h: 2.6 }, -11); for (const c of [274, 332]) at('kit', c, { name: 'pine', k: 1.7 }, -3.5); for (const c of [291, 309, 316]) at('hedge', c, { w: 2.6 }, -2.3); for (const c of [279, 296, 306, 326]) at('lamp', c, {}, -2); at('fountain', 319, {}, -3.4); i.torches.push([298, T - 6, -6.2], [306, T - 6, -6.2]);
-  if (camp) { for (const [c, a, b, k] of [[29, '#eeb33f', '#fff1d0', 2], [55, '#7a4fd0', '#ffce4a', 2], [68, '#c94f4f', '#ffe9b0', 1]]) at('stall', c, { a, b, k }, -1.95); for (const c of [23, 39, 47, 74]) at('kit', c, { name: c % 2 ? 'crate' : 'pot', k: 1.4 }, -1.9); at('statue', 51, {}, -3.2); for (const c of [26, 43, 59, 72]) i.torches.push([c, S - 1, -1.8]); }
   i.green(20, 78, { every: 14 }); i.green(262, 336, { every: 10, trees: ['tree', 'kit:pine'], z: -8, small: false }); return i;
 }
 
@@ -193,23 +191,38 @@ export function pigeonrock() {
   at('house', 34, { nation: 'farm', n: 4, w: 5, floors: 2 }); at('lamp', 20, {}, -1.95); at('oldoak', 62, {}, -4); at('windmill', 92, {}, -6); at('kit', 44, { name: 'crate' }, -2); at('kit', 47, { name: 'barrel' }, -2.1); at('fence', 78, { w: 5 }, -3);
   for (const [a, b, r] of [[42, 47, S - 4], [50, 55, S - 7], [57, 66, S - 10], [70, 75, S - 6], [84, 89, S - 5], [92, 98, S - 9]]) i.line(a, b, r, r < S - 8 ? B.leaf : B.plank); i.green(10, 108, { trees: ['tree'], every: 13, z: -5 }); return i;
 }
-/** The Lost Isle: small, steep, and full of front doors. awake: it has decided to trust you, so the lamps are lit and people are out. */
-export function lostisle({ awake = false } = {}) {
-  const i = new Isle({ nation: 'aurel', cols: 232, seed: 97, sky: awake ? 'dawn' : 'gloom', earth: ['#7c7f6a', '#4f5566'] }), S = 30, at = (...a) => i.art(...a);
-  // three steps up from the landing to the high meadow, and down again to the boathouse
-  i.mass(8, 222, (c) => (c < 50 ? S : c < 56 ? S - ((c - 48) >> 1) : c < 118 ? S - 3 : c < 128 ? S - 3 - ((c - 116) >> 1) : c < 166 ? S - 8 : c < 182 ? S - 8 + ((c - 164) >> 1) : S), 17); i.pave(8, 222, B.path); i.pave(186, 222, B.plank);
+/**
+ * The Lost Isle: small, steep, and further down than anything else. risen: its anchor has woken, and pulled what is left of Sunspire into the end of it.
+ * rebuilt: a few weeks later, once eleven hundred people have moved in and somebody has found the drawings.
+ */
+export function lostisle({ risen = false, rebuilt = false } = {}) {
+  const i = new Isle({ nation: 'aurel', cols: 302, seed: 97, sky: rebuilt ? 'day' : risen ? 'dawn' : 'gloom', earth: ['#7c7f6a', '#4f5566'] }), S = 30, at = (...a) => i.art(...a), jet = ['#ff8f5a', '#2fa39a', '#ffce4a', '#ef8fbd', '#6d8fd6'];
+  // three steps up from the landing to the high meadow, and down again to the garden and the stone
+  i.mass(8, risen ? 290 : 224, (c) => (c < 50 ? S : c < 56 ? S - ((c - 48) >> 1) : c < 118 ? S - 3 : c < 128 ? S - 3 - ((c - 116) >> 1) : c < 166 ? S - 8 : c < 182 ? S - 8 + ((c - 164) >> 1) : S), 17); i.pave(8, 224, B.path); i.pave(204, 220, B.cobble);
   at('house', 30, { nation: 'farm', n: 5, w: 5.4, floors: 2 }); at('fence', 20, { w: 5 }, -2.8); at('kit', 38, { name: 'bucket' }, -1.9); at('kit', 41, { name: 'barrel' }, -2); at('well', 46, {}, -2.2); at('shrine', 14, {}, -2.4);
   // the great oak: in at the roots, or up the outside, with somebody's lookout in the top
   at('oldoak', 72, {}, -1.7); for (const [a, b, r] of [[64, 67, S - 7], [74, 78, S - 9], [66, 70, S - 12], [74, 78, S - 15], [66, 70, S - 18], [58, 63, S - 21], [66, 70, S - 23]]) i.line(a, b, r, B.leaf);
   // somebody's street, all shut up
-  at('house', 90, { nation: 'aurel', n: 3, w: 4.6, floors: 2 }); at('house', 101, { nation: 'veyra', n: 1, w: 4.4, floors: 1 }); at('house', 111, { nation: 'sun', n: 2, w: 4.6, floors: 2 }); at('lamp', 84, {}, -1.95); at('lamp', 106, {}, -1.95); at('bench', 96, {}, -2);
-  const up = i.tier(60, 116, 2.4, -8, { wall: '#7f8878', stairs: [14] }); up('house', 66, { nation: 'ember', n: 2, w: 4.6, floors: 1 }); up('house', 80, { nation: 'farm', n: 1, w: 4.4, floors: 1 }); up('house', 94, { nation: 'veyra', n: 4, w: 4.4, floors: 2 }); up('tree', 104, { n: 2, s: .9 }); up('house', 110, { nation: 'aurel', n: 6, w: 4, floors: 1 });
+  at('house', 90, { nation: 'aurel', n: 3, w: 4.6, floors: 2 }); at('house', 101, { nation: 'veyra', n: 1, w: 4.4, floors: 1 }); at('house', 111, { nation: 'sun', n: 2, w: 4.6, floors: 2 }); at('lamp', 84, { lit: risen }, -1.95); at('lamp', 106, { lit: risen }, -1.95); at('bench', 96, {}, -2);
+  const up = i.tier(60, 116, 2.4, -8, { wall: '#7f8878', stairs: [14] });
+  if (rebuilt) { up('jethome', 66, { c: jet[0], h: 4 }); up('jettower', 80, { c: jet[1] }); up('jethome', 94, { c: jet[3], h: 5 }); up('jethome', 109, { c: jet[2], h: 3.6 }); }
+  else { up('house', 66, { nation: 'ember', n: 2, w: 4.6, floors: 1 }); up('house', 80, { nation: 'farm', n: 1, w: 4.4, floors: 1 }); up('house', 94, { nation: 'veyra', n: 4, w: 4.4, floors: 2 }); up('tree', 104, { n: 2, s: .9 }); up('house', 110, { nation: 'aurel', n: 6, w: 4, floors: 1 }); }
   // the watch tower on the high meadow, with a stair of broken floors, and the old store dug out underneath it
   at('gatehouse', 142, {}, -3); for (const [a, b, r] of [[132, 136, S - 12], [139, 144, S - 15], [148, 152, S - 18], [140, 145, S - 21], [131, 136, S - 24], [139, 145, S - 27]]) i.line(a, b, r, B.dark_plank);
   i.room(130, 156, S - 5, S - 2); i.room(148, 156, S - 8, S - 6); i.box(153, 154, S - 4, S - 2, B.stone); i.box(155, 156, S - 6, S - 2, B.stone); for (const c of [134, 146]) i.torches.push([c, S - 4, -1.7]);
-  // the garden, very tidy, and the boathouse behind it
-  at('rune', 122, { n: 1 }, -2.4); for (const c of [188, 194, 200]) at('hedge', c, { w: 2.2 }, -2.3); at('crops', 192, { w: 7 }, -3.6); at('fountain', 183, {}, -3.6); at('house', 212, { nation: 'veyra', n: 5, w: 6.4, floors: 1, sign: 'BOATS' });
-  if (awake) { for (const c of [20, 42, 86, 98, 124, 160, 190, 206]) i.torches.push([c, i.top[c] - 1, -1.8]); at('stall', 80, { a: '#2fa39a', b: '#fff1d0', k: 1 }, -1.95); at('bench', 38, {}, -2); }
+  // the garden, very tidy, and the anchor stone at the end of it. Nobody goes near it
+  at('rune', 122, { n: 1 }, -2.4); for (const c of [188, 194, 200]) at('hedge', c, { w: 2.2 }, -2.3); at('crops', 192, { w: 7 }, -3.6); at('fountain', 183, {}, -3.6); at('bigstone', 212, { h: 11, out: !risen }, -2.6);
+  if (risen) { // what came up out of the cloud, and sat down
+    i.pave(225, 290, B.sand); i.pave(228, 288, B.sand_block); at('chunk', 226, { n: 2 }, -2.8, -3); for (const c of [20, 42, 86, 98, 124, 160, 190, 204, 220, 236, 258, 280]) i.torches.push([c, i.top[c] - 1, -1.8]); at('stall', 80, { a: '#2fa39a', b: '#fff1d0', k: 1 }, -1.95); at('bench', 38, {}, -2);
+    at('pyramid', 250, { w: rebuilt ? 17 : 15, cap: rebuilt }, -9); for (const c of [230, 246, 262, 286]) at('palm', c, { n: c % 3 }, -3.4);
+    for (const [a, b, r] of [[238, 242, S - 4], [246, 250, S - 8], [254, 258, S - 12], [262, 267, S - 8]]) i.line(a, b, r, rebuilt ? B.pine_plank : B.sandstone);
+  }
+  if (risen && !rebuilt) { at('obelisk', 238, {}, -2.6); at('chunk', 264, { n: 1 }, -3, -3); at('statue', 276, {}, -2.6); at('chunk', 284, { n: 0 }, -3, -3); }
+  if (rebuilt) {
+    at('stall', 232, { a: '#eeb33f', b: '#fff1d0', k: 2 }, -1.95); at('jethome', 241, { c: jet[1], h: 5.4 }, -2.6); at('jethome', 256, { c: jet[0] }, -2.3); at('jethome', 274, { c: jet[3], h: 3.8 }, -2.3); at('jettube', 265, { w: 13, h: 7 }, -3.6); at('obelisk', 284, {}, -2.6);
+    const b = i.tier(226, 290, 2.6, -9.5, { wall: '#d8c39a', grass: '#e6c078' }); b('jettower', 236, { c: jet[4] }); b('jettower', 270, { c: jet[0] }); b('jethome', 282, { c: jet[2], h: 6 }); for (const c of [120, 184]) at('jethome', c, { c: jet[c % 5], h: 4.4 }, -5.5);
+    for (const [c, h, z, k, f] of [[92, 9.5, -4, 0, 12], [160, 12, -5, 3, 16], [236, 9.8, -3.2, 2, 11], [262, 12.6, -4.4, 1, 14], [276, 8, -5, 4, 9]]) at('jetcar', c, { c: ['#f0604d', '#2fc4bc', '#eeb33f', '#ef8fbd', '#5b8fe6'][k], fly: f }, z, h);
+  }
   i.green(10, 180, { every: 11, trees: ['tree', 'kit:pine'], z: -5 }); return i;
 }
 export function halfpenny() {
