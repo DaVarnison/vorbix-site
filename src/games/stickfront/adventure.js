@@ -201,7 +201,7 @@ export function createAdventure(ui) {
   const TABS = { Quests: 'scroll', Skills: 'sword', Notebook: 'book', Awards: 'cup', Social: 'friends', Map: 'map', Settings: 'gear' };
   /** The journal: a small book you hold open next to you. It opens at your quests. */
   function journal(t = 'Quests') {
-    if (t === 'Map') return tryMap(); tab = t; const page = { Quests: questTab, Skills: skillsTab, Notebook: notesTab, Awards: awardTab, Social: () => ui.friends(() => tab === 'Social' && !view.hidden && journal('Social')), Settings: () => settingsSheet(close).slice(2) }[t]();
+    if (t === 'Map') return tryMap(); tab = t; const page = { Quests: questTab, Skills: skillsTab, Notebook: notesTab, Awards: awardTab, Social: () => ui.friends(() => tab === 'Social' && !view.hidden && journal('Social')), Settings: () => settingsSheet(close, ui.restart).slice(2) }[t]();
     panel('journal', h('.sf-row.sf-head', {}, h('h1', {}, `${s.name}'s journal`), btn('sf-small', 'Close', close)), h('.sf-tabs', { role: 'tablist' }, Object.entries(TABS).map(([k, g]) => btn(`sf-tab${k === t ? '.on' : ''}`, [glyph(g), h('span', {}, k)], () => journal(k), { role: 'tab', 'aria-selected': String(k === t) }))), h('.sf-page', { role: 'tabpanel' }, page));
     view.querySelector('.sf-tab.on').focus({ preventScroll: true });
   }

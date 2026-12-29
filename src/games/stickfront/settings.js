@@ -31,7 +31,7 @@ export function hold(keys, k, down) {
   if (down && !keys.delete(k)) { keys.delete(k === 'left' ? 'right' : 'left'); keys.add(k); }
 }
 
-export function settingsSheet(back) {
+export function settingsSheet(back, restart) {
   const slider = (label, k) => h('label.sf-slide', {}, h('span', {}, label), h('input', { type: 'range', min: 0, max: 1, step: .05, value: prefs[k], oninput() { prefs[k] = Number(this.value); apply(); }, onchange() { sound.wake(); sound.play('pickup'); } }));
   const pick = (label, k, items) => h('.sf-block', {}, h('h2', {}, label), cards('.sf-choices.slim', label, items, () => prefs[k], (v) => { prefs[k] = v; apply(); }, (_, n) => h('b', {}, n)));
   const keys = h('.sf-keys'); let waiting = null;
@@ -48,5 +48,6 @@ export function settingsSheet(back) {
     h('.sf-block', {}, h('h2', {}, 'Controls'), h('p.sf-fine', {}, 'Click one, then press the new key. With a mouse, aim with the pointer, left click to attack and hold right click to block.'), keys, btn('sf-small', 'Put the usual keys back', () => { prefs.keys = usual().keys; apply(); paint(); })),
     pick('Walking', 'walk', [['hold', 'Hold the key'], ['tap', 'Tap to start and stop']]), pick('Quick battle bombs and spells', 'charge', [['hold', 'Hold, then let go'], ['tap', 'Tap to start, tap to throw']]),
     pick('Text size', 'text', [['normal', 'Normal'], ['large', 'Large']]), pick('Conversations', 'words', [['type', 'Type out'], ['now', 'Show at once']]),
-    pick('Camera', 'camera', [['near', 'Close'], ['normal', 'Normal'], ['far', 'Far']]), pick('Screen shake', 'shake', [[true, 'On'], [false, 'Off']]), pick('Arrow to the next goal', 'hints', [[true, 'On'], [false, 'Off']])];
+    pick('Camera', 'camera', [['near', 'Close'], ['normal', 'Normal'], ['far', 'Far']]), pick('Screen shake', 'shake', [[true, 'On'], [false, 'Off']]), pick('Arrow to the next goal', 'hints', [[true, 'On'], [false, 'Off']]),
+    restart ? h('.sf-block', {}, h('h2', {}, 'Your adventure'), h('p.sf-fine', {}, 'Start again from nothing: a new character, no coins, no quests done. This can\'t be undone. Your settings stay as they are.'), btn('sf-small sf-erase', 'Start over', (e) => { const b = e.currentTarget; if (b.dataset.sure) return restart(); b.dataset.sure = 1; b.textContent = 'Erase everything? Click again'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Start over'; }, 5000); })) : null].filter(Boolean);
 }

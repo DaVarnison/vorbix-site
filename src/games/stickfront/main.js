@@ -56,7 +56,7 @@ function through(fn, tips = false) { // tips: show the name and a hint while a b
 
 const muteBtn = () => { const b = btn('sf-small', '', () => { sound.setMuted(!sound.isMuted()); label(); }); const label = () => { b.textContent = sound.isMuted() ? 'Sound: off' : 'Sound: on'; }; label(); return b; };
 
-const adventure = createAdventure({ stage, through, talkBox, view, overlay, walkBox, field, title, sync, result,
+const adventure = createAdventure({ stage, through, talkBox, view, overlay, walkBox, field, title, sync, result, restart: () => restart(),
   friends: (redraw) => friendsPage(redraw, () => through(() => { quit(); account(); }), () => setup('online')) });
 
 /** The camera for the front page: over the world, with the menu's side kept clear. */
@@ -74,9 +74,11 @@ function home() {
   const a = adventure.save, back = adventure.had && a.made;
   show('home', h('h1.sf-lead', {}, h('span', {}, back ? `Welcome back, ${a.name}, to the world of` : 'Join the world of'), looseLogo()), h('p.sf-tag', {}, 'A war above the clouds.'),
     h('.sf-enter', {}, btn('sf-join', back ? 'Return' : 'Join', join), hasServer() ? btn('sf-who2', me.on ? `Logged in as ${me.name}` : 'Log in', () => (me.on ? through(join) : account())) : null),
-    h('.sf-foot', {}, muteBtn(), btn('sf-small', 'Settings', () => show('sheet', ...settingsSheet(home))), btn('sf-small', 'Play offline', offline), btn('sf-small', 'Made with', madeWith), h('a.sf-small', { href: root.dataset.home ?? '/arcade/' }, 'Back to Arcade')));
+    h('.sf-foot', {}, muteBtn(), btn('sf-small', 'Settings', () => show('sheet', ...settingsSheet(home, adventure.had && adventure.save.made ? restart : null))), btn('sf-small', 'Play offline', offline), btn('sf-small', 'Made with', madeWith), h('a.sf-small', { href: root.dataset.home ?? '/arcade/' }, 'Back to Arcade')));
 }
 const enter = () => through(() => adventure.enter(), true);
+/** Wipes the adventure and goes back to the front page, as if you'd never played. */
+const restart = () => through(() => { quit(); adventure.erase(); sync(adventure.save); sound.music('story'); front({ cut: true }); home(); });
 function join() { if (hasServer() && !me.on && !adventure.had) account('signup'); else enter(); }
 function account(kind = 'login') { loginSheet(kind, { show, back: title, guest: enter, done(save) { const mine = adventure.save; if (save && (!adventure.had || !mine.made || (save.at ?? 0) >= mine.at)) adventure.save = mend(save); else if (adventure.had) sync(mine); enter(); } }); }
 wakeUp(onlineReady).then((save) => { if (save && (!adventure.had || (save.at ?? 0) > adventure.save.at) && !adventure.on) adventure.save = mend(save); if (!view.hidden && view.classList.contains('home')) home(); });
