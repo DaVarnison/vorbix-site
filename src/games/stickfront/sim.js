@@ -103,7 +103,7 @@ export class Sim {
     u.mana = Math.min(u.manaMax, u.mana + MANA.turn);
     this.input = { mx: 0, jump: false }; this.held = false; this.want = 0; this.el = 0.15;
     this.weapon = this.can(u, u.pick) ? u.pick : (u.cls.kit ?? ['rifle']).find((w) => this.can(u, w));
-    for (const f of this.fires) { if (Math.abs(f.x - u.x) < 44 && Math.abs(f.y - u.y) < 40) this.hurt(u, 8); f.turns--; }
+    for (const f of this.fires) { if (f.side !== u.side && Math.abs(f.x - u.x) < 44 && Math.abs(f.y - u.y) < 40) this.hurt(u, 8); f.turns--; }
     this.fires = this.fires.filter((f) => f.turns > 0);
     if (this.turn > 1 && this.turn >= this.floodFrom) { this.water -= RULES.floodStep; this.events.push(['flood']); }
     if (this.crateDrops && this.turn % RULES.crateEvery === 0 && this.crates.length < 4) this.dropCrate();
@@ -242,20 +242,21 @@ export class Sim {
     const x = u.x + u.face * 10, y = u.y - CHEST, dx = Math.cos(this.el) * u.face, dy = -Math.sin(this.el);
     this.events.push(['shot', w, x, y]);
     u.pose = 0.5;
+    this.from = u.side; // nothing you do can hurt or push your own side: shots, blasts and fire go straight through them
     this.dmgK = (team.faction.dmg ?? 1) * (u.cls.dmg?.[w] ?? 1) * u.power;
     if (def.strike) {
-      const px = clamp(x + u.face * (def.reach[0] + (def.reach[1] - def.reach[0]) * p), 5, this.width - 5), head = this.units.filter((e) => Math.abs(e.x - px) < HALF + 6).map((e) => e.y - TALL);
+      const px = clamp(x + u.face * (def.reach[0] + (def.reach[1] - def.reach[0]) * p), 5, this.width - 5), head = this.units.filter((e) => e.side !== u.side && Math.abs(e.x - px) < HALF + 6).map((e) => e.y - TALL);
       let py = u.y - 420; while (py < this.water && !this.solid(px, py, .1, 5) && !head.some((h) => h < py + 5)) py += 5; // the first thing under the sky
       this.events.push(['bolt', px, py]); this.blast({ x: px, y: py, kind: w }, def);
     } else if (w === 'gust') {
       this.events.push(['gust', x, y, u.face]);
-      for (const e of this.units) { const d = (e.x - u.x) * u.face; if (e !== u && d > -6 && d < def.range && Math.abs(e.y - u.y) < 70) { this.shove(e, u.face * def.knock * (1 - d / def.range * .5), -210); this.hurt(e, def.dmg * this.dmgK); } }
+      for (const e of this.units) { const d = (e.x - u.x) * u.face; if (e.side !== u.side && d > -6 && d < def.range && Math.abs(e.y - u.y) < 70) { this.shove(e, u.face * def.knock * (1 - d / def.range * .5), -210); this.hurt(e, def.dmg * this.dmgK); } }
     } else if (def.charge) {
       const v = def.speed[0] + (def.speed[1] - def.speed[0]) * p;
       this.shots.push({ id: this.nextId++, kind: w, by: u.id, x, y, vx: dx * v, vy: dy * v, t: 0 });
     } else if (w === 'kick') {
       for (const e of this.units) {
-        if (e !== u && (e.x - u.x) * u.face > -6 && Math.abs(e.x - u.x) <= def.range && Math.abs(e.y - u.y) < 42) {
+        if (e.side !== u.side && (e.x - u.x) * u.face > -6 && Math.abs(e.x - u.x) <= def.range && Math.abs(e.y - u.y) < 42) {
           this.shove(e, u.face * def.knock, -190); this.hurt(e, def.dmg * this.dmgK); this.events.push(['kick', e.x, e.y - CHEST]);
         }
       }
@@ -289,7 +290,7 @@ export class Sim {
     for (; d < def.range && !hit; d += 5) {
       const px = x + dx * d, py = y + dy * d;
       if (py > this.water || this.solid(px, py, 0.1, 0.1)) { hit = 'wall'; break; }
-      hit = this.units.find((e) => e !== u && Math.abs(px - e.x) < HALF + 3 && py < e.y && py > e.y - TALL);
+      hit = this.units.find((e) => e.side !== u.side && Math.abs(px - e.x) < HALF + 3 && py < e.y && py > e.y - TALL);
     }
     const ex = x + dx * d, ey = y + dy * d;
     this.events.push(['ray', x, y, ex, ey, hit === 'wall' ? 1 : 0]);
@@ -302,7 +303,7 @@ export class Sim {
     const nx = s.x + s.vx * DT, ny = s.y + s.vy * DT;
     if (ny > this.water || nx < -300 || nx > this.width + 300) { s.done = true; if (ny > this.water) this.events.push(['splash', nx]); return; }
     if (s.kind !== 'grenade') {
-      const e = this.units.find((o) => (o.id !== s.by || s.t > 0.25) && Math.abs(nx - o.x) < HALF + 5 && ny < o.y + 2 && ny > o.y - TALL - 4);
+      const e = this.units.find((o) => o.side !== this.from && Math.abs(nx - o.x) < HALF + 5 && ny < o.y + 2 && ny > o.y - TALL - 4);
       if (e || this.solid(nx, ny, 0.1, 0.1) || s.t > 8) return this.blast(s, def);
     } else {
       if (s.t >= def.fuse) return this.blast(s, def);
@@ -318,8 +319,9 @@ export class Sim {
     this.events.push(['boom', s.x, s.y, def.radius, s.kind]);
     if (this.walls.length) this.walls = this.walls.filter((b) => Math.hypot(clamp(s.x, b[0], b[0] + b[2]) - s.x, clamp(s.y, b[1], b[1] + b[3]) - s.y) > def.radius * .5);
     if (this.land) { const gone = this.land.carve(s.x, s.y, def.radius * .62); if (gone.length) this.events.push(['dig', ...gone]); }
-    if (def.burn) this.fires = [...this.fires, { x: s.x, y: s.y, turns: 2 }];
+    if (def.burn) this.fires = [...this.fires, { x: s.x, y: s.y, turns: 2, side: this.from }];
     for (const e of this.units) {
+      if (e.side === this.from) continue;
       const cx = e.x - s.x, cy = e.y - 22 - s.y, d = Math.max(0, Math.hypot(cx, cy) - 14);
       if (d >= def.radius) continue;
       const k = 1 - d / def.radius, a = Math.hypot(cx, cy) || 1;

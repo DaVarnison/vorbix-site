@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Sim } from '../src/games/stickfront/sim.js';
 import { Computer, walkInput } from '../src/games/stickfront/ai.js';
 import { CAST, CHOICE, INTRO, LIVES, MISSIONS, scenes } from '../src/games/stickfront/story.js';
-import { CLASSES, FACTIONS, MAPS, RULES } from '../src/games/stickfront/data.js';
+import { ARMS, CLASSES, FACTIONS, MAPS, RULES } from '../src/games/stickfront/data.js';
 
 const seeded = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const F = Object.keys(FACTIONS);
@@ -73,6 +73,13 @@ test('a kick at the edge sends someone into the cloud', () => {
   sim.command(0, { c: 'weapon', w: 'kick' }); sim.command(0, { c: 'fire', face: -1 });
   run(sim, 100);
   assert.equal(sim.winner, 0);
+});
+
+test('your own side is never hurt or pushed: shots, blasts, kicks and fire go through', () => {
+  for (const w of Object.keys(ARMS)) for (const el of [0, -.6]) {
+    const sim = fresh({ map: 'frost', crates: false, teams: [{ faction: 'tide', fighters: [{ name: 'A', x: 300 }, { name: 'B', x: 326 }, { name: 'C', x: 345 }] }, { faction: 'ember', fighters: [{ name: 'D', x: 372 }] }] }); run(sim, 5); const [a, b, c, foe] = sim.units, was = [a, b, c].map((u) => u.x);
+    a.mana = 999; sim.teams[0].ammo[w] = 5; if (ARMS[w].free) continue; sim.weapon = w; sim.el = el; a.face = 1; if (!sim.can(a, w)) a.cls = CLASSES.mage; assert.ok(sim.can(a, w), w); sim.fire(a, .1); run(sim, 140); [a, b, c].forEach((u, i) => { assert.equal(u.hp, u.maxHp, `${w} hurt ${u.name}`); assert.ok(Math.abs(u.x - was[i]) < 3, `${w} pushed ${u.name}`); }); if (ARMS[w].range > 100 && !el && w !== 'gust') assert.ok(foe.hp < foe.maxHp, `${w} goes through friends`);
+  }
 });
 
 // ---------- movement ----------

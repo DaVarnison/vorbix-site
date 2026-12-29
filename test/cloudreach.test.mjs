@@ -1,6 +1,6 @@
 // The adventure: is the story sound, can everything be reached on foot, and can every fight be fought?
 import { NEWS, PAPERS, fresh as unread } from '../src/games/stickfront/news.js';
-import { Brawl, GIFT, HARD, PASSIVES, SKILLS, SLOTS, SPECIALS, TRICKS, after, cost, gifted, gifts, knows, learnable, loadout, opened } from '../src/games/stickfront/brawl.js';
+import { Brawl, FOES, GIFT, HARD, PASSIVES, SKILLS, SLOTS, SPECIALS, TRICKS, after, cost, gifted, gifts, knows, learnable, loadout, opened } from '../src/games/stickfront/brawl.js';
 import { EDGE, LETTERS, ROOMS, roomLand, spotIn } from '../src/games/stickfront/rooms.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -281,4 +281,10 @@ test('Pip and Tobin come with you, except when they cannot, and the name grows',
   const { fresh } = await game(), s = fresh(), F = WORLD.highcrown.fights.yard; assert.equal(along(s), false); assert.deepEqual(crew(s, F), []); s.got.raided = 1; assert.deepEqual(crew(s, WORLD.mirrormere.fights.raid), ['Pip', 'Tobin']); assert.equal(trio(s), -1); s.step.mirrormere = 12; assert.equal(trio(s), 0); s.step.quay = 13; assert.equal(trio(s), 1);
   s.step.sunspire = 5; assert.equal(along(s), false); s.step.sunspire = 7; assert.equal(along(s), false, 'nobody is with you on the Lost Isle'); assert.deepEqual(crew(s, WORLD.lostisle.fights.gardener), []); s.got.kings = 1; s.step.lostisle = 5; assert.equal(along(s), true); assert.equal(trio(s), TRIO.length - 1); s.skeg = 'free'; assert.deepEqual(crew(s, WORLD.emberfell.fights.ring), ['Pip', 'Tobin', 'Skeg']);
   for (const [k, l] of Object.entries(REMARKS)) { assert.ok(k === 'any' || WORLD[k], k); for (const [n, text] of l) assert.ok(PARTY[n] && text && !/water|Evermade/i.test(text), text); }
+});
+test('nothing you or your friends do can hurt or push your own side', () => {
+  const pals = [['Pip', 'healer'], ['Tobin', 'tank'], ['Skeg', null]].map(([name, role]) => ({ name, role, lvl: 5, x: mid(245), y: 0 })), land = WORLD.highcrown.build({}).land; for (const p of pals) p.y = footing(land, { c: 245 });
+  const calm = (g) => { const team = [g.b.me, ...g.b.friends]; for (const f of team) f.hp = f.maxHp; g.b.foes[0].rest = 1e9; return () => { for (const f of team) assert.equal(f.hp, f.maxHp, f.name); assert.ok(!g.seen.some((e) => e[0] === 'hurt' && !e[1].side)); }; };
+  for (const [k, S] of Object.entries(SKILLS)) for (const full of [0, 1]) { const g = ring('ranger', [{ name: 'B', hp: 9000, kind: 'grunt', at: 249 }], { friends: pals, bounds: [mid(238), mid(256)] }), ok = calm(g); g.b.loads.one = k; g.b.me.force = 1e4; for (const f of g.b.friends) f.rest = 1e9; g.b.use('one', S, { targets: [] }, full); g.run(40, () => { for (const f of g.b.friends) { f.u.x = g.b.me.u.x; f.act = null; } g.b.foes[0].rest = 1e9; }); ok(); assert.ok(g.b.friends.length === 3, k); }
+  for (const kind of Object.keys(FOES)) for (const M of FOES[kind].moves) { const g = ring('ranger', [{ name: 'B', hp: 9000, kind: 'grunt', at: 249 }], { friends: pals }), ok = calm(g), f = g.b.friends[2]; f.F = { ...FOES[kind], moves: [{ ...M, near: 0, far: 400, below: undefined, wind: .1 }] }; f.cools = []; f.rest = 0; g.run(100, () => { g.b.foes[0].rest = 1e9; g.b.foes[0].act = null; }); ok(); for (const s of g.b.marks) assert.equal(s.side, 0); }
 });
