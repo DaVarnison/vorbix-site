@@ -239,6 +239,16 @@ After that, the wider series:
 
 **Things we've promised players, so they need paying off:** who left the basket, who sends the hearts and signs nothing, what the little brass wheel turns, who else could step on clouds, what the vortex is, who built the brass eyes, the countdown (twelve), who buys the skystone, what gets turned back on, the key, the bird, the light that goes round in the hole, Grubb's backwards watch, and Bonk's tall lady.
 
+## Island design notes
+
+From looking at how Poptropica's islands are laid out. These are lessons about structure only. We use none of its art, words or code.
+
+- **Lots of small places.** Its bigger islands have 14 to 26 places each, most of them small. New islands should have more rooms and back ways before they get wider.
+- **Go up as well as along.** The outdoor place we opened was about a third as tall as it was wide, with things to find at different heights.
+- **Rooms you can climb.** Even a diner has counters to stand on and something bouncy.
+- **People change when you do something.** The same cook has a different face once the villain is beaten. Everybody on an island should look or talk differently after its big moment.
+- **One thing in pieces.** Pages of a handbook, spread over several places, that only help once you have them all.
+
 ## How we write it
 
 - Short lines. Say the odd thing plainly and move on.
