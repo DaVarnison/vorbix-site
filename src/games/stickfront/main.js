@@ -12,6 +12,7 @@ import { CHEST, Sim, TICK } from './sim.js';
 import * as sound from './sound.js';
 import { CAST, CHOICE, INTRO, LIVES, MISSIONS, TITLE, ending, scenes } from './story.js';
 import { btn, h } from './ui.js';
+import { looseIslands, looseLogo } from './float.js';
 import { overview } from './world/chart.js';
 import { loadKit } from './world/paint.js';
 import { fieldOf } from './world/places.js';
@@ -40,7 +41,7 @@ let stage;
 try { stage = new Stage(gl); } catch (e) { root.replaceChildren(h('.sf-screen', {}, h('h1', {}, `${WORLD_NAME} needs 3D graphics`), h('p', {}, 'Your browser has WebGL turned off. Try turning on hardware acceleration, or use another browser.'))); throw e; }
 const battle = new BattleView(canvas, stage);
 startSettings(root, () => { stage.steady = !prefs.shake; });
-let match = null, scene = null;
+let match = null, scene = null; looseIslands(view, stage);
 
 function show(kind, ...kids) { walkBox.hidden = true; field.hidden = talkBox.hidden = overlay.hidden = true; view.hidden = false; view.className = `sf-screen ${kind}`; view.replaceChildren(...kids.filter(Boolean)); view.scrollTop = 0; }
 function quit() { adventure.quit(); match?.net?.close(); match = null; overlay.hidden = true; battle.cur = null; scene?.stop(); scene = null; }
@@ -59,7 +60,7 @@ const adventure = createAdventure({ stage, through, talkBox, view, overlay, walk
   friends: (redraw) => friendsPage(redraw, () => through(() => { quit(); account(); }), () => setup('online')) });
 
 /** The camera for the front page: over the world, with the menu's side kept clear. */
-const front = (o) => { const tall = stage.w / stage.h < 1; stage.world(overview).bridge = adventure.save.step.mirrormere >= 10; stage.shot(tall ? [0, 205, 222] : [-36, 90, 110], tall ? [0, 0, 22] : [-42, 0, 3], { ease: .9, drift: .1, ...o }); };
+const front = (o) => { const tall = stage.w / stage.h < 1; stage.world(overview).bridge = adventure.save.step.mirrormere >= 10; stage.shot(tall ? [0, 185, 205] : [-36, 112, 140], tall ? [0, 0, 22] : [-41, 0, 4], { ease: .9, drift: .1, ...o }); };
 let opened = false; // the opening plays once each time you load the page
 function title() {
   const go = () => {
@@ -71,7 +72,7 @@ function title() {
 }
 function home() {
   const a = adventure.save, back = adventure.had && a.made;
-  show('home', h('h1.sf-lead', {}, h('span', {}, back ? `Welcome back, ${a.name}, to the world of` : 'Join the world of'), h('b.sf-logo', {}, WORLD_NAME)), h('p.sf-tag', {}, 'A war above the clouds.'),
+  show('home', h('h1.sf-lead', {}, h('span', {}, back ? `Welcome back, ${a.name}, to the world of` : 'Join the world of'), looseLogo()), h('p.sf-tag', {}, 'A war above the clouds.'),
     h('.sf-enter', {}, btn('sf-join', back ? 'Return' : 'Join', join), hasServer() ? btn('sf-who2', me.on ? `Logged in as ${me.name}` : 'Log in', () => (me.on ? through(join) : account())) : null),
     h('.sf-foot', {}, muteBtn(), btn('sf-small', 'Settings', () => show('sheet', ...settingsSheet(home))), btn('sf-small', 'Play offline', offline), btn('sf-small', 'Made with', madeWith), h('a.sf-small', { href: root.dataset.home ?? '/arcade/' }, 'Back to Arcade')));
 }

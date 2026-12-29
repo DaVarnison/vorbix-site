@@ -7,6 +7,7 @@
 //   dash  carries you through people    guard makes you harder to hurt     mend    gives health back     slam  straight down
 // ADDING AN ENEMY, OR A BOSS: put it in FOES. It picks the first move that reaches you and isn't resting, and always
 //   shows it coming for `wind` seconds. A boss is just one of these with more moves; `below` keeps a move back until its health is low.
+import { B, BLOCKS, CELL } from './land.js';
 import { Sim, TICK, TALL, CHEST } from './sim.js';
 
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
@@ -73,6 +74,8 @@ export const FOES = {
 };
 const LEVEL = { easy: { rest: 1.15, dmg: 1 }, normal: { rest: .85, dmg: 1.2 } }, TOUGH = 2.2; // enemies' health numbers in quest.js are times this
 
+/** Shots go through leaves and planks, the things you can climb. */
+const THIN = [B.leaf, B.plank, B.dark_plank], blocked = (L, x, y) => { const b = L.get(Math.floor(x / CELL), L.row(y)); return !!BLOCKS[b].solid && !THIN.includes(b); };
 export class Brawl {
   /**
    * hero: the unit you're already walking around as. loads: { attack, one, two }.
@@ -146,7 +149,7 @@ export class Brawl {
   fly(dt) {
     const N = 4, e = dt / N; for (let i = 0; i < N; i++) for (const s of this.shots) {
       if (s.done) continue; s.vy += s.g * e; s.x += s.vx * e; s.y += s.vy * e; s.life -= e; const end = (hit) => { s.done = true; if (s.splash) this.blast(s.x, s.y, s.splash, s.dmg, s.side, s.push, 'boom', s.S?.color); else this.events.push(['pop', s.x, s.y, s.S?.color ?? '#ffb0a0', hit]); if (s.splash && s.S?.freeze) for (const q of this.up(1 - s.side)) if (Math.hypot(q.u.x - s.x, q.u.y - 22 - s.y) < s.splash + 14) { q.frozen = s.S.freeze * (q.F?.heavy ? .5 : 1); q.act = null; this.events.push(['freeze', q]); } };
-      if (s.life <= 0) { s.splash ? end() : (s.done = true); continue; } if (this.land.solid(s.x - 2, s.y - 2, 4, 4)) { end(); continue; }
+      if (s.life <= 0) { s.splash ? end() : (s.done = true); continue; } if (blocked(this.land, s.x, s.y)) { end(); continue; }
       for (const q of this.up(1 - s.side)) { const big = q.big ?? 1; if (s.hit?.has(q) || Math.abs(q.u.x - s.x) > 10 * big + s.r || s.y > q.u.y + s.r || s.y < q.u.y - TALL * big - s.r) continue; s.hit?.add(q); if (s.splash) { end(true); break; } this.hurt(q, s.dmg, Math.sign(s.vx) * s.push, null, s.S); if (!s.pierce) { end(true); break; } }
     }
     this.shots = this.shots.filter((s) => !s.done);

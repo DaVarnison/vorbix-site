@@ -161,3 +161,17 @@ export function perch() {
   const i = new Isle({ cols: 60, seed: 5 }), S = 30; i.mass(22, 38, (c) => (c < 24 || c > 36 ? S + 1 : S), 9);
   i.art('tree', 24.5, { n: 1, s: 1 }, -2.4); i.art('kit', 35, { name: 'bush4s', k: 1.1 }, -1.8); i.art('kit', 27.5, { name: 'fern', k: .9 }, -1.7); i.art('fence', 34, { w: 2.6 }, -2.2); return i;
 }
+
+// ---------- hidden islands: small, quiet, and each one a puzzle with something worth having at the end ----------
+/** A stone vault at the right-hand end, with steps up to its roof. Its door (columns 110 and 111) is shut until the eyes are open. */
+const vault = (i, S, wall) => { i.box(110, 131, S - 8, S - 1, wall); i.room(110, 129, S - 5, S - 1, WALLS.tomb); for (const [a, b, r] of [[103, 107, S - 3], [98, 102, S - 6]]) i.line(a, b, r, B.plank); for (const c of [114, 121, 127]) i.torches.push([c, S - 4, -1.7]); };
+export function crowsrest() {
+  const i = new Isle({ nation: 'vanguard', cols: 140, seed: 29, sky: 'dawn', earth: ['#6d6270', '#4a4458'] }), S = 30, at = (...a) => i.art(...a); i.mass(8, 131, () => S, 17); i.bridge(0, 7, S); i.pave(8, 131, B.path);
+  at('rune', 18, { n: 0 }); at('rune', 30, { n: 2 }); at('gatehouse', 47, {}, -5); at('oldoak', 72, {}, -4); at('statue', 90); at('fence', 38, { w: 4 }, -2); for (const [a, b, r] of [[26, 31, S - 4], [34, 39, S - 8], [54, 60, S - 5], [63, 68, S - 9], [78, 84, S - 6]]) i.line(a, b, r, B.leaf);
+  vault(i, S, B.cobble); i.green(10, 96, { trees: ['tree', 'kit:pine'], every: 11, z: -5 }); return i;
+}
+export function halfpenny() {
+  const i = new Isle({ nation: 'vanguard', cols: 140, seed: 53, sky: 'gloom', earth: ['#a07a4a', '#5f5452'] }), S = 30, at = (...a) => i.art(...a); i.mass(8, 131, (c) => (c > 40 && c < 62 ? S + 1 : S), 17); i.bridge(0, 7, S); i.pave(8, 131, B.path); i.lake(44, 58, S + 1);
+  at('house', 24, { nation: 'farm', n: 2, w: 4.4, floors: 1 }); at('well', 68, {}, -2.2); at('oldoak', 88, {}, -4); at('kit', 33, { name: 'barrel' }, -2); at('kit', 36, { name: 'crate' }, -2.1); for (const [a, b, r] of [[46, 49, S - 4], [53, 56, S - 7], [62, 67, S - 10], [73, 79, S - 7], [84, 90, S - 11]]) i.line(a, b, r, B.leaf);
+  vault(i, S, B.brick); i.green(10, 98, { trees: ['tree'], every: 12, z: -5 }); return i;
+}

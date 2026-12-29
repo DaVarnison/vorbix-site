@@ -31,7 +31,7 @@
 //   { goal, fight: key, near: column, talk }       starts when you get there
 //   Lines are [who, words]; 'me' is the player and {me} is their name. See `a` (the helper object) in adventure.js.
 
-import { emberfell, highcrown, libertyQuay, mirrormere, skyship, sunspire } from './isles.js';
+import { crowsrest, emberfell, halfpenny, highcrown, libertyQuay, mirrormere, skyship, sunspire } from './isles.js';
 
 const V = { nation: 'vanguard' }, T = { nation: 'tide' }, G = { nation: 'sunforge' }, C = { nation: 'ember' };
 
@@ -40,6 +40,7 @@ export const WORLD_NAME = 'Cloudreach';
 
 /** Things that end up in your bag and stay there. */
 export const TREASURES = {
+  gauntlet: ['Storm gauntlet', 'Everything you do in a fight hits 15% harder. It fits, which is the strange part.'], boots: ['Cloud boots', 'Your skills come back 20% faster. The soles are always damp.'],
   wheel: ['Brass wheel on a string', 'It was in the basket with you. Eleven teeth. It is always a little bit cold.'], letter: ['Letter to Highcrown', 'Maud wrote it three times. The first two were ruder.'], apple: ['Apple', 'Somebody around here would do anything for this.'],
   shard1: ['Skystone shard', 'From the old mine.'], shard2: ['Skystone shard', 'From the top of the oak.'], shard3: ['Skystone shard', 'From the goat. It has been washed.'],
   coin1: ['Cold coin', 'It never warms up, however long you hold it. There is a little toothed wheel on it.'], coin2: ['Second cold coin', 'It hums when it is near the first one.'], coin3: ['Third cold coin', 'All three turn to face the same way: out past the edge of the map.'], coin4: ['Fourth cold coin', 'When they touch, a small light goes on inside them. Nobody lit it.'],
@@ -235,6 +236,24 @@ export const WORLD = {
       { goal: "You've finished Emberfell. Fight Torvald again, or travel on", end: true },
     ],
   },
+  // ---------- hidden islands: found by waking brass eyes on the big ones (see `woken`) ----------
+  crowsrest: {
+    name: "The Crow's Rest", about: 'Not on any map. The crows seem to think it is theirs.', build: crowsrest, start: 10, music: 'story', level: 2, hidden: 2, vault: 'gauntlet', left: { map: true }, right: { need: 'There is nothing past here but weather' },
+    eyes: { at: [[34, 5.4, 29, 'sun'], [60, 5.8, 29, 'moon'], [82, 5.4, 29, 'star']], order: ['moon', 'sun', 'star'], gate: [110, 111, 25, 29], hint: 'The three stones on the way in say who comes first.', open: 'The vault opens' },
+    people: [{ id: 'jo', name: 'Magpie Jo', c: 22, ...T, hat: 'hood', about: 'Has been here a while. Will not say why', lines: ['You FOUND it. Nobody finds it. I only found it by falling.', 'The door down the end is older than the crows. Three eyes, and they are fussy about the order. I tried shouting.', 'Something in there is waiting for a hand. Not my hand. I tried that too.'] }],
+    things: [{ id: 'cr1', kind: 'sign', c: 16, lines: ['A standing stone: THE MOON IS UP BEFORE ANYBODY.'] }, { id: 'cr2', kind: 'sign', c: 42, lines: ['A standing stone: THE SUN COMES WHEN THE MOON HAS FINISHED.'] }, { id: 'cr3', kind: 'sign', c: 92, lines: ['A standing stone: LAST OF ALL, A STAR. IT LIKES TO MAKE AN ENTRANCE.'] }, { id: 'cr4', kind: 'chest', c: 116, r: 26, coins: 60 }],
+    items: [{ id: 'gauntlet', kind: 'relic', c: 124, r: 26 }], coins: [[28, 0, 24], [36, 0, 20], [57, 0, 23], [65, 0, 19], [81, 0, 22], [99, 0, 22], [104, 0, 25], [120, 0, 26]], fights: {},
+    quest: [{ goal: 'Open the old vault, and see what is inside', get: ['gauntlet'] }, { goal: "You've finished the Crow's Rest", end: true }],
+  },
+  halfpenny: {
+    name: 'Halfpenny Rock', about: 'So small that the mapmakers thought it was a crumb.', build: halfpenny, start: 10, music: 'home', level: 3, hidden: 4, vault: 'boots', left: { map: true }, right: { need: 'That is all the rock there is' },
+    eyes: { at: [[48, 5.2, 31, '', 40], [65, 6.4, 29, '', 70], [77, 5.6, 29, '', 50], [96, 4, undefined, '', 30]], secs: 16, gate: [110, 111, 25, 29], hint: 'Four eyes, 16 seconds. Go over the top, through the leaves.', open: 'The vault opens' },
+    people: [{ id: 'pell', name: 'Pell', c: 30, ...G, hat: 'cap', about: 'Was lowered on a rope once', lines: ['They let me down through the cloud on four hundred feet of rope. I am not to say what I saw. I did not see anything. It was dark.', 'But the rope came back wet. Not cloud wet. PROPERLY wet. And it tasted of salt.', 'I moved here after that. It is quiet, and nobody asks me about the rope.'] }],
+    things: [{ id: 'hp1', kind: 'sign', c: 70, lines: ['You look down the well. It goes right through the rock and out of the bottom.', 'There are little white shells stuck to the inside. Hundreds of them. You have never seen anything like them, and you do not know what they are.'] }, { id: 'hp2', kind: 'chest', c: 116, r: 26, coins: 80 }],
+    items: [{ id: 'boots', kind: 'relic', c: 124, r: 26 }], coins: [[47, 0, 24], [54, 0, 21], [64, 0, 18], [76, 0, 21], [87, 0, 17], [100, 0, 22], [105, 0, 25], [120, 0, 26]], fights: {},
+    quest: [{ goal: 'Open the old vault, and see what is inside', get: ['boots'] }, { goal: "You've finished Halfpenny Rock", end: true }],
+  },
+
 };
 /** Sailing between capitals. Each voyage plays the next line of small talk. */
 export const VOYAGE = { name: 'The Second Thoughts', build: skyship, start: 44, seconds: 26,
@@ -247,7 +266,7 @@ export const VOYAGE = { name: 'The Second Thoughts', build: skyship, start: 44, 
   ] };
 
 /** Islands you can see on the map but can't reach yet. */
-export const RUMOURS = [['Thistledown', 'Fell eleven years ago. Dex does not talk about it.'], ['Frostlight Isle', 'A light blinks there: three short, one long.'], ['The Glass Desert', 'It was sand, once.'], ['Cogwater', 'A harbour built out of whatever floats up from below. None of it rusts.'], ['The Listening Stair', 'Scholars who dug down until they could hear something, and then stopped digging.'], ['Evermade', 'Scratched out on every map. They say its people got closer to the truth about the Blank Years than anyone.']];
+export const RUMOURS = [['Thistledown', 'Fell when its bridge was called back. It slipped under the cloud, and that was that. Dex does not talk about it.'], ['Frostlight Isle', 'A light blinks there: three short, one long.'], ['The Glass Desert', 'It was sand, once.'], ['Cogwater', 'A harbour built out of whatever floats up from below. None of it rusts.'], ['The Listening Stair', 'Scholars who dug down until they could hear something, and then stopped digging.'], ['Evermade', 'Scratched out on every map. They say its people got closer to the truth about the Blank Years than anyone.']];
 /** What you can change about yourself: [saved value, what it's called]. Colours have no name. The first of each is what you start with. */
 export const LOOKS = {
   skin: ['#f0b98d', '#ffe0c8', '#fbd3b0', '#d99a6c', '#c07f50', '#a8683f', '#7a4a2e', '#56321f', '#8fc46a', '#7fa6cf'], tall: [[1, 'Medium'], [.9, 'Short'], [1.1, 'Tall']], stout: [[1, 'Medium'], [.88, 'Slim'], [1.16, 'Sturdy']],
@@ -295,7 +314,7 @@ export const TIPS = ['Hold jump to go higher.', 'Everybody has something to say.
 export const FOLK = {
   mirrormere: [[9, 65, 'vanguard', 'straw', 1.02], [108, 137, 'vanguard', 'cap', .95]], highcrown: [[93, 158, 'vanguard', 'cap', 1], [129, 202, 'tide', 'hood', .96], [179, 255, 'vanguard', 'helm', 1.04], [270, 327, 'vanguard', 'helm', 1.05]],
   quay: [[39, 112, 'tide', 'cap', 1], [126, 210, 'tide', 'none', .95], [146, 207, 'sunforge', 'hood', 1.03], [220, 249, 'tide', 'cap', .84]], sunspire: [[19, 82, 'sunforge', 'none', 1], [40, 81, 'sunforge', 'hood', .98], [206, 210, 'sunforge', 'helm', 1.05], [228, 282, 'sunforge', 'plume', 1.04]],
-  emberfell: [[24, 86, 'ember', 'helm', 1.08], [96, 157, 'ember', 'hood', 1], [166, 231, 'ember', 'helm', 1.05], [242, 289, 'ember', 'none', 1.1]],
+  crowsrest: [], halfpenny: [], emberfell: [[24, 86, 'ember', 'helm', 1.08], [96, 157, 'ember', 'hood', 1], [166, 231, 'ember', 'helm', 1.05], [242, 289, 'ember', 'none', 1.1]],
 };
 /** What they say as you walk past. */
 export const GOSSIP = {
@@ -303,5 +322,5 @@ export const GOSSIP = {
   highcrown: ['Never say the E word near the castle.', 'My uncle says Evermade had a train that flew. He says it flies still.', 'They built a man out of brass, and he was kinder than the king. That is how I heard it.', 'It did not fall. It was TOLD to fall.', 'The castle was here when we got here. Nobody likes it when you ask who "we" is.', 'My gran says before Year 1 there was a Year 0, and we are not to talk about it.', 'Three hundred islands. I counted two hundred and ninety-eight last night.'],
   quay: ['Evermade had a machine that voted for you. No wonder they lost it.', 'My lamp went out and I swear I heard ticking.', 'I heard the Maker never died. I heard she never could.', 'They could grow a house from a seed. A HOUSE.', 'Before Year 1 we were all one country. Or all asleep. It depends who you ask.', 'Somebody is buying stone. All the stone.'],
   sunspire: ['The Maker drank tea with our queen. Two sugars, in a cup that stirred itself.', 'There was a gate there that opened somewhere else. Not another island. Somewhere ELSE.', 'The desert past the edge is glass. Nobody asks what was hot enough.', 'I saw a brass bird count the pillars. Then it counted me.'],
-  emberfell: ['The giant is asleep. Do not wake the giant.', 'Evermade made weapons too. That verse gets sung quietly.', 'My axe hums near the mountain.', 'The number in the ninth verse is twelve now. Last year it was thirteen.', 'If it was so clever, why is it gone?'],
+  crowsrest: ['Caw.'], halfpenny: ['...'], emberfell: ['The giant is asleep. Do not wake the giant.', 'Evermade made weapons too. That verse gets sung quietly.', 'My axe hums near the mountain.', 'The number in the ninth verse is twelve now. Last year it was thirteen.', 'If it was so clever, why is it gone?'],
 };
