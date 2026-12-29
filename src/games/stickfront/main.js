@@ -12,6 +12,8 @@ import { CHEST, Sim, TICK } from './sim.js';
 import * as sound from './sound.js';
 import { CAST, CHOICE, INTRO, LIVES, MISSIONS, TITLE, ending, scenes } from './story.js';
 import { btn, h } from './ui.js';
+import { GOALS } from './goals.js';
+import { glyph } from './icons.js';
 import { looseLogo, looseParts } from './float.js';
 import { overview } from './world/chart.js';
 import { loadKit } from './world/paint.js';
@@ -78,7 +80,7 @@ function home() {
 }
 const enter = () => through(() => adventure.enter(), true);
 /** Wipes the adventure and goes back to the front page, as if you'd never played. */
-const restart = () => through(() => { quit(); adventure.erase(); sync(adventure.save); sound.music('story'); front({ cut: true }); home(); });
+const restart = () => through(() => { quit(); adventure.erase(); sync(adventure.save); sound.music('story'); front({ cut: true }); home(); sound.play('win'); const n = adventure.save.again; view.querySelector('.sf-tag').after(h('p.sf-wiped', { role: 'status' }, glyph('cup'), h('span', {}, h('b', {}, `Award: ${GOALS.again[0]}`), n > 1 ? `You have now forgotten everything ${n} times.` : 'You erased everything. Except this.'))); });
 function join() { if (hasServer() && !me.on && !adventure.had) account('signup'); else enter(); }
 function account(kind = 'login') { loginSheet(kind, { show, back: title, guest: enter, done(save) { const mine = adventure.save; if (save && (!adventure.had || !mine.made || (save.at ?? 0) >= mine.at)) adventure.save = mend(save); else if (adventure.had) sync(mine); enter(); } }); }
 wakeUp(onlineReady).then((save) => { if (save && (!adventure.had || (save.at ?? 0) > adventure.save.at) && !adventure.on) adventure.save = mend(save); if (!view.hidden && view.classList.contains('home')) home(); });

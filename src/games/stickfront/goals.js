@@ -4,6 +4,7 @@ import { PAGES } from './rooms.js';
 const eyes = (s) => ['mirrormere', 'highcrown', 'quay', 'sunspire', 'emberfell'].filter((k) => s.got[`${k}eyes`]).length, seals = (s) => ['seal1', 'seal2', 'seal3', 'seal4'].filter((k) => s.own[k]).length;
 /** id: [name, how you get it, test, optional: how far along you are as [now, of]] */
 export const GOALS = {
+  again: ['Who are you again?', 'Erase everything and start over. This is all you get to keep', (s) => s.again > 0], // the one thing Start over leaves behind
   cloud: ['Nobody else can', 'Jump off a cloud', (s) => s.step.mirrormere > 0 || s.step.practice >= 6], raid: ['Woke up cross', 'Keep the raiders off the anchor stone', (s) => !!s.won.raid], bridge: ['Going up', 'Tie Mirrormere to something that does not sink', (s) => s.step.mirrormere >= 10],
   coat: ["The coat's nice, though", 'Join the Anchorguard', (s) => s.step.highcrown >= 3], sail: ['Second thoughts', 'Cross the clouds by ship', (s) => s.trips >= 1], eye: ['It was looking at you', 'Open a set of brass eyes', (s) => eyes(s) >= 1], eyes: ['Wide awake', 'Open the brass eyes on all five big islands', (s) => eyes(s) >= 5, (s) => [eyes(s), 5]],
   vault: ['Not on any map', 'Open the vault on a hidden island', (s) => !!(s.own.gauntlet || s.own.boots)], vaults: ['Nobody finds it', 'Open both hidden vaults', (s) => !!(s.own.gauntlet && s.own.boots)], toll: ['No toll', 'Beat Grubb', (s) => !!s.won.toll], cave: ['Strong one', 'Beat Bonk', (s) => !!s.won.cave], ring: ['It is polite', 'Beat Torvald in the ring', (s) => s.step.emberfell >= 4],
