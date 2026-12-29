@@ -19,14 +19,14 @@ const speakers = (lines) => (Array.isArray(lines) ? lines : lines?.lines ?? []).
 const freshSave = { skills: {}, pick: {}, lvl: 1 };
 test('every step of every quest points at something that exists', () => {
   for (const [k, w] of Object.entries(WORLD)) {
-    const people = new Set(w.people.map((p) => p.id)), things = new Set(w.things.map((t) => t.id)), items = new Set(w.items.map((i) => i.id)), chats = new Set(w.people.map((p) => p.id));
+    const inside = Object.values(ROOMS).filter((R) => R.isle === k), people = new Set(w.people.map((p) => p.id)), things = new Set(w.things.map((t) => t.id)), items = new Set([...w.items, ...inside.flatMap((R) => R.finds ?? [])].map((i) => i.id)), chats = new Set(w.people.map((p) => p.id));
     assert.equal(chats.size, w.people.length, `${k}: two people share an id`);
     w.quest.forEach((q, n) => {
       const where = `${k} step ${n}`, there = (o) => n >= (o.from ?? 0) && n < (o.to ?? Infinity);
       if (q.at) { const o = [...w.people, ...w.things, ...Object.values(ROOMS).filter((R) => R.isle === k).flatMap((R) => R.look.map(([id]) => ({ id })))].find((x) => x.id === q.at); assert.ok(o, `${where}: ${q.at}`); assert.ok(there(o), `${where}: ${q.at} isn't there yet`); }
       for (const i of q.get ?? []) { assert.ok(TREASURES[i], `${where}: ${i}`); assert.ok(items.has(i) || i === 'shard3', `${where}: ${i} can't be found`); }
-      for (const l of q.levers ?? []) assert.ok(w.things.some((t) => t.lever === l && there(t)), `${where}: lever ${l}`);
-      for (const c of Object.keys(q.clues ?? {})) assert.ok(people.has(c) || ROOMS[c]?.isle === k, `${where}: ${c}`);
+      for (const l of q.levers ?? []) assert.ok(w.things.some((t) => t.lever === l && there(t)) || inside.some((R) => R.look.some((q) => q[3]?.lever === l)), `${where}: lever ${l}`);
+      for (const c of Object.keys(q.clues ?? {})) assert.ok(people.has(c) || things.has(c) || ROOMS[c]?.isle === k, `${where}: ${c}`);
       if (q.exit) assert.ok(w[q.exit]?.to, where); assert.ok(q.goal, where);
       speakers(typeof q.talk === 'function' ? q.talk({ s: state(), has: () => false }) : q.talk);
     });
@@ -36,7 +36,7 @@ test('every step of every quest points at something that exists', () => {
   }
 });
 test('the notebook, the journal and the map all line up', () => {
-  const sources = new Set(Object.values(WORLD).flatMap((w) => [...w.people, ...w.things].map((p) => p.id))), taught = new Set([...sources, ...Object.values(ALSO).flat(), 'wick', 'book', 'song']); // these come from pages
+  const sources = new Set(Object.values(WORLD).flatMap((w) => [...w.people, ...w.things].map((p) => p.id))), taught = new Set([...sources, ...Object.values(ALSO).flat(), 'wick', 'book', 'song', 'lesson']); // these come from pages
   for (const k of Object.keys(LORE)) assert.ok(taught.has(k), `nobody tells you "${k}"`);
   for (const k of Object.keys(ALSO)) assert.ok(sources.has(k), k); for (const l of Object.values(ALSO).flat()) assert.ok(LORE[l], l);
   const hints = new Set([...taught, ...Object.values(EDGES).map((e) => e[0]), ...Object.keys(TREASURES), 'evermade']); for (const p of PARTS) assert.ok(p.isle ? WORLD[p.isle] : hints.has(p.hint), p.name);
@@ -59,7 +59,7 @@ function explore(land, x0, y0, [lo, hi], twice = true) {
   return { touched: [...touched.values()], stuck: [...nodes].filter(([k]) => !home.has(k)).map(([, p]) => p) };
 }
 const near = (list, x, y, r, u) => list.some(([a, b]) => Math.abs(a - x) < r && Math.abs(b - y) < u);
-const cases = Object.entries(WORLD).map(([k, w]) => [k, w, k === 'mirrormere' ? { fell: true, raised: true } : {}]); cases.push(['sunspire, breaking', WORLD.sunspire, { breaking: true }], ['lostisle, risen', WORLD.lostisle, { risen: true }], ['lostisle, rebuilt', WORLD.lostisle, { risen: true, rebuilt: true }], ['highcrown, proud', WORLD.highcrown, { proud: true }], ['the ship', { ...VOYAGE, people: [VOYAGE.captain], things: [], items: [], coins: [], quest: [] }, {}]);
+const cases = Object.entries(WORLD).map(([k, w]) => [k, w, k === 'mirrormere' ? { fell: true, raised: true } : {}]); cases.push(['sunspire, breaking', WORLD.sunspire, { breaking: true }], ['lostisle, risen', WORLD.lostisle, { risen: true }], ['lostisle, rebuilt', WORLD.lostisle, { risen: true, rebuilt: true }], ['highcrown, proud', WORLD.highcrown, { proud: true }], ['liberty quay, lit', WORLD.quay, { raised: true, lit: true }], ['the ship', { ...VOYAGE, people: [VOYAGE.captain], things: [], items: [], coins: [], quest: [] }, {}]);
 for (const [name, w, how] of cases) test(`everything on ${name} can be reached, and nobody gets stuck`, () => {
   const land = w.build(how).land, ship = name === 'the ship', { touched, stuck } = explore(land, mid(w.start), footing(land, { c: w.start, r: ship ? 44 : undefined }), ship ? [180, 1160] : [10, land.w - 10]), bad = [], solid = (c) => name === 'lostisle' && land.floorAt(mid(c)) == null; // the far end of the Lost Isle only arrives later, and has a case of its own
   for (const p of w.people) for (const n of [0, 9]) { const c = col(p, state({ step: { mirrormere: n, lostisle: how.rebuilt ? 6 : how.risen ? 4 : 0 } })), y = footing(land, { c, r: p.r ?? (ship ? 44 : undefined) }); if (!solid(c) && !near(touched, mid(c), y, 48, 56)) bad.push(p.id); }
@@ -76,7 +76,8 @@ test('everything inside every room can be reached, and every door is on the stre
     for (const p of [...WORLD[R.isle].people, ...WORLD[R.isle].things]) if (!indoors.has(p.id) && Math.abs((typeof p.c === 'function' ? p.c({ step: {}, own: {} }) : p.c) - R.c) < 4 && !(p.r && Math.abs(p.r - (R.r ?? 30)) > 8)) bad.push(`${p.id} is standing in the door of ${key}`);
     const land = roomLand(R), at = (x, up) => { const q = spotIn(R, x, up); return [(q.c + .5) * 20, footing(land, q)]; }, { touched, stuck } = explore(land, ...at(R.door, R.doorUp), [EDGE * 20, (EDGE + R.w * 2) * 20]), home = WORLD[R.isle];
     for (const [id, x, up] of R.people ?? []) { if (!home.people.some((p) => p.id === id)) bad.push(`${key}: nobody called ${id}`); if (!near(touched, ...at(x, up), 48, 56)) bad.push(id); }
-    for (const [id, x, lines, o = {}] of R.look) { if (!near(touched, ...at(x, o.up), 46, 54)) bad.push(id); if (typeof lines !== 'function') assert.ok(lines.length); }
+    for (const [id, x, lines, o = {}] of R.look) { if (!near(touched, ...at(x, o.up), 46, 54)) bad.push(id); if (typeof lines !== 'function') assert.ok(lines.length || o.lever, id); }
+    for (const f of R.finds ?? []) { assert.ok(TREASURES[f.id]); const [x, y] = at(f.x, f.up); if (!near(touched, x, y + 6, 28, 48)) bad.push(f.id); }
     for (const [x, to, , up] of R.ways ?? []) { if (!near(touched, ...at(x, up), 46, 54)) bad.push(`${key}: the way to ${to}`); assert.equal(ROOMS[to].from, key); } if (R.from) assert.ok(ROOMS[R.from].ways.some((v) => v[1] === key), key); if (R.lock) assert.ok(R.shut.length); if (R.buy) assert.ok(R.look.some((l) => l[3]?.label?.includes('wardrobe')), `${key} has no wardrobe`);
     if (R.page) { const [x, y] = at(R.page[1], R.page[2]); assert.ok(LETTERS[R.page[0]]); if (!near(touched, x, y + 6, 28, 48)) bad.push(R.page[0]); }
     R.coins.forEach(([x, up], i) => { const [a, b] = at(x, up); if (!near(touched, a, b - 22 - (R.plats || (up === 1 && R.loft) ? 0 : up * 40) + 20, 25, 42)) bad.push(`${key} coin ${i}`); });
@@ -151,7 +152,7 @@ test('specials open one at a time, cost life force, and get it back', () => {
 });
 test('awards, side quests and gear steps can all be earned', async () => {
   const { fresh, mend } = await game(), s = fresh(); assert.deepEqual(award(s), []); assert.ok(Object.values(SIDE).every((q) => !q.seen(s)));
-  Object.assign(s, { again: 1, combo: 20, jobs: { apples: 12 }, tags: 5, lvl: 6, coins: 300, trips: 3, birds: 3, hats: ['cap', 'hood', 'helm', 'cape'], notes: Array(12).fill('x'), homes: { quayhome: 1 }, gear: { forge: 2, armour: 1 }, won: { raid: 1, toll: 1, cave: 1, ring: 1, race: 1 } }); for (const k in s.step) s.step[k] = 11; for (const k of ['mirrormere', 'highcrown', 'quay', 'sunspire', 'emberfell']) s.got[`${k}eyes`] = 1; for (const k in TREASURES) s.own[k] = 1; s.got.book = s.got.song = 1;
+  Object.assign(s, { again: 1, combo: 20, jobs: { apples: 12 }, tags: 5, lvl: 6, coins: 300, trips: 3, birds: 3, hats: ['cap', 'hood', 'helm', 'cape'], notes: Array(12).fill('x'), homes: { quayhome: 1 }, gear: { forge: 2, armour: 1 }, medals: { quay: 1 }, won: { raid: 1, toll: 1, cave: 1, ring: 1, race: 1 } }); for (const k in s.step) s.step[k] = 11; for (const k of ['mirrormere', 'highcrown', 'quay', 'sunspire', 'emberfell']) s.got[`${k}eyes`] = 1; for (const k in TREASURES) s.own[k] = 1; s.got.book = s.got.song = s.got.lesson = 1;
   assert.equal(award(s).length, Object.keys(GOALS).length); assert.deepEqual(award(s), []); for (const q of Object.values(SIDE)) { assert.ok(q.seen(s), q.name); assert.equal(...q.at(s), q.name); }
   for (const [k, U] of Object.entries(UPGRADES)) { assert.ok(GOODS[k].kind === 'kit' && Object.values(SHOPS).some((S) => S.goods.includes(k)), k); for (const st of U.steps) for (const q in st) assert.ok(q === 'lvl' || PARTS_BAG[q], q); }
   const old = (h, own = {}) => mend({ v: 1, made: true, step: { mirrormere: 11, highcrown: h }, own }).step; assert.equal(old(4).highcrown, 6); assert.equal(old(4, { seal2: 1 }).highcrown, 8); assert.equal(old(5).highcrown, 8); assert.equal(old(6).highcrown, 8); assert.equal(old(2).highcrown, 4); assert.equal(old(0).highcrown, 0); assert.equal(old(0).mirrormere, 12);
@@ -222,12 +223,12 @@ test('the skill trees hold together, passives do something, and the gift only wa
 test('ranks and standing come from jobs, and the right rank opens an island', async () => {
   const { fresh, heard, mend, passage, reached } = await game(), s = fresh(); assert.equal(rank(s), 0); assert.equal(standing(s, 'quay'), 0); s.step.highcrown = 6; s.seen.highcrown = 1;
   RANKS.forEach((R, i) => { assert.ok(!i || (R.need > RANKS[i - 1].need && R.gives && R.prize)); s.jobs = { sacks: R.need }; assert.equal(rank(s), i); assert.equal(renown(s), R.need); for (const k of Object.keys(R.prize?.bag ?? {})) assert.ok(GOODS[k], k); for (const [k, w] of Object.entries(WORLD)) if (w.lead) { assert.equal(reached(s, k), i >= w.lead, `${k} at rank ${i}`); assert.equal(heard(s, k), i >= w.lead); if (i >= w.lead) assert.equal(passage(s, k, true), 'sky'); } });
-  assert.ok(Object.values(WORLD).filter((w) => w.lead).every((w) => RANKS[w.lead] && (w.left.map || w.right.map)), 'a way back'); s.jobs = { smugglers: 1 }; assert.equal(renown(s), 2, 'a fight is worth two'); assert.equal(favour(s, 'quay'), 2); assert.equal(favour(s, 'sunspire'), 0); s.step.quay = 5; assert.equal(STANDING[standing(s, 'quay')][0], 'Welcome'); assert.equal(mend({ ...fresh(), rank: -3 }).rank, 0);
+  assert.ok(Object.values(WORLD).filter((w) => w.lead).every((w) => RANKS[w.lead] && (w.left.map || w.right.map)), 'a way back'); s.jobs = { smugglers: 1 }; assert.equal(renown(s), 2, 'a fight is worth two'); assert.equal(favour(s, 'quay'), 2); assert.equal(favour(s, 'sunspire'), 0); s.step.quay = 13; assert.equal(STANDING[standing(s, 'quay')][0], 'Welcome'); assert.equal(mend({ ...fresh(), rank: -3 }).rank, 0);
 });
 test('the diary only knows what you know', async () => {
   const { fresh } = await game(), s = fresh(), order = []; assert.equal(written(s).length, 0); s.step.practice = 7; let had = written(s).length; assert.equal(had, 2);
-  for (const [isle, n] of [['mirrormere', 12], ['highcrown', 6], ['quay', 5], ['highcrown', 8], ['sunspire', 7], ['lostisle', 6], ['highcrown', 10], ['emberfell', 5], ['highcrown', 12]]) while (s.step[isle] < n) { s.step[isle]++; const now = written(s); assert.ok(now.length >= had, 'nothing gets rubbed out'); had = now.length; }
-  s.tags = 1; s.got.carried = 1; s.got.book = s.got.song = 1; s.own.whistle = 1; assert.equal(written(s).length, DIARY.length); for (const [, title, text] of DIARY) assert.ok(title && text && !/bloodline|Evermade|water|\bsea\b/i.test(text), title);
+  for (const [isle, n] of [['mirrormere', 12], ['highcrown', 6], ['quay', 13], ['highcrown', 8], ['sunspire', 7], ['lostisle', 6], ['highcrown', 10], ['emberfell', 5], ['highcrown', 12]]) while (s.step[isle] < n) { s.step[isle]++; const now = written(s); assert.ok(now.length >= had, 'nothing gets rubbed out'); had = now.length; }
+  s.tags = 1; s.got.carried = 1; s.got.book = s.got.song = s.got.lesson = 1; s.own.whistle = 1; assert.equal(written(s).length, DIARY.length); for (const [, title, text] of DIARY) assert.ok(title && text && !/bloodline|Evermade|water|\bsea\b/i.test(text), title);
   const early = fresh(); early.step.practice = 7; early.step.mirrormere = 9; assert.ok(!written(early).some((d) => /ship had been over|crossed us off/.test(d[2])), 'no spoilers before the price');
 });
 test('Sunspire falls, everybody gets off, and nobody can lose anything by it', async () => {

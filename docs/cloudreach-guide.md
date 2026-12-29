@@ -88,7 +88,7 @@ It is **Year 212**.
 | --- | --- | --- | --- |
 | **Mirrormere** | Aurel | A tiny farm village | The lake, the mill you can climb, the pigeon loft, the old mine and the deep part under it, the big oak and its tree house, the anchor stone, a goat |
 | **Highcrown** | Aurel, a kingdom | Old English town and castle | **The hub.** Market street, smiths, tailor, potions, inn, bandstand square, hall of records, the baths, the guard hall with the job board, your free room, the training hall and its yard, the castle with the King in it, and the anchor under that. The story comes back here between voyages |
-| **Liberty Quay** | Veyra, a free nation | The thirteen colonies | Painted houses, the red meeting house, docks, tall ships, Kitty's lamp race, Grubb's toll |
+| **Liberty Quay** | Veyra, a free nation | The thirteen colonies | Painted houses, the red meeting house, docks, Kitty's lamp race, Grubb's toll. The *Second Thoughts* is moored here and you can climb it, from the hold to the crow's nest. A lighthouse at the far end |
 | **Sunspire** | Solhaven, a queendom | Ancient Egypt | River, bazaar, a pyramid you go inside, the big steps, the palace. **Falls at the end of its story** |
 | **The Lost Isle** | None. People from every island that fell, then Solhaven's too | Grey and shut up at first. Later, a city of round houses on one leg, glass tubes and cars with no wheels, with a pyramid in it | You wake up here after Sunspire. A great oak and an old gatehouse to climb, a cave, a garden with a brass Gardener, and the oldest anchor stone. No ship can reach it until the stone wakes |
 | **Emberfell** | Cindral, the clans | Viking age | Turf halls, longships, a mountain with a river of lava, rune stones, the ring, Bonk |
@@ -108,13 +108,13 @@ You travel between capitals on **the Second Thoughts**, Captain Nathaniel's ship
 
 ### Insides
 
-Fifty-four places have an inside. You see each one like a doll's house with the front taken off: a thick frame, papered or painted walls, and a door marked *way out*. Who lives there should be plain from the room before anybody speaks. Shopkeepers are inside their shops.
+Sixty-three places have an inside. You see each one like a doll's house with the front taken off: a thick frame, papered or painted walls, and a door marked *way out*. Who lives there should be plain from the room before anybody speaks. Shopkeepers are inside their shops.
 
 | Island | Rooms |
 | --- | --- |
 | Mirrormere | The long house (with a loft), Maud's kitchen, Hob's shop, the mill, the dry well and the cave under the lake, the pigeon loft, the boat hut, Moss's hut, the miners' room and the deep part under it, the tree house, the old gate (once the bridge is up) |
 | Highcrown | The smithy, Alder's armoury, Potions, the tailor, the Sleeping Anchor inn (with a loft), the castle, the Anchor Hall under it, the hall of records, the guard hall, your room (bed, wardrobe, kitchen, washroom), the training hall with straw men to hit, the baths, under the street and the warm room, the Lost Post, behind the clock, room two at the inn, the castle kitchens, the old nursery, the bell loft. After the Lost Isle: the Norman Museum |
-| Liberty Quay | The school, the meeting house, Rope and sail, the blue house (for sale, 120 coins) |
+| Liberty Quay | The school, the meeting house and the room under its platform, where the anchor is, Rope and sail and the lodger's room above it, the bakery and Ben's attic, the net loft and what's under the docks, the ship's hold and the captain's cabin, the lighthouse, the blue house (for sale, 120 coins) |
 | Sunspire | The bazaar, Bronze and gold, the house of the queen, the house by the river (for sale, 160) |
 | Emberfell | Bera's kitchen, Runa's trade hall, the great hall (with a loft), the turf house (for sale, 200) |
 | The Lost Isle | Somebody's house (where you wake up), the small room behind it, inside the great oak, the long table, the counting room, the watch room. After the rebuild: the house on one leg, and a diner called The Two Soups |
@@ -247,7 +247,10 @@ People disagree about Evermade on purpose. Every story goes in the player's note
    - **Behind doors:** the castle kitchens, the old nursery with five chairs, and room two at the inn.
    - **One thing in pieces:** the Anchor Song. Five lines, cut up and hidden: under the street, in the Lost Post, behind the clock, in the nursery and in the bell loft. Fenn plays it. The ending is torn off, and you know it, though nobody taught you. Something underneath sings back.
    - **After the Lost Isle:** flags, a statue of you called Norman, the Norman Museum, visitors from Sunspire, the Lost Isle shining where the spiral was, and new things to hear from nearly everybody.
-3. **Liberty Quay:** ship decks and rigging to climb, rooms above the shops, and a town that changes once Silas is caught.
+3. **Liberty Quay: done.** Nine new places inside, and a quest where each thing you carry opens the next place.
+   - **The chain:** Ben's kite is stuck at the top of the mast. Fetch it and he gives you the lamp rota. Merrily, up the lighthouse, lends you a lantern with a cold light. With that you can search the ship's dark hold, where there's a frozen glove. The glove fits Silas. Beat him and you get his room key, and his account book says which bells open the floor of the net loft: loaf, book, hammer, fish. Under it are the stolen lights.
+   - **The ending:** you put the lights back into four lamps yourself, and the whole street comes on. After that there's bunting, Silas lights the lamps by hand every night, and everybody has something new to say.
+   - **One thing in pieces:** the first page of the school book, cut into five. It was written by a child in Year 1. Prudence reads it to the class.
 4. **Sunspire:** more of the pyramid, and more homes, so there's more to miss when it goes.
 5. **Emberfell:** further into the mountain, and a feast hall that remembers whether Skeg went free.
 
@@ -270,6 +273,8 @@ After that, the wider series:
 
 ## Island design notes
 
+The full version, with a checklist, is in [Building an island](island-building-guide.md).
+
 From looking at how Poptropica's islands are laid out. These are lessons about structure only. We use none of its art, words or code.
 
 - **Lots of small places.** Its bigger islands have 14 to 26 places each, most of them small. New islands should have more rooms and back ways before they get wider.
@@ -284,7 +289,7 @@ From watching a full run of one of its islands:
 - **Ropes and washing lines.** Climbing is quick and forgiving, and missing a jump is fun, because something bounces you.
 - **In the dark you see only what's near you.**
 - **Bring something back and the place changes in front of you.** The flag goes up, and then the ship comes in.
-- **Finishing an island is an event:** a card, a medal, and a bag of coins. We don't have this yet.
+- **Finishing an island is an event:** a card, a medal, and a bag of coins. Every island has one now, and old saves get theirs. You can wear it. They're in `MEDALS` in `quest.js`, and `medal()` in `adventure.js` shows the card.
 
 ## How we write it
 

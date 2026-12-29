@@ -36,6 +36,8 @@ export class Isle {
   rope(c, to, from, z = -.3) { this.land.ropes.push({ x: c * CELL + 10, y0: this.land.top(to), y1: this.land.top(from) - 5 }); this.pics.push({ name: 'rope', c, o: { h: (from - to) / 2 + 1.5 }, z, up: .15, r: from }); }
   /** A washing line you can bounce on, w units long, level with the top of row r. */
   wash(c, w, r, n = 0) { this.land.springs.push({ x0: c * CELL + 10 - w * 20, x1: c * CELL + 10 + w * 20, y: this.land.top(r) }); this.pics.push({ name: 'washing', c, o: { w, n }, z: -.2, up: -1.6, r }); }
+  /** A cargo net, slung between two posts. It throws you back up, like a washing line does. */
+  net(c, w, r) { this.land.springs.push({ x0: c * CELL + 10 - w * 20, x1: c * CELL + 10 + w * 20, y: this.land.top(r) }); this.pics.push({ name: 'cargonet', c, o: { w }, z: -.2, up: -1, r }); }
   /** A bridge over open sky. */
   bridge(c0, c1, r, stone) {
     this.line(c0, c1, r, stone ? B.block : B.plank); const w = (c1 - c0 + 1) / 2, c = (c0 + c1) / 2;
@@ -110,15 +112,18 @@ export function highcrown({ proud = false } = {}) {
 }
 
 // ---------- Liberty Quay, capital of Veyra: painted boards, a green on the hill, and a harbour ----------
-export function libertyQuay({ raised } = {}) {
+/** lit: the lamps are back. */
+export function libertyQuay({ raised, lit } = {}) {
   const i = new Isle({ nation: 'veyra', cols: 320, seed: 41, pools: [[252 * CELL, 200, 40 * CELL]] }), S = 30, at = (...a) => i.art(...a), V = (c, n, w, o = {}, z) => at('house', c, { nation: 'veyra', n, w, floors: 2, ...o }, z), brick = { wall: '#a8705c' };
   i.mass(14, 308, (c) => (c < 114 ? S : c < 118 ? S - (c - 113) : c < 214 ? S - 4 : c < 218 ? S - (218 - c) : S), 19); i.bridge(0, 13, S); if (raised) i.bridge(309, 319, S, true); i.pave(14, 246, B.cobble); i.pave(14, 34, B.path);
-  i.lake(252, 291, S); for (const [a, b] of [[254, 262], [268, 276], [282, 289]]) { i.line(a, b, S - 1, B.plank); at('rail', (a + b) / 2, { w: (b - a + 1) / 2 }, -1.3, .5); } at('ship', 268, { w: 13 }, -6, -.9); at('ship', 287, { w: 9, sail: '#bfe9ea' }, -11, -.6);
+  i.lake(252, 291, S); for (const [a, b] of [[254, 262], [268, 276], [282, 289]]) { i.line(a, b, S - 1, B.plank); at('rail', (a + b) / 2, { w: (b - a + 1) / 2 }, -1.3, .5); } at('ship', 287, { w: 9, sail: '#bfe9ea' }, -11, -.6);
+  // the Second Thoughts, tied up at the docks: a deck, two yards, and a very long way up to the crow's nest
+  i.pics.push({ name: 'tallship', c: 270, o: {}, z: -1.15, up: -.7, r: S }); i.rope(265, S - 10, S - 1); i.rope(274, S - 26, S - 8); for (const [a, b, r] of [[255, 263, S - 8], [267, 284, S - 8], [267, 272, S - 16], [276, 281, S - 18], [276, 280, S - 25]]) { i.line(a, b, r, B.dark_plank); const w = (b - a + 1) / 2, [name, up] = r === S - 8 ? ['wale', -.6] : r === S - 25 ? ['basket', -.7] : ['spar', -1.1]; i.pics.push({ name, c: (a + b) / 2, o: { w }, z: 1.02, up, r }); } i.net(288, 1.7, S - 6);
   // the lower town
   V(24, 0, 4.4, { floors: 1 }); at('fence', 33, { w: 4 }, -2); V(46, 5, 4.8); V(60, 3, 4.4, { sign: 'BAKER', a: '#e3a53a' }); V(75, 2, 5.4, { sign: 'SCHOOL', a: '#5b8fe6' }); V(89, 1, 4.4, { floors: 1 }); V(101, 9, 4.6); at('kit', 53, { name: 'barrel' }, -1.9); at('kit', 82, { name: 'cart' }, -2);
   // the green at the top of the hill, with the meeting house alone on it
   at('meeting', 160, {}, -4.6); at('stall', 131, { a: '#2fc4bc', k: 1 }, -2.2); V(140, 4, 4.4); V(122.5, 6, 3.8); V(184, 7, 4.6); V(196, 8, 4.6); at('stall', 206, { a: '#c94f4f', k: 0 }, -2.2);
-  for (const c of [40, 67, 95, 127, 148, 172, 190, 211, 230]) at('lamp', c, { lit: c % 4 !== 0 }, -1.95); for (const c of [152, 168]) at('hedge', c, { w: 2.4 }, -2.4);
+  for (const c of [40, 67, 95, 127, 148, 172, 190, 211, 230]) at('lamp', c, { lit: lit || ![67, 95, 148, 230].includes(c) }, -1.95); if (lit) for (const [c, w] of [[54, 11], [82, 10], [131, 11], [196, 12], [231, 10]]) i.pics.push({ name: 'bunting', c, o: { w }, z: -1.8, up: 4, r: i.top[c] }); for (const c of [152, 168]) at('hedge', c, { w: 2.4 }, -2.4);
   // down to the docks
   V(224, 3, 4.6, { sign: 'NETS', a: '#7fb8c4' }); V(238, 1, 5.4, { sign: 'ROPE & SAIL', a: '#5b8fe6' }); for (const [c, n] of [[231, 'barrel'], [246, 'crate'], [248.4, 'cask']]) at('kit', c, { name: n }, -1.9); at('lighthouse', 303, {}, -3); V(295, 0, 3.4, { floors: 1 }, -3.4);
   const a = i.tier(20, 112, 2.4, -8, { stairs: [9, 34], ...brick }); i.row(a, 'veyra', [[27, 4, 1], [36, 4.4, 2], 52, 66, [82, 4.4, 2], 93, [106, 4, 1]]); a('windmill', 59, {}); a('tree', 44, { n: 1, s: .8 }); a('tree', 74, { n: 0, s: .8 }); a('tree', 99, { n: 2, s: .8 });
