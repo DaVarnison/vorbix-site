@@ -12,9 +12,9 @@ export const HIDDEN = ['crowsrest', 'halfpenny', 'pigeonrock', 'lostisle'];
 const WIDE = 34, HIGH = 31, G = 12; // a painting is 34 by 31, with the ground 12 up
 const EARTH = { lostisle: ['#7f9f6a', '#7c7f6a', '#4f5566'], pigeonrock: ['#9dae62', '#8f8a78', '#5f5a66'], highcrown: ['#8fb344', '#8a5f3c', '#6d5646'], quay: ['#9aba54', '#9a5a44', '#6b4740'], sunspire: ['#ecc983', '#d59a52', '#9a6238'], emberfell: ['#8a7d74', '#5d5058', '#3d3542'], mirrormere: ['#8fb344', '#8a5f3c', '#64503f'], thistledown: ['#a39a58', '#7d6148', '#54443c'], frostlight: ['#f4faff', '#8ea6c4', '#5d7394'], glass: ['#e9d7a8', '#c9a978', '#8f7a78'], cogwater: ['#a89a78', '#7a6450', '#50444a'], stair: ['#a3a2a8', '#77737e', '#4f4c5c'], evermade: ['#7a74b8', '#4d4890', '#312e66'], crowsrest: ['#7f9a5a', '#6d6270', '#4a4458'], halfpenny: ['#a9b86a', '#a07a4a', '#6d5646'] };
 
-/** Paints one island. k: how finely. */
-export function vignette(name, k = .4) {
-  const a = new Art(WIDE, HIGH, name.length * 7 + name.charCodeAt(1), 96 * k), g = a.g, R = a.R, [turf, soil, rock] = EARTH[name], small = !['highcrown', 'quay', 'sunspire', 'emberfell'].includes(name), x0 = small ? 5 : 1.4, x1 = WIDE - x0, mid = WIDE / 2, deep = small ? 7 : 10.4;
+/** Paints one island. k: how finely. city: the Lost Isle, once it has one. */
+export function vignette(name, k = .4, city = false) {
+  const a = new Art(WIDE, HIGH, name.length * 7 + name.charCodeAt(1), 96 * k), g = a.g, R = a.R, [turf, soil, rock] = EARTH[name], small = !city && !['highcrown', 'quay', 'sunspire', 'emberfell'].includes(name), x0 = small ? 5 : 1.4, x1 = WIDE - x0, mid = WIDE / 2, deep = small ? 7 : 10.4;
   const put = (n, o, x, y, s = .5) => { const p = picture(n, o, Math.min(1, k * s * 1.6)); g.save(); g.translate(x - p.w * s / 2, y + p.h * s); g.scale(1, -1); g.imageSmoothingQuality = 'high'; g.drawImage(p.canvas, 0, 0, p.w * s, p.h * s); g.restore(); };
   const row = (list) => list.forEach((l) => put(...l)), house = (nation, x, s, o = {}, y = G) => put('house', { nation, w: 5, floors: 1, ...o, n: Math.round(x) }, x, y, s), tree = (x, s = .5, n = 1) => put('tree', { n }, x, G - .1, s);
   // what stands at the back
@@ -26,7 +26,7 @@ export function vignette(name, k = .4) {
   if (name === 'crowsrest') { put('gatehouse', {}, 19, G, .9); put('rune', { n: 1 }, 10, G, .9); tree(26.4, .6, 5); }
   if (name === 'halfpenny') { put('well', {}, 13, G, 1); put('oldoak', {}, 22, G, .5); }
   if (name === 'pigeonrock') { put('windmill', {}, 21, G, .9); house('farm', 13, .8, { floors: 2 }); }
-  if (name === 'lostisle') { put('oldoak', {}, 13, G, .7); put('gatehouse', {}, 23, G, .8); house('farm', 18, .8, { floors: 2 }); }
+  if (city) { put('jettower', { c: '#2fa39a' }, 8, G, .8); put('pyramid', { w: 15, cap: true }, 24.4, G, .62); put('jettower', { c: '#6d8fd6' }, 28.6, G, .62); put('oldoak', {}, 4.8, G, .4); put('bigstone', { h: 11 }, 16.6, G + .2, 1.15); put('jetcar', { c: '#f0604d' }, 12.4, G + 11.5, .7); put('jetcar', { c: '#eeb33f' }, 23, G + 9.6, .6); } else if (name === 'lostisle') { put('oldoak', {}, 13, G, .7); put('gatehouse', {}, 23, G, .8); house('farm', 18, .8, { floors: 2 }); }
   if (name === 'frostlight') put('lighthouse', {}, 19, G, 1);
   if (name === 'glass') for (const [x, h, w, l] of [[10, 6, 1.4, -.8], [13.6, 11, 2, .6], [17.4, 7.6, 1.7, -.4], [21, 13, 2.1, 1.2], [24.6, 6, 1.4, 1]]) { a.part([[x - w, G - .2], [x + w, G - .2], [x + w * .8 + l, G + h * .74], [x + l * 1.3, G + h], [x - w * .8 + l, G + h * .7]], '#a5e8ee', { lo: .2, dots: 0 }); a.part([[x + w * .2, G], [x + w * .9, G], [x + w * .7 + l, G + h * .72], [x + l * 1.2, G + h * .92]], '#dcfbff', { line: 0, lo: 0, hi: 0, dots: 0 }); }
   if (name === 'cogwater') { const cog = (x, y, r, c) => { for (let i = 0; i < 10; i++) { const q = i * .6283; a.box(x + Math.cos(q) * r - .32, y + Math.sin(q) * r - .32, .64, .64, c, { dots: 0 }); } a.round(x, y, r, r, c); a.round(x, y, r * .42, r * .42, '#5d4a3a', { dots: 0 }); }; cog(22.5, G + 6.5, 3, '#d9a441'); cog(12, G + 4.6, 2.1, '#b98030'); for (const [x, w, h, c] of [[7, 5, 4, '#8f97a8'], [13, 5.5, 5.5, '#9a6a44'], [19.5, 5, 4, '#7f8f98'], [24, 4, 5, '#b98030']]) { a.box(x, G, w, h, c, { inside: a.boards(c, .5) }); a.box(x - .4, G + h, w + .8, .5, shade(c, -.3)); a.glass(x + w * .3, G + h * .4, 1.3, 1.3, '#5d4a3a', '#8ff0ff'); } }
@@ -43,6 +43,7 @@ export function vignette(name, k = .4) {
   if (name === 'quay') { [[4, .66, {}], [8.2, .66, { floors: 2 }], [20, .66, {}], [24, .62, { floors: 2 }]].forEach(([x, s, o]) => house('veyra', x, s, o)); tree(11.4, .4, 2); }
   if (name === 'sunspire') { [[4, .62, {}], [8.6, .66, { floors: 2 }], [20.4, .56, {}], [30.4, .6, {}]].forEach(([x, s, o]) => house('sun', x, s, o)); for (const x of [2.4, 11.6, 17.4, 24.4]) put('palm', { n: Math.round(x) }, x, G, .66); }
   if (name === 'emberfell') { [[5, .72, {}], [10.4, .62, {}], [28.6, .72, {}]].forEach(([x, s, o]) => house('ember', x, s, o)); put('rune', {}, 14.6, G, .8); put('rune', {}, 23.6, G, .7); }
+  if (city) { put('jethome', { c: '#ef8fbd', h: 3.6 }, 11.6, G, .62); put('jethome', { c: '#ff8f5a' }, 21.4, G, .66); put('jethome', { c: '#ffce4a', h: 3.8 }, 30.2, G, .56); house('farm', 4.4, .56, { floors: 2 }); put('palm', { n: 1 }, 25.6, G, .5); }
   if (name === 'mirrormere') { house('farm', 14.6, .78, { sign: 'SHOP' }); house('farm', 18.8, .66); a.part([[19.6, G + .3], [28, G + .3], [27, G - .8], [20.6, G - .8]], '#58b7e6', { lo: 0, dots: 0 }); }
   if (name === 'frostlight') { house('aurel', 12.4, .7); tree(24.6, .5, 5); g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(225,240,255,.4)'; g.fillRect(0, G, WIDE, 20); g.restore(); }
   if (name === 'stair') { for (const [x, h] of [[8, 5], [11.4, 7], [22.6, 7], [26, 4]]) a.box(x - .6, G, 1.2, h, '#b9b5c2', { inside: a.stones('#b9b5c2', .5, 1) }); a.part([[12.6, G + .3], [21.4, G + .3], [20, G - 5.4], [14, G - 5.4]], '#2c2a5e', { lo: 0, hi: 0, dots: 0 }); for (let i = 0; i < 7; i++) a.box(12.8 + (i % 2 ? 3.4 : 0) + i * .15, G - .6 - i * .7, 4.2, .5, '#b9b5c2', { dots: 0 }); a.round(mid, G - 4.6, .7, .5, '#ffe89a', { line: 0, dots: 0, lo: 0 }); }
@@ -51,7 +52,7 @@ export function vignette(name, k = .4) {
 }
 
 /** A page that already has the island painted on it, for the menus. */
-export function portrait(name, k = .3) { const c = vignette(name, k).canvas; c.className = 'sf-isle'; c.setAttribute('aria-hidden', 'true'); return c; }
+export function portrait(name, k = .3, city) { const c = vignette(name, k, city).canvas; c.className = 'sf-isle'; c.setAttribute('aria-hidden', 'true'); return c; }
 
 /** One soft cloud with a flat bottom. */
 function puff(seed, hi, lo) {

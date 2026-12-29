@@ -400,3 +400,8 @@ body:has(#stickfront) > :is(nav, footer) { display: none; }
 
 .sf-leave { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2px; text-align: center; opacity: 0; pointer-events: none; background: linear-gradient(#86bfeb, #eef6fd); color: #fff; } .sf-leave.on { opacity: calc(.12 + var(--p, 0) * .88); }
 .sf-leave b { font: 700 clamp(3rem, 8vw, 5.4rem)/1 'Grenze Gotisch', serif; -webkit-text-stroke: 7px var(--out); paint-order: stroke fill; } .sf-leave :is(span, i) { padding: 3px 14px 4px; border: 2.5px solid var(--out); border-radius: 12px; background: #fff8e6; color: var(--ink); font-style: normal; font-weight: 800; }
+/* the map keeps its own layers, so nothing on it can poke through an island's card */
+.sf-roll { isolation: isolate; }
+.sf-spot.city { width: 14.5%; margin: -2.6% 0 0 1.4%; }
+/* moored at the edge of the island, not on top of it */
+.sf-mapship { width: 54px !important; margin: -78px 0 0 8.4%; z-index: 2; }
