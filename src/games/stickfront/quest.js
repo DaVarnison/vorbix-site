@@ -1,36 +1,6 @@
 // The adventure: islands, people, missions and shops. All data, so this is the file to edit to add more.
 //
-// THE STORY IN SHORT
-//   Every island floats on skystone. The four capitals sit on so much of it that they never move. Everywhere else is slowly
-//   sinking: a finger a year for as long as anyone has measured, and then a hand at a time, all of them together, starting on the
-//   morning of your sixteenth birthday. A skybridge joins a small island to a capital and shares the capital's steadiness with it, for as long as the bridge stands
-//   and the anchor stones at both ends are whole. Each bridge is a weight on the capital, so there are never enough. The Anchorguard looks
-//   after bridges and anchor stones. Everybody says each island that gets a bridge sends one recruit.
-//   Mirrormere is only being saved because of you, and nobody tells you until the bridge is standing: you were the price.
-//   You join the Wayfarers, the Anchorguard's smallest company, who go where bridges can't. The King gives you his seal and
-//   sends you to make sure the anchor of every capital is safe. Each has its own trouble, and gives you its seal when it's put right.
-//   The theme: no island stays up alone. Everyone here starts out believing something that isn't true.
-//     You     want to save one small island.   Learn that it can't be done one island at a time.
-//             A foundling, left on the step of the long house in Mirrormere one night sixteen years ago with a brass wheel on a string.
-//             Nobody knows why. You can jump off clouds, and nobody else can. "One recruit from every island" was never about recruits:
-//             the kingdom has spent sixteen years looking for one person, because the only other cloud-stepper anybody has heard of was
-//             the Maker of Evermade. Who you are to her is left open: hint at it, never say it.
-//     Dex     "It all falls in the end, so don't care too much." His island's bridge was called back while he was away earning it, and it fell.
-//     Thorne  "You can't save everyone, so choose quickly." Has a list of every island she crossed off.
-//     Skeg    "Take it, or go without." What you do with him at the anchor stone comes back in Emberfell.
-//     Pip     "I'm too small to help." Comes with you, and turns out to be the one who keeps everybody else standing.
-//     Tobin   "I only build things." Comes with you too, and stands in front. His shield is the front door of the long house, the one all three of you were left at.
-//   THE THREE: when you were small the three of you shook on it: if one of us goes off the edge, we all go. So when you're the price, the
-//             kingdom gets three. People give them a name, a bit grander each time: see TRIO. They SAY the skystone blessed you. Nobody in the
-//             game knows if that's so, and it's never confirmed.
-//   THE BLANK: it is Year 212. All four kingdoms' records start on the same day, Year 1, and nobody has a page from before
-//   it, though the castles and pyramids are clearly older. Each kingdom explains it differently. Evermade got closest to
-//   finding out why. This is the first game of a series, so leave the Blank open: nobody here knows the answer.
-//   THE SECRET, told in pieces: there were five capitals. Evermade, the island of makers, was scratched off every map.
-//   Its cold coins turn up everywhere, somebody is buying skystone with them, and a bell rings under the clouds.
-//   The road to it goes through Cogwater and the Listening Stair. None of the three is built yet: they're the next parts.
-//
-// The full guide to the world, its history and its people is docs/cloudreach-guide.md. Keep the two in step.
+// The story notes are kept outside this repository, because the code is public and they give the plot away.
 //
 // ADDING AN ISLAND: build it in isles.js, then add it here. `quest` is a list of steps, done in order:
 //   { goal, at: person, talk: [lines], then(a) }   talk to somebody
@@ -589,7 +559,7 @@ export const PARTS = [
 
 /**
  * The notebook: stories people tell about Evermade and the edges of the map. Talking to that person writes it down.
- * They're meant to disagree. The true history is in docs/cloudreach-guide.md.
+ * They're meant to disagree. Nobody in the game knows which is right.
  */
 export const LORE = {
   cavepics: 'Bonk drew what he saw. A light came, and after it nobody had a face. A tall lady stood under the sky, and cried. He thinks she was sorry. He is not sure what for. (Five drawings, and Bonk)',

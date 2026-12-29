@@ -1,6 +1,6 @@
 # Building an island
 
-How to build a Cloudreach island that plays the way Poptropica's did, with real fights in it. It covers the map, the people, the story, the quests and the fights. The world itself is in [the main guide](cloudreach-guide.md).
+How to build a Cloudreach island that plays the way Poptropica's did, with real fights in it. It covers the map, the people, the story, the quests and the fights. The world itself is in the story guide, which is kept private.
 
 Everything here is about how those islands were put together. We use none of Poptropica's art, words or code.
 
