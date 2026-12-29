@@ -14,6 +14,7 @@ export const KINDS = {
   cave:   { skin: '#dc9a70', hair: '#33363f', cut: 'messy', beard: 'full', brow: 'cross', hat: 'nest', wear: 'hide', top: '#dda628', trim: '#a87a14', spots: '#5d4210', legs: null, boots: null, cuffs: '#e8c22e', neck: 'bone', nose: '#d8492f', arms: 'club' },
   troll:  { skin: '#7fa6cf', hair: '#e9f3fb', cut: 'messy', beard: 'point', brow: 'cross', hat: 'bare', wear: 'hide', top: '#5b6a8a', trim: '#3a4663', spots: '#a9c4e0', legs: null, boots: null, cuffs: '#e9f3fb', ears: 'long', tusks: true, neck: 'bone', nose: '#5f86b3', arms: 'club' },
   mummy:  { skin: '#e8dab4', hair: '#cbb98a', cut: 'bald', beard: 'none', brow: 'flat', hat: 'nemes', wear: 'wraps', top: '#e8dab4', trim: '#cbb98a', legs: '#e8dab4', boots: null, cuffs: '#e0a93a', eyes: '#7ff0e0', nose: null, neck: 'beads', arms: 'mace' },
+  stone:  { neck: 'beads', skin: '#cbb088', hair: '#a8875a', cut: 'bald', beard: 'none', brow: 'flat', hat: 'nemes', wear: 'plate', top: '#b89a6c', trim: '#8a6d44', legs: '#a8875a', boots: '#8a6d44', cuffs: '#8a6d44', eyes: '#ffe27a', nose: null, arms: 'club' },
   brass:  { neck: null, skin: '#d9a441', hair: '#8a5f1c', cut: 'bald', beard: 'none', brow: 'flat', hat: 'cog', wear: 'plate', top: '#b98030', trim: '#6b4a1a', legs: '#8a5f1c', boots: '#6b4a1a', cuffs: '#6b4a1a', eyes: '#8ff0ff', nose: null, ears: 'bolt', arms: 'axe' },
 };
 
@@ -45,7 +46,7 @@ export const WHO = {
   Skeg: { hair: '#c2502c', cut: 'messy', beard: 'full', brow: 'cross', wear: 'fur', hat: 'horns', cuffs: '#6b4630', top: '#7a5a3a', trim: '#b98a5c' }, 'Jarl Hilda': { skin: SKINS[1], hair: '#e6b85a', cut: 'braids', brow: 'cross', wear: 'fur', hat: 'horncrown', cape: true, neck: 'medal', cuffs: '#ffce4a' }, Runa: { hair: '#c2502c', cut: 'braids', brow: 'up', wear: 'fur', hat: 'fur' },
   Eyvind: { hair: '#eeeaf2', cut: 'long', beard: 'long', brow: 'sad', wear: 'robe', hat: 'hood', patch: true, top: '#8d5a4a', trim: '#5d3428' }, Bera: { skin: SKINS[2], hair: '#5a3420', cut: 'bun', brow: 'flat', wear: 'apron', hat: 'bare', stout: 1.2, cuffs: '#6b4630' }, Ulf: { hair: '#33363f', cut: 'mohawk', beard: 'full', brow: 'cross', wear: 'fur', hat: 'bare', cuffs: '#6b4630' },
   Mott: { kind: 'goblin', tall: .9, arms: null }, Vex: { skin: '#b7c98a', hair: '#7a4fd0', cut: 'long', brow: 'cross', ears: 'long', wear: 'robe', hat: 'wizard', top: '#7a3f62', trim: '#45233a' },
-  Grubb: { kind: 'goblin', medal: true }, Bonk: { kind: 'cave' }, Torvald: { kind: 'viking' },
+  'The Doorman': { kind: 'stone' }, Grubb: { kind: 'goblin', medal: true }, Bonk: { kind: 'cave' }, Torvald: { kind: 'viking' },
 };
 WHO['King Osric'] = WHO.Osric; WHO['General Thorne'] = WHO.Thorne; WHO['Queen Amunet'] = WHO.Amunet;
 

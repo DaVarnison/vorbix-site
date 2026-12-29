@@ -101,7 +101,7 @@ Each island also moves the big story by **one step**, and leaves **one question*
 | --- | --- | --- |
 | Item and lock | Bring the thing to the place | The cold lantern and the dark hold |
 | Order | Read or overhear an order, then do it | The bells in the net loft |
-| Pass as somebody | Wear or say the right thing | Not yet |
+| Pass as somebody | Wear or say the right thing | The Queen's mask and the Doorman |
 | Use the room | A wheel, a crane, water, a rope | The three levers at Sunspire |
 | Pieces | Find them all over the island | The first page, the Anchor Song |
 | Getting there | The climb is the puzzle | The mast, the lighthouse |
@@ -125,15 +125,15 @@ This is our twist. Poptropica's early islands had puzzles where a fight would go
 
 ### Tricks for the bosses
 
-These are plans, not in the game yet.
+All in the game, in `TRICKS` in `brawl.js`. A hint comes up if you haven't noticed after about ten seconds.
 
 | Boss | The trick |
 | --- | --- |
-| **Silas** (Liberty Quay) | He keeps putting out the light. Hit the lamps to bring it back, and he's dazzled |
-| **Grubb** (Liberty Quay) | He can't resist a coin. He stops to pick it up |
-| **The guard in the pyramid** (Sunspire) | Stone in front, cracked behind. Get it to charge a pillar |
-| **Torvald** (Emberfell) | His axe sticks in the ground after the big swing. That's your turn |
-| **Bonk** (Emberfell) | He hits in time with the ticking. Learn the beat |
+| **Silas** (Liberty Quay) | He calls the cold down on you. Stand close to him, and it catches him too |
+| **Grubb** (Liberty Quay) | Coins fall out when you hit him, and he has to stop and pick them up |
+| **The Doorman** (Sunspire) | Stone in front, cracked behind, and slow to turn round |
+| **Torvald** (Emberfell) | Miss you with the axe and it sticks in the ground. That's your turn |
+| **Bonk** (Emberfell) | One, two, three, and then he sits down for a rest |
 
 ## Finishing
 
@@ -166,10 +166,10 @@ Before calling an island done:
 | --- | --- | --- |
 | Mirrormere | Climbing, the measuring book, the goat | Nothing urgent |
 | Highcrown | Three levels, the song | Its ending |
-| Liberty Quay | Item chain, three clues in any order, the lamps | Silas and Grubb need their tricks |
-| Sunspire | The big loss | More places, an item chain, a boss with a trick |
-| The Lost Isle | Biggest change of any island | More to carry and use |
-| Emberfell | The feast, Bonk | More places, an item chain, tricks for both bosses |
+| Liberty Quay | Item chain, three clues in any order, the lamps | Nothing urgent |
+| Sunspire | Three chains in any order, the mask, the big loss | Nothing urgent |
+| The Lost Isle | Biggest change of any island | More to carry and use, and a trick for the Gardener |
+| Emberfell | The feast, two bosses with tricks | More places, an item chain |
 
 ## Where this came from
 

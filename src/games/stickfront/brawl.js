@@ -13,6 +13,10 @@
 //   { boss: 'What they are' } gives them a name card, a long bar, and a temper.
 // ADDING AN ENEMY, OR A BOSS: put it in FOES. It picks the first move that reaches you and isn't resting, and always
 //   shows it coming for `wind` seconds. A boss is just one of these with more moves; `below` keeps a move back until its health is low.
+// TRICKS: a boss (or anybody) with { trick } in quest.js is much easier once you've noticed something about them. Hitting them still works, slowly.
+//   stone  hard in front, cracked behind, and slow to turn round   coin   drops coins when hit, and has to stop and pick them up
+//   stuck  a big swing that misses gets stuck                      own    can be caught in their own magic, if you stand close to them
+//   tired  three moves, and then a sit down
 import { B, BLOCKS, CELL } from './land.js';
 import { Sim, TICK, TALL, CHEST } from './sim.js';
 
@@ -146,6 +150,10 @@ export function loadout(s) {
   for (const q of open) if (!out[q]) { const k = all.skills.find((v) => knows(s, v) && !used.has(v)); if (k) used.add(out[q] = k); } return out;
 }
 
+export const TRICKS = {
+  stone: 'It is solid stone in front. What does its back look like?', coin: 'Every time you hit Grubb, a coin falls out. Look what Grubb does about it',
+  stuck: 'That axe is very heavy. Be somewhere else when it lands', own: 'He is very careful to stay away from where the cold comes down. Get close to him', tired: 'One, two, three... and then he sits down',
+};
 export const FOES = {
   grunt:   { walk: .5, held: 'kick', keep: 34, moves: [{ do: 'swing', far: 52, wind: .55, dmg: 9, rest: .9, reach: 60, push: 150 }] },
   shooter: { walk: .45, held: 'rifle', keep: 170, moves: [{ do: 'swing', far: 40, wind: .5, dmg: 6, rest: 1.2, reach: 50, push: 240 }, { do: 'shot', far: 380, wind: .75, dmg: 8, rest: 1.5, speed: 330 }] },
@@ -166,7 +174,7 @@ export class Brawl {
     this.g = { crit: 0, dodge: 0, show: 0, static: 0, drink: 0, echo: 0, burn: 0, rest: 0, caught: 0, ...Object.fromEntries(TIMES.map((k) => [k, 1])), ...G };
     this.me = { you: true, lives, rise: 0, side: 0, u: hero, hp, maxHp: hp, force, maxForce: force, cool: { attack: 0, one: 0, two: 0, three: 0, four: 0 }, wait: { attack: 1, one: 1, two: 1, three: 1, four: 1 }, safe: 0, guard: 0, take: 1, slow: 0, frozen: 0, firedAt: -9, hitAt: -9, el: 0, held: SKILLS[loads.attack].held, ward: SKILLS[loads.attack].held === 'staff' ? 'ward' : 'brace' };
     const body = (f, side) => { const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: f.name, x: f.x, y: f.y }] }, { faction: 'tide', fighters: [] }] }), u = sim.units[0]; u.face = side ? -1 : 1; return { sim, u, side, name: f.name, home: [f.x, f.y], safe: 0, guard: 0, take: 1, slow: 0, frozen: 0, firedAt: -9, hitAt: -9, el: 0, rest: .5 + this.rng() * .8, act: null, stuck: 0, cools: [] }; };
-    this.foes = foes.map((f) => { const kind = FOES[f.kind] ? f.kind : 'grunt', m = Math.round(f.hp * TOUGH * (f.boss ? 1.8 : 1)); return { ...body(f, 1), kind, F: FOES[kind], hp: m, maxHp: m, held: FOES[kind].held, big: FOES[kind].big ?? 1, boss: f.boss, wave: f.wave ?? 0 }; }); this.cast = this.foes; this.later = this.foes.filter((f) => f.wave); this.foes = this.foes.filter((f) => !f.wave);
+    this.foes = foes.map((f) => { const kind = FOES[f.kind] ? f.kind : 'grunt', m = Math.round(f.hp * TOUGH * (f.boss ? 1.8 : 1)); return { ...body(f, 1), kind, F: FOES[kind], hp: m, maxHp: m, held: FOES[kind].held, big: FOES[kind].big ?? 1, trick: f.trick, purse: 0, moves: 0, boss: f.boss, wave: f.wave ?? 0 }; }); this.cast = this.foes; this.later = this.foes.filter((f) => f.wave); this.foes = this.foes.filter((f) => !f.wave);
     this.friends = friends.map((f) => ({ ...body(f, 0), kind: 'friend', F: { walk: .62, keep: 40, moves: [{ do: 'swing', far: 54, wind: .3, dmg: 6, rest: 1.1, reach: 62, push: 90 }] }, hp: 90, maxHp: 90, held: 'kick', big: 1 }));
   }
   get fighting() { return this.cast.length > 0; }
@@ -238,7 +246,7 @@ export class Brawl {
   tally(n) { if (n) { this.comboT = 2.2; this.best = Math.max(this.best, ++this.combo); this.events.push(['combo', this.combo]); } else if (this.combo) { this.events.push(['combo', 0, this.combo]); this.combo = 0; } }
   hurt(q, dmg, push = 0, by = null, S = null, lift = 0) {
     const g = this.g, mine = q.side && !(by && !by.you), me = this.me; if (q.you && q.hp > 0 && !(q.safe > 0) && !q.block && g.dodge && this.rng() < g.dodge) { q.safe = .3; this.events.push(['miss', q]); return; }
-    if (mine && q.hp > 0) { const far = Math.abs(q.u.x - me.u.x); if (far > 190) dmg *= g.far; if (far < 70) dmg *= g.close; if (!q.u.ground) dmg *= g.air; if (g.show) dmg *= 1 + Math.min(.3, this.combo * g.show); if (q.marked > 0) dmg *= 1.5; if (q.dizzy > 0) dmg *= 1.4; if (g.crit && this.rng() < g.crit) { dmg *= 2; this.events.push(['say', q, 'Double!']); } }
+    if (mine && q.hp > 0) { const far = Math.abs(q.u.x - me.u.x); if (far > 190) dmg *= g.far; if (far < 70) dmg *= g.close; if (!q.u.ground) dmg *= g.air; if (g.show) dmg *= 1 + Math.min(.3, this.combo * g.show); if (q.marked > 0) dmg *= 1.5; if (q.dizzy > 0) dmg *= 1.4; if (q.trick === 'stone' && !(q.safe > 0)) { const back = Math.sign(me.u.x - q.u.x) !== q.u.face; dmg *= back ? 1.8 : q.dizzy > 0 ? 1 : .5; if (back) this.tricked(q); if (this.t - (q.rang ?? -9) > .7) { q.rang = this.t; this.events.push(['say', q, back ? 'Crack!' : 'Clonk']); } } if (g.crit && this.rng() < g.crit) { dmg *= 2; this.events.push(['say', q, 'Double!']); } }
     if (q.hp <= 0) return; if (q.safe > 0 || (q.guard > 0 && q.take === 0)) { this.events.push(['miss', q]); return; } if (q.block && (!push || Math.sign(push) !== q.u.face)) {
       const quick = this.t - q.blockAt < .22, toll = dmg * GUARD[q.ward].toll; if (quick || q.force >= toll * g.brace) { q.safe = .25; if (!quick) q.force -= toll * g.brace; else { q.force = Math.min(q.maxForce, q.force + 8); if (by && !by.you) { by.act = null; by.rest = 1.5; if (by.rush) this.daze(by, 1.8); by.u.vx = by.u.face * -(by.F?.heavy ? 60 : 200); } } q.u.vx = Math.sign(push) * 60; this.events.push(['block', q, quick, by]); return; }
       q.block = false; q.force = 0; q.broken = 1.2; dmg *= .5; this.events.push(['broken', q]);
@@ -246,11 +254,14 @@ export class Brawl {
     const u = q.u, n = Math.max(1, Math.round(dmg * (q.guard > 0 ? q.take : 1) * (q.you ? g.take * (q.u.ground ? 1 : g.float) : 1) * (.92 + this.rng() * .16)));
     q.hp = Math.max(0, q.hp - n); q.hitAt = this.t; if (q.you) this.tally(0); if (q.you && q.hp <= 0 && g.caught && !q.caught) { q.caught = true; q.hp = Math.max(1, Math.round(q.maxHp * .15)); q.safe = 1.6; this.events.push(['caught', q]); this.events.push(['hurt', q, n, by]); return; }
     if (q.you && q.guard > 0 && q.spikes && by && by.hp > 0) this.hurt(by, q.spikes, 0, q); if (mine) { me.force = Math.min(me.maxForce, me.force + 4 + g.drink); this.tally(1); if (S?.burn || g.burn) q.burn = Math.max(q.burn ?? 0, S?.burn ?? 2); if (g.static && this.combo % 5 === 0) { const o = this.up(1).filter((v) => v !== q && Math.abs(v.u.x - q.u.x) < 220)[0]; if (o) { this.events.push(['boom', o.u.x, o.u.y - 20, 24, 'strike', '#9ff4ff']); this.hurt(o, g.static); } } } this.events.push(['hurt', q, n, by]); const heavy = q.F?.heavy, p = push * (heavy ? .35 : 1) * (q.guard > 0 ? .2 : 1) * (q.you ? g.still : 1), up = mine && !heavy && !u.ground && u.loose; u.vx = up ? p * .5 : p; u.vy = Math.min(u.vy, -Math.abs(p) * .45); if (lift && !q.you) { u.vy = -lift * (heavy ? .3 : 1); u.ground = false; if (!heavy) { u.loose = true; q.act = null; } } else if (up) u.vy = Math.min(u.vy, -Math.max(50, 235 - 22 * (q.air = (q.air ?? 0) + 1))); if (Math.abs(p) > 20) u.ground = false; if (Math.abs(p) > 230 || q.hp <= 0) u.loose = true;
+    if (q.trick === 'coin' && q.hp > 0 && (q.purse += n) > q.maxHp * .07 && !this.loot.some((c) => c.bait)) { q.purse = 0; this.drop(q, 'coin'); const c = this.loot.at(-1); c.bait = q; c.vx = (Math.sign(q.u.x - me.u.x) || 1) * (90 + this.rng() * 90); }
     if (q.you) q.safe = .45; else if (!q.F.heavy && q.act && Math.abs(p) > 100) { q.act = null; q.rest = .35; } // a good hit stops them mid-swing
     if (S?.freeze && q.hp > 0) { q.frozen = S.freeze * (q.F?.heavy ? .5 : 1); q.act = null; this.events.push(['freeze', q]); } if (S?.slow) q.slow = S.slow;
     if (q.boss && !q.rage && q.hp > 0 && q.hp < q.maxHp / 2) { q.rage = true; q.act = null; q.rest = 1; this.events.push(['rage', q]); this.enter('half', q); } if (q.hp <= 0) this.fell(q);
   }
-  daze(f, secs) { f.rush = null; f.act = null; f.dizzy = secs; f.rest = Math.max(f.rest, secs * .5); this.events.push(['say', f, 'Dizzy!']); }
+  /** You noticed. */
+  tricked(f) { this.spotted = true; this.events.push(['trick', f]); }
+  daze(f, secs, word = 'Dizzy!') { f.rush = null; f.act = null; f.dizzy = secs; f.rest = Math.max(f.rest, secs * .5); this.events.push(['say', f, word]); }
   /** The next lot come in, from as high up as there's room for. */
   enter(wave, by) {
     const now = this.later.filter((f) => f.wave === wave); if (!now.length) return false; this.later = this.later.filter((f) => f.wave !== wave); for (const f of now) { const u = f.u; let y = f.home[1]; for (let i = 0; i < 9 && !blocked(this.land, u.x, y - 70); i++) y -= 20; u.y = y; u.ground = false; f.at = null; f.safe = .5; f.rest = 1 + this.rng() * .5; this.foes.push(f); } this.events.push(['wave', now, by]); return true;
@@ -269,12 +280,12 @@ export class Brawl {
     if (this.fighting && m.hp > 0) this.fence(m);
     for (const f of [...this.foes, ...this.friends]) this.think(f, dt);
     this.fly(dt);
-    for (const k of this.marks) if ((k.t += dt) >= k.wait) { k.done = true; this.blast(k.x, k.y - 14, k.r, k.dmg, k.side, k.push ?? 200, k.kind === 'strike' ? 'strike' : 'boom', k.color, k.S); } this.marks = this.marks.filter((k) => !k.done);
+    for (const k of this.marks) if ((k.t += dt) >= k.wait) { k.done = true; if (k.by?.trick === 'own' && k.by.hp > 0 && Math.hypot(k.by.u.x - k.x, k.by.u.y - k.y) < k.r + 14) { this.tricked(k.by); this.hurt(k.by, k.dmg, 0); k.by.act = null; k.by.frozen = 2.4; this.events.push(['freeze', k.by]); this.events.push(['say', k.by, 'Brr!']); } this.blast(k.x, k.y - 14, k.r, k.dmg, k.side, k.push ?? 200, k.kind === 'strike' ? 'strike' : 'boom', k.color, k.S); } this.marks = this.marks.filter((k) => !k.done);
     if (this.fighting && this.over === null) { if (!this.up(1).length && !this.enter(Math.min(...this.later.map((f) => (typeof f.wave === 'number' ? f.wave : 1e9))))) this.over = 0; else if (m.hp <= 0) this.fall(dt); }
   }
   /** Coins and food bounce about until you walk near them. */
   gather(dt) {
-    const m = this.me, u = m.u; for (const c of this.loot) { c.at = [c.x, c.y]; c.t += dt; const dx = u.x - c.x, dy = u.y - 24 - c.y, d = Math.hypot(dx, dy); if (c.t > .45 && d < 90 && m.hp > 0) { c.x += dx / d * Math.min(d, 420 * dt); c.y += dy / d * Math.min(d, 420 * dt); } else { c.vy += 900 * dt; c.x = clamp(c.x + c.vx * dt, ...this.bounds); const g = this.land.floorAt(c.x, c.y - 16), y = c.y + c.vy * dt; if (g != null && y > g - 8) { c.y = g - 8; c.vy = c.vy > 90 ? -c.vy * .45 : 0; c.vx *= .6; } else c.y = y; } if (c.t > .45 && d < 26 && m.hp > 0) this.take(c); else if (c.y > this.water + 60) c.done = true; } this.loot = this.loot.filter((c) => !c.done);
+    const m = this.me, u = m.u; for (const c of this.loot) { c.at = [c.x, c.y]; c.t += dt; if (c.bait) { if (c.bait.hp <= 0) c.bait = null; else if (c.t > .5 && Math.abs(c.bait.u.x - c.x) < 24 && c.bait.u.ground) { c.done = true; this.tricked(c.bait); this.daze(c.bait, 1.9, 'MINE!'); continue; } } const dx = u.x - c.x, dy = u.y - 24 - c.y, d = Math.hypot(dx, dy); if (c.t > .45 && d < 90 && m.hp > 0 && !c.bait) { c.x += dx / d * Math.min(d, 420 * dt); c.y += dy / d * Math.min(d, 420 * dt); } else { c.vy += 900 * dt; c.x = clamp(c.x + c.vx * dt, ...this.bounds); const g = this.land.floorAt(c.x, c.y - 16), y = c.y + c.vy * dt; if (g != null && y > g - 8) { c.y = g - 8; c.vy = c.vy > 90 ? -c.vy * .45 : 0; c.vx *= .6; } else c.y = y; } if (c.t > .45 && d < 26 && m.hp > 0) this.take(c); else if (c.y > this.water + 60) c.done = true; } this.loot = this.loot.filter((c) => !c.done);
   }
   take(c) { c.done = true; if (c.kind === 'food') this.heal(this.me, 15); this.events.push(['loot', c.kind, c.x, c.y]); }
   fence(f) { const [a, b] = this.bounds, u = f.u; if (u.x < a) { u.x = a; u.vx = Math.max(0, u.vx); } if (u.x > b) { u.x = b; u.vx = Math.min(0, u.vx); } }
@@ -292,11 +303,11 @@ export class Brawl {
     if (f.hp <= 0) { if (f.back > 0 && (f.back -= dt) <= 0 && this.over === null) { f.hp = Math.round(f.maxHp * .6); this.events.push(['back', f]); } }
     else if (this.over === null && !(f.frozen > 0) && !u.loose && !(f.dizzy > 0)) {
       const q = this.nearest(f); f.rest -= dt; f.cools = f.cools.map((c) => c - dt);
-      if (f.rush) go = this.rush(f, dt); else if (f.act) { f.act.t += dt * (f.slow > 0 ? .55 : 1); if (f.act.t >= f.act.move.wind) { const M = f.act.move; this.strike(f, M, f.act); f.cools[F.moves.indexOf(M)] = M.rest * 1.2; f.rest = M.do === 'quake' ? 1.4 : M.rest * (f.side ? this.level.rest * (f.rage ? .7 : 1) : 1) * (.8 + this.rng() * .4); f.act = null; } }
+      if (f.rush) go = this.rush(f, dt); else if (f.act) { f.act.t += dt * (f.slow > 0 ? .55 : 1); if (f.act.t >= f.act.move.wind) { const M = f.act.move; const hit = this.strike(f, M, f.act); f.cools[F.moves.indexOf(M)] = M.rest * 1.2; f.rest = M.do === 'quake' ? 1.4 : M.rest * (f.side ? this.level.rest * (f.rage ? .7 : 1) : 1) * (.8 + this.rng() * .4); f.act = null; if (f.trick === 'stuck' && M.do === 'swing' && hit === 0) { this.tricked(f); this.daze(f, 1.7, 'Stuck!'); } if (f.trick === 'tired' && ++f.moves % 3 === 0 && !f.rush) { this.tricked(f); this.daze(f, 2, 'Phew'); } } }
       else if (q) {
-        const dx = q.u.x - u.x, d = Math.abs(dx), dy = q.u.y - u.y, dir = Math.sign(dx) || 1; const M = f.rest <= 0 && u.ground ? F.moves.find((m, i) => d < m.far && d >= (m.near ?? 0) && !(f.cools[i] > 0) && (!m.below || f.hp / f.maxHp < m.below) && (m.do !== 'swing' || Math.abs(dy) < 50)) : null;
-        if (M) { u.face = dir; f.act = { move: M, t: 0, x: q.u.x, y: q.u.y, q }; if (M.do === 'blast' || M.do === 'lob') { const y = this.land.floorAt(q.u.x, q.u.y - 40) ?? q.u.y; this.marks.push({ x: q.u.x, y, r: M.r, t: 0, wait: M.wind + (M.do === 'lob' ? .55 : .25), dmg: M.dmg * this.level.dmg, side: 1, color: '#ff5a4a' }); } this.events.push(['wind', f, M]); }
-        else { const close = F.keep * (f.rest > .4 && F.keep < 60 ? 1.6 : 1); if (d > close + 12 || (F.keep < 100 && Math.abs(dy) > 60 && d > 6)) go = dir; else if (d < close - 40 && F.keep > 100) go = -dir; u.face = dir; }
+        const bait = f.trick === 'coin' && this.loot.find((c) => c.bait === f && c.t > .5), dx = q.u.x - u.x, d = Math.abs(dx), dy = q.u.y - u.y, dir = Math.sign(dx) || 1; if (f.trick === 'stone' && dir !== u.face && (f.turn = (f.turn ?? 0) + dt) < .8) { f.rest = Math.max(f.rest, .1); } else { f.turn = 0; if (bait) { go = Math.sign(bait.x - u.x) || 1; u.face = go; } else { const M = f.rest <= 0 && u.ground ? F.moves.find((m, i) => d < m.far && d >= (m.near ?? 0) && !(f.cools[i] > 0) && (!m.below || f.hp / f.maxHp < m.below) && (m.do !== 'swing' || Math.abs(dy) < 50)) : null;
+        if (M) { u.face = dir; f.act = { move: M, t: 0, x: q.u.x, y: q.u.y, q }; if (M.do === 'blast' || M.do === 'lob') { const y = this.land.floorAt(q.u.x, q.u.y - 40) ?? q.u.y; this.marks.push({ x: q.u.x, y, r: M.r, t: 0, wait: M.wind + (M.do === 'lob' ? .55 : .25), dmg: M.dmg * this.level.dmg, side: 1, by: f, color: '#ff5a4a' }); } this.events.push(['wind', f, M]); }
+        else { const close = F.keep * (f.rest > .4 && F.keep < 60 ? 1.6 : 1); if (d > close + 12 || (F.keep < 100 && Math.abs(dy) > 60 && d > 6)) go = dir; else if (d < close - 40 && F.keep > 100) go = -dir; u.face = dir; } } }
         if (go) { const ahead = this.land.floorAt(clamp(u.x + go * 30, 4, this.land.w - 4), u.y - 60), stop = ahead == null || ahead - u.y > 170 || (go < 0 && u.x < this.bounds[0] + 8) || (go > 0 && u.x > this.bounds[1] - 8); if (f.rush) jump = false; else {
           if (stop && u.ground) { const over = this.land.floorAt(clamp(u.x + go * 96, 4, this.land.w - 4), u.y - 60); if (over != null && Math.abs(over - u.y) < 60 && go === dir) jump = true; else go = 0; }
           if (go && u.ground && Math.abs(u.vx) < 8) { if ((f.stuck += dt) > .15) jump = true; } else if (u.ground) f.stuck = 0; if (!u.ground) jump = true; } } // keep hold of the button on the way up, so it's a full jump
@@ -313,7 +324,7 @@ export class Brawl {
   }
   strike(f, M, act) {
     const u = f.u, dmg = M.dmg * (f.side ? this.level.dmg : 1); f.firedAt = this.t;
-    if (M.do === 'swing') this.sweep(f, { ...M, dmg });
+    if (M.do === 'swing') return this.sweep(f, { ...M, dmg });
     else if (M.do === 'shot') { const q = act.q, dx = q.u.x - u.x, dy = u.y - q.u.y, a = clamp(Math.atan2(dy, Math.abs(dx)), -.8, .8); u.face = Math.sign(dx) || 1; f.el = a; this.shots.push({ x: u.x + u.face * 18, y: u.y - CHEST, vx: Math.cos(a) * M.speed * u.face, vy: -Math.sin(a) * M.speed, g: 0, side: 1 - (f.side ? 0 : 1), dmg, r: 6, push: 90, splash: 0, life: 1.8 }); this.events.push(['shoot', f]); }
     else if (M.do === 'charge') { f.rush = { dir: u.face, t: .95, dmg, hit: new Set() }; this.events.push(['rush', f]); }
     else if (M.do === 'quake') this.blast(u.x, u.y - 10, M.r, dmg, f.side, 300, 'slam');

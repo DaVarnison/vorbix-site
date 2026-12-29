@@ -108,14 +108,14 @@ You travel between capitals on **the Second Thoughts**, Captain Nathaniel's ship
 
 ### Insides
 
-Sixty-three places have an inside. You see each one like a doll's house with the front taken off: a thick frame, papered or painted walls, and a door marked *way out*. Who lives there should be plain from the room before anybody speaks. Shopkeepers are inside their shops.
+Seventy places have an inside. You see each one like a doll's house with the front taken off: a thick frame, papered or painted walls, and a door marked *way out*. Who lives there should be plain from the room before anybody speaks. Shopkeepers are inside their shops.
 
 | Island | Rooms |
 | --- | --- |
 | Mirrormere | The long house (with a loft), Maud's kitchen, Hob's shop, the mill, the dry well and the cave under the lake, the pigeon loft, the boat hut, Moss's hut, the miners' room and the deep part under it, the tree house, the old gate (once the bridge is up) |
 | Highcrown | The smithy, Alder's armoury, Potions, the tailor, the Sleeping Anchor inn (with a loft), the castle, the Anchor Hall under it, the hall of records, the guard hall, your room (bed, wardrobe, kitchen, washroom), the training hall with straw men to hit, the baths, under the street and the warm room, the Lost Post, behind the clock, room two at the inn, the castle kitchens, the old nursery, the bell loft. After the Lost Isle: the Norman Museum |
 | Liberty Quay | The school, the meeting house and the room under its platform, where the anchor is, Rope and sail and the lodger's room above it, the bakery and Ben's attic, the net loft and what's under the docks, the ship's hold and the captain's cabin, the lighthouse, the blue house (for sale, 120 coins) |
-| Sunspire | The bazaar, Bronze and gold, the house of the queen, the house by the river (for sale, 160) |
+| Sunspire | The bazaar and the back of it, Bronze and gold, the house of the queen and her own room, Tia's house, Sena's drawing office, the pump under the river, behind the small stone door, the anchor under that, the house by the river (for sale, 160) |
 | Emberfell | Bera's kitchen, Runa's trade hall, the great hall (with a loft), the turf house (for sale, 200) |
 | The Lost Isle | Somebody's house (where you wake up), the small room behind it, inside the great oak, the long table, the counting room, the watch room. After the rebuild: the house on one leg, and a diner called The Two Soups |
 
@@ -180,7 +180,8 @@ Controls can be changed in Settings. These are the ones it starts with.
 - **Walking to the next island** fades the screen slowly and names where you're going. Turn round before it's done and you stay. `crossing()` in `adventure.js` has the timing.
 - **Specials.** Four places. The first opens when Dex teaches you in the first quest, the others at level 3, at five awards and at level 6.
 - **Fighting up close.** Whatever you carry, the attack button becomes a run of three blows when somebody is within reach, and the third throws them in the air. Attack while blocking is an uppercut. Keep hitting people in the air and they stay there. Hits in a row are counted on screen; getting hit ends the run.
-- **Waves, bosses and loot.** Some fights come in waves. Bosses (Grubb, Bonk, Torvald) have a name card, a long health bar, and a temper at half health, when their friends may turn up. They charge: block it at the last moment, or let them hit a wall, and they're dizzy. Anybody you knock out drops coins, and sometimes food.
+- **Waves, bosses and loot.** Some fights come in waves. Bosses (Grubb, the Doorman, the Gardener, Bonk, Torvald) have a name card, a long health bar, and a temper at half health, when their friends may turn up. They charge: block it at the last moment, or let them hit a wall, and they're dizzy. Anybody you knock out drops coins, and sometimes food.
+- **Every boss has a trick.** Hitting them always works, but noticing something works better. Grubb has to pick up his coins, the Doorman is cracked behind, Torvald's axe gets stuck when he misses, Bonk sits down after three goes, and Silas can be caught in his own cold. Miss it for ten seconds or so and you get a hint. They're in `TRICKS` in `brawl.js`.
 - **Skills.** Every class has 4 attacks, two branches of 3 specials, and 3 passives that are always on. Anybody can learn 5 more. You can take your points back whenever you like. Add one in `SKILLS` or `PASSIVES` in `brawl.js`.
 - **Only you.** The gift has its own page and can't be bought. It starts with the double jump and wakes a bit more when the stone at Mirrormere is mended, when the King explains, and with each seal. The last place on it stays empty in this part. The game never says where it comes from. *(It runs in your true family.)*
 - **Your level** is in the journal, under You, next to your rank. The main screen only shows the bar filling up.
@@ -251,7 +252,12 @@ People disagree about Evermade on purpose. Every story goes in the player's note
    - **The chain:** Ben's kite is stuck at the top of the mast. Fetch it and he gives you the lamp rota. Merrily, up the lighthouse, lends you a lantern with a cold light. With that you can search the ship's dark hold, where there's a frozen glove. The glove fits Silas. Beat him and you get his room key, and his account book says which bells open the floor of the net loft: loaf, book, hammer, fish. Under it are the stolen lights.
    - **The ending:** you put the lights back into four lamps yourself, and the whole street comes on. After that there's bunting, Silas lights the lamps by hand every night, and everybody has something new to say.
    - **One thing in pieces:** the first page of the school book, cut into five. It was written by a child in Year 1. Prudence reads it to the class.
-4. **Sunspire:** more of the pyramid, and more homes, so there's more to miss when it goes.
+4. **Sunspire: done.** Seven new places inside, and three tablets you can win in any order.
+   - **The moon:** in the corridor, behind the two robbers.
+   - **The star:** the bazaar cat sleeps on it. She's under the river, asleep on a warm machine. Bring her home and she'll swap.
+   - **The sun:** behind a small stone door with a stone man in front of it, who only lets in the Queen. He goes by the gold. The wind took Nebet's last gold leaf to the top of the tallest pillar; fetch it and Nebet makes you a mask. On the way out, the mask slips.
+   - **One thing in pieces:** the fifth ruler's face, chipped off the wall and hidden in five places by somebody who couldn't throw it away. She's laughing. If you miss any, Sena has them on the Lost Isle.
+   - **More to miss when it goes:** Tia's chart of what she's climbed, a party laid for five, and the anchor, perfect, with a line in it as thin as a hair. The Doorman throws away the list and helps everybody on to the ships.
 5. **Emberfell:** further into the mountain, and a feast hall that remembers whether Skeg went free.
 
 *Not built.* Then, the rest of this story:
