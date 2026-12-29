@@ -2,7 +2,9 @@
 
 Players see these in the game under "Made with", which is `src/games/stickfront/credits.js`. Change both together.
 
-Artwork, code and story are original to Vorbix Studios.
+The story and ideas are human, from Vorbix Studios. AI helped write the code, draw the art and put the story into words.
+
+The trailer (`public/arcade/trailer/`) uses Remember and Reign of Anarchy, edited for length. Its credit is on the Arcade page.
 
 ## Music
 | File | Track | By | Licence |

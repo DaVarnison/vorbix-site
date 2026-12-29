@@ -10,24 +10,31 @@ import { games } from '../../site';
       <Term as="h1" text="Arcade" caret="blink" />
       <p class="sub">Games made by Vorbix Studios. Free, in your browser, nothing to install.</p>
     </header>
-    <section class="rv">
-      <div class="cards">
-        {games.map((g) => (
-          <a class="card game" href={g.href}>
-            <img src={g.image} alt="" width="800" height="360">
+    {games.map((g) => (
+      <section class="rv spotlight" aria-labelledby={`${g.shots[0][0]}-game`}>
+        <div class="spot-top">
+          <figure>
+            <video controls preload="none" playsinline width="1280" height="720" poster={g.trailer.poster} aria-label={`${g.name} trailer`}><source src={g.trailer.src} type="video/mp4"></video>
+            <figcaption set:html={g.trailer.note} />
+          </figure>
+          <div class="spot-words">
+            <h2 id={`${g.shots[0][0]}-game`}>{g.name}</h2>
             <ul class="tags">{g.tags.map((t) => <li>{t}</li>)}</ul>
-            <h3>{g.name}</h3>
-            <p>{g.about}</p>
-            <span class="go">→ play</span>
-          </a>
-        ))}
-        <a class="card dashed" href="/contact/">
-          <span class="icon" aria-hidden="true">+</span>
-          <h3>More games coming</h3>
-          <p>Remember an old browser game you miss? Tell us about it.</p>
-          <span class="go">→ suggest one</span>
-        </a>
-      </div>
+            {g.story.map((p) => <p>{p}</p>)}
+            <div class="btns left"><a class="btn p" href={g.href}>Play {g.name}</a></div>
+          </div>
+        </div>
+        <ul class="spot-facts">{g.facts.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ul>
+        <ul class="shots">{g.shots.map(([k, alt]) => <li><img src={`/images/arcade/cloudreach-${k}.webp`} alt={alt} width="960" height="540" loading="lazy"></li>)}</ul>
+        <div class="panel spot-made"><h3>Human ideas, built with AI</h3><p>{g.made}</p></div>
+      </section>
+    ))}
+    <section class="rv">
+      <a class="card dashed" href="/contact/">
+        <h3>More games coming</h3>
+        <p>Remember an old browser game you miss? Tell us about it.</p>
+        <span class="go">→ suggest one</span>
+      </a>
     </section>
   </div>
 </Base>

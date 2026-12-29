@@ -24,7 +24,7 @@ Astro 7 and deployed to GitHub Pages on every push to `main`
 
 ## Arcade
 
-Games are listed in `src/site.ts` (`games`) and each has a page in `src/pages/arcade/`.
+Games are listed in `src/site.ts` (`games`: description, trailer, pictures, how it was made) and each has a page in `src/pages/arcade/`.
 
 **Cloudreach** (`src/games/stickfront/`, from when it was called Stickfront) is an adventure across floating
 islands, with real-time fights. The world, its history and its people are in

@@ -16,7 +16,7 @@ export const TUNES = [
 /** [heading, a line about it, [[name, what it did, link]]] */
 export const PARTS = [
   ['Pictures', 'The islands, people, ships and buildings are drawn by the game itself while you play, from shapes and rules. These helped.', [
-    ['CraftPix', 'made the doors, windows, fences, bushes and market things painted into the towns, from the Medieval Field Work and Bush packs. Their boss characters also gave us the idea for big heads and short legs. We drew our own.', 'https://craftpix.net'],
+    ['CraftPix', 'made the doors, windows, fences, bushes and market things painted into the towns, from the Medieval Field Work and Bush packs. Their boss characters also gave us the idea for big heads and short legs. Ours are our own.', 'https://craftpix.net'],
     ['Grenze Gotisch', 'by Omnibus-Type is the fancy lettering (SIL Open Font License).', 'https://github.com/Omnibus-Type/Grenze-Gotisch'], ['Alegreya Sans', 'by Juan Pablo del Peral is the lettering you read (SIL Open Font License).', 'https://github.com/huertatipografica/Alegreya-Sans']]],
   ['Sounds', 'Every sound effect is CC0, which means it was given away for anybody to use.', [
     ['Kenney', 'made most of them: thumps, clicks, coins, footsteps and little tunes for winning and losing.', 'https://kenney.nl'], ['OpenGameArt', 'is where people shared the shots, the throw and the splash.', 'https://opengameart.org']]],
@@ -41,6 +41,7 @@ export function madeWith(back) {
   const tunes = h('ul.sf-notes'); let on = null;
   const paint = (focus) => { tunes.replaceChildren(...TUNES.map(([k, name, by, href, licence, where]) => h('li.sf-tune', {}, h('span', {}, h('b', {}, name), ' by ', link(by, href), ` (${licence})`, h('small', {}, where)), btn(`sf-small${on === k ? '.on' : ''}`, on === k ? 'Stop' : 'Listen', () => { on = on === k ? null : k; sound.music(on ?? 'story'); paint(k); }, { 'aria-label': `${on === k ? 'Stop' : 'Listen to'} ${name}` })))); if (focus) tunes.children[TUNES.findIndex((t) => t[0] === focus)].querySelector('button').focus({ preventScroll: true }); }; paint();
   return [h('.sf-row', {}, btn('sf-small', 'Back', () => { sound.music('story'); back(); }), h('h1', {}, 'Made with')), h('p', {}, `${WORLD_NAME} is made by Vorbix Studios, with help from free things that generous people share. Thank you.`),
+    h('.sf-made', {}, h('h2', {}, 'Human ideas, built with AI'), h('p', {}, 'The story and the ideas are human. We used AI to help build the game: writing the code, drawing the art, and putting the story into words.')),
     h('ul.sf-counts', { 'aria-label': 'What is in the game so far' }, counts().map(([n, what]) => h('li', {}, h('b', {}, String(n)), what))),
     h('.sf-made', {}, h('h2', {}, 'Music'), h('p.sf-fine', {}, 'Made smaller so that it loads quickly.'), tunes),
     ...PARTS.map(([name, about, list]) => h('.sf-made', {}, h('h2', {}, name), h('p.sf-fine', {}, about), h('ul.sf-notes', {}, list.map(([n, what, href]) => h('li', {}, link(n, href), `${/^[A-Z]/.test(what) ? '. ' : ' '}${what}`))))),
