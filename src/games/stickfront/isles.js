@@ -176,6 +176,12 @@ export function crowsrest() {
   at('rune', 18, { n: 0 }); at('rune', 30, { n: 2 }); at('gatehouse', 47, {}, -5); at('oldoak', 72, {}, -4); at('statue', 90); at('fence', 38, { w: 4 }, -2); for (const [a, b, r] of [[26, 31, S - 4], [34, 39, S - 8], [54, 60, S - 5], [63, 68, S - 9], [78, 84, S - 6]]) i.line(a, b, r, B.leaf);
   vault(i, S, B.cobble); i.green(10, 96, { trees: ['tree', 'kit:pine'], every: 11, z: -5 }); return i;
 }
+/** Where the job boards' pigeons live. No bridge: the sky ship is the only way here. */
+export function pigeonrock() {
+  const i = new Isle({ nation: 'vanguard', cols: 120, seed: 61, sky: 'dawn', earth: ['#8f8a78', '#5f5a66'] }), S = 30, at = (...a) => i.art(...a); i.mass(8, 111, (c) => (c > 70 && c < 84 ? S - 1 : S), 15); i.bridge(0, 7, S); i.pave(8, 111, B.path);
+  at('house', 34, { nation: 'farm', n: 4, w: 5, floors: 2 }); at('lamp', 20, {}, -1.95); at('oldoak', 62, {}, -4); at('windmill', 92, {}, -6); at('kit', 44, { name: 'crate' }, -2); at('kit', 47, { name: 'barrel' }, -2.1); at('fence', 78, { w: 5 }, -3);
+  for (const [a, b, r] of [[42, 47, S - 4], [50, 55, S - 7], [57, 66, S - 10], [70, 75, S - 6], [84, 89, S - 5], [92, 98, S - 9]]) i.line(a, b, r, r < S - 8 ? B.leaf : B.plank); i.green(10, 108, { trees: ['tree'], every: 13, z: -5 }); return i;
+}
 export function halfpenny() {
   const i = new Isle({ nation: 'vanguard', cols: 140, seed: 53, sky: 'gloom', earth: ['#a07a4a', '#5f5452'] }), S = 30, at = (...a) => i.art(...a); i.mass(8, 131, (c) => (c > 40 && c < 62 ? S + 1 : S), 17); i.bridge(0, 7, S); i.pave(8, 131, B.path); i.lake(44, 58, S + 1);
   at('house', 24, { nation: 'farm', n: 2, w: 4.4, floors: 1 }); at('well', 68, {}, -2.2); at('oldoak', 88, {}, -4); at('kit', 33, { name: 'barrel' }, -2); at('kit', 36, { name: 'crate' }, -2.1); for (const [a, b, r] of [[46, 49, S - 4], [53, 56, S - 7], [62, 67, S - 10], [73, 79, S - 7], [84, 90, S - 11]]) i.line(a, b, r, B.leaf);

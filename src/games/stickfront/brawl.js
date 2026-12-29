@@ -4,7 +4,13 @@
 // ADDING A SKILL: put it in SKILLS and list it under a class in PATHS (or in SHARED). `do` says how it works:
 //   bolt  flies (n, spread, speed, drop, life, pierce, splash, freeze, push, hold: seconds to charge it fully)
 //   swing hits what's just in front     nova  hits everyone around you     strike  falls on whoever is nearest
+//   haste makes everything rest faster   slow   slows them all down     mark    makes the nearest one easier to hurt   free   the gift, let go
 //   dash  carries you through people    guard makes you harder to hurt     mend    gives health back     slam  straight down
+// ADDING A PASSIVE: put it in PASSIVES, and list it in PATHS (or in SHARED_PASSIVES). `fx` is what it changes; gifts() adds them all up.
+// HITTING THINGS: get close and the attack button becomes a run of three blows, and the third throws them in the air. Attack while
+//   blocking is an uppercut. Anybody in the air can be kept there, and every hit in a row counts.
+// WAVES AND BOSSES: in quest.js a foe's { wave: 2 } comes once the ones before are down, and { wave: 'half' } when the boss is half beaten.
+//   { boss: 'What they are' } gives them a name card, a long bar, and a temper.
 // ADDING AN ENEMY, OR A BOSS: put it in FOES. It picks the first move that reaches you and isn't resting, and always
 //   shows it coming for `wind` seconds. A boss is just one of these with more moves; `below` keeps a move back until its health is low.
 import { B, BLOCKS, CELL } from './land.js';
@@ -22,7 +28,31 @@ export const SKILLS = {
   rocket:    { name: 'Skyrocket', about: 'Slow, loud and enormous', icon: 'bomb', attack: 1, held: 'rocket', do: 'bolt', dmg: 32, wait: 1.15, speed: 420, splash: 70, push: 240, color: '#ffb347' },
   fire:      { name: 'Firebolt', about: 'Skystone, asked to be warm', icon: 'fire', attack: 1, held: 'staff', do: 'bolt', dmg: 14, wait: .5, speed: 500, splash: 30, color: '#ff9a3c' },
   frostbolt: { name: 'Frostbolt', about: 'Softer, but it slows people down', icon: 'ice', attack: 1, held: 'staff', do: 'bolt', dmg: 11, wait: .5, speed: 520, slow: 1.4, color: '#a8e8ff' },
-  // the two buttons beside it
+  longshot:  { name: 'Needle bow', about: 'Thin, fast, and goes through everyone', icon: 'bow', attack: 1, held: 'rifle', do: 'bolt', dmg: 11, wait: .52, speed: 780, pierce: 1, color: '#ffffff' },
+  twin:      { name: 'Twin bow', about: 'Two arrows, side by side', icon: 'fan', attack: 1, held: 'rifle', do: 'bolt', n: 2, spread: .1, dmg: 9, wait: .5, speed: 620, color: '#b9ffd2' },
+  knives:    { name: 'Pocket knives', about: 'Three at a time. You have a lot of pockets', icon: 'fan', attack: 1, held: 'grenade', do: 'bolt', n: 3, spread: .2, dmg: 6, wait: .42, speed: 640, life: .5, color: '#e6ecf5' },
+  returner:  { name: 'Come-back', about: 'Goes out, comes back, hits both ways', icon: 'air', attack: 1, held: 'grenade', do: 'bolt', dmg: 10, wait: .75, speed: 520, life: 1.1, pierce: 1, turns: 1, shape: 'air', color: '#ffd27a' },
+  whip:      { name: 'Spark whip', about: 'Longer than an arm, and louder', icon: 'bolt', attack: 1, held: 'kick', do: 'swing', dmg: 12, wait: .4, reach: 104, push: 90, color: '#9ff4ff' },
+  skipper:   { name: 'Skipping spark', about: 'Jumps on to the next one, twice', icon: 'bolt', attack: 1, held: 'grenade', do: 'bolt', dmg: 10, wait: .5, speed: 540, hops: 2, color: '#c9f7ff' },
+  maul:      { name: 'Haymaker', about: 'Slow. Nobody asks for a second one', icon: 'kick', attack: 1, held: 'kick', do: 'swing', dmg: 25, wait: .72, reach: 66, push: 280, color: '#ffffff' },
+  boulder:   { name: 'Bit of island', about: 'You throw it. It lands', icon: 'bomb', attack: 1, held: 'grenade', do: 'bolt', dmg: 24, wait: .95, speed: 440, drop: 700, splash: 58, push: 260, color: '#c9b8a0' },
+  seeker:    { name: 'Finding star', about: 'Turns to look for people', icon: 'star', attack: 1, held: 'staff', do: 'bolt', dmg: 10, wait: .46, speed: 400, life: 1.6, seek: 5, color: '#e0b8ff' },
+  breath:    { name: "Dragon's cough", about: 'Short, hot, and it keeps burning', icon: 'fire', attack: 1, held: 'staff', do: 'bolt', n: 4, spread: .4, dmg: 4, wait: .4, speed: 460, life: .32, burn: 3, color: '#ff7a3c' },
+  // the special buttons
+  rain:      { name: 'Arrow rain', about: 'Four of them get a cloudburst', icon: 'bow', do: 'strike', n: 4, dmg: 20, wait: 10, r: 42, far: 460, color: '#8ff0ff' },
+  hunter:    { name: "Hunter's mark", about: 'The nearest one takes half as much again, for 8 seconds', icon: 'eyes', do: 'mark', wait: 11, secs: 8 },
+  quicken:   { name: 'Quicksilver', about: 'Everything rests faster for 6 seconds', icon: 'wing', do: 'haste', wait: 16, secs: 6 },
+  upsy:      { name: 'Upsy-daisy', about: 'Everyone near you goes up', icon: 'kick', do: 'nova', dmg: 14, wait: 7, r: 88, push: 30, lift: 460 },
+  skyfall:   { name: 'Skyfall', about: 'Six bolts, wherever they are', icon: 'bolt', do: 'strike', n: 6, dmg: 24, wait: 13, r: 44, far: 560 },
+  cyclone:   { name: 'Cyclone', about: 'Pulls them in, then up', icon: 'air', do: 'nova', dmg: 14, wait: 9, r: 180, push: -150, lift: 400 },
+  fault:     { name: 'Fault line', about: 'The ground throws three of them', icon: 'slam', do: 'strike', n: 3, dmg: 24, wait: 9, r: 50, far: 360, lift: 440, color: '#d9b48a' },
+  thorns:    { name: 'Hedgehog', about: 'Half damage for 6 seconds, and it hurts to hit you', icon: 'shield', do: 'guard', wait: 14, secs: 6, take: .5, spikes: 12 },
+  ringfire:  { name: 'Ring of fire', about: 'All round you, and it keeps burning', icon: 'fire', do: 'nova', dmg: 16, wait: 8, r: 118, push: 200, burn: 5, color: '#ff9a3c' },
+  clock:     { name: 'Slow clock', about: 'Everybody else has a very long 5 seconds', icon: 'ice', do: 'slow', wait: 14, secs: 5 },
+  // the gift. You can't buy these, and nobody can tell you what they are
+  cloudburst: { name: 'Cloudburst', about: 'The air under everybody forgets to be air', icon: 'air', gift: 1, do: 'nova', dmg: 26, wait: 10, r: 150, push: 60, lift: 500, color: '#ffffff' },
+  oldlight:   { name: 'Old light', about: 'It comes down as if it knew the way', icon: 'star', gift: 1, do: 'strike', n: 9, dmg: 36, wait: 15, r: 56, far: 620, color: '#ffe89a' },
+  unmoored:   { name: 'Unmoored', about: 'For 7 seconds, nothing is holding you down', icon: 'wing', gift: 1, do: 'free', wait: 24, secs: 7, take: .4 },
   heavy:   { name: 'Heavy bolt', about: 'Goes through everyone in the way', icon: 'bow', do: 'bolt', dmg: 34, wait: 6, speed: 760, pierce: 1, push: 260, color: '#ffffff' },
   leap:    { name: 'Spring back', about: 'Hop away, and nothing can touch you', icon: 'wing', do: 'dash', back: 1, wait: 5, go: 420, safe: .5 },
   volley:  { name: 'Volley', about: 'Six bolts in a fan', icon: 'fan', do: 'bolt', n: 6, spread: .5, dmg: 11, wait: 8, speed: 600, color: '#8ff0ff' },
@@ -48,22 +78,62 @@ export const SKILLS = {
 };
 /** What each class starts with, then what it can learn. The first attack and first two skills are free. */
 export const PATHS = {
-  ranger:  { attacks: ['longbow', 'quickbow'], skills: ['heavy', 'leap', 'volley', 'snare'] },
-  runner:  { attacks: ['scatter', 'footwork'], skills: ['dash', 'spin', 'ghost', 'storm9'] },
-  storm:   { attacks: ['bombs', 'airstrike'], skills: ['thunder', 'gale', 'chain', 'hail'] },
-  breaker: { attacks: ['airstrike', 'rocket'], skills: ['pound', 'stand', 'bull', 'barrage'] },
-  mage:    { attacks: ['fire', 'frostbolt'], skills: ['frost', 'blink', 'meteor', 'mendme'] },
+  ranger:  { attacks: ['longbow', 'quickbow', 'twin', 'longshot'], skills: ['heavy', 'leap', 'volley', 'snare', 'rain', 'hunter'], passives: ['eagle', 'steady', 'quiver'] },
+  runner:  { attacks: ['scatter', 'footwork', 'knives', 'returner'], skills: ['dash', 'spin', 'ghost', 'storm9', 'quicken', 'upsy'], passives: ['light', 'showoff', 'pockets'] },
+  storm:   { attacks: ['bombs', 'airstrike', 'whip', 'skipper'], skills: ['thunder', 'gale', 'chain', 'hail', 'skyfall', 'cyclone'], passives: ['static', 'updraft', 'lungs'] },
+  breaker: { attacks: ['airstrike', 'rocket', 'maul', 'boulder'], skills: ['pound', 'stand', 'bull', 'barrage', 'fault', 'thorns'], passives: ['thick', 'rooted', 'wrecker'] },
+  mage:    { attacks: ['fire', 'frostbolt', 'seeker', 'breath'], skills: ['frost', 'blink', 'meteor', 'mendme', 'ringfire', 'clock'], passives: ['well', 'echo', 'cinders'] },
 };
+/** Always on, once you've learned them. fx: numbers are added, except the ones in TIMES, which are multiplied. */
+export const PASSIVES = {
+  eagle:   { name: 'Eagle eye', about: '1 hit in 8 does double', icon: 'eyes', fx: { crit: .125 } },
+  steady:  { name: 'Steady hands', about: '25% more damage to anyone far away', icon: 'bow', fx: { far: 1.25 } },
+  quiver:  { name: 'Deep quiver', about: 'Attacks come 15% faster', icon: 'fan', fx: { rate: .85 } },
+  light:   { name: 'Light feet', about: '1 hit in 7 misses you', icon: 'wing', fx: { dodge: .14 } },
+  showoff: { name: 'Show-off', about: '2% more damage for every hit in a row, up to 30%', icon: 'cup', fx: { show: .02 } },
+  pockets: { name: 'Quick pockets', about: 'People you knock out drop twice the coins', icon: 'bag', fx: { purse: 2 } },
+  static:  { name: 'Static', about: 'Every 5th hit jumps to somebody else', icon: 'bolt', fx: { static: 10 } },
+  updraft: { name: 'Updraft', about: '35% more damage to anyone in the air', icon: 'air', fx: { air: 1.35 } },
+  lungs:   { name: 'Storm lungs', about: 'Each hit gives you 3 more life force', icon: 'star', fx: { drink: 3 } },
+  thick:   { name: 'Thick skin', about: '30 more health', icon: 'heart', fx: { hp: 30 } },
+  rooted:  { name: 'Rooted', about: '15% less damage, and nobody pushes you far', icon: 'shield', fx: { take: .85, still: .4 } },
+  wrecker: { name: 'Wrecker', about: '30% more damage up close', icon: 'kick', fx: { close: 1.3 } },
+  well:    { name: 'Deep well', about: '30 more life force', icon: 'star', fx: { force: 30 } },
+  echo:    { name: 'Echo', about: '1 special in 5 is free', icon: 'book', fx: { echo: .2 } },
+  cinders: { name: 'Cinders', about: 'Whatever you hit smoulders for a bit', icon: 'fire', fx: { burn: 1 } },
+  tough:   { name: 'Second helping', about: '15 more health', icon: 'heart', fx: { hp: 15 } },
+  breather: { name: 'Breather', about: 'Knocking somebody out gives you 8 health back', icon: 'potion', fx: { rest: 8 } },
+  strongarm: { name: 'Strong arm', about: 'Blocking costs 40% less life force', icon: 'shield', fx: { brace: .6 } },
+  // part of the gift
+  skystep: { name: 'Cloud step', about: 'You can jump off nothing. You always could', icon: 'wing', gift: 1, fx: {} },
+  cushion: { name: 'Soft air', about: 'Hits hurt 30% less while you are off the ground', icon: 'air', gift: 1, fx: { float: .7 } },
+  someone: { name: 'Somebody has you', about: 'Once a fight, the hit that should have knocked you down does not', icon: 'heart', gift: 1, fx: { caught: 1 } },
+};
+const TIMES = ['far', 'rate', 'purse', 'air', 'take', 'still', 'close', 'brace', 'float'];
+/** The gift: nobody sells it and nobody can teach it. It wakes up as the story goes. [key, when, what the journal says until then] */
+export const GIFT = [
+  ['skystep', () => true, ''],
+  ['cushion', (s) => (s.step?.mirrormere ?? 0) >= 10, 'Something is asleep, a long way under Mirrormere'],
+  ['cloudburst', (s) => (s.step?.highcrown ?? 0) >= 5, 'A King knows something about this'],
+  ['someone', (s) => (s.step?.highcrown ?? 0) >= 7, 'One more anchor'],
+  ['oldlight', (s) => (s.step?.highcrown ?? 0) >= 9, 'Two more anchors'],
+  ['unmoored', (s) => (s.step?.highcrown ?? 0) >= 11, 'Three more anchors'],
+  ['later', () => false, 'Not on this chart'],
+];
+export const gifted = (s) => GIFT.filter((g) => g[1](s)).map((g) => g[0]);
+
 /** Holding your guard up burns life force. A mage's barrier takes whole hits; everybody else braces behind their weapon, which burns faster but shrugs hits off. */
 export const GUARD = { ward: { drain: 5, toll: .9 }, brace: { drain: 8, toll: .35 } };
 /** Anybody can learn these. The first one can't be bought: the King's captain teaches it to you. */
-export const SHARED = ['slam', 'wind'], TAUGHT = ['slam'];
+export const SHARED = ['slam', 'wind'], SHARED_PASSIVES = ['tough', 'breather', 'strongarm'], TAUGHT = ['slam'];
 export const starts = (cls) => { const P = PATHS[cls] ?? PATHS.ranger; return [P.attacks[0], P.skills[0], P.skills[1]]; };
-export const learnable = (cls) => { const P = PATHS[cls] ?? PATHS.ranger; return { attacks: P.attacks, skills: [...P.skills, ...SHARED] }; };
-export const knows = (s, k) => starts(s.cls).includes(k) || !!s.skills?.[k];
-/** The order you learn things in: the first two are free, and each one opens the one below it. */
+export const learnable = (cls) => { const P = PATHS[cls] ?? PATHS.ranger; return { attacks: P.attacks, skills: [...P.skills, ...SHARED], passives: [...P.passives, ...SHARED_PASSIVES], gift: GIFT.map((g) => g[0]).filter((k) => SKILLS[k]) }; };
+export const knows = (s, k) => starts(s.cls).includes(k) || (SKILLS[k]?.gift || PASSIVES[k]?.gift ? gifted(s).includes(k) : !!s.skills?.[k]);
+/** Everything your passives and the gift do, added up. */
+export function gifts(s) { const all = learnable(s.cls), out = { hp: 0, force: 0, crit: 0, dodge: 0, show: 0, static: 0, drink: 0, echo: 0, burn: 0, rest: 0, caught: 0 }; for (const k of TIMES) out[k] = 1; for (const k of [...all.passives, ...GIFT.map((g) => g[0])]) if (PASSIVES[k] && knows(s, k)) for (const [q, n] of Object.entries(PASSIVES[k].fx)) out[q] = TIMES.includes(q) ? out[q] * n : out[q] + n; return out; }
+/** The order you learn things in: the first ones are free, and each one opens the one below it. */
 export const BRANCHES = { ranger: ['Arrows', 'Distance'], runner: ['Speed', 'Chaos'], storm: ['Lightning', 'Weather'], breaker: ['Weight', 'Stone'], mage: ['Fire and ice', 'Somewhere else'] };
-export const after = (cls, k) => { const l = (PATHS[cls] ?? PATHS.ranger).skills, i = l.indexOf(k); return i > 1 ? l[i - 2] : null; };
+export const after = (cls, k) => { const P = PATHS[cls] ?? PATHS.ranger, i = P.skills.indexOf(k), j = P.attacks.indexOf(k), n = P.passives.indexOf(k); return i > 1 ? P.skills[i - 2] : j > 1 ? P.attacks[j - 1] : n > 0 ? P.passives[n - 1] : null; };
 /** The four special buttons, and what opens each one. */
 export const SPECIALS = { one: ['Dex shows you your first', (s) => (s.step?.mirrormere ?? 0) >= 5], two: ['Reach level 3', (s) => s.lvl >= 3], three: ['Earn 5 achievements', (s) => Object.keys(s.awards ?? {}).length >= 5], four: ['Reach level 6', (s) => s.lvl >= 6] };
 export const SLOTS = Object.keys(SPECIALS), opened = (s) => SLOTS.filter((k) => SPECIALS[k][1](s));
@@ -71,7 +141,7 @@ export const SLOTS = Object.keys(SPECIALS), opened = (s) => SLOTS.filter((k) => 
 export const cost = (S) => (S.attack ? 0 : Math.round(12 + S.wait * 1.5));
 /** What's on your buttons, with anything you can't have swapped for something you can. */
 export function loadout(s) {
-  const all = learnable(s.cls), free = starts(s.cls), p = s.pick ?? {}, ok = (k, list) => typeof k === 'string' && list.includes(k) && knows(s, k);
+  const L = learnable(s.cls), all = { attacks: L.attacks, skills: [...L.skills, ...L.gift] }, free = starts(s.cls), p = s.pick ?? {}, ok = (k, list) => typeof k === 'string' && list.includes(k) && knows(s, k);
   const attack = ok(p.attack, all.attacks) ? p.attack : free[0], out = { attack }, open = opened(s), used = new Set(); for (const q of open) if (ok(p[q], all.skills) && !used.has(p[q])) used.add(out[q] = p[q]);
   for (const q of open) if (!out[q]) { const k = all.skills.find((v) => knows(s, v) && !used.has(v)); if (k) used.add(out[q] = k); } return out;
 }
@@ -80,7 +150,7 @@ export const FOES = {
   grunt:   { walk: .5, held: 'kick', keep: 34, moves: [{ do: 'swing', far: 52, wind: .55, dmg: 9, rest: .9, reach: 60, push: 150 }] },
   shooter: { walk: .45, held: 'rifle', keep: 170, moves: [{ do: 'swing', far: 40, wind: .5, dmg: 6, rest: 1.2, reach: 50, push: 240 }, { do: 'shot', far: 380, wind: .75, dmg: 8, rest: 1.5, speed: 330 }] },
   mage:    { walk: .4, held: 'staff', keep: 200, moves: [{ do: 'blast', far: 400, wind: 1.05, dmg: 13, rest: 1.9, r: 52 }] },
-  brute:   { walk: .34, held: 'kick', keep: 48, big: 1.35, heavy: 1, moves: [{ do: 'swing', far: 76, wind: .85, dmg: 18, rest: 1, reach: 92, push: 340 }, { do: 'quake', far: 200, below: .5, wind: 1.1, dmg: 14, rest: 5, r: 120 }, { do: 'lob', far: 420, near: 130, wind: .8, dmg: 12, rest: 2.6, r: 56 }] },
+  brute:   { walk: .34, held: 'kick', keep: 48, big: 1.35, heavy: 1, moves: [{ do: 'swing', far: 76, wind: .85, dmg: 18, rest: 1, reach: 92, push: 340 }, { do: 'quake', far: 200, below: .5, wind: 1.1, dmg: 14, rest: 5, r: 120 }, { do: 'charge', far: 340, near: 110, wind: .85, dmg: 13, rest: 5.5 }, { do: 'lob', far: 420, near: 130, wind: .8, dmg: 12, rest: 2.6, r: 56 }] },
 };
 const LEVEL = { easy: { rest: 1.15, dmg: 1 }, normal: { rest: .85, dmg: 1.2 } }, TOUGH = 2.2; // enemies' health numbers in quest.js are times this
 
@@ -91,14 +161,15 @@ export class Brawl {
    * hero: the unit you're already walking around as. loads: { attack, one, two }.
    * foes: [{ name, kind, hp, x, y }], friends: [{ name, x, y }]. bounds: how far anyone can go, in field units.
    */
-  constructor({ land, hero, water = 999, hp = 100, force = 100, lives = 1, power = 1, quick = 1, loads, foes = [], friends = [], bounds = [0, land.w], level = 'normal', rng = Math.random }) {
-    Object.assign(this, { land, water, bounds, power, quick, loads, rng, t: 0, shots: [], marks: [], events: [], over: null, level: LEVEL[level] ?? LEVEL.normal, charge: null, swift: 0 });
+  constructor({ land, hero, water = 999, hp = 100, force = 100, lives = 1, power = 1, quick = 1, loads, foes = [], friends = [], bounds = [0, land.w], level = 'normal', rng = Math.random, gifts: G = {}, prizes = false }) {
+    Object.assign(this, { land, water, bounds, power, quick, loads, rng, t: 0, shots: [], marks: [], events: [], over: null, level: LEVEL[level] ?? LEVEL.normal, charge: null, swift: 0, combo: 0, best: 0, comboT: 0, chain: 0, chainT: 0, loot: [], later: [], prizes });
+    this.g = { crit: 0, dodge: 0, show: 0, static: 0, drink: 0, echo: 0, burn: 0, rest: 0, caught: 0, ...Object.fromEntries(TIMES.map((k) => [k, 1])), ...G };
     this.me = { you: true, lives, rise: 0, side: 0, u: hero, hp, maxHp: hp, force, maxForce: force, cool: { attack: 0, one: 0, two: 0, three: 0, four: 0 }, wait: { attack: 1, one: 1, two: 1, three: 1, four: 1 }, safe: 0, guard: 0, take: 1, slow: 0, frozen: 0, firedAt: -9, hitAt: -9, el: 0, held: SKILLS[loads.attack].held, ward: SKILLS[loads.attack].held === 'staff' ? 'ward' : 'brace' };
     const body = (f, side) => { const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: f.name, x: f.x, y: f.y }] }, { faction: 'tide', fighters: [] }] }), u = sim.units[0]; u.face = side ? -1 : 1; return { sim, u, side, name: f.name, home: [f.x, f.y], safe: 0, guard: 0, take: 1, slow: 0, frozen: 0, firedAt: -9, hitAt: -9, el: 0, rest: .5 + this.rng() * .8, act: null, stuck: 0, cools: [] }; };
-    this.foes = foes.map((f) => { const kind = FOES[f.kind] ? f.kind : 'grunt', m = Math.round(f.hp * TOUGH); return { ...body(f, 1), kind, F: FOES[kind], hp: m, maxHp: m, held: FOES[kind].held, big: FOES[kind].big ?? 1 }; });
+    this.foes = foes.map((f) => { const kind = FOES[f.kind] ? f.kind : 'grunt', m = Math.round(f.hp * TOUGH * (f.boss ? 1.8 : 1)); return { ...body(f, 1), kind, F: FOES[kind], hp: m, maxHp: m, held: FOES[kind].held, big: FOES[kind].big ?? 1, boss: f.boss, wave: f.wave ?? 0 }; }); this.cast = this.foes; this.later = this.foes.filter((f) => f.wave); this.foes = this.foes.filter((f) => !f.wave);
     this.friends = friends.map((f) => ({ ...body(f, 0), kind: 'friend', F: { walk: .62, keep: 40, moves: [{ do: 'swing', far: 54, wind: .3, dmg: 6, rest: 1.1, reach: 62, push: 90 }] }, hp: 90, maxHp: 90, held: 'kick', big: 1 }));
   }
-  get fighting() { return this.foes.length > 0; }
+  get fighting() { return this.cast.length > 0; }
   up(side) { return side ? this.foes.filter((f) => f.hp > 0) : [this.me, ...this.friends].filter((f) => f.hp > 0); }
   nearest(f, far = 1e4) { let b = null, d = far; for (const q of this.up(1 - f.side)) { const e = Math.hypot(q.u.x - f.u.x, (q.u.y - f.u.y) * 1.4) - (q.you ? 60 : 0); if (e < d) { d = e; b = q; } } return b; }
 
@@ -112,19 +183,32 @@ export class Brawl {
   }
   /** Press a button: slot is attack, one or two. A chargeable attack starts here and goes on release(). */
   press(slot, o = {}) {
-    const m = this.me, S = SKILLS[this.loads[slot]]; this.block(false); if (!S || m.hp <= 0 || m.frozen > 0 || m.cool[slot] > 0 || this.charge) return false; if (m.force < cost(S)) { if (this.t - (this.dry ?? -9) > .6) { this.dry = this.t; this.events.push(['empty', m]); } return false; }
+    const m = this.me, S = SKILLS[this.loads[slot]], up = m.block && slot === 'attack' && this.fighting; this.block(false); if (!S || m.hp <= 0 || m.frozen > 0 || m.cool[slot] > 0 || this.charge) return false; if (m.force < cost(S)) { if (this.t - (this.dry ?? -9) > .6) { this.dry = this.t; this.events.push(['empty', m]); } return false; }
+    if (up) return this.blow(S, 'up', o); if (S.attack && !S.hold && this.within(o)) return this.blow(S, this.chain, o);
     if (S.hold) { this.charge = { slot, t: 0, max: S.hold }; return true; } return this.use(slot, S, o, 0);
   }
-  release(o = {}) { const c = this.charge; if (!c) return false; this.charge = null; if (this.me.hp <= 0 || this.me.frozen > 0) return false; return this.use(c.slot, SKILLS[this.loads[c.slot]], o, clamp(c.t / c.max, 0, 1)); }
+  release(o = {}) { const c = this.charge; if (!c) return false; this.charge = null; if (this.me.hp <= 0 || this.me.frozen > 0) return false; const S = SKILLS[this.loads[c.slot]], full = clamp(c.t / c.max, 0, 1); return full < .3 && this.within(o) ? this.blow(S, this.chain, o) : this.use(c.slot, S, o, full); }
+  /** Is somebody close enough to hit by hand, on the side you're pointing? */
+  within({ el = null, face = 0 } = {}) { const u = this.me.u, f = el == null ? 0 : face; return this.fighting && !(el != null && Math.abs(el) > 1) && this.up(1).some((q) => { const dx = q.u.x - u.x; return Math.abs(dx) < 54 + 6 * q.big && Math.abs(q.u.y - u.y) < 60 && (!f || Math.sign(dx) === f || Math.abs(dx) < 14); }); }
+  /** One, two, and up they go. n is how far along the run you are, or 'up' for an uppercut. */
+  blow(S, n, { el = null, face = 0 } = {}) {
+    const m = this.me, u = m.u, near = this.up(1).filter((q) => Math.abs(q.u.x - u.x) < 70).sort((p, q) => Math.abs(p.u.x - u.x) - Math.abs(q.u.x - u.x))[0], last = n === 2, up = n === 'up', base = clamp(S.dmg * (S.do === 'swing' ? 1 : S.n ?? 1), 11, S.do === 'swing' ? 26 : 16), rate = this.g.rate * (this.swift > 0 ? .7 : 1);
+    u.face = (el != null && face) || (near ? Math.sign(near.u.x - u.x) : 0) || u.face; m.held = S.held ?? m.held; m.el = up ? 1.1 : [.1, -.25, .7][n]; m.firedAt = this.t; m.cool.attack = m.wait.attack = (up ? .7 : last ? .5 : S.do === 'swing' ? S.wait * .85 : .27) * rate;
+    this.events.push(['slash', m, n]); const hit = this.sweep(m, { dmg: base * this.power * (up ? 1.1 : last ? 1.5 : 1), reach: Math.max(64, S.do === 'swing' ? S.reach : 0), push: up ? 24 : last ? 90 : 30, lift: up ? 460 : last ? 330 : 0, S: S.burn || S.slow ? { burn: S.burn, slow: S.slow } : null }); if (hit && (last || up)) this.events.push(['smack', u.x + u.face * 34, u.y - 30]);
+    this.chain = up ? 0 : hit ? (n + 1) % 3 : n; this.chainT = 1; return true;
+  }
   use(slot, S, { el = null, face = 0, targets } = {}, full) {
     const m = this.me, u = m.u, [e, f] = this.aim(el, face, S, targets), k = 1 + full * 2.2, dmg = (S.dmg ?? 0) * this.power * k;
-    m.force -= cost(S); m.cool[slot] = m.wait[slot] = S.wait * (S.attack ? 1 : this.quick) * (this.swift > 0 ? .6 : 1); if (S.do !== 'dash') u.face = f; m.el = e; m.held = S.held ?? m.held; m.firedAt = this.t; this.events.push(['use', S, u.x, u.y, full]);
-    if (S.do === 'bolt') for (let i = 0, n = S.n ?? 1; i < n; i++) { const a = e + (n > 1 ? (i / (n - 1) - .5) * S.spread : 0), v = S.speed * (S.hold ? 1 + full * .25 : 1); this.shots.push({ x: u.x + f * Math.cos(a) * 16, y: u.y - CHEST - Math.sin(a) * 16, vx: f * Math.cos(a) * v, vy: -Math.sin(a) * v, g: S.drop ?? 0, side: 0, dmg, r: S.hold ? 12 + full * 22 : 11, S, push: (S.push ?? 70) * (1 + full * .6), splash: S.splash ?? 0, pierce: S.pierce, life: S.life ?? 1.5, full, hit: new Set() }); }
+    const echo = !S.attack && this.g.echo && this.rng() < this.g.echo; if (echo) this.events.push(['say', m, 'Free!']); else m.force -= cost(S); m.cool[slot] = m.wait[slot] = S.wait * (S.attack ? this.g.rate : this.quick) * (this.swift > 0 ? .6 : 1); if (S.do !== 'dash') u.face = f; m.el = e; m.held = S.held ?? m.held; m.firedAt = this.t; this.events.push(['use', S, u.x, u.y, full]);
+    if (S.do === 'bolt') for (let i = 0, n = S.n ?? 1; i < n; i++) { const a = e + (n > 1 ? (i / (n - 1) - .5) * S.spread : 0), v = S.speed * (S.hold ? 1 + full * .25 : 1); this.shots.push({ x: u.x + f * Math.cos(a) * 16, y: u.y - CHEST - Math.sin(a) * 16, vx: f * Math.cos(a) * v, vy: -Math.sin(a) * v, g: S.drop ?? 0, side: 0, dmg, r: S.hold ? 12 + full * 22 : 11, S, push: (S.push ?? 70) * (1 + full * .6), splash: S.splash ?? 0, pierce: S.pierce, life: S.life ?? 1.5, turn: S.turns ? (S.life ?? 1.5) / 2 : 0, hops: S.hops ?? 0, seek: S.seek ?? 0, full, hit: new Set() }); }
     else if (S.do === 'swing') this.sweep(m, { ...S, dmg });
-    else if (S.do === 'nova') this.blast(u.x, u.y - 20, S.r, dmg, 0, S.push, 'nova');
-    else if (S.do === 'strike') { const near = this.up(1).filter((q) => Math.abs(q.u.x - u.x) < S.far).sort((p, q) => Math.abs(p.u.x - u.x) - Math.abs(q.u.x - u.x)).slice(0, S.n ?? 1), at = near.length ? near.map((q) => [q.u.x, q.u.y]) : [[clamp(u.x + f * 140, ...this.bounds), null]]; for (const [x, y] of at) { const g = y ?? this.land.floorAt(x, u.y - 120) ?? u.y; this.marks.push({ x, y: g, r: S.r, t: 0, wait: .28, dmg, side: 0, push: 160, color: S.color ?? '#9ff4ff', kind: 'strike' }); } }
+    else if (S.do === 'nova') this.blast(u.x, u.y - 20, S.r, dmg, 0, S.push, 'nova', S.color, S);
+    else if (S.do === 'mark') { const q = this.nearest(m); if (q) { q.marked = S.secs; this.events.push(['say', q, 'Marked']); } } else if (S.do === 'haste') { this.swift = S.secs; this.events.push(['swift', m]); }
+    else if (S.do === 'slow') { for (const q of this.up(1)) q.slow = S.secs * (q.F.heavy ? .6 : 1); this.events.push(['boom', u.x, u.y - 20, 260, 'nova', '#a8e8ff']); }
+    else if (S.do === 'free') { m.guard = m.free = S.secs; m.take = S.take; this.swift = S.secs; m.force = Math.min(m.maxForce, m.force + 40); this.events.push(['boom', u.x, u.y - 20, 110, 'nova', '#ffe89a']); }
+    else if (S.do === 'strike') { const near = this.up(1).filter((q) => Math.abs(q.u.x - u.x) < S.far).sort((p, q) => Math.abs(p.u.x - u.x) - Math.abs(q.u.x - u.x)).slice(0, S.n ?? 1), at = near.length ? near.map((q) => [q.u.x, q.u.y]) : [[clamp(u.x + f * 140, ...this.bounds), null]]; for (const [x, y] of at) { const g = y ?? this.land.floorAt(x, u.y - 120) ?? u.y; this.marks.push({ x, y: g, r: S.r, t: 0, wait: .28, dmg, side: 0, push: S.lift ? 40 : 160, S, color: S.color ?? '#9ff4ff', kind: 'strike' }); } }
     else if (S.do === 'dash') { const d = S.back ? -u.face : (this.want ?? 0) || f; u.vx = d * S.go; u.vy = Math.min(u.vy, S.back ? -190 : -60); u.ground = false; m.safe = Math.max(m.safe, S.safe); m.dash = { dir: d, go: S.go, t: S.back ? .22 : S.blink ? .24 : .2, dmg, push: S.push ?? 180, blink: S.blink, hit: new Set() }; if (!S.back) u.face = d; }
-    else if (S.do === 'guard') { m.guard = S.secs; m.take = S.take; } else if (S.do === 'mend') this.heal(m, S.hp);
+    else if (S.do === 'guard') { m.guard = S.secs; m.take = S.take; m.spikes = S.spikes ?? 0; } else if (S.do === 'mend') this.heal(m, S.hp);
     else if (S.do === 'slam') { m.slam = { dmg, r: S.r, push: S.push, from: u.y }; u.vy = u.ground ? -250 : 200; if (u.ground) m.slam.wait = .2; u.ground = false; m.safe = Math.max(m.safe, .5); }
     return true;
   }
@@ -145,40 +229,60 @@ export class Brawl {
   drink(k) { if (k === 'health') this.heal(this.me, 50); else { this.swift = 10; for (const q in this.me.cool) this.me.cool[q] = 0; this.me.force = this.me.maxForce; this.events.push(['swift', this.me]); } }
 
   // ---------- hits ----------
-  sweep(f, S) { let n = 0; for (const q of this.up(1 - f.side)) { const dx = (q.u.x - f.u.x) * f.u.face; if (dx > -14 && dx < S.reach + 8 * (q.big ?? 1) && Math.abs(q.u.y - f.u.y) < 54) { this.hurt(q, S.dmg, f.u.face * (S.push ?? 120), f); n++; } } this.events.push(['swing', f, S.reach, n]); }
-  blast(x, y, r, dmg, side, push = 160, kind = 'boom', color) { this.events.push(['boom', x, y, r, kind, color]); for (const q of this.up(1 - side)) { const d = Math.hypot(q.u.x - x, q.u.y - 22 - y); if (d < r + 14) this.hurt(q, dmg * (d < r * .6 ? 1 : .7), (Math.sign(q.u.x - x) || 1) * push, null); } }
-  hurt(q, dmg, push = 0, by = null, S = null) {
+  sweep(f, S) { let n = 0; for (const q of this.up(1 - f.side)) { const dx = (q.u.x - f.u.x) * f.u.face; if (dx > -14 && dx < S.reach + 8 * (q.big ?? 1) && Math.abs(q.u.y - f.u.y) < 54) { this.hurt(q, S.dmg, f.u.face * (S.push ?? 120), f, S.S ?? null, S.lift ?? 0); n++; } } this.events.push(['swing', f, S.reach, n]); return n; }
+  blast(x, y, r, dmg, side, push = 160, kind = 'boom', color, S = null) { this.events.push(['boom', x, y, r, kind, color]); for (const q of this.up(1 - side)) { const d = Math.hypot(q.u.x - x, q.u.y - 22 - y); if (d < r + 14) this.hurt(q, dmg * (d < r * .6 ? 1 : .7), (Math.sign(q.u.x - x) || 1) * push, null, S, S?.lift ?? 0); } }
+  /** Down for good, or until a friend gets their breath back. */
+  fell(q) { q.act = null; q.rush = null; q.downAt = this.t; q.u.loose = true; this.events.push(['down', q]); if (q.kind === 'friend') { q.back = 6; return; } if (q.you) return; if (this.g.rest && this.me.hp > 0) this.heal(this.me, this.g.rest); if (this.prizes) { const n = Math.round((q.boss ? 10 : 2 + this.rng() * 2) * this.g.purse); for (let i = 0; i < n; i++) this.drop(q, 'coin'); if (q.boss || this.rng() < .3) this.drop(q, 'food'); } }
+  drop(q, kind) { this.loot.push({ kind, x: q.u.x, y: q.u.y - 30, vx: (this.rng() - .5) * 260, vy: -180 - this.rng() * 190, t: 0 }); }
+  /** A run of hits. Getting hit yourself ends it. */
+  tally(n) { if (n) { this.comboT = 2.2; this.best = Math.max(this.best, ++this.combo); this.events.push(['combo', this.combo]); } else if (this.combo) { this.events.push(['combo', 0, this.combo]); this.combo = 0; } }
+  hurt(q, dmg, push = 0, by = null, S = null, lift = 0) {
+    const g = this.g, mine = q.side && !(by && !by.you), me = this.me; if (q.you && q.hp > 0 && !(q.safe > 0) && !q.block && g.dodge && this.rng() < g.dodge) { q.safe = .3; this.events.push(['miss', q]); return; }
+    if (mine && q.hp > 0) { const far = Math.abs(q.u.x - me.u.x); if (far > 190) dmg *= g.far; if (far < 70) dmg *= g.close; if (!q.u.ground) dmg *= g.air; if (g.show) dmg *= 1 + Math.min(.3, this.combo * g.show); if (q.marked > 0) dmg *= 1.5; if (q.dizzy > 0) dmg *= 1.4; if (g.crit && this.rng() < g.crit) { dmg *= 2; this.events.push(['say', q, 'Double!']); } }
     if (q.hp <= 0) return; if (q.safe > 0 || (q.guard > 0 && q.take === 0)) { this.events.push(['miss', q]); return; } if (q.block && (!push || Math.sign(push) !== q.u.face)) {
-      const quick = this.t - q.blockAt < .22, toll = dmg * GUARD[q.ward].toll; if (quick || q.force >= toll) { q.safe = .25; if (!quick) q.force -= toll; else { q.force = Math.min(q.maxForce, q.force + 8); if (by && !by.you) { by.act = null; by.rest = 1.5; by.u.vx = by.u.face * -(by.F?.heavy ? 60 : 200); } } q.u.vx = Math.sign(push) * 60; this.events.push(['block', q, quick, by]); return; }
+      const quick = this.t - q.blockAt < .22, toll = dmg * GUARD[q.ward].toll; if (quick || q.force >= toll * g.brace) { q.safe = .25; if (!quick) q.force -= toll * g.brace; else { q.force = Math.min(q.maxForce, q.force + 8); if (by && !by.you) { by.act = null; by.rest = 1.5; if (by.rush) this.daze(by, 1.8); by.u.vx = by.u.face * -(by.F?.heavy ? 60 : 200); } } q.u.vx = Math.sign(push) * 60; this.events.push(['block', q, quick, by]); return; }
       q.block = false; q.force = 0; q.broken = 1.2; dmg *= .5; this.events.push(['broken', q]);
     }
-    const u = q.u, n = Math.max(1, Math.round(dmg * (q.guard > 0 ? q.take : 1) * (.92 + this.rng() * .16)));
-    q.hp = Math.max(0, q.hp - n); q.hitAt = this.t; if (q.side && !(by && !by.you)) this.me.force = Math.min(this.me.maxForce, this.me.force + 4); this.events.push(['hurt', q, n, by]); const p = push * (q.F?.heavy ? .35 : 1) * (q.guard > 0 ? .2 : 1); u.vx = p; u.vy = Math.min(u.vy, -Math.abs(p) * .45); if (Math.abs(p) > 20) u.ground = false; if (Math.abs(p) > 230 || q.hp <= 0) u.loose = true;
+    const u = q.u, n = Math.max(1, Math.round(dmg * (q.guard > 0 ? q.take : 1) * (q.you ? g.take * (q.u.ground ? 1 : g.float) : 1) * (.92 + this.rng() * .16)));
+    q.hp = Math.max(0, q.hp - n); q.hitAt = this.t; if (q.you) this.tally(0); if (q.you && q.hp <= 0 && g.caught && !q.caught) { q.caught = true; q.hp = Math.max(1, Math.round(q.maxHp * .15)); q.safe = 1.6; this.events.push(['caught', q]); this.events.push(['hurt', q, n, by]); return; }
+    if (q.you && q.guard > 0 && q.spikes && by && by.hp > 0) this.hurt(by, q.spikes, 0, q); if (mine) { me.force = Math.min(me.maxForce, me.force + 4 + g.drink); this.tally(1); if (S?.burn || g.burn) q.burn = Math.max(q.burn ?? 0, S?.burn ?? 2); if (g.static && this.combo % 5 === 0) { const o = this.up(1).filter((v) => v !== q && Math.abs(v.u.x - q.u.x) < 220)[0]; if (o) { this.events.push(['boom', o.u.x, o.u.y - 20, 24, 'strike', '#9ff4ff']); this.hurt(o, g.static); } } } this.events.push(['hurt', q, n, by]); const heavy = q.F?.heavy, p = push * (heavy ? .35 : 1) * (q.guard > 0 ? .2 : 1) * (q.you ? g.still : 1), up = mine && !heavy && !u.ground && u.loose; u.vx = up ? p * .5 : p; u.vy = Math.min(u.vy, -Math.abs(p) * .45); if (lift && !q.you) { u.vy = -lift * (heavy ? .3 : 1); u.ground = false; if (!heavy) { u.loose = true; q.act = null; } } else if (up) u.vy = Math.min(u.vy, -Math.max(50, 235 - 22 * (q.air = (q.air ?? 0) + 1))); if (Math.abs(p) > 20) u.ground = false; if (Math.abs(p) > 230 || q.hp <= 0) u.loose = true;
     if (q.you) q.safe = .45; else if (!q.F.heavy && q.act && Math.abs(p) > 100) { q.act = null; q.rest = .35; } // a good hit stops them mid-swing
     if (S?.freeze && q.hp > 0) { q.frozen = S.freeze * (q.F?.heavy ? .5 : 1); q.act = null; this.events.push(['freeze', q]); } if (S?.slow) q.slow = S.slow;
-    if (q.hp <= 0) { q.act = null; q.downAt = this.t; this.events.push(['down', q]); if (q.kind === 'friend') q.back = 6; }
+    if (q.boss && !q.rage && q.hp > 0 && q.hp < q.maxHp / 2) { q.rage = true; q.act = null; q.rest = 1; this.events.push(['rage', q]); this.enter('half', q); } if (q.hp <= 0) this.fell(q);
+  }
+  daze(f, secs) { f.rush = null; f.act = null; f.dizzy = secs; f.rest = Math.max(f.rest, secs * .5); this.events.push(['say', f, 'Dizzy!']); }
+  /** The next lot come in, from as high up as there's room for. */
+  enter(wave, by) {
+    const now = this.later.filter((f) => f.wave === wave); if (!now.length) return false; this.later = this.later.filter((f) => f.wave !== wave); for (const f of now) { const u = f.u; let y = f.home[1]; for (let i = 0; i < 9 && !blocked(this.land, u.x, y - 70); i++) y -= 20; u.y = y; u.ground = false; f.at = null; f.safe = .5; f.rest = 1 + this.rng() * .5; this.foes.push(f); } this.events.push(['wave', now, by]); return true;
   }
 
   // ---------- 20 times a second, after you have moved ----------
   step(want = 0) {
     const dt = TICK, m = this.me, u = m.u; this.t += dt; this.want = want; if (m.broken > 0) m.broken -= dt; if (!m.block) m.force = Math.min(m.maxForce, m.force + (this.fighting ? 7 : 22) * dt); if (!this.fighting) m.hp = m.maxHp;
     if (m.block) { m.force -= GUARD[m.ward].drain * dt; if (m.force <= 0) { m.force = 0; m.block = false; m.broken = .8; this.events.push(['empty', m]); } if (m.hp <= 0 || m.frozen > 0) m.block = false; const q = this.fighting && this.nearest(m); if (q) u.face = Math.sign(q.u.x - u.x) || u.face; } if (this.swift > 0) this.swift -= dt;
-    for (const f of [m, ...this.foes, ...this.friends]) for (const k of ['safe', 'guard', 'slow', 'frozen']) if (f[k] > 0) f[k] = Math.max(0, f[k] - dt);
-    for (const k in m.cool) m.cool[k] = Math.max(0, m.cool[k] - dt); if (this.charge) this.charge.t += dt;
+    for (const f of [m, ...this.foes, ...this.friends]) for (const k of ['safe', 'guard', 'slow', 'frozen', 'dizzy', 'marked', 'free']) if (f[k] > 0) f[k] = Math.max(0, f[k] - dt);
+    for (const k in m.cool) m.cool[k] = Math.max(0, m.cool[k] - dt); if (this.charge) this.charge.t += dt; if ((this.chainT -= dt) <= 0) this.chain = 0; if (this.combo && (this.comboT -= dt) <= 0) this.tally(0); if (m.free > 0) m.force = Math.min(m.maxForce, m.force + 14 * dt);
+    for (const f of this.foes) { if (f.u.ground) f.air = 0; if (f.burn > 0 && f.hp > 0) { const was = Math.ceil(f.burn / .5); f.burn -= dt; if (Math.ceil(f.burn / .5) < was) { f.hp = Math.max(0, f.hp - 2); this.events.push(['burn', f]); if (f.hp <= 0) this.fell(f); } } }
+    this.gather(dt);
     if (m.dash) { const d = m.dash; d.t -= dt; u.vx = d.dir * d.go; if (d.t <= 0) { m.dash = null; u.vx *= .35; } if (d.dmg) for (const q of this.up(1)) if (!d.hit.has(q) && Math.abs(q.u.x - u.x) < 34 && Math.abs(q.u.y - u.y) < 50) { d.hit.add(q); this.hurt(q, d.dmg, d.dir * d.push, m); } }
     if (m.slam) { const s = m.slam; if (s.wait > 0) s.wait -= dt; else if (!u.ground) { u.vy = Math.max(u.vy, 640); m.safe = Math.max(m.safe, .1); } if (u.ground && !(s.wait > 0)) { m.slam = null; const k = 1 + clamp((u.y - s.from) / 200, 0, .8); this.blast(u.x, u.y - 12, s.r * k, s.dmg * k, 0, s.push, 'slam'); } }
     if (this.fighting && m.hp > 0) this.fence(m);
     for (const f of [...this.foes, ...this.friends]) this.think(f, dt);
     this.fly(dt);
-    for (const k of this.marks) if ((k.t += dt) >= k.wait) { k.done = true; this.blast(k.x, k.y - 14, k.r, k.dmg, k.side, k.push ?? 200, k.kind === 'strike' ? 'strike' : 'boom', k.color); } this.marks = this.marks.filter((k) => !k.done);
-    if (this.fighting && this.over === null) { if (!this.up(1).length) this.over = 0; else if (m.hp <= 0) this.fall(dt); }
+    for (const k of this.marks) if ((k.t += dt) >= k.wait) { k.done = true; this.blast(k.x, k.y - 14, k.r, k.dmg, k.side, k.push ?? 200, k.kind === 'strike' ? 'strike' : 'boom', k.color, k.S); } this.marks = this.marks.filter((k) => !k.done);
+    if (this.fighting && this.over === null) { if (!this.up(1).length && !this.enter(Math.min(...this.later.map((f) => (typeof f.wave === 'number' ? f.wave : 1e9))))) this.over = 0; else if (m.hp <= 0) this.fall(dt); }
   }
+  /** Coins and food bounce about until you walk near them. */
+  gather(dt) {
+    const m = this.me, u = m.u; for (const c of this.loot) { c.at = [c.x, c.y]; c.t += dt; const dx = u.x - c.x, dy = u.y - 24 - c.y, d = Math.hypot(dx, dy); if (c.t > .45 && d < 90 && m.hp > 0) { c.x += dx / d * Math.min(d, 420 * dt); c.y += dy / d * Math.min(d, 420 * dt); } else { c.vy += 900 * dt; c.x = clamp(c.x + c.vx * dt, ...this.bounds); const g = this.land.floorAt(c.x, c.y - 16), y = c.y + c.vy * dt; if (g != null && y > g - 8) { c.y = g - 8; c.vy = c.vy > 90 ? -c.vy * .45 : 0; c.vx *= .6; } else c.y = y; } if (c.t > .45 && d < 26 && m.hp > 0) this.take(c); else if (c.y > this.water + 60) c.done = true; } this.loot = this.loot.filter((c) => !c.done);
+  }
+  take(c) { c.done = true; if (c.kind === 'food') this.heal(this.me, 15); this.events.push(['loot', c.kind, c.x, c.y]); }
   fence(f) { const [a, b] = this.bounds, u = f.u; if (u.x < a) { u.x = a; u.vx = Math.max(0, u.vx); } if (u.x > b) { u.x = b; u.vx = Math.min(0, u.vx); } }
   fly(dt) {
     const N = 4, e = dt / N; for (let i = 0; i < N; i++) for (const s of this.shots) {
-      if (s.done) continue; s.vy += s.g * e; s.x += s.vx * e; s.y += s.vy * e; s.life -= e; const end = (hit) => { s.done = true; if (s.splash) this.blast(s.x, s.y, s.splash, s.dmg, s.side, s.push, 'boom', s.S?.color); else this.events.push(['pop', s.x, s.y, s.S?.color ?? '#ffb0a0', hit]); if (s.splash && s.S?.freeze) for (const q of this.up(1 - s.side)) if (Math.hypot(q.u.x - s.x, q.u.y - 22 - s.y) < s.splash + 14) { q.frozen = s.S.freeze * (q.F?.heavy ? .5 : 1); q.act = null; this.events.push(['freeze', q]); } };
+      if (s.done) continue; if (s.turn && s.life < s.turn) { s.turn = 0; s.vx *= -1; s.vy *= -1; s.hit?.clear(); } if (s.seek) { const q = this.up(1).sort((p, v) => Math.hypot(p.u.x - s.x, p.u.y - s.y) - Math.hypot(v.u.x - s.x, v.u.y - s.y))[0]; if (q) { const v = Math.hypot(s.vx, s.vy), a = Math.atan2(s.vy, s.vx), d = Math.atan2(q.u.y - 26 - s.y, q.u.x - s.x) - a, b = a + clamp(Math.atan2(Math.sin(d), Math.cos(d)), -s.seek * e, s.seek * e); s.vx = Math.cos(b) * v; s.vy = Math.sin(b) * v; } } s.vy += s.g * e; s.x += s.vx * e; s.y += s.vy * e; s.life -= e; const end = (hit) => { s.done = true; if (s.splash) this.blast(s.x, s.y, s.splash, s.dmg, s.side, s.push, 'boom', s.S?.color); else this.events.push(['pop', s.x, s.y, s.S?.color ?? '#ffb0a0', hit]); if (s.splash && s.S?.freeze) for (const q of this.up(1 - s.side)) if (Math.hypot(q.u.x - s.x, q.u.y - 22 - s.y) < s.splash + 14) { q.frozen = s.S.freeze * (q.F?.heavy ? .5 : 1); q.act = null; this.events.push(['freeze', q]); } };
       if (s.life <= 0) { s.splash ? end() : (s.done = true); continue; } if (blocked(this.land, s.x, s.y)) { end(); continue; }
-      for (const q of this.up(1 - s.side)) { const big = q.big ?? 1; if (s.hit?.has(q) || Math.abs(q.u.x - s.x) > 10 * big + s.r || s.y > q.u.y + s.r || s.y < q.u.y - TALL * big - s.r) continue; s.hit?.add(q); if (s.splash) { end(true); break; } this.hurt(q, s.dmg, Math.sign(s.vx) * s.push, null, s.S); if (!s.pierce) { end(true); break; } }
+      for (const q of this.up(1 - s.side)) { const big = q.big ?? 1; if (s.hit?.has(q) || Math.abs(q.u.x - s.x) > 10 * big + s.r || s.y > q.u.y + s.r || s.y < q.u.y - TALL * big - s.r) continue; s.hit?.add(q); if (s.splash) { end(true); break; } this.hurt(q, s.dmg, Math.sign(s.vx) * s.push, null, s.S); if (s.hops > 0) { const n = this.up(1).filter((v) => !s.hit.has(v) && Math.hypot(v.u.x - s.x, v.u.y - s.y) < 260)[0]; if (n) { s.hops--; const a = Math.atan2(n.u.y - 26 - s.y, n.u.x - s.x), v = Math.hypot(s.vx, s.vy); s.vx = Math.cos(a) * v; s.vy = Math.sin(a) * v; s.life = .8; this.events.push(['pop', s.x, s.y, s.S.color, true]); continue; } } if (!s.pierce) { end(true); break; } }
     }
     this.shots = this.shots.filter((s) => !s.done);
   }
@@ -186,25 +290,32 @@ export class Brawl {
   think(f, dt) {
     const { sim, u, F } = f; u.hp = 999; let go = 0, jump = false;
     if (f.hp <= 0) { if (f.back > 0 && (f.back -= dt) <= 0 && this.over === null) { f.hp = Math.round(f.maxHp * .6); this.events.push(['back', f]); } }
-    else if (this.over === null && !(f.frozen > 0) && !u.loose) {
+    else if (this.over === null && !(f.frozen > 0) && !u.loose && !(f.dizzy > 0)) {
       const q = this.nearest(f); f.rest -= dt; f.cools = f.cools.map((c) => c - dt);
-      if (f.act) { f.act.t += dt; if (f.act.t >= f.act.move.wind) { const M = f.act.move; this.strike(f, M, f.act); f.cools[F.moves.indexOf(M)] = M.rest * 1.2; f.rest = M.do === 'quake' ? 1.4 : M.rest * (f.side ? this.level.rest : 1) * (.8 + this.rng() * .4); f.act = null; } }
+      if (f.rush) go = this.rush(f, dt); else if (f.act) { f.act.t += dt * (f.slow > 0 ? .55 : 1); if (f.act.t >= f.act.move.wind) { const M = f.act.move; this.strike(f, M, f.act); f.cools[F.moves.indexOf(M)] = M.rest * 1.2; f.rest = M.do === 'quake' ? 1.4 : M.rest * (f.side ? this.level.rest * (f.rage ? .7 : 1) : 1) * (.8 + this.rng() * .4); f.act = null; } }
       else if (q) {
         const dx = q.u.x - u.x, d = Math.abs(dx), dy = q.u.y - u.y, dir = Math.sign(dx) || 1; const M = f.rest <= 0 && u.ground ? F.moves.find((m, i) => d < m.far && d >= (m.near ?? 0) && !(f.cools[i] > 0) && (!m.below || f.hp / f.maxHp < m.below) && (m.do !== 'swing' || Math.abs(dy) < 50)) : null;
         if (M) { u.face = dir; f.act = { move: M, t: 0, x: q.u.x, y: q.u.y, q }; if (M.do === 'blast' || M.do === 'lob') { const y = this.land.floorAt(q.u.x, q.u.y - 40) ?? q.u.y; this.marks.push({ x: q.u.x, y, r: M.r, t: 0, wait: M.wind + (M.do === 'lob' ? .55 : .25), dmg: M.dmg * this.level.dmg, side: 1, color: '#ff5a4a' }); } this.events.push(['wind', f, M]); }
         else { const close = F.keep * (f.rest > .4 && F.keep < 60 ? 1.6 : 1); if (d > close + 12 || (F.keep < 100 && Math.abs(dy) > 60 && d > 6)) go = dir; else if (d < close - 40 && F.keep > 100) go = -dir; u.face = dir; }
-        if (go) { const ahead = this.land.floorAt(clamp(u.x + go * 30, 4, this.land.w - 4), u.y - 60), stop = ahead == null || ahead - u.y > 170 || (go < 0 && u.x < this.bounds[0] + 8) || (go > 0 && u.x > this.bounds[1] - 8);
+        if (go) { const ahead = this.land.floorAt(clamp(u.x + go * 30, 4, this.land.w - 4), u.y - 60), stop = ahead == null || ahead - u.y > 170 || (go < 0 && u.x < this.bounds[0] + 8) || (go > 0 && u.x > this.bounds[1] - 8); if (f.rush) jump = false; else {
           if (stop && u.ground) { const over = this.land.floorAt(clamp(u.x + go * 96, 4, this.land.w - 4), u.y - 60); if (over != null && Math.abs(over - u.y) < 60 && go === dir) jump = true; else go = 0; }
-          if (go && u.ground && Math.abs(u.vx) < 8) { if ((f.stuck += dt) > .15) jump = true; } else if (u.ground) f.stuck = 0; if (!u.ground) jump = true; } // keep hold of the button on the way up, so it's a full jump
+          if (go && u.ground && Math.abs(u.vx) < 8) { if ((f.stuck += dt) > .15) jump = true; } else if (u.ground) f.stuck = 0; if (!u.ground) jump = true; } } // keep hold of the button on the way up, so it's a full jump
       }
     }
     const face = u.face; sim.input = { mx: go * F.walk * (f.slow > 0 ? .4 : 1), jump }; sim.step(); sim.events = []; u.face = go && !u.loose ? face : face; f.go = go; this.fence(f);
     if (u.y > this.water + 60) { u.x = f.home[0]; u.y = f.home[1] - 4; u.vx = u.vy = 0; u.loose = false; f.act = null; if (f.hp > 0) { f.hp = Math.max(1, f.hp - 15); this.events.push(['hurt', f, 15, null]); } }
   }
+  /** Head down, straight at you. Get out of the way, or block it at the last moment. A wall makes them dizzy. */
+  rush(f, dt) {
+    const u = f.u, r = f.rush, x = u.x + r.dir * 290 * dt, ahead = x + r.dir * 16, g = this.land.floorAt(ahead, u.y - 30), wall = blocked(this.land, ahead, u.y - 34) || blocked(this.land, ahead, u.y - 50) || ahead < this.bounds[0] || ahead > this.bounds[1]; u.face = r.dir; if ((r.t -= dt) <= 0) { this.daze(f, .8); return 0; }
+    if (wall) { this.events.push(['boom', u.x + r.dir * 20, u.y - 30, 40, 'slam']); this.daze(f, 2); return 0; } if (g == null || Math.abs(g - u.y) > 40) { this.daze(f, .8); return 0; } u.x = x;
+    for (const q of this.up(1 - f.side)) if (!r.hit.has(q) && Math.abs(q.u.x - u.x) < 36 && Math.abs(q.u.y - u.y) < 50) { r.hit.add(q); this.hurt(q, r.dmg, r.dir * 300, f); if (!f.rush) return 0; } return r.dir;
+  }
   strike(f, M, act) {
     const u = f.u, dmg = M.dmg * (f.side ? this.level.dmg : 1); f.firedAt = this.t;
     if (M.do === 'swing') this.sweep(f, { ...M, dmg });
     else if (M.do === 'shot') { const q = act.q, dx = q.u.x - u.x, dy = u.y - q.u.y, a = clamp(Math.atan2(dy, Math.abs(dx)), -.8, .8); u.face = Math.sign(dx) || 1; f.el = a; this.shots.push({ x: u.x + u.face * 18, y: u.y - CHEST, vx: Math.cos(a) * M.speed * u.face, vy: -Math.sin(a) * M.speed, g: 0, side: 1 - (f.side ? 0 : 1), dmg, r: 6, push: 90, splash: 0, life: 1.8 }); this.events.push(['shoot', f]); }
+    else if (M.do === 'charge') { f.rush = { dir: u.face, t: .95, dmg, hit: new Set() }; this.events.push(['rush', f]); }
     else if (M.do === 'quake') this.blast(u.x, u.y - 10, M.r, dmg, f.side, 300, 'slam');
     else this.events.push(['cast', f, M.do, act.x, act.y]);
   }

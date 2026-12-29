@@ -95,6 +95,8 @@ You travel between capitals on **the Second Thoughts**, Captain Nathaniel's ship
 | **The Crow's Rest** | Liberty Quay | 2 sets of eyes | Storm gauntlet: 15% more damage |
 | **Halfpenny Rock** | Emberfell | 4 sets of eyes | Cloud boots: skills come back 20% faster |
 
+**Pigeon Rock** has no bridge and no eyes. Tully puts it on your map when you reach the rank of Bridge Hand, and the sky ship takes you. It's where the job boards' pigeons live. Pigeon Number Nine keeps bringing notes from an island nobody has charted: WE ARE STILL HERE. ARE YOU? and IF YOU FALL, FALL WEST. *(They come from the Lost Isle.)* The prize is a whistle that brings you the job board anywhere.
+
 **Brass eyes** are Evermade's. Each big island has a set. Hit them all in one go, or in the right order, and they open for good.
 
 ### Insides
@@ -162,12 +164,19 @@ Controls can be changed in Settings. These are the ones it starts with.
 | Journal, map, bag | J, M, B |
 
 - **Specials.** Four places. The first opens when Dex teaches you in the first quest, the others at level 3, at five awards and at level 6.
+- **Fighting up close.** Whatever you carry, the attack button becomes a run of three blows when somebody is within reach, and the third throws them in the air. Attack while blocking is an uppercut. Keep hitting people in the air and they stay there. Hits in a row are counted on screen; getting hit ends the run.
+- **Waves, bosses and loot.** Some fights come in waves. Bosses (Grubb, Bonk, Torvald) have a name card, a long health bar, and a temper at half health, when their friends may turn up. They charge: block it at the last moment, or let them hit a wall, and they're dizzy. Anybody you knock out drops coins, and sometimes food.
+- **Skills.** Every class has 4 attacks, two branches of 3 specials, and 3 passives that are always on. Anybody can learn 5 more. You can take your points back whenever you like. Add one in `SKILLS` or `PASSIVES` in `brawl.js`.
+- **Only you.** The gift has its own page and can't be bought. It starts with the double jump and wakes a bit more when the stone at Mirrormere is mended, when the King explains, and with each seal. The last place on it stays empty in this part. The game never says where it comes from. *(It runs in your true family.)*
+- **Ranks.** Jobs put lines on your badge: one each, two with a fight. New Coat, Errand Hand (3), Pathfinder (7), Bridge Hand (12), Far Wayfarer (20), Keeper of the Board (32). Each hands over coins, gear or skill points. They're in `RANKS`.
+- **Standing.** Each kingdom remembers the jobs you did there and whether you put its anchor right. Every step up takes 5% off its shops. Ranks and standing are in the journal, under You.
+- **The notebook** has two halves. *Secrets* is what you've heard about the world. *Dear Nobody* is your diary, written as things happen: it starts by insisting there was a branch, and slowly stops. It only knows what you know. Entries are in `DIARY`.
 - **Blocking** stops whatever comes from in front and uses life force while you hold it. A mage's barrier lasts longer but pays more for each hit. A weapon guard burns faster but shrugs hits off. Raise it at the last moment and it's free, and the attacker is left open. Run out and your guard breaks.
 - **Hearts.** You carry up to three. Knocked down in a real fight, you lose one and get back up. Running away costs one too. Practice bouts cost nothing. Lose the last and you wake up in the last capital you were in with one heart, 10 to 50 coins poorer. With no coins, you lose 6 to 15% of your health or life force for 2 to 10 minutes instead.
 - **Finding hearts.** When you're short of one, they fall out of the sky every half minute or so while you walk around. The numbers are in `lives.js`.
 - **Job boards.** One in the guard hall and one in each other capital, all showing the same work. You take one job at a time and are paid the moment it's done: find things, carry something to somebody, or win a fight. Jobs come round again. You can follow the job or the story in the line at the top. To add one, add an entry to `JOBS` in `quest.js`.
 - **Your buttons** are at the bottom of the screen all the time, including specials you haven't opened yet. Potions join them in a fight.
-- **The journal** opens at Quests: only the ones you've run into, with finished ones under their own tab. It also has the skill tree, your notebook, awards, friends and settings.
+- **The journal** opens at Quests: only the ones you've run into, with finished ones under their own tab. It also has a page about you, the skill tree, your notebook, awards, friends and settings.
 - **The quest line at the top** points the way, but only if your character knows it. Otherwise you have to ask somebody.
 - **Gear** gets better with sky iron, cloth, skystone dust and your level, or with a kit from a shop. The bag shows what each step needs.
 - **Your look** can only be changed fully at a wardrobe: a tailor, a smithy, your free room at Highcrown, or a house you've bought.

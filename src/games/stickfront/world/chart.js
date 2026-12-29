@@ -6,11 +6,11 @@ import { SKIES, lights, rand, sky } from './kit.js';
 import { Art, INK, mix, picture, shade } from './paint.js';
 
 /** Where everything is, as [x, z, size]. The opening's parchment map (intro.js) is drawn from the same numbers. North is -z. */
-export const CHART = { highcrown: [-44, -30, 1.5], quay: [47, -32, 1.5], sunspire: [54, 26, 1.5], emberfell: [-42, 33, 1.5], mirrormere: [-90, -3, .9], thistledown: [-112, 17, .5], frostlight: [2, -60, .7], glass: [98, 0, .9], cogwater: [6, 46, .7], stair: [-6, -25, .6], evermade: [0, 3, 1.4], crowsrest: [92, -52, .6], halfpenny: [-84, 48, .6] };
+export const CHART = { highcrown: [-44, -30, 1.5], quay: [47, -32, 1.5], sunspire: [54, 26, 1.5], emberfell: [-42, 33, 1.5], mirrormere: [-90, -3, .9], thistledown: [-112, 17, .5], frostlight: [2, -60, .7], glass: [98, 0, .9], cogwater: [6, 46, .7], stair: [-6, -25, .6], evermade: [0, 3, 1.4], crowsrest: [92, -52, .6], halfpenny: [-84, 48, .6], pigeonrock: [-97, -37, .6] };
 /** Small places nobody has written down. They turn up on the map once you've woken enough brass eyes. */
-export const HIDDEN = ['crowsrest', 'halfpenny'];
+export const HIDDEN = ['crowsrest', 'halfpenny', 'pigeonrock'];
 const WIDE = 34, HIGH = 31, G = 12; // a painting is 34 by 31, with the ground 12 up
-const EARTH = { highcrown: ['#8fb344', '#8a5f3c', '#6d5646'], quay: ['#9aba54', '#9a5a44', '#6b4740'], sunspire: ['#ecc983', '#d59a52', '#9a6238'], emberfell: ['#8a7d74', '#5d5058', '#3d3542'], mirrormere: ['#8fb344', '#8a5f3c', '#64503f'], thistledown: ['#a39a58', '#7d6148', '#54443c'], frostlight: ['#f4faff', '#8ea6c4', '#5d7394'], glass: ['#e9d7a8', '#c9a978', '#8f7a78'], cogwater: ['#a89a78', '#7a6450', '#50444a'], stair: ['#a3a2a8', '#77737e', '#4f4c5c'], evermade: ['#7a74b8', '#4d4890', '#312e66'], crowsrest: ['#7f9a5a', '#6d6270', '#4a4458'], halfpenny: ['#a9b86a', '#a07a4a', '#6d5646'] };
+const EARTH = { pigeonrock: ['#9dae62', '#8f8a78', '#5f5a66'], highcrown: ['#8fb344', '#8a5f3c', '#6d5646'], quay: ['#9aba54', '#9a5a44', '#6b4740'], sunspire: ['#ecc983', '#d59a52', '#9a6238'], emberfell: ['#8a7d74', '#5d5058', '#3d3542'], mirrormere: ['#8fb344', '#8a5f3c', '#64503f'], thistledown: ['#a39a58', '#7d6148', '#54443c'], frostlight: ['#f4faff', '#8ea6c4', '#5d7394'], glass: ['#e9d7a8', '#c9a978', '#8f7a78'], cogwater: ['#a89a78', '#7a6450', '#50444a'], stair: ['#a3a2a8', '#77737e', '#4f4c5c'], evermade: ['#7a74b8', '#4d4890', '#312e66'], crowsrest: ['#7f9a5a', '#6d6270', '#4a4458'], halfpenny: ['#a9b86a', '#a07a4a', '#6d5646'] };
 
 /** Paints one island. k: how finely. */
 export function vignette(name, k = .4) {
@@ -25,6 +25,7 @@ export function vignette(name, k = .4) {
   if (name === 'mirrormere') { put('oldoak', {}, 24.5, G, .62); put('windmill', {}, 9.6, G, 1); a.g.save(); put('sails', { c: '#fff6e2' }, 9.6, G + 4.9 - 3.2, 1); a.g.restore(); }
   if (name === 'crowsrest') { put('gatehouse', {}, 19, G, .9); put('rune', { n: 1 }, 10, G, .9); tree(26.4, .6, 5); }
   if (name === 'halfpenny') { put('well', {}, 13, G, 1); put('oldoak', {}, 22, G, .5); }
+  if (name === 'pigeonrock') { put('windmill', {}, 21, G, .9); house('farm', 13, .8, { floors: 2 }); }
   if (name === 'frostlight') put('lighthouse', {}, 19, G, 1);
   if (name === 'glass') for (const [x, h, w, l] of [[10, 6, 1.4, -.8], [13.6, 11, 2, .6], [17.4, 7.6, 1.7, -.4], [21, 13, 2.1, 1.2], [24.6, 6, 1.4, 1]]) { a.part([[x - w, G - .2], [x + w, G - .2], [x + w * .8 + l, G + h * .74], [x + l * 1.3, G + h], [x - w * .8 + l, G + h * .7]], '#a5e8ee', { lo: .2, dots: 0 }); a.part([[x + w * .2, G], [x + w * .9, G], [x + w * .7 + l, G + h * .72], [x + l * 1.2, G + h * .92]], '#dcfbff', { line: 0, lo: 0, hi: 0, dots: 0 }); }
   if (name === 'cogwater') { const cog = (x, y, r, c) => { for (let i = 0; i < 10; i++) { const q = i * .6283; a.box(x + Math.cos(q) * r - .32, y + Math.sin(q) * r - .32, .64, .64, c, { dots: 0 }); } a.round(x, y, r, r, c); a.round(x, y, r * .42, r * .42, '#5d4a3a', { dots: 0 }); }; cog(22.5, G + 6.5, 3, '#d9a441'); cog(12, G + 4.6, 2.1, '#b98030'); for (const [x, w, h, c] of [[7, 5, 4, '#8f97a8'], [13, 5.5, 5.5, '#9a6a44'], [19.5, 5, 4, '#7f8f98'], [24, 4, 5, '#b98030']]) { a.box(x, G, w, h, c, { inside: a.boards(c, .5) }); a.box(x - .4, G + h, w + .8, .5, shade(c, -.3)); a.glass(x + w * .3, G + h * .4, 1.3, 1.3, '#5d4a3a', '#8ff0ff'); } }
