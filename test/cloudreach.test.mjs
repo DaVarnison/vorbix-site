@@ -24,7 +24,7 @@ test('every step of every quest points at something that exists', () => {
     w.quest.forEach((q, n) => {
       const where = `${k} step ${n}`, there = (o) => n >= (o.from ?? 0) && n < (o.to ?? Infinity);
       if (q.at) { const o = [...w.people, ...w.things, ...Object.values(ROOMS).filter((R) => R.isle === k).flatMap((R) => R.look.map(([id]) => ({ id })))].find((x) => x.id === q.at); assert.ok(o, `${where}: ${q.at}`); assert.ok(there(o), `${where}: ${q.at} isn't there yet`); }
-      for (const i of q.get ?? []) { assert.ok(TREASURES[i], `${where}: ${i}`); const via = q.via?.[i]; assert.ok(items.has(i) || i === 'shard3' || via, `${where}: ${i} can't be found`); if (via) for (const own of [{}, { cat: 1 }, { goldleaf: 1 }, { mask: 1 }]) for (const seen of [{}, { catbed: 1, halfmask: 1 }]) { const v = via({ own, seen }); assert.ok(items.has(v) || inside.some((R) => R.look.some(([id]) => id === v)), `${where}: ${v}`); } }
+      for (const i of q.get ?? []) { assert.ok(TREASURES[i], `${where}: ${i}`); const via = q.via?.[i]; assert.ok(items.has(i) || i === 'shard3' || via, `${where}: ${i} can't be found`); if (via) for (const own of [{}, { cat: 1 }, { goldleaf: 1 }, { mask: 1 }, { sock: 1 }]) for (const got of [{}, { bonksock: 1 }]) for (const seen of [{}, { catbed: 1, halfmask: 1 }]) { const v = via({ own, seen, got }); assert.ok(items.has(v) || w.people.some((p) => p.id === v) || inside.some((R) => R.look.some(([id]) => id === v)), `${where}: ${v}`); } }
       for (const l of q.levers ?? []) assert.ok(w.things.some((t) => t.lever === l && there(t)) || inside.some((R) => R.look.some((q) => q[3]?.lever === l)), `${where}: lever ${l}`);
       for (const c of Object.keys(q.clues ?? {})) assert.ok(people.has(c) || things.has(c) || ROOMS[c]?.isle === k, `${where}: ${c}`);
       if (q.exit) assert.ok(w[q.exit]?.to, where); assert.ok(q.goal, where);
@@ -36,7 +36,7 @@ test('every step of every quest points at something that exists', () => {
   }
 });
 test('the notebook, the journal and the map all line up', () => {
-  const sources = new Set(Object.values(WORLD).flatMap((w) => [...w.people, ...w.things].map((p) => p.id))), taught = new Set([...sources, ...Object.values(ALSO).flat(), 'wick', 'book', 'song', 'lesson', 'face']); // these come from pages
+  const sources = new Set(Object.values(WORLD).flatMap((w) => [...w.people, ...w.things].map((p) => p.id))), taught = new Set([...sources, ...Object.values(ALSO).flat(), 'wick', 'book', 'song', 'lesson', 'face', 'cavepics']); // these come from pages
   for (const k of Object.keys(LORE)) assert.ok(taught.has(k), `nobody tells you "${k}"`);
   for (const k of Object.keys(ALSO)) assert.ok(sources.has(k), k); for (const l of Object.values(ALSO).flat()) assert.ok(LORE[l], l);
   const hints = new Set([...taught, ...Object.values(EDGES).map((e) => e[0]), ...Object.keys(TREASURES), 'evermade']); for (const p of PARTS) assert.ok(p.isle ? WORLD[p.isle] : hints.has(p.hint), p.name);
@@ -152,7 +152,7 @@ test('specials open one at a time, cost life force, and get it back', () => {
 });
 test('awards, side quests and gear steps can all be earned', async () => {
   const { fresh, mend } = await game(), s = fresh(); assert.deepEqual(award(s), []); assert.ok(Object.values(SIDE).every((q) => !q.seen(s)));
-  Object.assign(s, { again: 1, combo: 20, jobs: { apples: 12 }, tags: 5, lvl: 6, coins: 300, trips: 3, birds: 3, hats: ['cap', 'hood', 'helm', 'cape'], notes: Array(12).fill('x'), homes: { quayhome: 1 }, gear: { forge: 2, armour: 1 }, medals: { quay: 1 }, won: { raid: 1, toll: 1, cave: 1, ring: 1, race: 1 } }); for (const k in s.step) s.step[k] = 11; for (const k of ['mirrormere', 'highcrown', 'quay', 'sunspire', 'emberfell']) s.got[`${k}eyes`] = 1; for (const k in TREASURES) s.own[k] = 1; s.got.book = s.got.song = s.got.lesson = s.got.face = 1;
+  Object.assign(s, { again: 1, combo: 20, jobs: { apples: 12 }, tags: 5, lvl: 6, coins: 300, trips: 3, birds: 3, hats: ['cap', 'hood', 'helm', 'cape'], notes: Array(12).fill('x'), homes: { quayhome: 1 }, gear: { forge: 2, armour: 1 }, medals: { quay: 1 }, won: { raid: 1, toll: 1, cave: 1, ring: 1, race: 1 } }); for (const k in s.step) s.step[k] = 11; for (const k of ['mirrormere', 'highcrown', 'quay', 'sunspire', 'emberfell']) s.got[`${k}eyes`] = 1; for (const k in TREASURES) s.own[k] = 1; s.got.book = s.got.song = s.got.lesson = s.got.face = s.got.bonk = 1;
   assert.equal(award(s).length, Object.keys(GOALS).length); assert.deepEqual(award(s), []); for (const q of Object.values(SIDE)) { assert.ok(q.seen(s), q.name); assert.equal(...q.at(s), q.name); }
   for (const [k, U] of Object.entries(UPGRADES)) { assert.ok(GOODS[k].kind === 'kit' && Object.values(SHOPS).some((S) => S.goods.includes(k)), k); for (const st of U.steps) for (const q in st) assert.ok(q === 'lvl' || PARTS_BAG[q], q); }
   const old = (h, own = {}) => mend({ v: 1, made: true, step: { mirrormere: 11, highcrown: h }, own }).step; assert.equal(old(4).highcrown, 6); assert.equal(old(4, { seal2: 1 }).highcrown, 8); assert.equal(old(5).highcrown, 8); assert.equal(old(6).highcrown, 8); assert.equal(old(2).highcrown, 4); assert.equal(old(0).highcrown, 0); assert.equal(old(0).mirrormere, 12);
@@ -228,7 +228,7 @@ test('ranks and standing come from jobs, and the right rank opens an island', as
 test('the diary only knows what you know', async () => {
   const { fresh } = await game(), s = fresh(), order = []; assert.equal(written(s).length, 0); s.step.practice = 7; let had = written(s).length; assert.equal(had, 2);
   for (const [isle, n] of [['mirrormere', 12], ['highcrown', 6], ['quay', 13], ['highcrown', 8], ['sunspire', 7], ['lostisle', 6], ['highcrown', 10], ['emberfell', 5], ['highcrown', 12]]) while (s.step[isle] < n) { s.step[isle]++; const now = written(s); assert.ok(now.length >= had, 'nothing gets rubbed out'); had = now.length; }
-  s.tags = 1; s.got.carried = 1; s.got.book = s.got.song = s.got.lesson = s.got.face = 1; s.own.whistle = 1; assert.equal(written(s).length, DIARY.length); for (const [, title, text] of DIARY) assert.ok(title && text && !/bloodline|Evermade|water|\bsea\b/i.test(text), title);
+  s.tags = 1; s.got.carried = 1; s.got.book = s.got.song = s.got.lesson = s.got.face = s.got.bonk = 1; s.own.whistle = 1; assert.equal(written(s).length, DIARY.length); for (const [, title, text] of DIARY) assert.ok(title && text && !/bloodline|Evermade|water|\bsea\b/i.test(text), title);
   const early = fresh(); early.step.practice = 7; early.step.mirrormere = 9; assert.ok(!written(early).some((d) => /ship had been over|crossed us off/.test(d[2])), 'no spoilers before the price');
 });
 test('Sunspire falls, everybody gets off, and nobody can lose anything by it', async () => {

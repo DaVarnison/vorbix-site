@@ -108,7 +108,7 @@ You travel between capitals on **the Second Thoughts**, Captain Nathaniel's ship
 
 ### Insides
 
-Seventy places have an inside. You see each one like a doll's house with the front taken off: a thick frame, papered or painted walls, and a door marked *way out*. Who lives there should be plain from the room before anybody speaks. Shopkeepers are inside their shops.
+Seventy-six places have an inside. You see each one like a doll's house with the front taken off: a thick frame, papered or painted walls, and a door marked *way out*. Who lives there should be plain from the room before anybody speaks. Shopkeepers are inside their shops.
 
 | Island | Rooms |
 | --- | --- |
@@ -116,7 +116,7 @@ Seventy places have an inside. You see each one like a doll's house with the fro
 | Highcrown | The smithy, Alder's armoury, Potions, the tailor, the Sleeping Anchor inn (with a loft), the castle, the Anchor Hall under it, the hall of records, the guard hall, your room (bed, wardrobe, kitchen, washroom), the training hall with straw men to hit, the baths, under the street and the warm room, the Lost Post, behind the clock, room two at the inn, the castle kitchens, the old nursery, the bell loft. After the Lost Isle: the Norman Museum |
 | Liberty Quay | The school, the meeting house and the room under its platform, where the anchor is, Rope and sail and the lodger's room above it, the bakery and Ben's attic, the net loft and what's under the docks, the ship's hold and the captain's cabin, the lighthouse, the blue house (for sale, 120 coins) |
 | Sunspire | The bazaar and the back of it, Bronze and gold, the house of the queen and her own room, Tia's house, Sena's drawing office, the pump under the river, behind the small stone door, the anchor under that, the house by the river (for sale, 160) |
-| Emberfell | Bera's kitchen, Runa's trade hall, the great hall (with a loft), the turf house (for sale, 200) |
+| Emberfell | Bera's kitchen, Runa's trade hall, the smokehouse, Eyvind's house, Skeg's house, Torvald's house, the deep place inside the mountain, the great hall (with a loft) and what's under it, the turf house (for sale, 200) |
 | The Lost Isle | Somebody's house (where you wake up), the small room behind it, inside the great oak, the long table, the counting room, the watch room. After the rebuild: the house on one leg, and a diner called The Two Soups |
 
 A twinkle marks something to look at. Each room has at least one joke and one hint. To add a room, add an entry in `rooms.js`.
@@ -154,6 +154,7 @@ The main ones each start out believing something that isn't true. That's what ch
 | --- | --- | --- |
 | **Torvald** | Emberfell | Champion of the ring. Red beard, horned helmet, enormous axe, kind heart |
 | **Grubb** | Liberty Quay, at the far end | A goblin who collects tolls nobody asked for. Wears a watch from Cogwater that runs backwards |
+| **Ulf** | Emberfell | Best boaster in Emberfell, nine years running, until you agreed with him |
 | **Bonk** | Emberfell, under the mountain | Says he was in a cave on the day before Year 1, so he didn't forget. He saw a tall lady with metal hands tell the sky she was sorry. A brass bird lives on his head |
 
 **On the Lost Isle.** Eleven people live here, and all of them are frightened of you: things that fall bring the rest down with them. *Ansel* is the keeper of the dead anchor and the only one who'll talk. *The Gardener* is brass, waters cabbages, and guards the stone until it notices your wheel. *Perpetua* came from Low Faring, which fell in Year 171. *Joss* keeps the watch log and saw somebody carrying you. *Little Wen* was born there. Nobody has ever seen who leaves the people from fallen islands in the end house with their boots off. After the rebuild, *Queen Amunet*, *Sena*, *Tia*, *Kheti*, *Quill* and *Nebet* live here too.
@@ -258,7 +259,13 @@ People disagree about Evermade on purpose. Every story goes in the player's note
    - **The sun:** behind a small stone door with a stone man in front of it, who only lets in the Queen. He goes by the gold. The wind took Nebet's last gold leaf to the top of the tallest pillar; fetch it and Nebet makes you a mask. On the way out, the mask slips.
    - **One thing in pieces:** the fifth ruler's face, chipped off the wall and hidden in five places by somebody who couldn't throw it away. She's laughing. If you miss any, Sena has them on the Lost Isle.
    - **More to miss when it goes:** Tia's chart of what she's climbed, a party laid for five, and the anchor, perfect, with a line in it as thin as a hair. The Doorman throws away the list and helps everybody on to the ships.
-5. **Emberfell:** further into the mountain, and a feast hall that remembers whether Skeg went free.
+5. **Emberfell: done.** Six new places inside, and three things for the feast you can get in any order.
+   - **The fish:** at the very top of the smokehouse. Climb.
+   - **The mushrooms:** deep in the mountain, but Bonk has his foot against the warm door because it's cold. Only one sock in Emberfell would fit him, and it's on Torvald's washing line.
+   - **The horn:** Ulf's, for being the best boaster on the island. Win it off him in a flyting (a boasting match). You don't win by hitting back. You win by agreeing, and making it worse. Eyvind has a book about it.
+   - **One thing in pieces:** Bonk's five drawings of the day of the big light. He has had them in the wrong order for two hundred years, and thinks everybody forgot him because he was rude. Put them the right way round.
+   - **The hall remembers Skeg.** If you let Skeg go free, there's a name cut into the table and a third mug set out for you. If you didn't, there's only chalk.
+   - **After the ring:** the trapdoor under the hall opens, and you can see their anchor, and the big brass thing next to it, and the number in its window.
 
 *Not built.* Then, the rest of this story:
 

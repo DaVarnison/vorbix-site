@@ -162,7 +162,7 @@ export function emberfell({ raised } = {}) {
   H(27, 1, 5.4); H(43, 0, 4.4); H(60, 2, 5.4); H(76, 3, 6, { sign: 'KITCHEN' }); at('kit', 35, { name: 'barrel' }, -1.9); at('kit', 51, { name: 'cart' }, -2); at('kit', 68, { name: 'meat' }, -1.9); at('kit', 85, { name: 'cask' }, -1.9);
   const a = i.tier(18, 86, 2.2, -8, { ...dark, stairs: [16] }); i.row(a, 'ember', [[26, 5, 1], 37, [51, 5.4, 1], 65, [77, 5, 1]]); for (const c of [32, 44, 58, 71]) a('kit', c, { name: 'pine', k: 1.7 });
   // under the mountain: the trader, and stones older than anyone
-  H(107, 4, 5, { sign: 'TRADE' }); for (const [c, n] of [[118, 0], [127, 1], [150, 2], [156, 3]]) at('rune', c, { n }, -2.2); at('kit', 100, { name: 'crate' }, -1.9);
+  H(107, 4, 5, { sign: 'TRADE' }); for (const [c, n] of [[118, 0], [127, 1], [156, 3]]) at('rune', c, { n }, -2.2); at('cavedoor', 150, {}, -2.1); at('kit', 100, { name: 'crate' }, -1.9);
   // the great hall, with an empty yard in front of it
   H(196, 1, 12, { floors: 3 }, -4.4); H(172, 2, 5); H(222, 0, 5.4); for (const c of [188, 204]) i.torches.push([c, S - 1, -1.8]);
   const b = i.tier(166, 230, 2.2, -10.5, dark); i.row(b, 'ember', [[172, 5, 1], 181, 211, [222, 5, 1]]);

@@ -169,7 +169,7 @@ Before calling an island done:
 | Liberty Quay | Item chain, three clues in any order, the lamps | Nothing urgent |
 | Sunspire | Three chains in any order, the mask, the big loss | Nothing urgent |
 | The Lost Isle | Biggest change of any island | More to carry and use, and a trick for the Gardener |
-| Emberfell | The feast, two bosses with tricks | More places, an item chain |
+| Emberfell | Three chains in any order, winning by talking, two bosses with tricks | Nothing urgent |
 
 ## Where this came from
 
