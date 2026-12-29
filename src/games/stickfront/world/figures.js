@@ -96,6 +96,7 @@ export class Figure {
     else if (air) { sample('jump', .5 - vy / 820, T); mix(T, sample('run', .14 + clamp(-vy / 3000, -.06, .1), A), .7 * clamp(fast / 90)); rate = 22; } // a leap if running, a hop if not
     else if (pose === 'walk' && speed > .05) { sample('walk', this.phase, T); if (run) mix(T, sample('run', this.phase, A), run); rate = 20; }
     else if (this.land < .3) { sample('land', this.land / .35, T); rate = 26; }
+    else if (pose === 'guard') { loop('idle'); mix(T, sample('ready', .2, A), .9); rate = 22; }
     else if (pose === 'aim' && weapon === 'grenade') { sample('throw', .14 + (o.charge ?? 0) * .2, T); rate = 12; }
     else if (pose === 'aim') { loop('idle'); mix(T, sample('ready', time / secs('ready'), A), weapon === 'kick' ? .9 : .55); }
     else loop({ talk: 'talk', kneel: 'kneel', sit: 'sit', cheer: 'happy', sad: 'sad' }[pose] ?? 'idle');
@@ -106,13 +107,14 @@ export class Figure {
     this.spin = pose === 'lie' ? ease(this.spin, 1.5, 7) : loose ? clamp(this.spin + (o.push > 0 ? -1 : 1) * dt * 6, -1.45, 1.45) : pose === 'fall' ? this.spin + dt * 1.1 : ease(this.spin, 0, 9);
     if (this.jerk > .02 && !loose) this.spin += this.jerk * dt * 5; if (o.edge && !air) this.spin += Math.sin(time * 9) * dt * 1.6 - dt * .5; // reeling from a hit, or wobbling on an edge
     this.low = ease(this.low, !air && pose !== 'fall' ? 1 : .2, 12);
-    this.el = ease(this.el, pose === 'aim' || o.fired ? o.el ?? 0 : weapon === 'staff' ? 1.25 : -.62, 24); this.flow = ease(this.flow, clamp(fast / 100) + (air ? .3 : 0), 6);
+    this.el = ease(this.el, pose === 'guard' ? 1.35 : pose === 'aim' || o.fired ? o.el ?? 0 : weapon === 'staff' ? 1.25 : -.62, 24); this.flow = ease(this.flow, clamp(fast / 100) + (air ? .3 : 0), 6);
     // arms leave the recording when they have something to hold
     const want = [null, null], t = time;
     if (this.act || loose || pose === 'fall' || pose === 'lie' || o.calm || pose === 'cheer') { /* the recording moves them */ }
     else if (o.edge && !air) for (const i of [0, 1]) want[i] = (n) => [n[0] + Math.sin(t * 11 + i * 2) * 3, n[1] + 2 + Math.sin(t * 13 + i * 3) * 5, i ? -12 : 12];
     else if (pose === 'wave') want[1] = (n) => [n[0] + 3, n[1] + 13, -7 - Math.sin(t * 9) * 4];
     else if (pose === 'point') want[1] = (n) => [n[0] + 15, n[1] + 1, -3];
+    else if (pose === 'guard') { const j = o.hit ? -3 : 0; want[0] = (n) => [n[0] + 10 + j, n[1] + 3, 3.4]; want[1] = (n) => [n[0] + 12 + j, n[1] - 4, -2.4]; } // both arms up in front
     else if (pose === 'hold') { want[0] = (n) => [n[0] + 10, n[1] - 3, 2.6]; want[1] = (n) => [n[0] + 10, n[1] - 3, -2.6]; }
     else if (weapon === 'staff' || this.r?.arms) want[1] = (n) => pose === 'aim' || o.fired ? [n[0] + 9 + Math.cos(this.el) * 3, n[1] - 5 + Math.sin(this.el) * 3, -4] : [n[0] + 5, n[1] - 8, -13];
     else if (armed && weapon !== 'grenade') { const [c, s] = [Math.cos(this.el), Math.sin(this.el)], at = (n, d, up, side) => [n[0] + 1 + c * d - s * up, n[1] - (weapon === 'rocket' ? 1 : 3) + s * d + c * up, side], kick = o.fired ? 3 : 0; want[1] = (n) => at(n, 6 - kick, -2, -2.2); want[0] = (n) => at(n, 13 - kick, -1.4, .6); }
@@ -161,10 +163,11 @@ export class Figure {
     this.hand = W(hands[1]);
 
     if (pose === 'sit') rod([-1, 0, 0], [-1, h - 3, 0], 6.5, '#8d6a4b'); // something to sit on
+    if (pose === 'guard' && !R.arms && !['staff', 'rifle', 'shotgun', 'rocket'].includes(weapon)) this.buckler(b, W, k, hands[1]);
     if (pose === 'hold') b.box(W([hands[0][0] + 1.5, hands[0][1] + 3, 0]), 12 * k, 14 * k, .03, '#fff4d2', yaw + Math.PI / 2, .3);
     if (R.arms) { if (pose !== 'lie') this.heavy(b, W, k, R.arms, hands[1]); }
     else if (weapon === 'grenade' && !this.act && !o.fired) { const g = hands[1]; ball([g[0], g[1] + 5, g[2]], 4.6, '#3f6fb5'); b.spark(W([g[0], g[1] + 9.6, g[2]]), 1.8 * k, '#9ff4ff'); }
-    else if (weapon && weapon !== 'kick' && weapon !== 'grenade' && !this.act && pose !== 'lie' && !o.loose) weapon === 'staff' ? this.staff(b, W, k, hands[1], rod, o) : this.gun(b, W, k, weapon, neck, o.fired, rod);
+    else if (weapon && weapon !== 'kick' && weapon !== 'grenade' && !this.act && pose !== 'lie' && !o.loose) weapon === 'staff' ? this.staff(b, W, k, hands[1], rod, o) : this.gun(b, W, k, weapon, pose === 'guard' ? [hands[1][0] + 2, hands[1][1] - 7, 0] : neck, o.fired, rod);
 
     // the head keeps level and looks where the body faces
     const tilt = Math.atan2(p[HEAD], p[HEAD + 1]) * .4 - (pose === 'aim' ? this.el * .25 : 0), ct = Math.cos(tilt), st = Math.sin(tilt), H = (a, u, l = 0) => [head[0] + a * ct + u * st, head[1] + u * ct - a * st, head[2] + l], wave = Math.sin(time * 7) * 1.6;
@@ -261,6 +264,10 @@ export class Figure {
   }
 
   /** An axe, a mace or a club. It follows the arm through a swing. */
+  /** For anybody with nothing long enough to hide behind: a small round shield, strapped on. */
+  buckler(b, W, k, hand) {
+    const at = (d, up = 0, side = 0) => W([hand[0] + 2.5 + d, hand[1] + up, hand[2] + side]); b.rod(at(0), at(2), 8.6 * k, '#8b95a8'); b.rod(at(1.4), at(2.6), 7 * k, '#a8713f'); b.ball(at(3), 2.6 * k, '#ffce4a');
+  }
   heavy(b, W, k, kind, hand) {
     const f = this.fore, swing = this.act ? 1 : 0, d = [f[0] * swing + 2.6 * (1 - swing), f[1] * swing + 6.4 * (1 - swing), f[2] * swing * .6 - 3.4 * (1 - swing)], n = Math.hypot(...d) || 1, u = d.map((v) => v / n), at = (l, fwd = 0, side = 0) => [hand[0] + u[0] * l + u[1] * fwd, hand[1] + u[1] * l - u[0] * fwd, hand[2] + u[2] * l + side], rod = (p, q, r, c) => b.rod(W(p), W(q), r * k, c), cone = (p, q, r, c) => b.cone(W(p), W(q), r * k, c);
     if (kind === 'axe') { rod(at(-7), at(22), 1.5, '#8d5f3b'); const a = W(at(16, 1)), z = W(at(16, 11)), s = W(at(17)), t = W(at(16)); b.taper(a, z, [s[0] - t[0], s[1] - t[1], s[2] - t[2]], 9 * k, 1.5 * k, '#c4ccdc'); cone(at(16, -1), at(16, -7), 2.2, '#8b95a8'); }

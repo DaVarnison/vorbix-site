@@ -88,14 +88,14 @@ export function highcrown() {
   const a = i.tier(92, 256, 2.6, -8, { stairs: [16, 46, 70] }); i.row(a, 'aurel', [[97, 4, 1], 104, 113, [129, 4.4, 2], 137, 145, [152, 4, 1], 160, 168, [205, 4.2, 2], 213, 221, [236, 4.4, 1], 246]); a('tree', 121, { n: 2, s: .8 }); a('tree', 199, { n: 1, s: .8 }); a('tree', 229, { n: 0, s: .8 });
   const b = i.tier(104, 262, 5.4, -14.5); i.row(b, 'aurel', [110, 118, [127, 4.4, 2], 136, 144, 153, 162, 171, 180, 189, 198, 207, 216, 225, 235, 245, 254]);
   // the castle on its own hill, inside its own wall
-  at('castle', 302, {}, -6.5); at('wall', 302, { w: 44, h: 2.6 }, -11); for (const c of [274, 332]) at('kit', c, { name: 'pine', k: 1.7 }, -3.5); for (const c of [284, 291, 309, 316]) at('hedge', c, { w: 2.6 }, -2.3); for (const c of [280, 296, 306, 326]) at('lamp', c, {}, -2); at('fountain', 319, {}, -3.4); i.torches.push([298, T - 6, -6.2], [306, T - 6, -6.2]);
+  at('bigstone', 302, { h: 15 }, -9.5, 5.5); at('vortex', 250, {}, -46, 15); at('castle', 302, {}, -6.5); at('bandstand', 285, {}, -3.2); at('bench', 276, {}, -2); at('bench', 293, {}, -2); at('bench', 180, {}, -2); at('wall', 302, { w: 44, h: 2.6 }, -11); for (const c of [274, 332]) at('kit', c, { name: 'pine', k: 1.7 }, -3.5); for (const c of [291, 309, 316]) at('hedge', c, { w: 2.6 }, -2.3); for (const c of [279, 296, 306, 326]) at('lamp', c, {}, -2); at('fountain', 319, {}, -3.4); i.torches.push([298, T - 6, -6.2], [306, T - 6, -6.2]);
   i.green(20, 78, { every: 14 }); i.green(262, 336, { every: 10, trees: ['tree', 'kit:pine'], z: -8, small: false }); return i;
 }
 
 // ---------- Liberty Quay, capital of Veyra: painted boards, a green on the hill, and a harbour ----------
-export function libertyQuay() {
+export function libertyQuay({ raised } = {}) {
   const i = new Isle({ nation: 'veyra', cols: 320, seed: 41, pools: [[252 * CELL, 200, 40 * CELL]] }), S = 30, at = (...a) => i.art(...a), V = (c, n, w, o = {}, z) => at('house', c, { nation: 'veyra', n, w, floors: 2, ...o }, z), brick = { wall: '#a8705c' };
-  i.mass(14, 308, (c) => (c < 114 ? S : c < 118 ? S - (c - 113) : c < 214 ? S - 4 : c < 218 ? S - (218 - c) : S), 19); i.bridge(0, 13, S); i.pave(14, 246, B.cobble); i.pave(14, 34, B.path);
+  i.mass(14, 308, (c) => (c < 114 ? S : c < 118 ? S - (c - 113) : c < 214 ? S - 4 : c < 218 ? S - (218 - c) : S), 19); i.bridge(0, 13, S); if (raised) i.bridge(309, 319, S, true); i.pave(14, 246, B.cobble); i.pave(14, 34, B.path);
   i.lake(252, 291, S); for (const [a, b] of [[254, 262], [268, 276], [282, 289]]) { i.line(a, b, S - 1, B.plank); at('rail', (a + b) / 2, { w: (b - a + 1) / 2 }, -1.3, .5); } at('ship', 268, { w: 13 }, -6, -.9); at('ship', 287, { w: 9, sail: '#bfe9ea' }, -11, -.6);
   // the lower town
   V(24, 0, 4.4, { floors: 1 }); at('fence', 33, { w: 4 }, -2); V(46, 5, 4.8); V(60, 3, 4.4, { sign: 'BAKER', a: '#e3a53a' }); V(75, 2, 5.4, { sign: 'SCHOOL', a: '#5b8fe6' }); V(89, 1, 4.4, { floors: 1 }); V(101, 9, 4.6); at('kit', 53, { name: 'barrel' }, -1.9); at('kit', 82, { name: 'cart' }, -2);
@@ -129,9 +129,9 @@ export function sunspire() {
 }
 
 // ---------- Emberfell, capital of Cindral: turf halls and longships under a smoking mountain ----------
-export function emberfell() {
+export function emberfell({ raised } = {}) {
   const i = new Isle({ nation: 'ember', cols: 304, seed: 83, sky: 'ember', earth: ['#6b5250', '#463b45'] }), S = 30, at = (...a) => i.art(...a), H = (c, n, w, o = {}, z) => at('house', c, { nation: 'ember', n, w, ...o }, z), dark = { wall: '#6a5d68', grass: '#8a9a4a' };
-  i.mass(14, 292, (c) => (c < 88 ? S : c < 94 ? S - ((c - 86) >> 1) : c < 158 ? S - 4 : c < 164 ? S - ((165 - c) >> 1) : c < 232 ? S : c < 240 ? S - ((c - 230) >> 1) : S - 5), 18); i.bridge(0, 13, S); i.pave(14, 292, B.gravel); i.pave(252, 271, B.sand);
+  i.mass(14, 292, (c) => (c < 88 ? S : c < 94 ? S - ((c - 86) >> 1) : c < 158 ? S - 4 : c < 164 ? S - ((165 - c) >> 1) : c < 232 ? S : c < 240 ? S - ((c - 230) >> 1) : S - 5), 18); i.bridge(0, 13, S); if (raised) i.bridge(293, 303, S - 5, true); i.pave(14, 292, B.gravel); i.pave(252, 271, B.sand);
   at('volcano', 134, {}, -13, -1); i.smoke.push([134, 18, -13]); at('ship', 6, { w: 8, head: true, stripe: '#c94f4f' }, -8, -2.4);
   // the lower village
   H(27, 1, 5.4); H(43, 0, 4.4); H(60, 2, 5.4); H(76, 3, 6, { sign: 'KITCHEN' }); at('kit', 35, { name: 'barrel' }, -1.9); at('kit', 51, { name: 'cart' }, -2); at('kit', 68, { name: 'meat' }, -1.9); at('kit', 85, { name: 'cask' }, -1.9);
@@ -157,6 +157,12 @@ export function skyship() {
 }
 
 // ---------- a very small island, where you're made before the story starts ----------
+/** The field behind the long house, the year before. A log to jump, a straw man, and a kite in a tree you can't reach in one jump. */
+export function practice() {
+  const i = new Isle({ cols: 110, seed: 19 }), S = 30, at = (...a) => i.art(...a); i.mass(8, 100, () => S, 17); i.pave(12, 70, B.path); i.box(33, 34, S - 2, S - 1, B.log);
+  at('house', 16, { nation: 'farm', n: 1, w: 5, floors: 2 }); at('fence', 26, { w: 5 }, -2.2); at('crops', 40, { w: 6 }, -3.4); at('scarecrow', 56, {}, -1.2); at('kit', 45, { name: 'crate' }, -1.9); at('kit', 62, { name: 'hay' }, -2.1); at('tree', 76, { n: 1, s: 1.15 }, -2.3); at('ship', 88, { w: 9, stripe: '#6d63a8' }, -16, 8);
+  const t = i.tier(10, 60, 1.5, -8, { wall: '#9c8a6a' }); t('windmill', 30, { nation: 'farm' }); t('tree', 47, { n: 2 }); i.green(20, 98, { every: 12, z: -5 }); return i;
+}
 export function perch() {
   const i = new Isle({ cols: 60, seed: 5 }), S = 30; i.mass(22, 38, (c) => (c < 24 || c > 36 ? S + 1 : S), 9);
   i.art('tree', 24.5, { n: 1, s: 1 }, -2.4); i.art('kit', 35, { name: 'bush4s', k: 1.1 }, -1.8); i.art('kit', 27.5, { name: 'fern', k: .9 }, -1.7); i.art('fence', 34, { w: 2.6 }, -2.2); return i;

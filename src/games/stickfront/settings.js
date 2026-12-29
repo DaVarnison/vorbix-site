@@ -5,15 +5,16 @@ import { btn, cards, h } from './ui.js';
 /** Actions, what they're called, and their usual keys (KeyboardEvent.code). */
 export const ACTIONS = {
   left: ['Walk left', ['KeyA', 'ArrowLeft']], right: ['Walk right', ['KeyD', 'ArrowRight']], jump: ['Jump (hold to go higher)', ['Space', 'KeyW', 'ArrowUp']],
-  use: ['Talk, use, pick up', ['KeyE', 'KeyX']], bag: ['Bag', ['KeyB', 'KeyI']], map: ['World map', ['KeyM']],
-  hit: ['Attack (or left mouse button)', ['KeyJ', 'Enter']], one: ['First skill', ['Digit1', 'KeyK']], two: ['Second skill', ['Digit2', 'KeyL']], drink: ['Drink a health potion', ['KeyQ']], tonic: ['Drink a swift tonic', ['KeyC']],
+  use: ['Talk, use, pick up', ['KeyE', 'KeyX']], bag: ['Bag', ['KeyB', 'KeyI']], map: ['World map', ['KeyM']], journal: ['Journal', ['KeyJ', 'Tab']],
+  hit: ['Attack (left mouse button does this too)', ['KeyF', 'Enter']], one: ['Special 1', ['Digit1']], two: ['Special 2', ['Digit2']], three: ['Special 3', ['Digit3']], four: ['Special 4', ['Digit4']], guard: ['Block (right mouse button does this too)', ['KeyR']], drink: ['Drink a health potion', ['KeyQ']], tonic: ['Drink a swift tonic', ['KeyC']],
   up: ['Quick battle: aim up', ['KeyR']], down: ['Quick battle: aim down', ['KeyF']], fire: ['Quick battle: fire', ['Enter', 'NumpadEnter']], end: ['Quick battle: end turn', ['KeyE', 'KeyT']],
 };
-const GROUPS = [['left', 'right', 'jump', 'use', 'bag', 'map', 'hit', 'one', 'two', 'drink', 'tonic'], ['left', 'right', 'jump', 'up', 'down', 'fire', 'end']]; // used at the same time, so keys can't clash inside one
+const GROUPS = [['left', 'right', 'jump', 'use', 'bag', 'map', 'journal', 'hit', 'one', 'two', 'three', 'four', 'guard', 'drink', 'tonic'], ['left', 'right', 'jump', 'up', 'down', 'fire', 'end']]; // used at the same time, so keys can't clash inside one
 const KEY = 'stickfront-settings', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const usual = () => ({ keys: Object.fromEntries(Object.entries(ACTIONS).map(([k, [, c]]) => [k, [...c]])), music: .7, effects: 1, text: 'normal', words: 'type', shake: !still, charge: 'hold', walk: 'hold', camera: 'normal', hints: true });
 export const prefs = usual();
-try { const old = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (old) for (const k of Object.keys(prefs)) if (typeof old[k] === typeof prefs[k]) prefs[k] = k === 'keys' ? { ...prefs.keys, ...Object.fromEntries(Object.entries(old.keys).filter(([a, c]) => ACTIONS[a] && Array.isArray(c))) } : old[k]; } catch {}
+try { const old = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (old) for (const k of Object.keys(prefs)) if (typeof old[k] === typeof prefs[k]) prefs[k] = k === 'keys' ? { ...prefs.keys, ...Object.fromEntries(Object.entries(old.keys).filter(([a, c]) => ACTIONS[a] && Array.isArray(c))) } : old[k];
+  if (old?.keys && !old.keys.journal) prefs.keys.hit = [...new Set(['KeyF', ...prefs.keys.hit.filter((c) => c !== 'KeyJ')])]; } catch {} // J used to be attack
 let root, tell = () => {};
 const apply = () => { tell(); sound.setLevels(prefs.music, prefs.effects); root?.classList.toggle('large', prefs.text === 'large'); try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
 export const startSettings = (el, changed) => { root = el; tell = changed; apply(); };
@@ -44,7 +45,7 @@ export function settingsSheet(back) {
   addEventListener('keydown', hear, true); paint();
   return [h('.sf-row', {}, btn('sf-small', 'Back', back)), h('h1', {}, 'Settings'),
     h('.sf-block', {}, h('h2', {}, 'Sound'), slider('Music', 'music'), slider('Effects', 'effects')),
-    h('.sf-block', {}, h('h2', {}, 'Controls'), h('p.sf-fine', {}, 'Click one, then press the new key. You can also aim and attack with the mouse.'), keys, btn('sf-small', 'Put the usual keys back', () => { prefs.keys = usual().keys; apply(); paint(); })),
+    h('.sf-block', {}, h('h2', {}, 'Controls'), h('p.sf-fine', {}, 'Click one, then press the new key. With a mouse, aim with the pointer, left click to attack and hold right click to block.'), keys, btn('sf-small', 'Put the usual keys back', () => { prefs.keys = usual().keys; apply(); paint(); })),
     pick('Walking', 'walk', [['hold', 'Hold the key'], ['tap', 'Tap to start and stop']]), pick('Quick battle bombs and spells', 'charge', [['hold', 'Hold, then let go'], ['tap', 'Tap to start, tap to throw']]),
     pick('Text size', 'text', [['normal', 'Normal'], ['large', 'Large']]), pick('Conversations', 'words', [['type', 'Type out'], ['now', 'Show at once']]),
     pick('Camera', 'camera', [['near', 'Close'], ['normal', 'Normal'], ['far', 'Far']]), pick('Screen shake', 'shake', [[true, 'On'], [false, 'Off']]), pick('Arrow to the next goal', 'hints', [[true, 'On'], [false, 'Off']])];

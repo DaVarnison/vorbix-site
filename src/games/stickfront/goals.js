@@ -1,0 +1,16 @@
+// Achievements. Each is checked against the save every time the save changes, so adding one is adding a line here.
+import { PAGES } from './rooms.js';
+
+const eyes = (s) => ['mirrormere', 'highcrown', 'quay', 'sunspire', 'emberfell'].filter((k) => s.got[`${k}eyes`]).length, seals = (s) => ['seal1', 'seal2', 'seal3', 'seal4'].filter((k) => s.own[k]).length;
+/** id: [name, how you get it, test, optional: how far along you are as [now, of]] */
+export const GOALS = {
+  cloud: ['Nobody else can', 'Jump off a cloud', (s) => s.step.mirrormere > 0 || s.step.practice >= 6], raid: ['Woke up cross', 'Keep the raiders off the anchor stone', (s) => !!s.won.raid], bridge: ['Going up', 'Tie Mirrormere to something that does not sink', (s) => s.step.mirrormere >= 10],
+  coat: ["The coat's nice, though", 'Join the Anchorguard', (s) => s.step.highcrown >= 3], sail: ['Second thoughts', 'Cross the clouds by ship', (s) => s.trips >= 1], eye: ['It was looking at you', 'Open a set of brass eyes', (s) => eyes(s) >= 1], eyes: ['Wide awake', 'Open the brass eyes on all five big islands', (s) => eyes(s) >= 5, (s) => [eyes(s), 5]],
+  vault: ['Not on any map', 'Open the vault on a hidden island', (s) => !!(s.own.gauntlet || s.own.boots)], vaults: ['Nobody finds it', 'Open both hidden vaults', (s) => !!(s.own.gauntlet && s.own.boots)], toll: ['No toll', 'Beat Grubb', (s) => !!s.won.toll], cave: ['Strong one', 'Beat Bonk', (s) => !!s.won.cave], ring: ['It is polite', 'Beat Torvald in the ring', (s) => s.step.emberfell >= 4],
+  race: ['Fastest on the Quay', "Win Kitty's lamp race", (s) => !!s.won.race], bird: ['Tick', 'Meet the brass bird three times', (s) => s.birds >= 3, (s) => [Math.min(3, s.birds), 3]], stories: ["They can't all be true", 'Hear 12 stories', (s) => s.notes.length >= 12, (s) => [Math.min(12, s.notes.length), 12]], letters: ['Dear O.', "Find all of Wick's letters", (s) => PAGES.every((k) => s.own[k]) || !!s.own.reply, (s) => [s.own.reply ? 5 : PAGES.filter((k) => s.own[k]).length, 5]],
+  gear: ['Sharpened both halves', 'Improve your weapon or armour 3 times', (s) => (s.gear.forge ?? 0) + (s.gear.armour ?? 0) >= 3, (s) => [Math.min(3, (s.gear.forge ?? 0) + (s.gear.armour ?? 0)), 3]], rich: ['Heavy pockets', 'Hold 250 coins at once', (s) => s.coins >= 250], hats: ['A better hat', 'Own 4 hats', (s) => s.hats.length >= 4, (s) => [Math.min(4, s.hats.length), 4]],
+  house: ['Somewhere to put the hat', 'Buy a house of your own', (s) => Object.keys(s.homes).length > 0], five: ['Look at you', 'Reach level 5', (s) => s.lvl >= 5], four: ['Four quarters', 'Hold every quarter of the First Anchor', (s) => seals(s) >= 4, (s) => [seals(s), 4]],
+};
+export const earned = (s) => Object.keys(GOALS).filter((k) => s.awards?.[k]).length;
+/** Anything newly earned. Marks it in the save. */
+export function award(s) { const out = []; for (const [k, g] of Object.entries(GOALS)) if (!s.awards[k] && g[2](s)) { s.awards[k] = 1; out.push(k); } return out; }

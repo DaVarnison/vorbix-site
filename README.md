@@ -27,9 +27,10 @@ Astro 7 and deployed to GitHub Pages on every push to `main`
 Games are listed in `src/site.ts` (`games`) and each has a page in `src/pages/arcade/`.
 
 **Cloudreach** (`src/games/stickfront/`, from when it was called Stickfront) is an adventure across floating
-islands, with turn-based battles. The world, its history and its people are in
+islands, with real-time fights. The world, its history and its people are in
 [docs/cloudreach-guide.md](docs/cloudreach-guide.md).
 
+- `goals.js` — awards. `rooms.js` — insides, including homes you can buy.
 - `quest.js` — islands, people, missions, shops and folklore. Start here to add to the adventure.
 - `isles.js` — the shape of each island, on a grid. `land.js` is the block types and what's solid.
 - `adventure.js` — walking, talking, shops, sailing, world events and the journal.

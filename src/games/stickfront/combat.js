@@ -1,6 +1,6 @@
 // The part of a fight you can see: health bars, buttons, sparks. The rules are in brawl.js.
 import { glyph } from './icons.js';
-import { SKILLS } from './brawl.js';
+import { SKILLS, SLOTS, SPECIALS, cost } from './brawl.js';
 import { keyFor, prefs } from './settings.js';
 import * as sound from './sound.js';
 import { btn, h } from './ui.js';
@@ -15,12 +15,12 @@ export function createCombat(w) {
   const button = (slot, S, key, cls = '') => { const b = h(`button.sf-act${cls}`, { type: 'button', 'aria-label': S.name, title: `${S.name}. ${S.about}`, oncontextmenu: (e) => e.preventDefault(),
     onpointerdown(e) { e.preventDefault(); e.stopPropagation(); try { this.setPointerCapture(e.pointerId); } catch {} sound.wake(); w.press(slot, true); }, onpointerup: () => w.release(slot), onpointercancel: () => w.release(slot) }, glyph(S.icon), h('kbd', {}, keyFor(key)), h('span', {}, S.name)); return b; };
   /** The buttons. While you're only walking there is just the one, for poking the world with. */
-  function build(brawl, { fighting, name, level, potions }) {
+  function build(brawl, { fighting, learning, open = [], potions }) {
     B = brawl; last = {}; slots = {}; bag = {}; for (const f of foes.values()) f.el.remove(); foes.clear(); bars.replaceChildren(); meters.hidden = !fighting; acts.classList.toggle('all', !!fighting);
-    slots.attack = button('attack', SKILLS[B.loads.attack], 'hit', '.main'); if (fighting) { slots.one = button('one', SKILLS[B.loads.one], 'one'); slots.two = button('two', SKILLS[B.loads.two], 'two'); for (const [k, n] of Object.entries(potions ?? {})) if (n > 0) { const b = button(k, { name: `${n}`, about: k === 'health' ? 'Health potion: 50 health' : 'Swift tonic: faster for 10 seconds', icon: 'potion' }, k === 'health' ? 'drink' : 'tonic', `.${k}`); b.setAttribute('aria-label', k === 'health' ? 'Health potion' : 'Swift tonic'); bag[k] = b; } }
-    acts.replaceChildren(...Object.values(bag), ...[slots.one, slots.two, slots.attack].filter(Boolean)); if (!fighting) return;
-    const me = meter('.me'); last.me = me; last.n = h('span.sf-hp'); last.pals = B.friends.map((f) => { const m = meter('.pal'); return { f, m, el: h('.sf-pal', {}, h('span', {}, f.name), m.el) }; });
-    meters.replaceChildren(h('.sf-myname', {}, h('i.sf-star', {}, String(level)), h('b', {}, name), last.n), me.el, h('.sf-life.charge', {}, charge), ...last.pals.map((p) => p.el), h('.sf-row', {}, btn('sf-small', 'Pause', w.pause))); 
+    slots.attack = button('attack', SKILLS[B.loads.attack], 'hit', '.main'); if (fighting) { for (const q of SLOTS) if (B.loads[q]) slots[q] = button(q, SKILLS[B.loads[q]], q); for (const [k, n] of Object.entries(potions ?? {})) if (n > 0) { const b = button(k, { name: `${n}`, about: k === 'health' ? 'Health potion: 50 health' : 'Swift tonic: faster for 10 seconds', icon: 'potion' }, k === 'health' ? 'drink' : 'tonic', `.${k}`); b.setAttribute('aria-label', k === 'health' ? 'Health potion' : 'Swift tonic'); bag[k] = b; } }
+    acts.replaceChildren(...Object.values(bag), ...SLOTS.map((q, i) => slots[q] ?? (fighting && open.includes(q) ? h('.sf-act.shut.bare', { title: 'Nothing on this button yet. Learn a skill in your journal.', 'aria-label': `Special ${i + 1}, empty` }, glyph('star'), h('kbd', {}, String(i + 1))) : fighting ? h('.sf-act.shut', { title: SPECIALS[q][0], 'aria-label': `Special ${i + 1}, locked. ${SPECIALS[q][0]}` }, glyph('lock'), h('kbd', {}, String(i + 1))) : '')), slots.attack); if (fighting || learning) { const b = button('block', { name: 'Block', about: 'Stops anything from in front', icon: 'shield' }, 'guard', '.block'); b.firstChild.classList.add('shield'); acts.insertBefore(b, slots.attack); } if (!fighting) return;
+    last.pals = B.friends.map((f) => { const m = meter('.pal'); return { f, m, el: h('.sf-pal', {}, h('span', {}, f.name), m.el) }; });
+    meters.replaceChildren(h('.sf-life.charge', {}, charge), ...last.pals.map((p) => p.el), h('.sf-row', {}, btn('sf-small', 'Pause', w.pause))); 
     for (const f of B.foes) { const m = meter(), el = h('.sf-foe', {}, h('b', {}, f.name), m.el); bars.append(el); foes.set(f, { m, el }); }
   }
   const setLooks = (l) => { looks = l; };
@@ -33,6 +33,7 @@ export function createCombat(w) {
       else if (k === 'swing') { if (!b) continue; const x = a.u.x + a.u.face * c0(b) , y = a.u.y - 26 * (a.big ?? 1); w.bits().push({ x: X(x), y: Y(y), z: .3, vx: a.u.face * 2, vy: .4, born: now, life: .16, color: '#ffffff', size: .3 }); sound.play(c ? 'kick' : 'throw'); }
       else if (k === 'boom') { const strike = d === 'strike', col = e[5] ?? (strike ? '#9ff4ff' : d === 'nova' ? '#dff6ff' : d === 'slam' ? '#ffffff' : '#ffb347'); rings.push({ x: X(a), y: Y(b), r: c / 40, born: now, col, strike, flat: d === 'slam' || d === 'nova' }); burst(a, b, col, 16); stage.jolt = Math.max(stage.jolt, d === 'nova' ? .12 : .28); sound.play(strike ? 'spark' : 'boom'); }
       else if (k === 'hurt') { number(a.u.x, a.u.y - 58 * (a.big ?? 1), String(b), a.you ? '.me' : a.side ? '' : '.pal'); burst(a.u.x, a.u.y - 26, a.you ? '#ff7a6a' : '#ffe89a', 5); sound.play('hurt'); if (a.you) stage.jolt = Math.max(stage.jolt, .16); }
+      else if (k === 'empty') { number(a.u.x, a.u.y - 58, 'No life force', '.pal'); sound.play('lower'); } else if (k === 'raise') sound.play('crate'); else if (k === 'block') { const x = a.u.x + a.u.face * 20, y = a.u.y - 28; if (b) number(a.u.x, a.u.y - 58, 'Perfect!', '.good'); w.shield(b); burst(x, y, b || a.ward !== 'ward' ? '#ffe89a' : '#8fd8ff', b ? 22 : 9); sound.play(b ? 'win' : 'step-hard'); stage.jolt = Math.max(stage.jolt, b ? .2 : .1); } else if (k === 'broken') { number(a.u.x, a.u.y - 58, 'Guard broken!', '.me'); sound.play('boom'); stage.jolt = .3; burst(a.u.x + a.u.face * 20, a.u.y - 28, '#8fd8ff', 24); }
       else if (k === 'miss') number(a.u.x, a.u.y - 58, 'Missed', '.pal'); else if (k === 'heal') { number(a.u.x, a.u.y - 58, `+${b}`, '.good'); burst(a.u.x, a.u.y - 24, '#7fe08a', 12); } else if (k === 'swift') burst(a.u.x, a.u.y - 24, '#3fb6e8', 14);
       else if (k === 'freeze') { burst(a.u.x, a.u.y - 24, '#a8e8ff', 12); sound.play('spark'); } else if (k === 'down') { sound.play('lower'); burst(a.u.x, a.u.y - 10, '#ffffff', 12); } else if (k === 'back') number(a.u.x, a.u.y - 58, 'Back up!', '.good'); else if (k === 'shoot') sound.play('rifle'); else if (k === 'pop') burst(a, b, c, 5);
     }
@@ -49,6 +50,7 @@ export function createCombat(w) {
       if (act) { const q = act.t / act.move.wind, top = Y(y) + 2.35 * s / 1.15 * (f.big > 1 ? 1.15 : 1); b.box([X(x), top + .36, 0], .13, .34, .13, '#ff5a4a'); b.box([X(x), top + .06, 0], .13, .13, .13, '#ff5a4a'); if (act.move.reach || act.move.do === 'quake') { const r = (act.move.reach ?? act.move.r) / 40; for (let i = 1; i <= 7; i++) { const g = i / 7 * r * Math.min(1, q * 1.15); for (const d of act.move.do === 'quake' ? [-1, 1] : [u.face]) b.spark([X(x) + d * g, Y(y) + .08, .5], .07, '#ff5a4a'); } } }
       if (f.guard > 0) halo(b, X(x), Y(y), now);
     }
+    if (B.me.block && B.me.ward === 'ward') { const u = B.me.u, up = Math.min(1, (B.t - B.me.blockAt) / .12), lit = w.shield(); for (let i = -6; i <= 6; i++) { const q = i / 6 * 1.2 * up, r = .74 + lit * .1; for (let j = 0; j < 2; j++) b.spark([X(u.x) + u.face * (Math.cos(q) * r + .06 - j * .1), Y(u.y) + .92 + Math.sin(q) * 1.02, .25], (.075 + lit * .06) * (1 - Math.abs(i) * .06), j ? '#4d9bf0' : lit > .5 ? '#ffffff' : '#bfe8ff'); } } // the shield is made of the same stuff as the blue bar
     if (B.me.guard > 0) halo(b, X(B.me.u.x), Y(B.me.u.y), now);
     for (const s of B.shots) {
       const p = s.from ?? [s.x, s.y], x = X(p[0] + (s.x - p[0]) * k), y = Y(p[1] + (s.y - p[1]) * k), a = Math.atan2(-s.vy, s.vx), c = Math.cos(a), n = Math.sin(a), col = s.S?.color ?? '#ff7a6a';
@@ -65,8 +67,8 @@ export function createCombat(w) {
   const halo = (b, x, y, t) => { for (let i = 0; i < 12; i++) { const q = i * .524 + t * 2; b.spark([x + Math.cos(q) * .62, y + .95 + Math.sin(q) * .95, .2], .07, '#ffe89a'); } };
   /** Bars follow people about, and wait at the edge of the screen for anyone who's off it. */
   function paint() {
-    if (!B) return; const m = B.me; for (const k in slots) { const q = m.wait[k] ? m.cool[k] / m.wait[k] : 0, v = q > .01 && (k !== 'attack' || m.wait[k] > .7) ? q.toFixed(2) : '0'; if (slots[k].dataset.k !== v) { slots[k].dataset.k = v; slots[k].style.setProperty('--k', v); slots[k].classList.toggle('wait', v !== '0'); } }
-    if (!B.fighting) return; last.me.set(m.hp / m.maxHp); const t = `${Math.ceil(m.hp)} / ${m.maxHp}`; if (last.n.textContent !== t) last.n.textContent = t; for (const p of last.pals) p.m.set(p.f.hp / p.f.maxHp); charge.style.width = `${B.charge ? Math.min(1, B.charge.t / B.charge.max) * 100 : 0}%`;
+    if (!B) return; const m = B.me; for (const k in slots) { const q = m.wait[k] ? m.cool[k] / m.wait[k] : 0, v = q > .01 && (k !== 'attack' || m.wait[k] > .7) ? q.toFixed(2) : '0'; if (slots[k].dataset.k !== v) { slots[k].dataset.k = v; slots[k].style.setProperty('--k', v); slots[k].classList.toggle('wait', v !== '0'); } const dry = m.force < cost(SKILLS[B.loads[k]]); if (slots[k].dry !== dry) { slots[k].dry = dry; slots[k].classList.toggle('dry', dry); } }
+    if (!B.fighting) return; for (const p of last.pals) p.m.set(p.f.hp / p.f.maxHp); charge.style.width = `${B.charge ? Math.min(1, B.charge.t / B.charge.max) * 100 : 0}%`;
     let stack = 0; for (const [f, g] of foes) { g.el.hidden = f.hp <= 0; if (g.el.hidden) continue; g.m.set(f.hp / f.maxHp); const p = stage.spot(stage.pos.clone().set(X(f.u.x), Y(f.u.y) + 2.5 * (f.big > 1 ? 1.35 : 1) + .5, 0)); if (!p) continue; const off = p[0] < 0 ? '◀ ' : p[0] > stage.w ? ' ▶' : ''; if (g.off !== off) { g.off = off; g.el.firstChild.textContent = off === ' ▶' ? f.name + off : off + f.name; } g.el.style.translate = `calc(${Math.max(62, Math.min(stage.w - 62, p[0])).toFixed(1)}px - 50%) calc(${Math.max(130, Math.min(stage.h - 150, p[1] - (off ? 44 * stack++ : 0))).toFixed(1)}px - 100%)`; }
   }
   return { press: w.press, release: w.release, meters, bars, acts, build, setLooks, hear, draw, paint, drunk(k, n) { const b = bag[k]; if (!b) return; if (n > 0) b.lastChild.textContent = String(n); else { b.remove(); delete bag[k]; } }, clear() { rings.length = 0; for (const f of foes.values()) f.el.remove(); foes.clear(); bars.replaceChildren(); meters.hidden = true; } };

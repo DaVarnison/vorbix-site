@@ -9,6 +9,7 @@ What the game says out loud lives in `src/games/stickfront/quest.js`. When one c
 - [History](#history)
 - [The places](#the-places)
 - [The people](#the-people)
+- [Playing it](#playing-it)
 - [The story so far](#the-story-so-far)
 - [Folklore: what people say, and what's true](#folklore-what-people-say-and-whats-true)
 - [Where it goes next](#where-it-goes-next)
@@ -18,22 +19,28 @@ What the game says out loud lives in `src/games/stickfront/quest.js`. When one c
 
 Cloudreach is a sky full of islands. They float on **skystone**, a blue rock that pushes away from the ground nobody has ever seen. The four capitals sit on so much of it that they never move. Every other island is slowly sinking. A **skybridge** joins a small island to a capital, and while it stands the island shares the capital's steadiness and stops sinking. The price is one recruit for the **Anchorguard**.
 
-You are that recruit, from a farm island called Mirrormere. You set out to save one small island and find out why all of them are falling.
+You are that recruit: a foundling, left in a basket at the long house on Mirrormere sixteen years ago with a little brass wheel on a string. You can jump off the clouds, and nobody else can. You set out to save one small island and find out why all of them are falling.
 
 **What it's about:** no island stays up alone.
 
 ## Rules of the world
 
 - **Skystone** is what islands float on. It's also the ammunition, the lamplight and the magic. Every shot fired is a bit less sky.
-- **Fights go in turns** because skystone needs a moment to breathe between shots. **Nobody dies.** You're knocked cold and wake up cross.
+- **Life force** is what everybody has inside them. Mages call it mana, and spend it on spells. Everybody else spends it on their best moves. It's also what a guard is made of: a mage holds up a small barrier, and everybody else braces behind a weapon or a shield. **Nobody dies.** You're knocked cold and wake up cross.
 - **Clouds behave like a sea.** Ships float on them, whales would if there were any, and falling in gets you pushed back up. Nobody goes below them. Not on purpose.
-- **Ships** carry you between the capitals. A bridge joins a small island to its nearest capital.
+- **The secret under the clouds is water.** Every island came up from down there. Nobody in the game knows this, so nobody may say it, and we never show the bottom. The main villages can't touch the ground, at least not yet.
+- **Islands drift** a little above the clouds. The lost ones slipped slowly below the cloud line, one inch at a time.
+- **You are an adult at sixteen.** Highcrown won't knock on a child's door, which is why nobody came the year their ship saw you jump.
+- **Sea ships** are the only way between capitals. They leave from a capital, and any inn or home of your own can call one. **Sky ships** are small, and hop to side islands, but only ones you've already walked to over the bridge.
+- **You have to hear about a place** before the map will tell you its name.
 - **Skybridges** carry steadiness, not just people. Each one is tied to an **anchor stone** at both ends. Crack the stone or lose the bridge, and the island starts sinking again. That's what happened to Dex's home, Thistledown.
 - **A capital can only carry so many bridges** before it starts to tip. Highcrown's limit is forty, and there are three hundred islands. That's why somebody has to choose.
 - **The Anchorguard** looks after the bridges and the anchor stones. They don't hold anything up themselves.
 - **Mages** ask skystone to do things instead of shooting it.
 - **Cold coins** are Evermade money. They never warm up, there's a toothed wheel on each, and they turn to face home.
 - **Ticking** means Evermade is near, or something it made is.
+
+- **The biggest anchor crystal** is a question people don't answer. Ask, and they look at the black spiral turning in the clouds in the middle of the sky, where Evermade was. **The second biggest** is under Highcrown Castle, and you can go down and see it.
 
 ## History
 
@@ -46,7 +53,9 @@ It is **Year 212**.
 | **The Chain** | Five capitals share one anchor, the First Anchor, joined by the Chain. The islands hold steady. | Old songs |
 | **Year 152** | The Maker of Evermade says the islands are falling because everyone is pulling on the same rope. She's building something to hold it for them, and reading about the Blank. The other four are frightened. They vote, and cut her rope. Evermade goes down in one night. | The rulers who were there. Amunet admits it |
 | **After** | Each capital takes home a quarter of the First Anchor and blames the others. Evermade is scratched off every map and a page goes missing from every school book. The small islands start to sink. | Each kingdom knows a different version |
-| **Year 201** | Mirrormere begins to fall. | Moss, who measured it |
+| **Year 196** | Every bell in Highcrown Castle rings by itself. The same night, somebody leaves a basket at the long house on Mirrormere. | Osric knows about the bells. Nobody has joined the two up out loud |
+| **Year 211** | Pip's training day. A Highcrown ship sees you jump off a cloud, writes it down, and goes home. | Thorne |
+| **Year 212, your birthday** | Every island without a bridge drops at once, then stops. | Everybody |
 | **Now** | Somebody is buying and stealing skystone with cold coins. Something under the clouds is ticking, and counting down. | You, a bit |
 
 ### How each kingdom explains the Blank
@@ -67,24 +76,33 @@ It is **Year 212**.
 | Island | Kingdom | Modelled on | What's there |
 | --- | --- | --- | --- |
 | **Mirrormere** | Aurel | A tiny farm village | The lake, the orchard, the old mine, the big oak, the anchor stone, a goat |
-| **Highcrown** | Aurel, a kingdom | Old English town and castle | Market street, blacksmith, armourer, tailor, potions, inn, practice yard, the King |
+| **Highcrown** | Aurel, a kingdom | Old English town and castle | **The hub.** Market street, smiths, tailor, potions, inn, practice yard, bandstand square, hall of records, the guard house where you get a free room, the castle with the King in it, and the anchor under that. The story comes back here between voyages |
 | **Liberty Quay** | Veyra, a free nation | The thirteen colonies | Painted houses, the red meeting house, docks, tall ships, Kitty's lamp race, Grubb's toll |
 | **Sunspire** | Solhaven, a queendom | Ancient Egypt | River, bazaar, a pyramid you go inside, the big steps, the palace |
 | **Emberfell** | Cindral, the clans | Viking age | Turf halls, longships, a mountain with a river of lava, rune stones, the ring, Bonk |
 
 You travel between capitals on **the Second Thoughts**, Captain Nathaniel's ship. Its keel is four hundred rings old, so somebody was building ships in the Blank.
 
+**Hidden islands.** They appear once enough sets of brass eyes are open, and a stone bridge comes up at the end of the nearest capital. You have to be told the name, and walk there the first time. Each has a puzzle and a vault with something worth having.
+
+| Island | Bridge from | Needs | In the vault |
+| --- | --- | --- | --- |
+| **The Crow's Rest** | Liberty Quay | 2 sets of eyes | Storm gauntlet: 15% more damage |
+| **Halfpenny Rock** | Emberfell | 4 sets of eyes | Cloud boots: skills come back 20% faster |
+
+**Brass eyes** are Evermade's. Each big island has a set. Hit them all in one go, or in the right order, and they open for good.
+
 ### Insides
 
-Seventeen buildings have an inside. You see each one like a doll's house with the front taken off: a thick frame, papered or painted walls, and a door marked *way out*. Who lives there should be plain from the room before anybody speaks. Shopkeepers are inside their shops.
+Twenty-four places have an inside. You see each one like a doll's house with the front taken off: a thick frame, papered or painted walls, and a door marked *way out*. Who lives there should be plain from the room before anybody speaks. Shopkeepers are inside their shops.
 
 | Island | Rooms |
 | --- | --- |
-| Mirrormere | Home (with a loft), Maud's kitchen, Hob's shop |
-| Highcrown | The smithy, Alder's armoury, Potions, the tailor, the Sleeping Anchor inn (with a loft), the throne room |
-| Liberty Quay | The school, the meeting house, Rope and sail |
-| Sunspire | The bazaar, Bronze and gold, the house of the queen |
-| Emberfell | Bera's kitchen, Runa's trade hall, the great hall (with a loft) |
+| Mirrormere | The long house (with a loft), Maud's kitchen, Hob's shop |
+| Highcrown | The smithy, Alder's armoury, Potions, the tailor, the Sleeping Anchor inn (with a loft), the castle, the Anchor Hall under it, the hall of records, your room in the guard house |
+| Liberty Quay | The school, the meeting house, Rope and sail, the blue house (for sale, 120 coins) |
+| Sunspire | The bazaar, Bronze and gold, the house of the queen, the house by the river (for sale, 160) |
+| Emberfell | Bera's kitchen, Runa's trade hall, the great hall (with a loft), the turf house (for sale, 200) |
 
 A twinkle marks something to look at. Each room has at least one joke and one hint. To add a room, add an entry in `rooms.js`.
 
@@ -111,7 +129,9 @@ The main ones each start out believing something that isn't true. That's what ch
 | **Skeg** | Take it, or go without. Skeg's island wrote three letters and nobody came | There's a third way: asking |
 | **Pip** | I'm too small to help | Pip keeps Mirrormere's anchor |
 
-**The rulers.** *King Osric* of Aurel was eight when Evermade vanished, and was told it was a dream. *Speaker Rook* of Veyra was taught to blame Aurel and never asked who taught the teacher. *Queen Amunet* of Solhaven voted to cut the rope, and has waited forty years for somebody to read the wall she had built to confess it. *Jarl Hilda* of Cindral leads raiders who only started raiding because nobody opened the door. *The Maker* of Evermade has never been seen. Some say she never died. Some say she couldn't.
+**The long house.** *Nettie* keeps it and burns the porridge. *Tobin* came at nine and builds things. *Pip* turned up two winters after you. *Odd* is five, doesn't say much, and picked the name.
+
+**The rulers.** *King Osric* of Aurel was eight when Evermade vanished, and was told it was a dream. He also saw a woman walk home across the sky, stepping on clouds the way you do. *Speaker Rook* of Veyra was taught to blame Aurel and never asked who taught the teacher. *Queen Amunet* of Solhaven voted to cut the rope, and has waited forty years for somebody to read the wall she had built to confess it. *Jarl Hilda* of Cindral leads raiders who only started raiding because nobody opened the door. *The Maker* of Evermade has never been seen. Some say she never died. Some say she couldn't.
 
 **The big ones.** They swing something heavy and throw storm bombs.
 
@@ -123,17 +143,40 @@ The main ones each start out believing something that isn't true. That's what ch
 
 **Everyone else** has one job and one odd thing about them. The list is in `quest.js`.
 
+## Playing it
+
+Controls can be changed in Settings. These are the ones it starts with.
+
+| Do | Key |
+| --- | --- |
+| Walk, jump (press again in the air to step off a cloud) | A, D, Space |
+| Talk, use, pick up | E |
+| Attack, aimed with the mouse | Left mouse button, or F |
+| Block | Hold the right mouse button, or R |
+| Specials | 1, 2, 3, 4 |
+| Journal, map, bag | J, M, B |
+
+- **Specials.** Four places. The first opens when Dex teaches you in the first quest, the others at level 3, at five awards and at level 6.
+- **Blocking** stops whatever comes from in front and uses life force while you hold it. A mage's barrier lasts longer but pays more for each hit. A weapon guard burns faster but shrugs hits off. Raise it at the last moment and it's free, and the attacker is left open. Run out and your guard breaks.
+- **The journal** opens at Quests: only the ones you've run into, with finished ones under their own tab. It also has the skill tree, your notebook, awards, friends and settings.
+- **The quest line at the top** points the way, but only if your character knows it. Otherwise you have to ask somebody.
+- **Gear** gets better with sky iron, cloth, skystone dust and your level, or with a kit from a shop. The bag shows what each step needs.
+- **Your look** can only be changed fully at a wardrobe: a tailor, a smithy, your free room at Highcrown, or a house you've bought.
+- To add an award, add a line in `goals.js`. To add a side quest, add an entry to `SIDE` in `quest.js`.
+
 ## The story so far
 
-You start by falling out of the sky onto a tiny island, where you design your character and then choose a class. Then you're in Mirrormere.
+You start by falling out of the sky onto a tiny island, where you design your character and then choose a class. Then it's a year ago, you're fifteen, and Pip has made a training list: walk, jump, pick up, talk, hit, block, and jump off nothing to get a kite. A ship over the field sees that last one. It goes home, and nobody comes, because you're not sixteen.
 
-1. **The Polite Letter** (Mirrormere). The west field falls off. Maud writes to Highcrown. A general comes, asks what you can do, and you join the Anchorguard. You find three shards, mend the anchor stone so that a bridge can be tied to it, and beat Skeg, a raider after the same stone. The bridge lands, and Mirrormere stops sinking. *You choose whether Skeg goes free or to jail, and Emberfell remembers.*
-2. **A Word With the King** (Highcrown). You win a bout and Mirrormere gets to keep its bridge. You ask about the other three hundred islands. Osric gives you the first quarter of the First Anchor.
+Then it's your birthday.
+
+1. **The Polite Letter** (Mirrormere). The west field falls off. Maud writes to Highcrown. General Thorne comes, pretending to be after any recruit at all, and you join the Anchorguard. You find three shards, mend the anchor stone so that a bridge can be tied to it, and beat Skeg, a raider after the same stone. The bridge lands, and Mirrormere stops sinking. *You choose whether Skeg goes free or to jail, and Emberfell remembers.*
+2. **A Word With the King** (Highcrown). You find the King, win a bout, and Mirrormere gets to keep its bridge. He admits that they were never looking for one fighter from each island. They were looking for one fighter, who can step on clouds. You ask about the other three hundred islands. Osric gives you the first quarter of the First Anchor.
 3. **Three Short of a Lamp** (Liberty Quay). Somebody is stealing the light out of the lamps. Three clues point to Silas, the committee's own clerk, paid in cold coins to "turn something back on".
 4. **The House of the Long Sleep** (Sunspire). Three tablets, three levers, a wall with a ruler chipped off it, and tea with a queen who tells you what they did.
 5. **Hit Torvald, It Is Polite** (Emberfell). A feast, a fight, and a mountain that ticks. The key with no door.
 
-Chapters 3 to 5 can be done in any order.
+The King sends you on chapters 3 to 5 one at a time, by sea ship, and you bring each quarter back to him before the next harbour opens.
 
 **On the side: letters from Wick.** Sixty years ago, Evermade's school gave every child a pen friend. Wick, aged eight, got "O.", who lived in a castle. Five letters are hidden indoors, one on each island. They get shorter and sadder until the day the rope was cut: *Write back soon. I will be wherever we end up.* They tell the player what the missing page in every school book says. Take all five to the toy box in the throne room and King Osric, who is O., writes back at last. There is no address for the reply yet, so the next game can deliver it.
 
@@ -168,7 +211,7 @@ People disagree about Evermade on purpose. Every story goes in the player's note
 5. **The Listening Stair.** The people who have written down every tick, and worked out what happens at zero.
 6. **Evermade.** Its own expansion. The key finds its door. It should answer *what happened to Evermade*, and leave *what happened before Year 1* as a bigger question.
 
-**Things we've promised players, so they need paying off:** the countdown (twelve), who buys the skystone, what gets turned back on, the key, the bird, the light that goes round in the hole, Grubb's backwards watch, and Bonk's tall lady.
+**Things we've promised players, so they need paying off:** who left the basket, what the little brass wheel turns, who else could step on clouds, what the vortex is, who built the brass eyes, the countdown (twelve), who buys the skystone, what gets turned back on, the key, the bird, the light that goes round in the hole, Grubb's backwards watch, and Bonk's tall lady.
 
 ## How we write it
 

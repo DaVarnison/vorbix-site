@@ -54,16 +54,26 @@ export const PATHS = {
   breaker: { attacks: ['airstrike', 'rocket'], skills: ['pound', 'stand', 'bull', 'barrage'] },
   mage:    { attacks: ['fire', 'frostbolt'], skills: ['frost', 'blink', 'meteor', 'mendme'] },
 };
+/** Holding your guard up burns life force. A mage's barrier takes whole hits; everybody else braces behind their weapon, which burns faster but shrugs hits off. */
+export const GUARD = { ward: { drain: 5, toll: .9 }, brace: { drain: 8, toll: .35 } };
 /** Anybody can learn these. The first one can't be bought: the King's captain teaches it to you. */
 export const SHARED = ['slam', 'wind'], TAUGHT = ['slam'];
 export const starts = (cls) => { const P = PATHS[cls] ?? PATHS.ranger; return [P.attacks[0], P.skills[0], P.skills[1]]; };
 export const learnable = (cls) => { const P = PATHS[cls] ?? PATHS.ranger; return { attacks: P.attacks, skills: [...P.skills, ...SHARED] }; };
 export const knows = (s, k) => starts(s.cls).includes(k) || !!s.skills?.[k];
-/** The three things on your buttons, with anything you can't have swapped for something you can. */
+/** The order you learn things in: the first two are free, and each one opens the one below it. */
+export const BRANCHES = { ranger: ['Arrows', 'Distance'], runner: ['Speed', 'Chaos'], storm: ['Lightning', 'Weather'], breaker: ['Weight', 'Stone'], mage: ['Fire and ice', 'Somewhere else'] };
+export const after = (cls, k) => { const l = (PATHS[cls] ?? PATHS.ranger).skills, i = l.indexOf(k); return i > 1 ? l[i - 2] : null; };
+/** The four special buttons, and what opens each one. */
+export const SPECIALS = { one: ['Dex shows you your first', (s) => (s.step?.mirrormere ?? 0) >= 5], two: ['Reach level 3', (s) => s.lvl >= 3], three: ['Earn 5 achievements', (s) => Object.keys(s.awards ?? {}).length >= 5], four: ['Reach level 6', (s) => s.lvl >= 6] };
+export const SLOTS = Object.keys(SPECIALS), opened = (s) => SLOTS.filter((k) => SPECIALS[k][1](s));
+/** Life force. Specials spend it, and landing a hit gives some back. Attacks are free. */
+export const cost = (S) => (S.attack ? 0 : Math.round(12 + S.wait * 1.5));
+/** What's on your buttons, with anything you can't have swapped for something you can. */
 export function loadout(s) {
   const all = learnable(s.cls), free = starts(s.cls), p = s.pick ?? {}, ok = (k, list) => typeof k === 'string' && list.includes(k) && knows(s, k);
-  const attack = ok(p.attack, all.attacks) ? p.attack : free[0], one = ok(p.one, all.skills) ? p.one : free[1], two = ok(p.two, all.skills) && p.two !== one ? p.two : free.slice(1).find((k) => k !== one);
-  return { attack, one, two };
+  const attack = ok(p.attack, all.attacks) ? p.attack : free[0], out = { attack }, open = opened(s), used = new Set(); for (const q of open) if (ok(p[q], all.skills) && !used.has(p[q])) used.add(out[q] = p[q]);
+  for (const q of open) if (!out[q]) { const k = all.skills.find((v) => knows(s, v) && !used.has(v)); if (k) used.add(out[q] = k); } return out;
 }
 
 export const FOES = {
@@ -81,9 +91,9 @@ export class Brawl {
    * hero: the unit you're already walking around as. loads: { attack, one, two }.
    * foes: [{ name, kind, hp, x, y }], friends: [{ name, x, y }]. bounds: how far anyone can go, in field units.
    */
-  constructor({ land, hero, water = 999, hp = 100, power = 1, quick = 1, loads, foes = [], friends = [], bounds = [0, land.w], level = 'normal', rng = Math.random }) {
+  constructor({ land, hero, water = 999, hp = 100, force = 100, power = 1, quick = 1, loads, foes = [], friends = [], bounds = [0, land.w], level = 'normal', rng = Math.random }) {
     Object.assign(this, { land, water, bounds, power, quick, loads, rng, t: 0, shots: [], marks: [], events: [], over: null, level: LEVEL[level] ?? LEVEL.normal, charge: null, swift: 0 });
-    this.me = { you: true, side: 0, u: hero, hp, maxHp: hp, cool: { attack: 0, one: 0, two: 0 }, wait: { attack: 1, one: 1, two: 1 }, safe: 0, guard: 0, take: 1, slow: 0, frozen: 0, firedAt: -9, hitAt: -9, el: 0, held: SKILLS[loads.attack].held };
+    this.me = { you: true, side: 0, u: hero, hp, maxHp: hp, force, maxForce: force, cool: { attack: 0, one: 0, two: 0, three: 0, four: 0 }, wait: { attack: 1, one: 1, two: 1, three: 1, four: 1 }, safe: 0, guard: 0, take: 1, slow: 0, frozen: 0, firedAt: -9, hitAt: -9, el: 0, held: SKILLS[loads.attack].held, ward: SKILLS[loads.attack].held === 'staff' ? 'ward' : 'brace' };
     const body = (f, side) => { const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: f.name, x: f.x, y: f.y }] }, { faction: 'tide', fighters: [] }] }), u = sim.units[0]; u.face = side ? -1 : 1; return { sim, u, side, name: f.name, home: [f.x, f.y], safe: 0, guard: 0, take: 1, slow: 0, frozen: 0, firedAt: -9, hitAt: -9, el: 0, rest: .5 + this.rng() * .8, act: null, stuck: 0, cools: [] }; };
     this.foes = foes.map((f) => { const kind = FOES[f.kind] ? f.kind : 'grunt', m = Math.round(f.hp * TOUGH); return { ...body(f, 1), kind, F: FOES[kind], hp: m, maxHp: m, held: FOES[kind].held, big: FOES[kind].big ?? 1 }; });
     this.friends = friends.map((f) => ({ ...body(f, 0), kind: 'friend', F: { walk: .62, keep: 40, moves: [{ do: 'swing', far: 54, wind: .3, dmg: 6, rest: 1.1, reach: 62, push: 90 }] }, hp: 90, maxHp: 90, held: 'kick', big: 1 }));
@@ -102,13 +112,13 @@ export class Brawl {
   }
   /** Press a button: slot is attack, one or two. A chargeable attack starts here and goes on release(). */
   press(slot, o = {}) {
-    const m = this.me, S = SKILLS[this.loads[slot]]; if (!S || m.hp <= 0 || m.frozen > 0 || m.cool[slot] > 0 || this.charge) return false;
+    const m = this.me, S = SKILLS[this.loads[slot]]; this.block(false); if (!S || m.hp <= 0 || m.frozen > 0 || m.cool[slot] > 0 || this.charge) return false; if (m.force < cost(S)) { if (this.t - (this.dry ?? -9) > .6) { this.dry = this.t; this.events.push(['empty', m]); } return false; }
     if (S.hold) { this.charge = { slot, t: 0, max: S.hold }; return true; } return this.use(slot, S, o, 0);
   }
   release(o = {}) { const c = this.charge; if (!c) return false; this.charge = null; if (this.me.hp <= 0 || this.me.frozen > 0) return false; return this.use(c.slot, SKILLS[this.loads[c.slot]], o, clamp(c.t / c.max, 0, 1)); }
   use(slot, S, { el = null, face = 0, targets } = {}, full) {
     const m = this.me, u = m.u, [e, f] = this.aim(el, face, S, targets), k = 1 + full * 2.2, dmg = (S.dmg ?? 0) * this.power * k;
-    m.cool[slot] = m.wait[slot] = S.wait * (S.attack ? 1 : this.quick) * (this.swift > 0 ? .6 : 1); if (S.do !== 'dash') u.face = f; m.el = e; m.held = S.held ?? m.held; m.firedAt = this.t; this.events.push(['use', S, u.x, u.y, full]);
+    m.force -= cost(S); m.cool[slot] = m.wait[slot] = S.wait * (S.attack ? 1 : this.quick) * (this.swift > 0 ? .6 : 1); if (S.do !== 'dash') u.face = f; m.el = e; m.held = S.held ?? m.held; m.firedAt = this.t; this.events.push(['use', S, u.x, u.y, full]);
     if (S.do === 'bolt') for (let i = 0, n = S.n ?? 1; i < n; i++) { const a = e + (n > 1 ? (i / (n - 1) - .5) * S.spread : 0), v = S.speed * (S.hold ? 1 + full * .25 : 1); this.shots.push({ x: u.x + f * Math.cos(a) * 16, y: u.y - CHEST - Math.sin(a) * 16, vx: f * Math.cos(a) * v, vy: -Math.sin(a) * v, g: S.drop ?? 0, side: 0, dmg, r: S.hold ? 12 + full * 22 : 11, S, push: (S.push ?? 70) * (1 + full * .6), splash: S.splash ?? 0, pierce: S.pierce, life: S.life ?? 1.5, full, hit: new Set() }); }
     else if (S.do === 'swing') this.sweep(m, { ...S, dmg });
     else if (S.do === 'nova') this.blast(u.x, u.y - 20, S.r, dmg, 0, S.push, 'nova');
@@ -118,15 +128,26 @@ export class Brawl {
     else if (S.do === 'slam') { m.slam = { dmg, r: S.r, push: S.push, from: u.y }; u.vy = u.ground ? -250 : 200; if (u.ground) m.slam.wait = .2; u.ground = false; m.safe = Math.max(m.safe, .5); }
     return true;
   }
+  /**
+   * Hold your guard up. It stops anything that comes from in front. Holding it burns life force, and so does each hit it stops.
+   * Raise it at the last moment and it costs nothing, and whoever swung is left wide open. Run out of life force and it breaks.
+   */
+  block(on) {
+    const m = this.me; if (!on) { m.block = false; return; } if (m.block || m.hp <= 0 || m.frozen > 0 || m.dash || m.slam || this.charge || m.broken > 0 || m.force < 8) return; m.block = true; m.blockAt = this.t; this.events.push(['raise', m]);
+  }
   heal(f, n) { f.hp = Math.min(f.maxHp, f.hp + n); this.events.push(['heal', f, n]); }
-  drink(k) { if (k === 'health') this.heal(this.me, 50); else { this.swift = 10; this.me.cool = { attack: 0, one: 0, two: 0 }; this.events.push(['swift', this.me]); } }
+  drink(k) { if (k === 'health') this.heal(this.me, 50); else { this.swift = 10; for (const q in this.me.cool) this.me.cool[q] = 0; this.me.force = this.me.maxForce; this.events.push(['swift', this.me]); } }
 
   // ---------- hits ----------
   sweep(f, S) { let n = 0; for (const q of this.up(1 - f.side)) { const dx = (q.u.x - f.u.x) * f.u.face; if (dx > -14 && dx < S.reach + 8 * (q.big ?? 1) && Math.abs(q.u.y - f.u.y) < 54) { this.hurt(q, S.dmg, f.u.face * (S.push ?? 120), f); n++; } } this.events.push(['swing', f, S.reach, n]); }
   blast(x, y, r, dmg, side, push = 160, kind = 'boom', color) { this.events.push(['boom', x, y, r, kind, color]); for (const q of this.up(1 - side)) { const d = Math.hypot(q.u.x - x, q.u.y - 22 - y); if (d < r + 14) this.hurt(q, dmg * (d < r * .6 ? 1 : .7), (Math.sign(q.u.x - x) || 1) * push, null); } }
   hurt(q, dmg, push = 0, by = null, S = null) {
-    if (q.hp <= 0) return; if (q.safe > 0 || (q.guard > 0 && q.take === 0)) { this.events.push(['miss', q]); return; } const u = q.u, n = Math.max(1, Math.round(dmg * (q.guard > 0 ? q.take : 1) * (.92 + this.rng() * .16)));
-    q.hp = Math.max(0, q.hp - n); q.hitAt = this.t; this.events.push(['hurt', q, n, by]); const p = push * (q.F?.heavy ? .35 : 1) * (q.guard > 0 ? .2 : 1); u.vx = p; u.vy = Math.min(u.vy, -Math.abs(p) * .45); if (Math.abs(p) > 20) u.ground = false; if (Math.abs(p) > 230 || q.hp <= 0) u.loose = true;
+    if (q.hp <= 0) return; if (q.safe > 0 || (q.guard > 0 && q.take === 0)) { this.events.push(['miss', q]); return; } if (q.block && (!push || Math.sign(push) !== q.u.face)) {
+      const quick = this.t - q.blockAt < .22, toll = dmg * GUARD[q.ward].toll; if (quick || q.force >= toll) { q.safe = .25; if (!quick) q.force -= toll; else { q.force = Math.min(q.maxForce, q.force + 8); if (by && !by.you) { by.act = null; by.rest = 1.5; by.u.vx = by.u.face * -(by.F?.heavy ? 60 : 200); } } q.u.vx = Math.sign(push) * 60; this.events.push(['block', q, quick, by]); return; }
+      q.block = false; q.force = 0; q.broken = 1.2; dmg *= .5; this.events.push(['broken', q]);
+    }
+    const u = q.u, n = Math.max(1, Math.round(dmg * (q.guard > 0 ? q.take : 1) * (.92 + this.rng() * .16)));
+    q.hp = Math.max(0, q.hp - n); q.hitAt = this.t; if (q.side && !(by && !by.you)) this.me.force = Math.min(this.me.maxForce, this.me.force + 4); this.events.push(['hurt', q, n, by]); const p = push * (q.F?.heavy ? .35 : 1) * (q.guard > 0 ? .2 : 1); u.vx = p; u.vy = Math.min(u.vy, -Math.abs(p) * .45); if (Math.abs(p) > 20) u.ground = false; if (Math.abs(p) > 230 || q.hp <= 0) u.loose = true;
     if (q.you) q.safe = .45; else if (!q.F.heavy && q.act && Math.abs(p) > 100) { q.act = null; q.rest = .35; } // a good hit stops them mid-swing
     if (S?.freeze && q.hp > 0) { q.frozen = S.freeze * (q.F?.heavy ? .5 : 1); q.act = null; this.events.push(['freeze', q]); } if (S?.slow) q.slow = S.slow;
     if (q.hp <= 0) { q.act = null; q.downAt = this.t; this.events.push(['down', q]); if (q.kind === 'friend') q.back = 6; }
@@ -134,7 +155,8 @@ export class Brawl {
 
   // ---------- 20 times a second, after you have moved ----------
   step(want = 0) {
-    const dt = TICK, m = this.me, u = m.u; this.t += dt; this.want = want; if (this.swift > 0) this.swift -= dt;
+    const dt = TICK, m = this.me, u = m.u; this.t += dt; this.want = want; if (m.broken > 0) m.broken -= dt; if (!m.block) m.force = Math.min(m.maxForce, m.force + (this.fighting ? 7 : 22) * dt); if (!this.fighting) m.hp = m.maxHp;
+    if (m.block) { m.force -= GUARD[m.ward].drain * dt; if (m.force <= 0) { m.force = 0; m.block = false; m.broken = .8; this.events.push(['empty', m]); } if (m.hp <= 0 || m.frozen > 0) m.block = false; const q = this.fighting && this.nearest(m); if (q) u.face = Math.sign(q.u.x - u.x) || u.face; } if (this.swift > 0) this.swift -= dt;
     for (const f of [m, ...this.foes, ...this.friends]) for (const k of ['safe', 'guard', 'slow', 'frozen']) if (f[k] > 0) f[k] = Math.max(0, f[k] - dt);
     for (const k in m.cool) m.cool[k] = Math.max(0, m.cool[k] - dt); if (this.charge) this.charge.t += dt;
     if (m.dash) { const d = m.dash; d.t -= dt; u.vx = d.dir * d.go; if (d.t <= 0) { m.dash = null; u.vx *= .35; } if (d.dmg) for (const q of this.up(1)) if (!d.hit.has(q) && Math.abs(q.u.x - u.x) < 34 && Math.abs(q.u.y - u.y) < 50) { d.hit.add(q); this.hurt(q, d.dmg, d.dir * d.push, m); } }
@@ -164,7 +186,7 @@ export class Brawl {
       else if (q) {
         const dx = q.u.x - u.x, d = Math.abs(dx), dy = q.u.y - u.y, dir = Math.sign(dx) || 1; const M = f.rest <= 0 && u.ground ? F.moves.find((m, i) => d < m.far && d >= (m.near ?? 0) && !(f.cools[i] > 0) && (!m.below || f.hp / f.maxHp < m.below) && (m.do !== 'swing' || Math.abs(dy) < 50)) : null;
         if (M) { u.face = dir; f.act = { move: M, t: 0, x: q.u.x, y: q.u.y, q }; if (M.do === 'blast' || M.do === 'lob') { const y = this.land.floorAt(q.u.x, q.u.y - 40) ?? q.u.y; this.marks.push({ x: q.u.x, y, r: M.r, t: 0, wait: M.wind + (M.do === 'lob' ? .55 : .25), dmg: M.dmg * this.level.dmg, side: 1, color: '#ff5a4a' }); } this.events.push(['wind', f, M]); }
-        else { const close = F.keep * (f.rest > .4 && F.keep < 60 ? 1.6 : 1); if (d > close + 12) go = dir; else if (d < close - 40 && F.keep > 100) go = -dir; u.face = dir; }
+        else { const close = F.keep * (f.rest > .4 && F.keep < 60 ? 1.6 : 1); if (d > close + 12 || (F.keep < 100 && Math.abs(dy) > 60 && d > 6)) go = dir; else if (d < close - 40 && F.keep > 100) go = -dir; u.face = dir; }
         if (go) { const ahead = this.land.floorAt(clamp(u.x + go * 30, 4, this.land.w - 4), u.y - 60), stop = ahead == null || ahead - u.y > 170 || (go < 0 && u.x < this.bounds[0] + 8) || (go > 0 && u.x > this.bounds[1] - 8);
           if (stop && u.ground) { const over = this.land.floorAt(clamp(u.x + go * 96, 4, this.land.w - 4), u.y - 60); if (over != null && Math.abs(over - u.y) < 60 && go === dir) jump = true; else go = 0; }
           if (go && u.ground && Math.abs(u.vx) < 8) { if ((f.stuck += dt) > .15) jump = true; } else if (u.ground) f.stuck = 0; if (!u.ground) jump = true; } // keep hold of the button on the way up, so it's a full jump
