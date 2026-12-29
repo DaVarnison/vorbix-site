@@ -16,7 +16,7 @@
 // TRICKS: a boss (or anybody) with { trick } in quest.js is much easier once you've noticed something about them. Hitting them still works, slowly.
 //   stone  hard in front, cracked behind, and slow to turn round   coin   drops coins when hit, and has to stop and pick them up
 //   stuck  a big swing that misses gets stuck                      own    can be caught in their own magic, if you stand close to them
-//   tired  three moves, and then a sit down
+//   tired  three moves, and then a sit down                        look   block a blow, and it stops to look at what's round your neck
 import { B, BLOCKS, CELL } from './land.js';
 import { Sim, TICK, TALL, CHEST } from './sim.js';
 
@@ -153,6 +153,7 @@ export function loadout(s) {
 export const TRICKS = {
   stone: 'It is solid stone in front. What does its back look like?', coin: 'Every time you hit Grubb, a coin falls out. Look what Grubb does about it',
   stuck: 'That axe is very heavy. Be somewhere else when it lands', own: 'He is very careful to stay away from where the cold comes down. Get close to him', tired: 'One, two, three... and then he sits down',
+  look: 'It keeps looking at the little wheel round your neck. Block, and let it get a proper look',
 };
 export const FOES = {
   grunt:   { walk: .5, held: 'kick', keep: 34, moves: [{ do: 'swing', far: 52, wind: .55, dmg: 9, rest: .9, reach: 60, push: 150 }] },
@@ -248,7 +249,7 @@ export class Brawl {
     const g = this.g, mine = q.side && !(by && !by.you), me = this.me; if (q.you && q.hp > 0 && !(q.safe > 0) && !q.block && g.dodge && this.rng() < g.dodge) { q.safe = .3; this.events.push(['miss', q]); return; }
     if (mine && q.hp > 0) { const far = Math.abs(q.u.x - me.u.x); if (far > 190) dmg *= g.far; if (far < 70) dmg *= g.close; if (!q.u.ground) dmg *= g.air; if (g.show) dmg *= 1 + Math.min(.3, this.combo * g.show); if (q.marked > 0) dmg *= 1.5; if (q.dizzy > 0) dmg *= 1.4; if (q.trick === 'stone' && !(q.safe > 0)) { const back = Math.sign(me.u.x - q.u.x) !== q.u.face; dmg *= back ? 1.8 : q.dizzy > 0 ? 1 : .5; if (back) this.tricked(q); if (this.t - (q.rang ?? -9) > .7) { q.rang = this.t; this.events.push(['say', q, back ? 'Crack!' : 'Clonk']); } } if (g.crit && this.rng() < g.crit) { dmg *= 2; this.events.push(['say', q, 'Double!']); } }
     if (q.hp <= 0) return; if (q.safe > 0 || (q.guard > 0 && q.take === 0)) { this.events.push(['miss', q]); return; } if (q.block && (!push || Math.sign(push) !== q.u.face)) {
-      const quick = this.t - q.blockAt < .22, toll = dmg * GUARD[q.ward].toll; if (quick || q.force >= toll * g.brace) { q.safe = .25; if (!quick) q.force -= toll * g.brace; else { q.force = Math.min(q.maxForce, q.force + 8); if (by && !by.you) { by.act = null; by.rest = 1.5; if (by.rush) this.daze(by, 1.8); by.u.vx = by.u.face * -(by.F?.heavy ? 60 : 200); } } q.u.vx = Math.sign(push) * 60; this.events.push(['block', q, quick, by]); return; }
+      const quick = this.t - q.blockAt < .22, toll = dmg * GUARD[q.ward].toll; if (quick || q.force >= toll * g.brace) { q.safe = .25; if (!quick) q.force -= toll * g.brace; else { q.force = Math.min(q.maxForce, q.force + 8); if (by && !by.you) { by.act = null; by.rest = 1.5; if (by.rush) this.daze(by, 1.8); by.u.vx = by.u.face * -(by.F?.heavy ? 60 : 200); } } if (by?.trick === 'look' && by.hp > 0) { this.tricked(by); this.daze(by, 2, '...?'); } q.u.vx = Math.sign(push) * 60; this.events.push(['block', q, quick, by]); return; }
       q.block = false; q.force = 0; q.broken = 1.2; dmg *= .5; this.events.push(['broken', q]);
     }
     const u = q.u, n = Math.max(1, Math.round(dmg * (q.guard > 0 ? q.take : 1) * (q.you ? g.take * (q.u.ground ? 1 : g.float) : 1) * (.92 + this.rng() * .16)));

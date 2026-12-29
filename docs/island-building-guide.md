@@ -133,6 +133,7 @@ All in the game, in `TRICKS` in `brawl.js`. A hint comes up if you haven't notic
 | **Grubb** (Liberty Quay) | Coins fall out when you hit him, and he has to stop and pick them up |
 | **The Doorman** (Sunspire) | Stone in front, cracked behind, and slow to turn round |
 | **Torvald** (Emberfell) | Miss you with the axe and it sticks in the ground. That's your turn |
+| **The Gardener** (the Lost Isle) | Block it, and it stops to look at the little wheel round your neck. It's got one too |
 | **Bonk** (Emberfell) | One, two, three, and then he sits down for a rest |
 
 ## Finishing
@@ -168,7 +169,7 @@ Before calling an island done:
 | Highcrown | Three levels, the song | Its ending |
 | Liberty Quay | Item chain, three clues in any order, the lamps | Nothing urgent |
 | Sunspire | Three chains in any order, the mask, the big loss | Nothing urgent |
-| The Lost Isle | Biggest change of any island | More to carry and use, and a trick for the Gardener |
+| The Lost Isle | Biggest change of any island | More to carry and use |
 | Emberfell | Three chains in any order, winning by talking, two bosses with tricks | Nothing urgent |
 
 ## Where this came from
