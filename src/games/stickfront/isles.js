@@ -80,10 +80,10 @@ export function highcrown() {
   at('gatehouse', 86, {}, -2.5); i.torches.push([82, S - 7, -2.2], [90, S - 7, -2.2]);
   // the high street: tight rows, one shop to a corner, lanes between them
   at('house', 106, { n: 0, w: 5.2, sign: 'SMITH', a: '#6d7484' }); at('house', 122, { n: 4, w: 5, sign: 'ARMOUR', a: '#5b8fe6' }); at('house', 138, { n: 2, w: 5, sign: 'POTIONS', a: '#2fa39a' }); at('house', 154, { n: 6, w: 5.2, sign: 'TAILOR', a: '#ef8fbd' });
-  for (const [c, w] of [[96, 3.8], [114, 3], [130, 3], [146, 3], [163, 3.4]]) at('house', c, { n: c % 11, w, floors: 2 }, -2.7); at('kit', 101.5, { name: 'barrel' }, -1.9); at('kit', 111, { name: 'crate' }, -1.9); at('kit', 134, { name: 'barrel' }, -1.9);
+  at('house', 96, { n: 8, w: 4.2, floors: 1, sign: 'BATHS', a: '#58b7e6' }); for (const [c, w] of [ [114, 3], [130, 3], [146, 3], [163, 3.4]]) at('house', c, { n: c % 11, w, floors: 2 }, -2.7); at('kit', 101.5, { name: 'barrel' }, -1.9); at('kit', 111, { name: 'crate' }, -1.9); at('kit', 134, { name: 'barrel' }, -1.9);
   // the square: wide and open, with the clock tower over it
-  at('clock', 190, {}, -4.4); at('well', 184, {}, -2.1); at('stall', 174, { k: 0 }, -2.2); at('stall', 199, { a: '#5b8fe6', k: 1 }, -2.2); at('stall', 206, { a: '#ffce4a', k: 2 }, -2.3); at('lamp', 169, {}, -1.95); at('lamp', 194.5, {}, -1.95);
-  at('house', 215, { n: 3, w: 6.4, floors: 2, sign: 'INN', a: '#8b7bff' }); at('house', 226, { n: 5, w: 3.8, floors: 2 }); at('fence', 243, { w: 12 }, -3.6); for (const c of [237, 244, 251]) at('target', c, {}, -3);
+  at('clock', 190, {}, -4.4); at('well', 184, {}, -2.1); at('stall', 174, { k: 0 }, -2.2); at('house', 203, { n: 7, w: 6, floors: 2, sign: 'GUARD', a: '#6d63a8' }); at('lamp', 169, {}, -1.95); at('lamp', 178, {}, -1.95);
+  at('house', 215, { n: 3, w: 6.4, floors: 2, sign: 'INN', a: '#8b7bff' }); at('house', 226, { n: 5, w: 3.8, floors: 2 }); at('fence', 249, { w: 6 }, -3.6); at('house', 236, { n: 9, w: 5.4, floors: 1, sign: 'TRAINING', a: '#c94f4f' }); for (const c of [247, 253]) at('target', c, {}, -3);
   // the upper town: two more streets, higher and higher
   const a = i.tier(92, 256, 2.6, -8, { stairs: [16, 46, 70] }); i.row(a, 'aurel', [[97, 4, 1], 104, 113, [129, 4.4, 2], 137, 145, [152, 4, 1], 160, 168, [205, 4.2, 2], 213, 221, [236, 4.4, 1], 246]); a('tree', 121, { n: 2, s: .8 }); a('tree', 199, { n: 1, s: .8 }); a('tree', 229, { n: 0, s: .8 });
   const b = i.tier(104, 262, 5.4, -14.5); i.row(b, 'aurel', [110, 118, [127, 4.4, 2], 136, 144, 153, 162, 171, 180, 189, 198, 207, 216, 225, 235, 245, 254]);

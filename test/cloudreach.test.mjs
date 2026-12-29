@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CLASSES } from '../src/games/stickfront/data.js';
 import { footing } from '../src/games/stickfront/land.js';
-import { ALSO, EDGES, FOLK, GOODS, GOSSIP, LORE, PARTS, PARTS_BAG, PRACTICE, SHOPS, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, woken } from '../src/games/stickfront/quest.js';
+import { ALSO, EDGES, FOLK, GOODS, GOSSIP, JOBS, LORE, PARTS, PARTS_BAG, PRACTICE, SHOPS, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, woken } from '../src/games/stickfront/quest.js';
 import { GOALS, award } from '../src/games/stickfront/goals.js';
 import { HEARTS, perish, strength } from '../src/games/stickfront/lives.js';
 import { Sim } from '../src/games/stickfront/sim.js';
@@ -22,7 +22,7 @@ test('every step of every quest points at something that exists', () => {
     assert.equal(chats.size, w.people.length, `${k}: two people share an id`);
     w.quest.forEach((q, n) => {
       const where = `${k} step ${n}`, there = (o) => n >= (o.from ?? 0) && n < (o.to ?? Infinity);
-      if (q.at) { const o = [...w.people, ...w.things].find((x) => x.id === q.at); assert.ok(o, `${where}: ${q.at}`); assert.ok(there(o), `${where}: ${q.at} isn't there yet`); }
+      if (q.at) { const o = [...w.people, ...w.things, ...Object.values(ROOMS).filter((R) => R.isle === k).flatMap((R) => R.look.map(([id]) => ({ id })))].find((x) => x.id === q.at); assert.ok(o, `${where}: ${q.at}`); assert.ok(there(o), `${where}: ${q.at} isn't there yet`); }
       for (const i of q.get ?? []) { assert.ok(TREASURES[i], `${where}: ${i}`); assert.ok(items.has(i) || i === 'shard3', `${where}: ${i} can't be found`); }
       for (const l of q.levers ?? []) assert.ok(w.things.some((t) => t.lever === l && there(t)), `${where}: lever ${l}`);
       for (const c of Object.keys(q.clues ?? {})) assert.ok(people.has(c), `${where}: ${c}`);
@@ -98,7 +98,8 @@ function battle(w, F, cls, { idle = false, guard = false, seed = 1, hp = 100 } =
 test('every fight can be won by every class, and lost by standing still', () => {
   const bad = []; for (const [k, w] of Object.entries(WORLD)) for (const [f, F] of Object.entries(w.fights)) {
     for (const cls of Object.keys(CLASSES)) { const tries = [1, 2, 3, 4, 5].map((seed) => battle(w, F, cls, { seed, hp: k === 'mirrormere' ? 100 : 130 })), won = tries.filter((q) => q.over === 0); if (process.env.SHOW) console.log(k, f, cls, tries.map((q) => `${q.over}:${q.secs.toFixed(0)}s:${q.hp}`).join(' ')); if (won.length < 2) bad.push(`${k} ${f} as ${cls}: won ${won.length} of 5`); if (tries.some((q) => q.over === null)) bad.push(`${k} ${f} as ${cls}: never ended`); }
-  } assert.deepEqual(bad, []); assert.equal(battle(WORLD.emberfell, WORLD.emberfell.fights.cave, 'ranger', { idle: true }).over, 1);
+  } for (const [k, J] of Object.entries(JOBS)) if (J.fight) for (const cls of Object.keys(CLASSES)) { const won = [1, 2, 3, 4, 5].filter((seed) => battle(WORLD[J.isle], J.fight, cls, { seed, hp: 130 }).over === 0).length; if (won < 2) bad.push(`job ${k} as ${cls}: won ${won} of 5`); }
+  assert.deepEqual(bad, []); assert.equal(battle(WORLD.emberfell, WORLD.emberfell.fights.cave, 'ranger', { idle: true }).over, 1);
 });
 test('every skill can be used, and you can only carry what you know', () => {
   const land = WORLD.highcrown.build({}).land, y = footing(land, { c: 245 }); for (const [k, S] of Object.entries(SKILLS)) {
@@ -131,8 +132,8 @@ test('practice can be finished, and the kite needs the second jump', () => {
 test('capitals open one voyage at a time, and small islands have to be walked to first', async () => {
   const { fresh, heard, passage, reached } = await game(), s = fresh(), W = WORLD; s.seen.mirrormere = 1;
   for (const k of Object.keys(W)) if (k !== 'mirrormere') { assert.ok(!reached(s, k), k); assert.ok(!heard(s, k), k); }
-  s.step.mirrormere = 10; assert.match(passage(s, 'highcrown', true), /walk/); s.seen.highcrown = 1; assert.equal(passage(s, 'highcrown', true), 'sea'); assert.match(passage(s, 'highcrown', false), /inn/);
-  s.step.highcrown = 3; assert.ok(heard(s, 'quay') && !reached(s, 'quay')); const open = () => ['quay', 'sunspire', 'emberfell'].filter((k) => reached(s, k)).join(); s.step.highcrown = 4; assert.equal(open(), 'quay'); s.step.highcrown = 6; assert.equal(open(), 'quay,sunspire'); s.step.highcrown = 8; assert.equal(open(), 'quay,sunspire,emberfell');
+  s.step.mirrormere = 10; assert.ok(!reached(s, 'highcrown'), 'not before you hear the price'); s.step.mirrormere = 11; assert.match(passage(s, 'highcrown', true), /walk/); s.seen.highcrown = 1; assert.equal(passage(s, 'highcrown', true), 'sea'); assert.match(passage(s, 'highcrown', false), /inn/);
+  s.step.highcrown = 5; assert.ok(heard(s, 'quay') && !reached(s, 'quay')); const open = () => ['quay', 'sunspire', 'emberfell'].filter((k) => reached(s, k)).join(); s.step.highcrown = 6; assert.equal(open(), 'quay'); s.step.highcrown = 8; assert.equal(open(), 'quay,sunspire'); s.step.highcrown = 10; assert.equal(open(), 'quay,sunspire,emberfell');
   W.highcrown.quest.forEach((q, n) => { if (!q.sail) return; s.step.highcrown = n; assert.ok(reached(s, q.sail)); assert.ok(!q.wait({ has: () => false }) && q.wait({ has: (k) => k === W[q.sail].quarter }), q.sail); });
   for (const k of ['mirrormere', 'highcrown', 'quay']) s.got[`${k}eyes`] = 1; assert.equal(woken(s), 3); assert.ok(reached(s, 'crowsrest') && !heard(s, 'crowsrest') && !reached(s, 'halfpenny')); assert.match(passage(s, 'crowsrest', true), /walk.*Liberty Quay/); s.seen.crowsrest = 1; assert.equal(passage(s, 'crowsrest', true), 'sky');
   for (const [k, w] of Object.entries(W)) if (w.hidden) { const by = W[w.by]; assert.equal(by.right.to, k); assert.equal(w.left.to, w.by); assert.ok(by.people.some((p) => p.id === w.tell[0]), k); assert.ok(!by.right.when(fresh())); const land = by.build({ raised: true }).land, shut = by.build({}).land; assert.ok(land.floorAt(land.w - 30) != null && shut.floorAt(shut.w - 30) == null, k); assert.ok(near(explore(land, mid(w.left.at), land.floorAt(mid(w.left.at)), [mid(w.left.at) - 200, land.w - 10]).touched, land.w - 24, land.floorAt(land.w - 24), 20, 30), `${k}: bridge`); }
@@ -148,10 +149,12 @@ test('specials open one at a time, cost life force, and get it back', () => {
 });
 test('awards, side quests and gear steps can all be earned', async () => {
   const { fresh, mend } = await game(), s = fresh(); assert.deepEqual(award(s), []); assert.ok(Object.values(SIDE).every((q) => !q.seen(s)));
-  Object.assign(s, { again: 1, tags: 5, lvl: 6, coins: 300, trips: 3, birds: 3, hats: ['cap', 'hood', 'helm', 'cape'], notes: Array(12).fill('x'), homes: { quayhome: 1 }, gear: { forge: 2, armour: 1 }, won: { raid: 1, toll: 1, cave: 1, ring: 1, race: 1 } }); for (const k in s.step) s.step[k] = 11; for (const k of ['mirrormere', 'highcrown', 'quay', 'sunspire', 'emberfell']) s.got[`${k}eyes`] = 1; for (const k in TREASURES) s.own[k] = 1;
+  Object.assign(s, { again: 1, jobs: { apples: 5 }, tags: 5, lvl: 6, coins: 300, trips: 3, birds: 3, hats: ['cap', 'hood', 'helm', 'cape'], notes: Array(12).fill('x'), homes: { quayhome: 1 }, gear: { forge: 2, armour: 1 }, won: { raid: 1, toll: 1, cave: 1, ring: 1, race: 1 } }); for (const k in s.step) s.step[k] = 11; for (const k of ['mirrormere', 'highcrown', 'quay', 'sunspire', 'emberfell']) s.got[`${k}eyes`] = 1; for (const k in TREASURES) s.own[k] = 1;
   assert.equal(award(s).length, Object.keys(GOALS).length); assert.deepEqual(award(s), []); for (const q of Object.values(SIDE)) { assert.ok(q.seen(s), q.name); assert.equal(...q.at(s), q.name); }
   for (const [k, U] of Object.entries(UPGRADES)) { assert.ok(GOODS[k].kind === 'kit' && Object.values(SHOPS).some((S) => S.goods.includes(k)), k); for (const st of U.steps) for (const q in st) assert.ok(q === 'lvl' || PARTS_BAG[q], q); }
-  const old = (h, own = {}) => mend({ v: 1, made: true, step: { mirrormere: 11, highcrown: h }, own }).step; assert.equal(old(4).highcrown, 4); assert.equal(old(4, { seal2: 1 }).highcrown, 6); assert.equal(old(5).highcrown, 9); assert.equal(old(6).highcrown, 10); assert.equal(old(2).highcrown, 2); assert.equal(old(4).practice, 7); assert.equal(mend(fresh()).step.practice, 0); const kept = mend({ ...fresh(), step: { ...fresh().step, mirrormere: 11, highcrown: 6 } }); assert.equal(kept.step.highcrown, 6);
+  const old = (h, own = {}) => mend({ v: 1, made: true, step: { mirrormere: 11, highcrown: h }, own }).step; assert.equal(old(4).highcrown, 6); assert.equal(old(4, { seal2: 1 }).highcrown, 8); assert.equal(old(5).highcrown, 11); assert.equal(old(6).highcrown, 12); assert.equal(old(2).highcrown, 4); assert.equal(old(0).highcrown, 0); assert.equal(old(0).mirrormere, 12);
+  for (const [was, is] of [[0, 0], [5, 5], [7, 7], [9, 9], [10, 11], [11, 12]]) { const m = mend({ v: 1, r: 2, made: true, step: { mirrormere: was, highcrown: 0 }, got: { put: 1 }, own: {} }); assert.equal(m.step.mirrormere, is); assert.ok(!m.got.put); assert.deepEqual(mend(m).step, m.step, 'only moved once'); }
+  assert.equal(old(4).practice, 7); assert.equal(mend(fresh()).step.practice, 0); const kept = mend({ ...fresh(), step: { ...fresh().step, mirrormere: 11, highcrown: 6 } }); assert.equal(kept.step.highcrown, 6);
 });
 
 test('blocking stops what comes from in front, and costs life force until it breaks', () => {
@@ -176,4 +179,17 @@ test('things on the front page get knocked away and come back', async () => {
   const { settle, shove } = await import('../src/games/stickfront/float.js'); assert.equal(shove([0, 0], [100, 100], [200, 100], 40, 500), null);
   const f = shove([50, 10], [0, 0], [100, 0], 40, 800); assert.ok(f[0] > 0 && f[1] > 0, 'along with the pointer, and out of its way'); for (const v of shove([0, 0], [0, 0], [0, 0], 40, 700)) assert.ok(Number.isFinite(v));
   for (const [k, c] of [[26, 3.4], [6, 1.9]]) for (const dt of [1 / 144, 1 / 60, 1 / 15, .5]) { const o = { off: [0, 0], go: [900, -400] }; let far = 0, n = 0; while (settle(o, dt, k, c) && n++ < 90 / dt) far = Math.max(far, Math.hypot(...o.off)); assert.ok(far > 50 && far < 900, `${far}`); assert.deepEqual(o.off, [0, 0]); }
+});
+test('every job on the boards can be done, and a broken one is dropped', async () => {
+  const { fresh, mend } = await game(), indoors = new Set(Object.values(ROOMS).flatMap((R) => (R.people ?? []).map((p) => p[0]))), bad = [];
+  for (const isle of Object.keys(WORLD)) {
+    const list = Object.entries(JOBS).filter(([, J]) => J.isle === isle); if (!list.length) continue; const w = WORLD[isle], land = w.build({ fell: true, raised: true }).land, { touched } = explore(land, mid(w.start), footing(land, { c: w.start }), [10, land.w - 10]);
+    for (const [k, J] of list) {
+      assert.equal([J.fetch, J.to, J.fight].filter(Boolean).length, 1, k); assert.ok(J.pay > 0 && J.xp > 0 && J.about && J.by, k); if (J.ok) assert.ok(!J.ok(fresh()), k);
+      for (const c of J.fetch ?? []) if (!near(touched, mid(c), footing(land, { c }) + 20, 28, 48)) bad.push(`${k}: ${c}`);
+      if (J.to) { const p = w.people.find((q) => q.id === J.to); assert.ok(p && p.from == null && p.to == null, k); speakers(J.talk); if (!indoors.has(J.to) && typeof p.c !== 'number') bad.push(k); }
+      if (J.fight && !near(touched, mid(J.fight.near), footing(land, { c: J.fight.near, r: J.fight.r }), 40, 60)) bad.push(`${k}: fight`);
+    }
+  }
+  assert.deepEqual(bad, []); const s = (job) => mend({ ...fresh(), job }).job; assert.equal(s({ id: 'constructor' }), null); assert.equal(s('x'), null); assert.deepEqual(s({ id: 'apples', got: [1, 'x', 99], on: false }), { id: 'apples', got: [1], on: false }); assert.deepEqual(mend({ ...fresh(), jobs: { apples: 2, nope: 1, mine: 'x' } }).jobs, { apples: 2 });
 });

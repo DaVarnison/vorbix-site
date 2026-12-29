@@ -332,7 +332,6 @@ body:has(#stickfront) > :is(nav, footer) { display: none; }
 .sf-skillicon svg { display: block; width: 46px; height: 46px; padding: 9px; border: 2.5px solid var(--out); border-radius: 12px; background: var(--royal); fill: #fff; } .sf-skill.shut svg { background: #857b95; } .sf-skilltext { display: grid; } .sf-skilltext b { font-size: 1.15rem; } .sf-skilltext small { color: var(--soft); font-weight: 700; } .sf-skillrow { grid-column: 1 / -1; display: flex; gap: 8px; } .sf-skillrow .sf-small.on { background: var(--gold); } .sf-skillrow .sf-small:disabled { opacity: .55; }
 .sf-walk.fighting .sf-toast { top: 14px; } @media (max-width: 700px) { .sf-walk.fighting .sf-toast { top: 190px; } }
 .sf-spot .sf-isle { animation: sf-float 7s var(--d, 0s) ease-in-out infinite alternate; } @keyframes sf-float { from { translate: 0 -3px; } to { translate: 0 4px; } }
-@media (hover: hover) { .sf-walk:not(.fighting) .sf-acts { display: none; } }
 @media (prefers-reduced-motion: reduce) { .sf-spot .sf-isle { animation: none; } }
 
 /* ---------- you, in the corner; what to do, in the middle ---------- */
