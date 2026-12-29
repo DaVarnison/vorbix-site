@@ -14,6 +14,7 @@ import { CAST, CHOICE, INTRO, LIVES, MISSIONS, TITLE, ending, scenes } from './s
 import { btn, h } from './ui.js';
 import { GOALS } from './goals.js';
 import { glyph } from './icons.js';
+import { madeWith } from './credits.js';
 import { looseLogo, looseParts } from './float.js';
 import { overview } from './world/chart.js';
 import { loadKit } from './world/paint.js';
@@ -37,7 +38,6 @@ const gl = h('canvas.sf-gl', { 'aria-hidden': 'true' });
 const canvas = h('canvas.sf-canvas', { 'aria-label': 'Battlefield' }), view = h('.sf-screen'), tip = h('p'), fade = h('.sf-fade', { 'aria-hidden': 'true' }, h('b.sf-logo', {}, WORLD_NAME), tip);
 const top = h('.sf-top'), banner = h('.sf-banner', { 'aria-live': 'polite' }), overlay = h('.sf-overlay', { hidden: true }), hud = h('.sf-hud');
 const field = h('.sf-stage', { hidden: true }, canvas, top, banner, hud), talkBox = h('.sf-talk', { hidden: true, 'aria-live': 'polite' }), walkBox = h('.sf-walk', { hidden: true });
-const credits = document.getElementById('stickfront-credits');
 root.replaceChildren(gl, field, walkBox, talkBox, view, overlay, fade);
 let stage;
 try { stage = new Stage(gl); } catch (e) { root.replaceChildren(h('.sf-screen', {}, h('h1', {}, `${WORLD_NAME} needs 3D graphics`), h('p', {}, 'Your browser has WebGL turned off. Try turning on hardware acceleration, or use another browser.'))); throw e; }
@@ -76,7 +76,7 @@ function home() {
   const a = adventure.save, back = adventure.had && a.made;
   show('home', h('h1.sf-lead', {}, h('span', {}, back ? `Welcome back, ${a.name}, to the world of` : 'Join the world of'), looseLogo()), h('p.sf-tag', {}, 'A war above the clouds.'),
     h('.sf-enter', {}, btn('sf-join', back ? 'Return' : 'Join', join), hasServer() ? btn('sf-who2', me.on ? `Logged in as ${me.name}` : 'Log in', () => (me.on ? through(join) : account())) : null),
-    h('.sf-foot', {}, muteBtn(), btn('sf-small', 'Settings', () => show('sheet', ...settingsSheet(home, adventure.had && adventure.save.made ? restart : null))), btn('sf-small', 'Play offline', offline), btn('sf-small', 'Made with', madeWith), h('a.sf-small', { href: root.dataset.home ?? '/arcade/' }, 'Back to Arcade')));
+    h('.sf-foot', {}, muteBtn(), btn('sf-small', 'Settings', () => show('sheet', ...settingsSheet(home, adventure.had && adventure.save.made ? restart : null))), btn('sf-small', 'Play offline', offline), btn('sf-small', 'Made with', () => show('sheet', ...madeWith(home))), h('a.sf-small', { href: root.dataset.home ?? '/arcade/' }, 'Back to Arcade')));
 }
 const enter = () => through(() => adventure.enter(), true);
 /** Wipes the adventure and goes back to the front page, as if you'd never played. */
@@ -90,12 +90,6 @@ function offline() {
   const item = (name, about, fn) => btn('sf-choice', [h('b', {}, name), h('span', {}, about)], fn);
   show('sheet', h('.sf-row', {}, btn('sf-small', 'Back', title)), h('h1', {}, 'Play offline'), h('.sf-choices.one', {}, item('Quick battle', 'Lead a nation against the computer', () => setup('solo')), item('Two players', 'Take turns on this device', () => setup('local')),
     item(TITLE, save.done ? `The first story, told in battles. ${Math.min(save.done, MISSIONS.length) - 1} of ${MISSIONS.length - 1} chapters finished` : `The first story, told in ${MISSIONS.length - 1} battles`, () => (save.seen ? chapters() : intro(true)))));
-}
-function madeWith() {
-  const part = (name, about, href) => h('li', {}, h('a', { href, rel: 'noopener', target: '_blank' }, name), ` ${about}`);
-  show('sheet', h('.sf-row', {}, btn('sf-small', 'Back', home)), h('h1', {}, 'Made with'), h('p', {}, `${WORLD_NAME} is built with free things that generous people share. Thank you.`), h('ul.sf-notes', {},
-    part('CraftPix', 'made the doors, windows, bushes and market things painted into the towns.', 'https://craftpix.net'), part('Three.js', 'draws the world (MIT).', 'https://threejs.org'), part('Astro', 'builds the site (MIT).', 'https://astro.build'),
-    part('Alegreya Sans', 'and Grenze Gotisch are the lettering (SIL Open Font License).', 'https://github.com/huertatipografica/Alegreya-Sans')), credits, h('p.sf-fine', {}, 'The characters, islands, story and spells were made for this game by Vorbix Studios.'));
 }
 
 // ---------- quick battle setup ----------

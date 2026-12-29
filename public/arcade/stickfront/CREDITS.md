@@ -1,4 +1,6 @@
-# Stickfront sound credits
+# Cloudreach credits
+
+Players see these in the game under "Made with", which is `src/games/stickfront/credits.js`. Change both together.
 
 Artwork, code and story are original to Vorbix Studios.
 
@@ -37,6 +39,11 @@ They are cut down and packed into `src/games/stickfront/world/motion.js`.
   (Huerta Tipográfica), SIL Open Font License 1.1.
 
 The world, islands, characters, buildings and airships are original and painted or built in code.
+
+## Ideas
+
+Poptropica, Castle Crashers, Territory War, floating islands in films and cartoons, and Watabou's town generators gave us ideas about
+structure and feel. None of their art, words or code is used, and none of them has anything to do with this game.
 
 ## Scenery
 
