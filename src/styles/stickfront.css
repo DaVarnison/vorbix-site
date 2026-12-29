@@ -402,7 +402,7 @@ body:has(#stickfront) > :is(nav, footer) { display: none; }
 .sf-leave b { font: 700 clamp(3rem, 8vw, 5.4rem)/1 'Grenze Gotisch', serif; -webkit-text-stroke: 7px var(--out); paint-order: stroke fill; } .sf-leave :is(span, i) { padding: 3px 14px 4px; border: 2.5px solid var(--out); border-radius: 12px; background: #fff8e6; color: var(--ink); font-style: normal; font-weight: 800; }
 /* the map keeps its own layers, so nothing on it can poke through an island's card */
 .sf-roll { isolation: isolate; }
-.sf-spot.city { width: 13%; } .sf-parch > .sf-spot { z-index: 1; } /* clouds drift under the names */
+.sf-spot.city { width: 17%; } .sf-parch > .sf-spot { z-index: 1; } /* clouds drift under the names */
 /* moored at the edge of the island, not on top of it */
 .sf-mapship { width: 54px !important; margin: -78px 0 0 8.4%; z-index: 2; }
 /* the local paper, which arrives spinning, as they do */

@@ -44,12 +44,12 @@ In Mirrormere's case the price is you: a foundling, left in a basket at the long
 - **Cold coins** are Evermade money. They never warm up, there's a toothed wheel on each, and they turn to face home.
 - **Sunspire is gone** after its story. Everybody got off. Nine days later its broken pieces are pulled into the Lost Isle, and its people move there, with their shops. Anything you missed on Sunspire can still be had from them.
 - **The Lost Isle isn't a secret. It was stuck.** It had the first and biggest anchor there ever was. The anchor went out before anybody wrote things down, and the island dropped too low for ships to reach or boats to leave. When you touch the stone it wakes, the island rises, and the stone pulls in what's left of Sunspire and becomes the strongest anchor in the sky. Afterwards everybody knows about it.
-- **The Lost Isle was the middle of the world once.** On the map it sits between the hole and Sunspire, which is why Sunspire's pieces reached it, and why the rune there says *if you fall, fall west*. When it has been rebuilt, the travel map, the opening and the front page all show the new city, and the sailing road runs through it.
+- **The Lost Isle was the middle of the world once.** It *is* the scratched-out place in the middle of every map, and the gleam at the bottom of the black spiral was its dead anchor. The rune there says *if you fall, fall west*, because it's west of Sunspire. When it wakes, the spiral stops, and Sunspire comes off the map for good because it's part of the Lost Isle now. When it has been rebuilt, the travel map, the opening and the front page all show the new city, and the sailing road runs through it.
 - **The papers get it wrong.** Every island has a local paper, and a few seconds after something big happens a copy comes spinning in. Old copies are kept in the journal, under Notebook. They only know what somebody could have seen, so they never mention the second jump, who caught you, or what the King said behind his door. They're sure your name is Norman until the very end. *(Stories are in `news.js`. Add one whenever something big happens.)*
 - **Anchors can't be broken or mended.** Everybody says so. They only go out. Sunspire's did break, *as if something had asked it to*, and nobody knows what.
 - **Ticking** means Evermade is near, or something it made is.
 
-- **The biggest anchor crystal** is a question people don't answer. Ask, and they look at the black spiral turning in the clouds in the middle of the sky, where Evermade was. **The second biggest** is under Highcrown Castle, and you can go down and see it.
+- **The biggest anchor crystal** is a question people don't answer. Ask, and they look at the black spiral turning in the clouds in the middle of the sky. It's the Lost Isle's, and once it wakes they'll say so. **The second biggest** is under Highcrown Castle, and you can go down and see it.
 
 - **Who sends the hearts: your true family.** They've been watching from somewhere above. Each heart has a brass wheel on its ribbon, the same as the one from your basket, and a tag in small neat writing. It's also why nobody ever sees who carries you home. **The player must not find this out for a long time.** Until then the game may only hint: the wheel, the handwriting, the tags. Who they are, and why they left you, is still to be written.
 
@@ -130,7 +130,7 @@ A twinkle marks something to look at. Each room has at least one joke and one hi
 | **The Glass Desert** | It was sand, until something flew over it. |
 | **Cogwater** | A harbour built from bits of Evermade that float up at night. First step on the road to it. |
 | **The Listening Stair** | A tower that goes down. Its scholars have written down every tick for sixty years. Second step, and the people closest to the truth. |
-| **Evermade** | The fifth capital, island of makers. The hole in the middle of the map. |
+| **Evermade** | The fifth capital, island of makers. Not on any map: nobody will say where it was. |
 
 ## The people
 
@@ -213,7 +213,7 @@ The King sends you to Liberty Quay, Sunspire and Emberfell one at a time, by sea
 
 **On the side: letters from Wick.** Sixty years ago, Evermade's school gave every child a pen friend. Wick, aged eight, got "O.", who lived in a castle. Five letters are hidden indoors, one on each island. They get shorter and sadder until the day the rope was cut: *Write back soon. I will be wherever we end up.* They tell the player what the missing page in every school book says. Take all five to the toy box in the throne room and King Osric, who is O., writes back at last. There is no address for the reply yet, so the next game can deliver it.
 
-**The ending, for now.** The four seals fit together and leave a hole in the shape of a fifth. The coins light up and point at the middle of the map. Under the clouds, a bell rings.
+**The ending, for now.** The four seals fit together and leave a hole in the shape of a fifth. The coins light up and point at the Lost Isle, or at something underneath it. Under the clouds, a bell rings.
 
 *The Broken Chain*, under **Play offline**, is the first version of the game. It tells its own story with some of the same people, and isn't part of this history.
 
@@ -259,7 +259,7 @@ After that, the wider series:
 5. **The Listening Stair.** The people who have written down every tick, and worked out what happens at zero.
 6. **Evermade.** Its own expansion. The key finds its door. It should answer *what happened to Evermade*, and leave *what happened before Year 1* as a bigger question.
 
-**Things we've promised players, so they need paying off:** who left the basket, who sends the hearts and signs nothing, who caught you when Sunspire fell, whose small room that is on the Lost Isle, what is looking for it, who else could step on clouds, what the vortex is, who built the brass eyes, the countdown (twelve), who buys the skystone, what gets turned back on, the key, the bird, the light that goes round in the hole, Grubb's backwards watch, and Bonk's tall lady.
+**Things we've promised players, so they need paying off:** who left the basket, who sends the hearts and signs nothing, who caught you when Sunspire fell, whose small room that is on the Lost Isle, what is looking for it, who else could step on clouds, who scratched out the middle of every map, what's under the Lost Isle, who built the brass eyes, the countdown (twelve), who buys the skystone, what gets turned back on, the key, the bird, the light that goes round in the hole, Grubb's backwards watch, and Bonk's tall lady.
 
 ## Island design notes
 
