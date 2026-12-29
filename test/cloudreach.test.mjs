@@ -36,7 +36,7 @@ test('every step of every quest points at something that exists', () => {
   }
 });
 test('the notebook, the journal and the map all line up', () => {
-  const sources = new Set(Object.values(WORLD).flatMap((w) => [...w.people, ...w.things].map((p) => p.id))), taught = new Set([...sources, ...Object.values(ALSO).flat(), 'wick', 'book']); // these two come from pages
+  const sources = new Set(Object.values(WORLD).flatMap((w) => [...w.people, ...w.things].map((p) => p.id))), taught = new Set([...sources, ...Object.values(ALSO).flat(), 'wick', 'book', 'song']); // these come from pages
   for (const k of Object.keys(LORE)) assert.ok(taught.has(k), `nobody tells you "${k}"`);
   for (const k of Object.keys(ALSO)) assert.ok(sources.has(k), k); for (const l of Object.values(ALSO).flat()) assert.ok(LORE[l], l);
   const hints = new Set([...taught, ...Object.values(EDGES).map((e) => e[0]), ...Object.keys(TREASURES), 'evermade']); for (const p of PARTS) assert.ok(p.isle ? WORLD[p.isle] : hints.has(p.hint), p.name);
@@ -46,12 +46,12 @@ test('the notebook, the journal and the map all line up', () => {
 function explore(land, x0, y0, [lo, hi], twice = true) {
   const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'A', x: x0, y: y0 }] }, { faction: 'tide', fighters: [] }] }), u = sim.units[0], key = (x, y) => `${Math.round(x / 10)},${Math.round(y / 10)}`;
   const start = key(x0, y0), nodes = new Map([[start, [x0, y0]]]), queue = [start], touched = new Map(), back = new Map(); u.twice = twice;
-  const moves = []; for (const d of [-1, 1]) moves.push([d, 0, 2, 9], [d, 0, 5, 9], [d, 1, 40, 40], [d, 1, 40, 3], [d, 1, 6, 40], [d, 1, 10, 40]); moves.push([0, 1, 0, 40]); for (const d of [-1, 1]) moves.push([d, 2, 40, 40], [d, 3, 40, 40]); // last kind: straight up first, then across
+  const moves = []; for (const d of [-1, 1]) moves.push([d, 0, 2, 9], [d, 0, 5, 9], [d, 1, 40, 40], [d, 1, 40, 3], [d, 1, 6, 40], [d, 1, 10, 40]); moves.push([0, 1, 0, 40]); for (const d of [-1, 1]) moves.push([d, 2, 40, 40], [d, 3, 40, 40], ...(land.ropes.length ? [14, 26, 38, 60, 130].map((n) => [d, 5, n, 0]) : [])); // last kind: straight up first, then across
   while (queue.length) {
     const k = queue.shift(), [x, y] = nodes.get(k);
-    for (const [d, jump, go, hold] of moves) {
+    for (const [d, jump, go, hold] of moves) { if (jump === 5 && !land.ropes.some((r) => Math.abs(r.x - x) < 14)) continue; let up = 0; // 5: so far up a rope, then hop off
       Object.assign(u, { x, y, vx: 0, vy: 0, ground: true, loose: false, hop: false, off: 0, stepped: false }); sim.want = 0; sim.held = false; let lost = false;
-      for (let t = 0; t < 46; t++) { sim.command(0, { c: 'move', mx: t < go && !(jump === 2 && t < 5) ? d : 0, jump: !!jump && t < hold && !(jump === 3 && t === 7) }); sim.step(); sim.events = []; if (u.y > 640 || u.x < lo || u.x > hi) { lost = true; break; } touched.set(`${Math.round(u.x / 8)},${Math.round(u.y / 8)}`, [u.x, u.y]); if (t > 2 && u.ground && (jump || t >= go)) break; }
+      for (let t = 0; t < (jump === 5 ? 180 : 46); t++) { if (jump === 5) { const on = u.rope && up < go && u.y > u.rope.y0; if (u.rope) up++; sim.command(0, { c: 'move', mx: t < 3 || on ? 0 : d, jump: on || t < 3 }); } else sim.command(0, { c: 'move', mx: t < go && !(jump === 2 && t < 5) ? d : 0, jump: !!jump && t < hold && !(jump === 3 && t === 7) }); sim.step(); sim.events = []; if (u.y > 640 || u.x < lo || u.x > hi) { lost = true; break; } touched.set(`${Math.round(u.x / 8)},${Math.round(u.y / 8)}`, [u.x, u.y]); if (t > 2 && u.ground && (jump || t >= go)) break; } u.rope = null; u.let = 0;
       if (lost || !u.ground) continue; const to = key(u.x, u.y); if (!back.has(to)) back.set(to, new Set()); back.get(to).add(k); if (!nodes.has(to)) { nodes.set(to, [u.x, u.y]); queue.push(to); }
     }
   }
@@ -59,7 +59,7 @@ function explore(land, x0, y0, [lo, hi], twice = true) {
   return { touched: [...touched.values()], stuck: [...nodes].filter(([k]) => !home.has(k)).map(([, p]) => p) };
 }
 const near = (list, x, y, r, u) => list.some(([a, b]) => Math.abs(a - x) < r && Math.abs(b - y) < u);
-const cases = Object.entries(WORLD).map(([k, w]) => [k, w, k === 'mirrormere' ? { fell: true, raised: true } : {}]); cases.push(['sunspire, breaking', WORLD.sunspire, { breaking: true }], ['lostisle, risen', WORLD.lostisle, { risen: true }], ['lostisle, rebuilt', WORLD.lostisle, { risen: true, rebuilt: true }], ['the ship', { ...VOYAGE, people: [VOYAGE.captain], things: [], items: [], coins: [], quest: [] }, {}]);
+const cases = Object.entries(WORLD).map(([k, w]) => [k, w, k === 'mirrormere' ? { fell: true, raised: true } : {}]); cases.push(['sunspire, breaking', WORLD.sunspire, { breaking: true }], ['lostisle, risen', WORLD.lostisle, { risen: true }], ['lostisle, rebuilt', WORLD.lostisle, { risen: true, rebuilt: true }], ['highcrown, proud', WORLD.highcrown, { proud: true }], ['the ship', { ...VOYAGE, people: [VOYAGE.captain], things: [], items: [], coins: [], quest: [] }, {}]);
 for (const [name, w, how] of cases) test(`everything on ${name} can be reached, and nobody gets stuck`, () => {
   const land = w.build(how).land, ship = name === 'the ship', { touched, stuck } = explore(land, mid(w.start), footing(land, { c: w.start, r: ship ? 44 : undefined }), ship ? [180, 1160] : [10, land.w - 10]), bad = [], solid = (c) => name === 'lostisle' && land.floorAt(mid(c)) == null; // the far end of the Lost Isle only arrives later, and has a case of its own
   for (const p of w.people) for (const n of [0, 9]) { const c = col(p, state({ step: { mirrormere: n, lostisle: how.rebuilt ? 6 : how.risen ? 4 : 0 } })), y = footing(land, { c, r: p.r ?? (ship ? 44 : undefined) }); if (!solid(c) && !near(touched, mid(c), y, 48, 56)) bad.push(p.id); }
@@ -74,12 +74,12 @@ test('everything inside every room can be reached, and every door is on the stre
   const indoors = new Set(Object.values(ROOMS).flatMap((R) => (R.people ?? []).map((p) => p[0])));
   const bad = []; for (const [key, R] of Object.entries(ROOMS)) {
     for (const p of [...WORLD[R.isle].people, ...WORLD[R.isle].things]) if (!indoors.has(p.id) && Math.abs((typeof p.c === 'function' ? p.c({ step: {}, own: {} }) : p.c) - R.c) < 4 && !(p.r && Math.abs(p.r - (R.r ?? 30)) > 8)) bad.push(`${p.id} is standing in the door of ${key}`);
-    const land = roomLand(R), at = (x, up) => { const q = spotIn(R, x, up); return [(q.c + .5) * 20, footing(land, q)]; }, { touched, stuck } = explore(land, ...at(R.door), [EDGE * 20, (EDGE + R.w * 2) * 20]), home = WORLD[R.isle];
-    for (const [id, x] of R.people ?? []) { if (!home.people.some((p) => p.id === id)) bad.push(`${key}: nobody called ${id}`); if (!near(touched, ...at(x), 48, 56)) bad.push(id); }
+    const land = roomLand(R), at = (x, up) => { const q = spotIn(R, x, up); return [(q.c + .5) * 20, footing(land, q)]; }, { touched, stuck } = explore(land, ...at(R.door, R.doorUp), [EDGE * 20, (EDGE + R.w * 2) * 20]), home = WORLD[R.isle];
+    for (const [id, x, up] of R.people ?? []) { if (!home.people.some((p) => p.id === id)) bad.push(`${key}: nobody called ${id}`); if (!near(touched, ...at(x, up), 48, 56)) bad.push(id); }
     for (const [id, x, lines, o = {}] of R.look) { if (!near(touched, ...at(x, o.up), 46, 54)) bad.push(id); if (typeof lines !== 'function') assert.ok(lines.length); }
-    for (const [x, to] of R.ways ?? []) { if (!near(touched, ...at(x), 46, 54)) bad.push(`${key}: the way to ${to}`); assert.equal(ROOMS[to].from, key); } if (R.from) assert.ok(ROOMS[R.from].ways.some((v) => v[1] === key), key); if (R.lock) assert.ok(R.shut.length); if (R.buy) assert.ok(R.look.some((l) => l[3]?.label?.includes('wardrobe')), `${key} has no wardrobe`);
+    for (const [x, to, , up] of R.ways ?? []) { if (!near(touched, ...at(x, up), 46, 54)) bad.push(`${key}: the way to ${to}`); assert.equal(ROOMS[to].from, key); } if (R.from) assert.ok(ROOMS[R.from].ways.some((v) => v[1] === key), key); if (R.lock) assert.ok(R.shut.length); if (R.buy) assert.ok(R.look.some((l) => l[3]?.label?.includes('wardrobe')), `${key} has no wardrobe`);
     if (R.page) { const [x, y] = at(R.page[1], R.page[2]); assert.ok(LETTERS[R.page[0]]); if (!near(touched, x, y + 6, 28, 48)) bad.push(R.page[0]); }
-    R.coins.forEach(([x, up], i) => { const [a, b] = at(x, up); if (!near(touched, a, b - 22 - (up === 1 && R.loft ? 0 : up * 40) + 20, 25, 42)) bad.push(`${key} coin ${i}`); });
+    R.coins.forEach(([x, up], i) => { const [a, b] = at(x, up); if (!near(touched, a, b - 22 - (R.plats || (up === 1 && R.loft) ? 0 : up * 40) + 20, 25, 42)) bad.push(`${key} coin ${i}`); });
     if (stuck.length) bad.push(`${key}: stuck at ${stuck[0]}`); const out = home.build({ raised: true, risen: !!R.when }); if (out.top[R.c] == null) bad.push(`${key}: door in the air`);
   }
   assert.deepEqual(bad, []);
@@ -151,7 +151,7 @@ test('specials open one at a time, cost life force, and get it back', () => {
 });
 test('awards, side quests and gear steps can all be earned', async () => {
   const { fresh, mend } = await game(), s = fresh(); assert.deepEqual(award(s), []); assert.ok(Object.values(SIDE).every((q) => !q.seen(s)));
-  Object.assign(s, { again: 1, combo: 20, jobs: { apples: 12 }, tags: 5, lvl: 6, coins: 300, trips: 3, birds: 3, hats: ['cap', 'hood', 'helm', 'cape'], notes: Array(12).fill('x'), homes: { quayhome: 1 }, gear: { forge: 2, armour: 1 }, won: { raid: 1, toll: 1, cave: 1, ring: 1, race: 1 } }); for (const k in s.step) s.step[k] = 11; for (const k of ['mirrormere', 'highcrown', 'quay', 'sunspire', 'emberfell']) s.got[`${k}eyes`] = 1; for (const k in TREASURES) s.own[k] = 1; s.got.book = 1;
+  Object.assign(s, { again: 1, combo: 20, jobs: { apples: 12 }, tags: 5, lvl: 6, coins: 300, trips: 3, birds: 3, hats: ['cap', 'hood', 'helm', 'cape'], notes: Array(12).fill('x'), homes: { quayhome: 1 }, gear: { forge: 2, armour: 1 }, won: { raid: 1, toll: 1, cave: 1, ring: 1, race: 1 } }); for (const k in s.step) s.step[k] = 11; for (const k of ['mirrormere', 'highcrown', 'quay', 'sunspire', 'emberfell']) s.got[`${k}eyes`] = 1; for (const k in TREASURES) s.own[k] = 1; s.got.book = s.got.song = 1;
   assert.equal(award(s).length, Object.keys(GOALS).length); assert.deepEqual(award(s), []); for (const q of Object.values(SIDE)) { assert.ok(q.seen(s), q.name); assert.equal(...q.at(s), q.name); }
   for (const [k, U] of Object.entries(UPGRADES)) { assert.ok(GOODS[k].kind === 'kit' && Object.values(SHOPS).some((S) => S.goods.includes(k)), k); for (const st of U.steps) for (const q in st) assert.ok(q === 'lvl' || PARTS_BAG[q], q); }
   const old = (h, own = {}) => mend({ v: 1, made: true, step: { mirrormere: 11, highcrown: h }, own }).step; assert.equal(old(4).highcrown, 6); assert.equal(old(4, { seal2: 1 }).highcrown, 8); assert.equal(old(5).highcrown, 8); assert.equal(old(6).highcrown, 8); assert.equal(old(2).highcrown, 4); assert.equal(old(0).highcrown, 0); assert.equal(old(0).mirrormere, 12);
@@ -227,7 +227,7 @@ test('ranks and standing come from jobs, and the right rank opens an island', as
 test('the diary only knows what you know', async () => {
   const { fresh } = await game(), s = fresh(), order = []; assert.equal(written(s).length, 0); s.step.practice = 7; let had = written(s).length; assert.equal(had, 2);
   for (const [isle, n] of [['mirrormere', 12], ['highcrown', 6], ['quay', 5], ['highcrown', 8], ['sunspire', 7], ['lostisle', 6], ['highcrown', 10], ['emberfell', 5], ['highcrown', 12]]) while (s.step[isle] < n) { s.step[isle]++; const now = written(s); assert.ok(now.length >= had, 'nothing gets rubbed out'); had = now.length; }
-  s.tags = 1; s.got.carried = 1; s.got.book = 1; s.own.whistle = 1; assert.equal(written(s).length, DIARY.length); for (const [, title, text] of DIARY) assert.ok(title && text && !/bloodline|Evermade|water|\bsea\b/i.test(text), title);
+  s.tags = 1; s.got.carried = 1; s.got.book = s.got.song = 1; s.own.whistle = 1; assert.equal(written(s).length, DIARY.length); for (const [, title, text] of DIARY) assert.ok(title && text && !/bloodline|Evermade|water|\bsea\b/i.test(text), title);
   const early = fresh(); early.step.practice = 7; early.step.mirrormere = 9; assert.ok(!written(early).some((d) => /ship had been over|crossed us off/.test(d[2])), 'no spoilers before the price');
 });
 test('Sunspire falls, everybody gets off, and nobody can lose anything by it', async () => {

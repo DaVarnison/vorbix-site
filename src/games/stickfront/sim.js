@@ -71,7 +71,7 @@ export class Sim {
     if (Number.isFinite(cmd.el)) this.el = clamp(cmd.el, -1.45, 1.5);
     if (cmd.face === 1 || cmd.face === -1) u.face = cmd.face;
     if (cmd.c === 'aim') return true;
-    if (cmd.c === 'move') { this.input = { mx: Math.sign(Number(cmd.mx) || 0), jump: cmd.jump === true, run: this.roam && cmd.run === true }; return true; } // jump: is the button down? run: sprinting, only when walking around
+    if (cmd.c === 'move') { this.input = { mx: Math.sign(Number(cmd.mx) || 0), jump: cmd.jump === true, run: this.roam && cmd.run === true, down: this.roam && cmd.down === true }; return true; } // jump: is the button down? run: sprinting, only when walking around
     if (cmd.c === 'weapon') {
       if (!this.can(u, cmd.w)) return false;
       this.weapon = u.pick = cmd.w;
@@ -150,8 +150,21 @@ export class Sim {
   /** In a pool, below the surface? */
   wading(u) { return this.pools.some(([x, y, w]) => u.x > x && u.x < x + w && u.y > y + 6 && u.y < y + 44); }
 
+  /** Ropes. Touch one in the air with jump (or down) held and you've got it. Jump climbs, down slides, and a fresh left or right hops off. */
+  climb(u) {
+    const { mx, jump, down } = this.input; u.let = Math.max(0, (u.let ?? 0) - DT);
+    if (!u.rope) {
+      if (u.ground || u.let || !(jump || down)) return false; const r = this.land.ropes.find((r) => Math.abs(u.x - r.x) < 16 && u.y > r.y0 - 4 && u.y < r.y1 + 30); if (!r) return false;
+      Object.assign(u, { rope: r, keep: mx, x: r.x, y: Math.min(u.y, r.y1) }); this.events.push(['rope', u.x, u.y]);
+    }
+    const r = u.rope; if (!mx) u.keep = 0; u.vx = u.vy = 0; u.ground = u.stepped = false; this.held = jump; this.want = 0;
+    if (mx && mx !== u.keep) { Object.assign(u, { rope: null, let: .3, hop: true, face: mx, vx: mx * RULES.speed, vy: -RULES.jump * .72 }); return true; }
+    if (down && u.y >= r.y1) { u.rope = null; u.let = .3; return true; }
+    u.y = clamp(u.y + (down ? 270 : jump ? -185 : 0) * DT, r.y0, r.y1); return true;
+  }
+
   drive(u) {
-    if (u.loose) { this.want = 0; return; }
+    if (u.loose) { this.want = 0; return; } if (this.roam && this.land?.ropes.length && this.climb(u)) return;
     const { mx, jump, run } = this.input, wet = this.wading(u);
     if (mx) u.face = mx;
     if (u.ground) { u.off = 0; u.hop = false; } else u.off += DT;
@@ -170,6 +183,7 @@ export class Sim {
   }
 
   moveUnit(u) {
+    if (u.rope) return;
     const dry = !u.ground && u.vy > 60 && this.pools.length && !this.wading(u);
     if (u.ground && !u.vx && u.vy >= 0 && this.solid(u.x - HALF, u.y, HALF * 2, 1)) { u.vy = 0; return; }
     u.vy += this.g * DT;
@@ -183,6 +197,8 @@ export class Sim {
     }
     u.x = nx;
     let ny = u.y + u.vy * DT;
+    const s = this.roam && u.vy > 90 && this.land?.springs.find((s) => u.x > s.x0 && u.x < s.x1 && u.y <= s.y && ny > s.y); // higher if you're holding jump
+    if (s) { Object.assign(u, { y: s.y, vy: -RULES.jump * (this.input.jump ? 1.5 : 1.15), hop: false, stepped: false }); this.events.push(['spring', u.x, u.y]); return; }
     if (u.vy >= 0) {
       const f = this.solid(u.x - HALF, u.y - 0.5, HALF * 2, ny - u.y + 0.5);
       if (f && u.y <= f[1] + 0.5) {

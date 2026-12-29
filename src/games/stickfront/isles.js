@@ -32,6 +32,10 @@ export class Isle {
   room(c0, c1, r0, r1, kind = WALLS.rock) { this.box(c0, c1, r0, r1, 0); for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) this.wall[r * this.land.cols + c] = kind; }
   /** Water two deep, with sand under it. */
   lake(c0, c1, r) { for (let c = c0; c <= c1; c++) { const d = c === c0 || c === c1 ? 1 : 2; this.box(c, c, r, r + d - 1, B.water); this.land.set(c, r + d, B.sand); } }
+  /** A rope to climb: in column c, from row `to` (as high as it takes your feet) down to just over row `from`. Leave a free column on each side. */
+  rope(c, to, from, z = -.3) { this.land.ropes.push({ x: c * CELL + 10, y0: this.land.top(to), y1: this.land.top(from) - 5 }); this.pics.push({ name: 'rope', c, o: { h: (from - to) / 2 + 1.5 }, z, up: .15, r: from }); }
+  /** A washing line you can bounce on, w units long, level with the top of row r. */
+  wash(c, w, r, n = 0) { this.land.springs.push({ x0: c * CELL + 10 - w * 20, x1: c * CELL + 10 + w * 20, y: this.land.top(r) }); this.pics.push({ name: 'washing', c, o: { w, n }, z: -.2, up: -1.6, r }); }
   /** A bridge over open sky. */
   bridge(c0, c1, r, stone) {
     this.line(c0, c1, r, stone ? B.block : B.plank); const w = (c1 - c0 + 1) / 2, c = (c0 + c1) / 2;
@@ -77,7 +81,8 @@ export function mirrormere({ fell = false, raised = false } = {}) {
 }
 
 // ---------- Highcrown, capital of Aurel: farms, a wall, a market town, and a castle over all of it ----------
-export function highcrown() {
+/** proud: the Lost Isle is saved, and the city has decided it always believed in you. */
+export function highcrown({ proud = false } = {}) {
   const i = new Isle({ nation: 'aurel', cols: 360, seed: 23 }), S = 30, T = S - 5, at = (...a) => i.art(...a);
   i.mass(18, 336, (c) => (c < 258 ? S : c < 268 ? S - Math.floor((c - 256) / 2) : T), 21); i.bridge(0, 17, S, true); i.bridge(337, 359, T, true); i.pave(18, 78, B.path); i.pave(79, 336, B.cobble); i.pave(232, 256, B.sand);
   // outside the wall: fields, with a cottage here and there
@@ -87,14 +92,20 @@ export function highcrown() {
   // the high street: tight rows, one shop to a corner, lanes between them
   at('house', 106, { n: 0, w: 5.2, sign: 'SMITH', a: '#6d7484' }); at('house', 122, { n: 4, w: 5, sign: 'ARMOUR', a: '#5b8fe6' }); at('house', 138, { n: 2, w: 5, sign: 'POTIONS', a: '#2fa39a' }); at('house', 154, { n: 6, w: 5.2, sign: 'TAILOR', a: '#ef8fbd' });
   at('house', 96, { n: 8, w: 4.2, floors: 1, sign: 'BATHS', a: '#58b7e6' }); for (const [c, w] of [ [114, 3], [130, 3], [146, 3], [163, 3.4]]) at('house', c, { n: c % 11, w, floors: 2 }, -2.7); at('kit', 101.5, { name: 'barrel' }, -1.9); at('kit', 111, { name: 'crate' }, -1.9); at('kit', 134, { name: 'barrel' }, -1.9);
+  // over the roofs: up the rope in the lane, along the ridges, past the post loft, and on to the clock
+  i.rope(114, S - 13, S); for (const [a, b, r] of [[103, 112, S - 12], [116, 127, S - 10], [131, 133, S - 11], [136, 141, S - 12], [145, 148, S - 11], [152, 157, S - 12], [161, 165, S - 10], [170, 172, S - 13], [176, 178, S - 16], [182, 196, S - 19]]) i.line(a, b, r, B.plank); i.rope(180, S - 20, S); const roof = (name, c, o, r, z = -1.2) => i.pics.push({ name, c, o, z, up: 0, r });
+  roof('garret', 121, {}, S - 10); for (const [c, w, n] of [[129, 1.8, 0], [143, 2.2, 2], [150, 1.8, 1], [159, 1.9, 3], [167.5, 2, 4]]) i.wash(c, w, S - 8, n);
   // the square: wide and open, with the clock tower over it
-  at('clock', 190, {}, -4.4); at('well', 184, {}, -2.1); at('stall', 174, { k: 0 }, -2.2); at('house', 203, { n: 7, w: 6, floors: 2, sign: 'GUARD', a: '#6d63a8' }); at('lamp', 169, {}, -1.95); at('lamp', 178, {}, -1.95);
+  at('clock', 190, {}, -4.4); at('well', 184, {}, -2.1); at('stall', 174, { k: 0 }, -2.2); at('house', 203, { n: 7, w: 6, floors: 2, sign: 'GUARD', a: '#6d63a8' }); at('lamp', 166.6, {}, -1.95); at('grate', 169, {}, -1.5); at('lamp', 178, {}, -1.95);
   at('house', 215, { n: 3, w: 6.4, floors: 2, sign: 'INN', a: '#8b7bff' }); at('house', 226, { n: 5, w: 3.8, floors: 2 }); at('fence', 249, { w: 6 }, -3.6); at('house', 236, { n: 9, w: 5.4, floors: 1, sign: 'TRAINING', a: '#c94f4f' }); for (const c of [247, 253]) at('target', c, {}, -3);
   // the upper town: two more streets, higher and higher
   const a = i.tier(92, 256, 2.6, -8, { stairs: [16, 46, 70] }); i.row(a, 'aurel', [[97, 4, 1], 104, 113, [129, 4.4, 2], 137, 145, [152, 4, 1], 160, 168, [205, 4.2, 2], 213, 221, [236, 4.4, 1], 246]); a('tree', 121, { n: 2, s: .8 }); a('tree', 199, { n: 1, s: .8 }); a('tree', 229, { n: 0, s: .8 });
   const b = i.tier(104, 262, 5.4, -14.5); i.row(b, 'aurel', [110, 118, [127, 4.4, 2], 136, 144, 153, 162, 171, 180, 189, 198, 207, 216, 225, 235, 245, 254]);
   // the castle on its own hill, inside its own wall
-  at('bigstone', 302, { h: 15 }, -9.5, 5.5); at('vortex', 250, {}, -46, 15); at('castle', 302, {}, -6.5); at('bandstand', 285, {}, -3.2); at('bench', 276, {}, -2); at('bench', 293, {}, -2); at('bench', 180, {}, -2); at('wall', 302, { w: 44, h: 2.6 }, -11); for (const c of [274, 332]) at('kit', c, { name: 'pine', k: 1.7 }, -3.5); for (const c of [291, 309, 316]) at('hedge', c, { w: 2.6 }, -2.3); for (const c of [279, 296, 306, 326]) at('lamp', c, {}, -2); at('fountain', 319, {}, -3.4); i.torches.push([298, T - 6, -6.2], [306, T - 6, -6.2]);
+  at('bigstone', 302, { h: 15 }, -9.5, 5.5); if (proud) { at('chunk', 250, { n: 0, w: 16 }, -46, 13); at('bigstone', 250, { h: 9, out: 1 }, -45.8, 16.4); } else at('vortex', 250, {}, -46, 15); at('castle', 302, {}, -6.5); at('bandstand', 285, {}, -3.2); at('bench', 277, {}, -2); at('bench', 293, {}, -2); at('bench', 176, {}, -2); at('wall', 302, { w: 44, h: 2.6 }, -11); for (const c of proud ? [332] : [274, 332]) at('kit', c, { name: 'pine', k: 1.7 }, -3.5); for (const c of [291, 328]) at('hedge', c, { w: 2.6 }, -2.3); for (const c of [279, 296, 330]) at('lamp', c, {}, -2); if (!proud) at('fountain', 324, {}, -3.4);
+  // one side of the castle is a hand lower than the other. Nobody has said so
+  i.pics.push({ name: 'scaffold', c: 311, o: { w: 8, h: 8 }, z: -1.5, up: 0, r: T }); i.rope(311, T - 17, T); for (const [a, b, r] of [[313, 317, T - 7], [305, 309, T - 11], [313, 318, T - 16]]) i.line(a, b, r, B.dark_plank); roof('belfry', 316, {}, T - 16);
+  if (proud) { at('norman', 323, {}, -2.2); at('house', 271, { nation: 'aurel', n: 7, w: 4.6, floors: 1, sign: 'NORMAN', a: '#ffce4a' }); for (const [c, w] of [[100, 9], [120, 10], [200, 12], [226, 11], [284, 12], [298, 13]]) i.pics.push({ name: 'bunting', c, o: { w }, z: -1.75, up: 4.3, r: c < 258 ? S : T }); } i.torches.push([298, T - 6, -6.2]);
   i.green(20, 78, { every: 14 }); i.green(262, 336, { every: 10, trees: ['tree', 'kit:pine'], z: -8, small: false }); return i;
 }
 

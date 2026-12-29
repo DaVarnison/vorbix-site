@@ -93,6 +93,7 @@ export class Figure {
     if (this.act) { sample(this.act[0], this.act[1], T); this.act[1] += dt / secs(this.act[0]); rate = 26; if (this.act[1] >= 1) this.act = null; }
     else if (loose || pose === 'fall') { sample('jump', .45, T); mix(T, sample('happy', .16 + Math.sin(time * 11) * .05, A), 1, ARM[0], LEG[0]); }
     else if (pose === 'lie') { sample('idle', 0, T); rate = 8; }
+    else if (o.climb != null) { sample('jump', .42 + Math.sin(o.climb / 9) * .1, T); rate = 14; }
     else if (air) { sample('jump', .5 - vy / 820, T); mix(T, sample('run', .14 + clamp(-vy / 3000, -.06, .1), A), .7 * clamp(fast / 90)); rate = 22; } // a leap if running, a hop if not
     else if (pose === 'walk' && speed > .05) { sample('walk', this.phase, T); if (run) mix(T, sample('run', this.phase, A), run); rate = 20; }
     else if (this.land < .3) { sample('land', this.land / .35, T); rate = 26; }
@@ -112,6 +113,7 @@ export class Figure {
     const want = [null, null], t = time;
     if (this.act || loose || pose === 'fall' || pose === 'lie' || o.calm || pose === 'cheer') { /* the recording moves them */ }
     else if (o.edge && !air) for (const i of [0, 1]) want[i] = (n) => [n[0] + Math.sin(t * 11 + i * 2) * 3, n[1] + 2 + Math.sin(t * 13 + i * 3) * 5, i ? -12 : 12];
+    else if (o.climb != null) for (const i of [0, 1]) want[i] = (n) => [n[0] + 2, n[1] + 11 + Math.sin(o.climb / 9 + i * Math.PI) * 5, i ? -1.5 : 1.5]; // hand over hand
     else if (pose === 'wave') want[1] = (n) => [n[0] + 3, n[1] + 13, -7 - Math.sin(t * 9) * 4];
     else if (pose === 'point') want[1] = (n) => [n[0] + 15, n[1] + 1, -3];
     else if (pose === 'guard') { const j = o.hit ? -3 : 0; want[0] = (n) => [n[0] + 10 + j, n[1] + 3, 3.4]; want[1] = (n) => [n[0] + 12 + j, n[1] - 4, -2.4]; } // both arms up in front

@@ -157,6 +157,41 @@ export const PICTURES = {
   /** A tall ship, seen from the side. head: a longship with a dragon on the front. */
   /** The little boat off the Lost Isle: one sail, and a brass engine with eleven teeth. */
   /** A lump of Sunspire, still with its road on. n picks what is left standing. */
+  rope({ h = 6 }) {
+    const A = new Art(.7, h, 3, 72), g = A.g, c = '#d9b878'; A.beam(.35, .3, .35, h, .15, c); g.strokeStyle = shade(c, -.34); g.lineWidth = .035; for (let y = .4; y < h; y += .17) { g.beginPath(); g.moveTo(.29, y); g.lineTo(.41, y + .09); g.stroke(); }
+    for (let y = 1.7; y < h - .5; y += 1.9) A.round(.35, y, .13, .1, c, { dots: 0 }); A.round(.35, .34, .19, .15, c, { dots: 0 }); A.part([[.28, .24], [.42, .24], [.52, .02], [.18, .02]], c, { dots: 0 }); return A;
+  },
+  /** A little room built on somebody's roof, with a pigeon door. */
+  garret() {
+    const A = new Art(5.4, 4.8, 8, 80), c = '#e9dcc0', r = '#5d6a94'; A.box(.6, 0, 4.2, 2.5, c); for (const x of [.6, 2.7, 4.65]) A.beam(x + .06, 0, x + .06, 2.5, .13, '#6b4a2c'); A.gable(.5, 2.45, 4.4, 1.7, r, c, .3, '#6b4a2c'); A.round(2.7, 3.05, .34, .34, '#3b2f3a', { dots: 0 }); A.kit('door2', 1.7, 0, .95); A.kit('win3', 3.7, .75, .95); A.sign(3.65, 1.9, 1.7, 'POST'); A.beam(4.7, 3, 5.2, 3.7, .06); return A;
+  },
+  /** The way down, with its lid pushed to one side. */
+  grate() {
+    const A = new Art(4, 1.5, 4, 80), s = '#7f7a86'; A.round(1.5, .3, 1.15, .27, shade(s, .1), { dots: 0 }); A.round(1.5, .3, .95, .19, '#1c1626', { dots: 0 }); for (const x of [1.15, 1.85]) A.beam(x, .3, x, 1.1, .08, '#a9793f'); for (const y of [.55, .82]) A.beam(1.15, y, 1.85, y, .07, '#a9793f');
+    A.round(3.15, .45, .72, .4, s); for (let i = -2; i < 3; i++) A.beam(3.15 + i * .24, .2, 3.15 + i * .24, .7, .05, '#3b3644'); return A;
+  },
+  /** Poles and planks, holding up more than anybody says they are. */
+  scaffold({ w = 8, h = 9 }) {
+    const A = new Art(w + .6, h + 1.4, 6, 64), c = '#a9793f'; for (let x = .3; x <= w + .3; x += w / 3) A.beam(x, 0, x, h + 1.2, .15, c); for (let y = 0, i = 0; y < h - .5; y += 2.4, i++) { A.beam(.2, y + 2.2, w + .4, y + 2.2, .11, shade(c, -.1)); const q = .3 + (i % 3) * w / 3; A.beam(q, y + .1, q + w / 3, y + 2.2, .09, shade(c, .1)); } return A;
+  },
+  /** The bell house on the castle's bad side. */
+  belfry() {
+    const A = new Art(5, 5.6, 7, 80), s = '#c3bbb2', r = '#6d63a8'; A.box(.5, 0, 4, 3.4, s, { inside: A.stones(s, .36, .7) }); A.box(.3, 3.3, 4.4, .3, shade(s, .12), { dots: 0 }); A.part([[.1, 3.6], [4.9, 3.6], [2.5, 5.4]], r, { inside: A.tiles(r) }); A.box(2.6, 1, 1.5, 1.7, '#2b2440', { dots: 0 }); A.part([[2.95, 1.35], [3.75, 1.35], [3.6, 2.1], [3.35, 2.4], [3.1, 2.1]], '#d9a441', { dots: 0 }); A.kit('door1', 1.5, 0, .95); return A;
+  },
+  /** You, in stone. The nose is somebody else's. */
+  norman() {
+    const A = new Art(4.4, 7.4, 5, 80), s = '#c9c0b2', d = shade(s, -.1); A.box(.4, 0, 3.6, .5, d); A.box(.8, .5, 2.8, 1.5, s, { inside: A.stones(s, .4, .8) }); A.sign(2.2, .95, 2.3, 'NORMAN', '#8a6238');
+    A.box(1.55, 2, .5, 1.3, s, { dots: 0 }); A.box(2.35, 2, .5, 1.3, s, { dots: 0 }); A.part([[1.3, 3.1], [3.1, 3.1], [2.9, 4.7], [1.5, 4.7]], s); A.part([[1.4, 4.6], [1, 3], [.5, 2.5], [1.5, 2.4]], d, { dots: 0 }); A.beam(2.85, 4.4, 3.9, 5.9, .34, s); A.beam(1.55, 4.4, 1.3, 3.2, .32, s);
+    A.round(2.2, 5.5, .82, .86, s); A.part([[1.36, 5.5], [1.6, 5.9], [2.9, 5.85], [3.08, 6.1], [2.75, 6.5], [2.2, 6.62], [1.65, 6.5], [1.32, 6.1]], d, { dots: 0 }); A.round(2.75, 5.4, .3, .2, s, { dots: 0 }); A.round(2.45, 5.7, .08, .11, INK, { dots: 0, line: 0 }); A.beam(2.2, 5.1, 2.7, 5.14, .06, INK); return A;
+  },
+  /** Flags on a string, from house to house. */
+  bunting({ w = 10 }) {
+    const A = new Art(w, 1.7, w, 64), at = (x) => 1.55 - Math.sin(x / w * Math.PI) * .7, g = A.g; g.strokeStyle = INK; g.lineWidth = .05; g.beginPath(); for (let x = 0; x <= w; x += .3) x ? g.lineTo(x, at(x)) : g.moveTo(x, at(x)); g.stroke(); let i = 0; for (let x = .4; x < w - .3; x += .72) A.part([[x - .24, at(x)], [x + .24, at(x)], [x, at(x) - .62]], ['#ffce4a', '#6d63a8', '#fff3d2', '#c94f4f'][i++ % 4], { dots: 0 }); return A;
+  },
+  /** Somebody's washing, out over the lane. */
+  washing({ w = 4, n = 0 }) {
+    const A = new Art(w, 1.7, n + 2, 72); A.beam(0, 1.6, w, 1.6, .05, '#6b4a2c'); let i = n; for (let x = .35; x < w - .5; x += .85) { const c = ['#fff3d2', '#8fb6e6', '#e2857a', '#a7c98a', '#d9b8e6'][i++ % 5]; if (i % 3) A.part([[x - .28, 1.55], [x + .32, 1.55], [x + .36, .6], [x - .3, .5]], c, { dots: 0 }); else A.part([[x - .3, 1.55], [x + .3, 1.55], [x + .3, .4], [x + .06, .4], [x, 1.1], [x - .06, .4], [x - .3, .4]], c, { dots: 0 }); } return A;
+  },
   chunk({ n = 0, w = 7 }) {
     const A = new Art(w + .4, 9.4, 40 + n, 64), c = '#cf9a56', s = '#ecc98c', m = w / 2 + .2; if (n === 0) { A.part([[m - .5, 3.4], [m + .5, 3.4], [m + .36, 8.2], [m, 9], [m - .36, 8.2]], s, { inside: A.stones(s, .4, .6) }); }
     if (n === 1) { A.part([[1, 3.4], [w - .6, 3.4], [w - 1.6, 6.2], [2.4, 6.9]], '#dcae68', { inside: A.stones('#dcae68', .5, 1.1) }); } if (n === 2) { for (const [x, h] of [[1.6, 3.6], [3.4, 2.1], [5.3, 4]]) { A.box(x, 3.4, .7, h, s, { inside: A.stones(s, .4, .7) }); A.box(x - .15, 3.4 + h, 1, .3, '#3f7fc4', { dots: 0 }); } }

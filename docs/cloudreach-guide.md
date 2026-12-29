@@ -108,12 +108,12 @@ You travel between capitals on **the Second Thoughts**, Captain Nathaniel's ship
 
 ### Insides
 
-Forty-five places have an inside. You see each one like a doll's house with the front taken off: a thick frame, papered or painted walls, and a door marked *way out*. Who lives there should be plain from the room before anybody speaks. Shopkeepers are inside their shops.
+Fifty-four places have an inside. You see each one like a doll's house with the front taken off: a thick frame, papered or painted walls, and a door marked *way out*. Who lives there should be plain from the room before anybody speaks. Shopkeepers are inside their shops.
 
 | Island | Rooms |
 | --- | --- |
 | Mirrormere | The long house (with a loft), Maud's kitchen, Hob's shop, the mill, the dry well and the cave under the lake, the pigeon loft, the boat hut, Moss's hut, the miners' room and the deep part under it, the tree house, the old gate (once the bridge is up) |
-| Highcrown | The smithy, Alder's armoury, Potions, the tailor, the Sleeping Anchor inn (with a loft), the castle, the Anchor Hall under it, the hall of records, the guard hall, your room (bed, wardrobe, kitchen, washroom), the training hall with straw men to hit, the baths |
+| Highcrown | The smithy, Alder's armoury, Potions, the tailor, the Sleeping Anchor inn (with a loft), the castle, the Anchor Hall under it, the hall of records, the guard hall, your room (bed, wardrobe, kitchen, washroom), the training hall with straw men to hit, the baths, under the street and the warm room, the Lost Post, behind the clock, room two at the inn, the castle kitchens, the old nursery, the bell loft. After the Lost Isle: the Norman Museum |
 | Liberty Quay | The school, the meeting house, Rope and sail, the blue house (for sale, 120 coins) |
 | Sunspire | The bazaar, Bronze and gold, the house of the queen, the house by the river (for sale, 160) |
 | Emberfell | Bera's kitchen, Runa's trade hall, the great hall (with a loft), the turf house (for sale, 200) |
@@ -168,6 +168,8 @@ Controls can be changed in Settings. These are the ones it starts with.
 | --- | --- |
 | Walk, jump (press again in the air to step off a cloud) | A, D, Space |
 | Sprint | Hold Shift. On a phone, tap an arrow twice and hold |
+| Climb a rope | Jump at it and keep holding Jump. S slides down. A fresh left or right hops off |
+| Washing lines | Land on one and it throws you up. Hold Jump to go higher |
 | Talk, use, pick up | E |
 | Attack, aimed with the mouse | Left mouse button, or F |
 | Block | Hold the right mouse button, or R |
@@ -239,7 +241,12 @@ People disagree about Evermade on purpose. Every story goes in the player's note
 
 1. **Mirrormere: done.** Ten new places inside. The mill, the orchard, the boat hut and Moss's lookout can all be climbed. The mine has a room off it and a deep part below. After the bridge there are lamps, a stall, visitors from Highcrown and new things to hear from everybody, and again once you come home from the Lost Isle.
    - **The measuring book:** the wind took five pages out of Moss's book. Find all five and Moss works out that the island should have sunk twelve years ago. Somebody has been underneath, pushing it back up. *(That's your true family. Nobody says so.)*
-2. **Highcrown:** back lanes and rooftops, and people who treat you differently once you've raised the Lost Isle.
+2. **Highcrown: done.** Nine new places inside, on three levels.
+   - **Up:** a rope in the lane by the smithy goes up on to the roofs. Washing lines between the houses throw you back up if you miss. On the roofs are the Lost Post and, at the end, a room behind the clock. Scaffolding on the castle goes up to the bell loft.
+   - **Down:** the hole by the hall of records goes to the dark place under the street, where forty ropes hold forty bridges, and behind that to the warm room at the bottom of the anchor.
+   - **Behind doors:** the castle kitchens, the old nursery with five chairs, and room two at the inn.
+   - **One thing in pieces:** the Anchor Song. Five lines, cut up and hidden: under the street, in the Lost Post, behind the clock, in the nursery and in the bell loft. Fenn plays it. The ending is torn off, and you know it, though nobody taught you. Something underneath sings back.
+   - **After the Lost Isle:** flags, a statue of you called Norman, the Norman Museum, visitors from Sunspire, the Lost Isle shining where the spiral was, and new things to hear from nearly everybody.
 3. **Liberty Quay:** ship decks and rigging to climb, rooms above the shops, and a town that changes once Silas is caught.
 4. **Sunspire:** more of the pyramid, and more homes, so there's more to miss when it goes.
 5. **Emberfell:** further into the mountain, and a feast hall that remembers whether Skeg went free.
@@ -248,7 +255,7 @@ People disagree about Evermade on purpose. Every story goes in the player's note
 
 1. **Highcrown.** The finale. You get home, and the city that never sinks is about to. Everything that has been said about it "never moving" comes due: the note the anchor misses, the bath water, the forty bridges. Everybody you've helped comes to hold it up. No island stays up alone.
 
-Hints already in the game: the King looks at the floor when he says "as long as Highcrown stands", Bertram's warm bath, the line on the bathhouse wall, Jarl Hilda's "if that thing stops counting", and Emberfell's seal saying "for today".
+Hints already in the game: the clock that is always four minutes slow because the tower leans with the street, the marble that rolls away from the castle, the rocking horse that rolls down the nursery floor, the marks in the warm room that stop at forty, the ropes spun for thirty, Tamit from Sunspire ("I used to say it in exactly that voice"), and the Anchor Song ("What if the ring breaks? Then we all sing"), which could be how the city is held up at the end. Also: the King looks at the floor when he says "as long as Highcrown stands", Bertram's warm bath, the line on the bathhouse wall, Jarl Hilda's "if that thing stops counting", and Emberfell's seal saying "for today".
 
 After that, the wider series:
 
@@ -270,6 +277,14 @@ From looking at how Poptropica's islands are laid out. These are lessons about s
 - **Rooms you can climb.** Even a diner has counters to stand on and something bouncy.
 - **People change when you do something.** The same cook has a different face once the villain is beaten. Everybody on an island should look or talk differently after its big moment. On the Lost Isle the doors open, the sky clears, and later there's a whole city.
 - **One thing in pieces.** Pages of a handbook, spread over several places, that only help once you have them all.
+
+From watching a full run of one of its islands:
+
+- **A hole in the main street goes somewhere.** Under the busiest place there is a dark one, and you climb out of it somewhere new.
+- **Ropes and washing lines.** Climbing is quick and forgiving, and missing a jump is fun, because something bounces you.
+- **In the dark you see only what's near you.**
+- **Bring something back and the place changes in front of you.** The flag goes up, and then the ship comes in.
+- **Finishing an island is an event:** a card, a medal, and a bag of coins. We don't have this yet.
 
 ## How we write it
 
