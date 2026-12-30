@@ -1,6 +1,7 @@
 // Menus, controls and game flow. The rules are in sim.js and the drawing is in render.js.
 import { Computer, LEVELS } from './ai.js';
 import { friendsPage, hasServer, loginSheet, me, sync, wakeUp } from './account.js';
+import { hang } from './frames.js';
 import { charted, cleared, createAdventure, mend } from './adventure.js';
 import { ARMS, CLASSES, FACTIONS, MAPS, SPELLS, WEAPONS } from './data.js';
 import { playIntro } from './intro.js';
@@ -22,6 +23,7 @@ import { Scene } from './world/scene.js';
 import { CALM, Stage } from './world/stage.js';
 
 const root = document.getElementById('stickfront');
+hang(root);
 sound.setBase(root.dataset.assets); sound.touchy(root);
 
 // ---------- saved progress ----------

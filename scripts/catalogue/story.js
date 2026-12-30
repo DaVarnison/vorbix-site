@@ -1,5 +1,5 @@
 // Puts the story in the order you play it: chapters, the words of each step, and when each letter and paper turns up.
-import { JOBS, DIARY, PARTS, PRACTICE, SIDE, TREASURES, WORLD } from '../../src/games/stickfront/quest.js';
+import { BIRTHDAY, JOBS, DIARY, PARTS, PRACTICE, SIDE, TREASURES, WORLD } from '../../src/games/stickfront/quest.js';
 import { NEWS, PAPERS } from '../../src/games/stickfront/news.js';
 import { LETTERS, ROOMS } from '../../src/games/stickfront/rooms.js';
 import { TAGS } from '../../src/games/stickfront/lives.js';
@@ -25,7 +25,7 @@ function play(world, step, q, also = {}) {
   };
   const a = new Proxy(known, { get: (o, k) => (k in o ? o[k] : () => undefined) });
   try {
-    const talk = typeof q.talk === 'function' ? q.talk(a) : q.talk; if (talk) script.push(...lines(talk)); for (const l of Object.values(q.clues ?? {})) script.push(...lines([l])); if (q.last) script.push(...lines(q.last)); for (const c of q.clicks ?? []) note('*', c); run(q.then);
+    const talk = typeof q.talk === 'function' ? q.talk(a) : q.talk; if (talk) script.push(...lines(talk)); for (const l of Object.values(q.clues ?? {})) script.push(...lines([l])); if (q.last) script.push(...lines(q.last)); if (q.after) script.push(...lines(typeof q.after === 'function' ? q.after(a) : q.after)); for (const c of q.clicks ?? []) note('*', c); run(q.then);
   } catch (e) { console.log(`no picture for the words of ${world} ${step}: ${e.message}`); }
   return { script, gives: [...new Set(gives)], fights: [...new Set(fights)], choices };
 }
@@ -40,6 +40,7 @@ export function story() {
   const opening = chapter({ no: '0', name: 'The opening', isle: 'Highcrown', about: 'Everything before your birthday. You play it once.' });
   add(opening, 'open-fall', 'Fall on to a cloud', 'Main story', 'You fall, a cloud catches you, and you jump back up. Nobody explains it.', [['What you do', 'Jump, and jump again in the air']], { no: '0.1' }); add(opening, 'open-make', 'Make yourself', 'Main story', 'A page of your journal: body, hair, eyes, face, clothes, hat, name.', [['What you choose', 'Your look, your name, your class, and how hard the fights are']], { no: '0.2' });
   const L = PRACTICE.lessons; add(opening, 'open-yard', 'Train with Captain Wren', 'Main story', PRACTICE.about, [['Where', PRACTICE.name], ['What you learn', 'What everything on the screen is, then walk, jump, pick up, talk, attack, block, a special, a short bout with Dex, and the double jump']], { no: '0.3', script: [...lines(PRACTICE.start_talk), ...Object.values(L).flatMap((l) => (Array.isArray(l) ? lines(l) : []))] });
+  add(opening, 'open-birthday', 'A letter', 'Main story', 'One snowy night, a long time ago. Then it is your sixteenth birthday, and there is post.', [['Where', 'The long house'], ['What comes with it', 'Your adventurer\u2019s card']], { no: '0.4', gives: ['Adventurer\u2019s card'], script: [...lines(BIRTHDAY.night), ['*', 'The letter'], ...BIRTHDAY.letter.map((t) => ['General Thorne', t.replace('{me}', 'you')]), ...lines(BIRTHDAY.morning)] });
   const main = MAIN.map((k, i) => chapter({ no: `${i + 1}`, key: k, name: PARTS[i].name, isle: isle(k), about: PARTS[i].about })), ending = chapter({ no: `${MAIN.length + 1}`, name: 'The ending, for now', isle: isle(MAIN[0]), about: 'Back to the King, with the last seal.' }), tally = {};
   const steps = (ch, k, n) => {
     const q = WORLD[k].quest[n]; if (!text(q.goal)) return; const t = (tally[ch] = (tally[ch] ?? 0) + 1), p = play(k, n, q), at = text(q.at), who = at && person(at), told = Object.values(q.clues ?? {}).map((c) => c[0]).filter(Boolean);

@@ -70,9 +70,15 @@ A page out of the journal, with ribbons. Every choice is a picture of you with i
 
 A tree, growing out of the bottom of the page and leaning the way the wind goes. Bare wood is what you haven't learned; learned boughs go brown, get a lit edge and grow leaves. Squares are things you do, circles are always on, gold is the knack in the roots and the crown at the top. A dashed ring means you can have it now. All of it fits on one page at every size, so nothing on it has a label: the left page says what the picked one is. No two icons in a tree are the same.
 
+## On the screen
+
+Every box, bar and button is one drawing from `frames.js`, cut in nine so it fits any size. Your goal hangs on a wooden sign with the brass arrow under it. Health and life energy are dark troughs with a brass end, a red cross and a blue curl. Menu is a leather satchel. Messages are cream card, story text is parchment, and gold is only ever the thing to press. The same three things are in all of them: warm sliver top left, violet bottom right, ink that's fatter at the bottom right.
+
+Quest marks (`bang`, `post`, `ask` and `spot` in `world/arena.js`) have a pale edge outside the ink, so they stand out in front of anything.
+
 ## The bar
 
-Attack and block are round, specials are square and always the same size, and the quick pocket is parchment. Each has its key on a paper cap, and the two mouse buttons have a picture of a mouse. Resting: a dark sweep and the seconds left. No life force: grey with a blue drop. Empty: a dashed outline. Not open: a padlock. It never moves or resizes.
+Attack and block are round, specials are square and always the same size, and the quick pocket is parchment. Each has its key on a paper cap, and the two mouse buttons have a picture of a mouse. Resting: a dark sweep and the seconds left. No life energy: grey with a blue drop. Empty: a dashed outline. Not open: a padlock. It never moves or resizes.
 
 ## The bag
 
