@@ -4,7 +4,7 @@
 import { B, CELL, Land } from './land.js';
 
 const rand = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed & 0xffffff) / 0x1000000; };
-export const STREET = -2.3, NEAR = -1.5, WALLS = { none: 0, rock: 1, tomb: 2, drain: 3 };
+export const STREET = -2.3, NEAR = -1.5, WALLS = { none: 0, rock: 1, tomb: 2, drain: 3, root: 4 };
 
 export class Isle {
   constructor(o) {
@@ -37,13 +37,13 @@ export class Isle {
   rope(c, to, from, z = -.3) { this.land.ropes.push({ x: c * CELL + 10, y0: this.land.top(to), y1: this.land.top(from) - 5 }); this.pics.push({ name: 'rope', c, o: { h: (from - to) / 2 + 1.5 }, z, up: .15, r: from }); }
   /** Something to stand on, from column c0 to c1 with its top at row r, that is part of whatever is there. kind is what it's made of (see lip and prop in world/paint.js).
    *  trunk: the column of the tree a branch grows from. wall: it's fixed to a building, and has no legs. h: how far down its legs go. rail: it has one. z: how far back it reaches. */
-  perch(c0, c1, r, kind = 'timber', { trunk, wall, h, rail, z, a, b } = {}) {
+  perch(c0, c1, r, kind = 'timber', { trunk, wall, h, rail, z, a, b, ropes } = {}) {
     if (kind === 'branch' && trunk > c0 + 1 && trunk < c1 - 1) { this.perch(c0, Math.round(trunk), r, kind, { trunk }); return this.perch(Math.round(trunk) + 1, c1, r, kind, { trunk }); } // one each side of the trunk
     const w = (c1 - c0 + 1) / 2, c = (c0 + c1) / 2, cell = r * this.land.cols + Math.round(c), n = (c0 * 3 + r) % 7, tall = h ?? ((this.top[Math.round(c)] ?? 30) - r) / 2, [top, z0, z1] = { branch: ['bark', .3, -.45], porch: [`roof|${a ?? '#6d63a8'}`, .5, -2.3], awning: [`cloth|${a}|${b}`, .5, -1.5], catwalk: ['metal', .5, -1.3], stone: ['stone', .5, -2.1], arch: ['stone', .4, -.9], timber: ['wood', .5, -1.3] }[kind];
     this.line(c0, c1, r, kind === 'branch' ? B.leaf : B.plank); for (let q = c0; q <= c1; q++) this.land.thin.add(r * this.land.cols + q), this.perches.set(r * this.land.cols + q, { top: a && (kind === 'stone' || kind === 'arch') ? `plain|${a}` : top, z0, z1: z ?? z1 });
     const dir = trunk == null ? 1 : trunk > c ? 1 : -1, put = (name, at, o, d, up) => this.pics.push({ name, c: at, o, z: d, up, r, cell }); put('lip', c, { w, kind, a, b, dir, n }, z0 + .01, -1.5);
     if (kind === 'branch') { put('spray', c + dir * -.6, { w: w * .8, n }, -.75, -.75); const near = dir > 0 ? c1 : c0, l = dir * (trunk - near) / 2 - .2; if (l > .6) put('limb', near + dir * (l + .1), { l, dir }, -.6, -2.1); }
-    else if (kind !== 'porch') put('prop', c, { w, h: tall, kind, a, rail, wall }, kind === 'arch' ? -.35 : wall ? -1.15 : -1, -tall);
+    else if (ropes) put('ropebridge', c, { w }, -.9, 0); else if (kind !== 'porch') put('prop', c, { w, h: tall, kind, a, rail, wall }, kind === 'arch' ? -.35 : wall ? -1.15 : -1, -tall);
   }
   /** Somewhere to stand that's already part of a picture, like the ridge of a roof. */
   stand(c0, c1, r) { this.line(c0, c1, r, B.plank); for (let q = c0; q <= c1; q++) { this.perches.set(r * this.land.cols + q, {}); this.land.thin.add(r * this.land.cols + q); } }
@@ -53,14 +53,14 @@ export class Isle {
   ladder(c, to, from, z = -.3) { this.rope(c, to, from, z); this.pics.pop(); this.pics.push({ name: 'ladder', c, o: { h: (from - to) / 2 + .4 }, z, up: 0, r: from }); }
   /** A hole in the street, from column c0 to c1, with an iron cover you can drop through (down, or a press) and a ladder back up. deep: rows from the street to the floor at the bottom. a, b: how far the space down there runs. */
   hatch(c0, c1, a, b, deep) {
-    const c = (c0 + c1) / 2, r = this.top[c0], w = (c1 - c0 + 1) / 2, L = this.land; this.room(c0, c1, r + 1, r + deep - 5, this.under); this.room(a, b, r + deep - 5, r + deep - 1, this.under); this.line(a - 1, b + 1, r + deep, this.under === WALLS.tomb ? B.sand_brick : B.cobble); this.line(c0, c1, r, B.plank);
-    for (let q = c0; q <= c1; q++) { L.thin.add(r * L.cols + q); this.perches.set(r * L.cols + q, { top: 'metal', z0: .55, z1: -1.55, street: true }); } (this.hatches ??= []).push({ x: c * CELL + 10, y: L.top(r) }); L.ropes.push({ x: c * CELL + 10, y0: L.top(r), y1: L.top(r + deep) - 5, out: true });
-    this.pics.push({ name: 'ladder', c, o: { h: deep / 2 + .75, iron: true }, z: -1.6, up: 0, r: r + deep }, { name: 'shaft', c, o: { w, h: (deep - 5) / 2 }, z: .57, up: -(deep - 5) / 2, r }); return this;
+    const c = (c0 + c1) / 2, r = this.top[c0], w = (c1 - c0 + 1) / 2, L = this.land, wood = this.under === WALLS.root; this.room(c0, c1, r + 1, r + deep - 5, this.under); this.room(a, b, r + deep - 5, r + deep - 1, this.under); this.line(a - 1, b + 1, r + deep, this.under === WALLS.tomb ? B.sand_brick : wood ? B.log : B.cobble); this.line(c0, c1, r, B.plank);
+    for (let q = c0; q <= c1; q++) { L.thin.add(r * L.cols + q); this.perches.set(r * L.cols + q, { top: wood ? 'wood' : 'metal', z0: .55, z1: -1.55, street: true }); } (this.hatches ??= []).push({ x: c * CELL + 10, y: L.top(r) }); L.ropes.push({ x: c * CELL + 10, y0: L.top(r), y1: L.top(r + deep) - 5, out: true });
+    this.pics.push({ name: 'ladder', c, o: { h: deep / 2 + .75, iron: !wood }, z: -1.6, up: 0, r: r + deep }, { name: 'shaft', c, o: { w, h: (deep - 5) / 2, wood }, z: .57, up: -(deep - 5) / 2, r }); return this;
   }
   /** A gap in a floor underground, with an iron grid over it to drop through and a ladder back up. r: the floor it's in, to: the floor below. way: false leaves the ladder out. */
   trap(c0, c1, r, to, ladder = true) {
-    const L = this.land, c = (c0 + c1) / 2; this.room(c0, c1, r + 1, to - 1, this.under); this.line(c0, c1, r, B.plank); for (let q = c0; q <= c1; q++) { L.thin.add(r * L.cols + q); this.perches.set(r * L.cols + q, this.top[c0] === r ? { top: 'metal', z0: .55, z1: -1.55, street: true } : { top: 'metal', z0: .5, z1: -1.7 }); }
-    if (ladder) { L.ropes.push({ x: c * CELL + 10, y0: L.top(r), y1: L.top(to) - 5, out: true }); this.pics.push({ name: 'ladder', c, o: { h: (to - r) / 2 + .5, iron: true }, z: -1.6, up: 0, r: to }); } else (this.hatches ??= []).push({ x: c * CELL + 10, y: L.top(r) }); return this;
+    const L = this.land, c = (c0 + c1) / 2, wood = this.under === WALLS.root; this.room(c0, c1, r + 1, to - 1, this.under); this.line(c0, c1, r, B.plank); for (let q = c0; q <= c1; q++) { L.thin.add(r * L.cols + q); this.perches.set(r * L.cols + q, this.top[c0] === r ? { top: wood ? 'wood' : 'metal', z0: .55, z1: -1.55, street: true } : { top: wood ? 'wood' : 'metal', z0: .5, z1: -1.7 }); }
+    if (ladder) { L.ropes.push({ x: c * CELL + 10, y0: L.top(r), y1: L.top(to) - 5, out: true }); this.pics.push({ name: 'ladder', c, o: { h: (to - r) / 2 + .5, iron: !wood }, z: -1.6, up: 0, r: to }); } else (this.hatches ??= []).push({ x: c * CELL + 10, y: L.top(r) }); return this;
   }
   /** Everything under Highcrown's streets: a hall in the middle that you drop into, a gallery up on each side with its own way out, and fast water underneath all of it. The wheel says which way the water goes, and the water says where you go. */
   drains() {
@@ -101,6 +101,21 @@ export class Isle {
     put('steamvent', 135, 26, { h: 8 }, -1.2, 0, { east: true }); put('steamvent', 135, 38, { h: 5.6 }, -1.6, 0, { east: true });
     put('rails', 114.6, 38, { w: 3 }, -.35, -.05); put('rails', 127.6, 38, { w: 6 }, -.35, -.05); put('rails', 147, 46, { w: 23 }, -.35, -.05); for (const c of [115, 128]) put('pitprop', c, 38, { h: 2.5 }, -1.5); for (const c of [116, 130, 143, 156, 168]) put('pitprop', c, 46, { h: 2.5 }, -1.5); put('brickedup', 106, 46, {}, -1.7); put('cartbumper', 173, 46, {}, -1.4);
     this.cart = { name: 'orecart', c: 110, o: {}, z: .3, up: 0, r: 38, x0: 110 * CELL + 10, y0: L.top(38) }; this.pics.push(this.cart); for (const [c, r] of [[103, 34], [112, 34], [124, 35], [132, 35], [101, 43], [111, 43], [136, 43], [150, 43], [162, 43], [181, 43]]) this.torches.push([c, r, -1.6]); return this;
+  }
+  /** Inside the roots of Rootholm, and over the top of its trees. The sap runs one way or the other, end to end, and goes up a hollow tree at whichever end it gets to. The way back is up in the leaves. */
+  roots() {
+    const L = this.land, D = this.under = WALLS.root, put = (name, c, r, o = {}, z = -1.72, up = 0, q = {}) => this.pics.push({ name, c, o, z, up, r, ...q }), tree = (c, r, to, got) => ({ x0: (c - 1) * CELL + 2, x1: (c + 2) * CELL - 2, y0: L.top(to) - 30, y1: L.top(41) + 2, low: L.top(r) + 26, sap: true, got });
+    this.box(126, 150, 42, 50, B.stone); this.room(96, 262, 35, 40, D); this.line(95, 263, 41, B.log); this.hatch(104, 106, 101, 111, 15); this.hatch(258, 260, 252, 262, 11); this.trap(97, 99, 26, 41, false); this.trap(253, 255, 30, 41, false); // a hollow root, from one side to the other
+    this.hatch(190, 192, 186, 199, 8); this.room(200, 216, 28, 40, D); this.perch(203, 209, 37, 'timber', { h: 1.8 }); this.perch(212, 216, 33, 'branch'); // the heart of it, under the big tree
+    this.room(128, 148, 43, 46, D); this.line(127, 149, 47, B.log); this.trap(138, 140, 41, 47); this.room(220, 233, 29, 33, D); this.line(219, 234, 34, B.log); this.trap(226, 228, 34, 41); // the pool, and somebody's front room
+    for (const [a, b] of [[120, 122], [152, 155], [170, 173], [240, 243]]) this.perch(a, b, 38, 'timber', { h: 1.4 });
+    const flow = { x0: 108 * CELL, x1: 251 * CELL, y0: L.top(40), y1: L.top(41) + 2, v: 0, sap: true }, west = tree(98, 26, 9, 'sapwest'), far = tree(254, 30, 13, 'sapeast'); L.flows.push(flow);
+    this.wheel = { c: 206, r: 35, id: 'saptap', label: 'Turn the tap', done: ['The sap changes its mind', 'It runs to the far side now.', 'It runs to the village now.'], sound: 'splash', turn: (east) => { flow.v = (east ? 1 : -1) * 290; L.lifts.splice(0, 9, east ? far : west); for (const p of this.pics) if (p.east != null) p.hide = p.east !== east; } };
+    for (const east of [true, false]) { put('saptap', 206, 37, { east }, -1, 0, { east }); put('hollowtrunk', 98, 26, { h: 8.6, on: !east }, -1.68, 0, { east }); put('hollowtrunk', 254, 30, { h: 8.6, on: east }, -1.68, 0, { east }); }
+    for (let c = 116; c < 252; c += 16) put('saprun', c - .5, 41, { w: 8 }, .5, -.06); put('rootheart', 208, 41, {}, -1.8, 1); for (const [c, n] of [[114, 0], [126, 1], [146, 2], [161, 3], [179, 0], [221, 1], [234, 2], [247, 3]]) put('rootrib', c, 41, { n }, -1.74); put('tadpool', 133, 47, {}, -1.3); put('tapperden', 230, 34, {}, -1.7);
+    for (const [c, r] of [[103, 38], [131, 44], [145, 44], [195, 30], [188, 30], [224, 31], [262, 38]]) this.torches.push([c, r, -1.6]); for (const [c, n] of [[111, 2], [165, 0], [198, 1]]) put('glowcap', c, c === 198 ? 33 : 41, { n }, -1.5);
+    // over the top
+    this.perch(101, 105, 9, 'timber', { h: .4, rail: true }); for (const [a, b, r] of [[107, 121, 10], [125, 138, 8], [150, 163, 8], [167, 180, 10], [184, 192, 8]]) this.perch(a, b, r, 'timber', { ropes: true }); this.perch(140, 148, 10, 'timber', { h: .5, rail: true }); put('podhut', 144, 10, { n: 1, l: .4 }, -1.3); this.wheel.turn(true); return this;
   }
   /** Everything under the fifth island: down the well, along the big pipes, and past the thing that breathes. going: the pipes blow, one way or the other, and take you with them. */
   lungs(going) {
@@ -189,10 +204,10 @@ export function rootholm({ lit = false, fed = false } = {}) {
   i.beasts.push({ kind: 'toad', c0: 163.4, z: -1.5, s: 1.25, fed }, { kind: 'frog', c0: 112, c1: 117, n: 2 }, { kind: 'frog', c0: 157, c1: 172, n: 3 }, { kind: 'magpie', c0: 20, c1: 40, n: 2 }, { kind: 'magpie', c0: 180, c1: 190, n: 1 }, { kind: 'frog', c0: 262, c1: 290, n: 3 });
   // the tree
   at('rootanchor', 205.5, { lit }, -2.7, -.1); for (const [a, b, r] of [[194, 200, M - 3], [210, 216, M - 6], [194, 200, M - 9], [210, 215, M - 12], [195, 200, M - 15], [210, 216, M - 17], [200, 210, M - 20]]) i.perch(a, b, r, 'branch', { trunk: 205 }); at('jungletree', 229, { n: 1, h: 16 }, -1.75); i.perch(223, 227, M - 15, 'branch', { trunk: 229 }); i.perch(231, 234, M - 18, 'branch', { trunk: 229 }); hang('podhut', 204, M - 20, { n: 2, l: .4 }); hang('roothole', 184, M, {}, -1.7);
-  for (const c of [180, 189, 222, 230]) at('glowcap', c, { n: c, c: lit ? '#9affe6' : '#5fc9b4' }, -1.85);
+  for (const c of [180, 187, 222, 230]) at('glowcap', c, { n: c, c: lit ? '#9affe6' : '#5fc9b4' }, -1.85);
   // the far side, where people go when they would rather not be asked
   at('budhouse', 245, {}, NEAR - .2); at('budhouse', 238, { c: '#d99a6a' }, -7); at('stilthut', 262, { n: 4, h: 2.2 }, -6.2); at('stilthut', 280, { n: 1, h: 1.4 }, -7.4); at('jungletree', 254, { n: 1, h: 16 }, -1.75); for (const [a, b, r] of [[247, 251, S - 4], [257, 261, S - 8], [247, 251, S - 12]]) i.perch(a, b, r, 'branch', { trunk: 254 }); i.cap(265, S - 6, 0); at('jungletree', 272, { n: 2, h: 14 }, -4.8); at('redcamp', 292, {}, -1.9); at('kit', 284, { name: 'crate' }, -1.9); at('kit', 299, { name: 'barrel' }, -1.9); at('jungletree', 306, { n: 0, h: 15 }, -4.4); i.torches.push([288, S - 4, -1.6], [296, S - 4, -1.6]);
-  at('frond', 338, {}, -3.4, lit ? -4 : -7); if (lit) { i.bridge(317, 331, S); for (const c of [52, 74, 112, 164, 240, 280, 310]) at('lamp', c, {}, -1.95); }
+  i.roots(); at('frond', 338, {}, -3.4, lit ? -4 : -7); if (lit) { i.bridge(317, 331, S); for (const c of [52, 74, 112, 164, 240, 280, 310]) at('lamp', c, {}, -1.95); }
   // and behind all of it, more of it
   for (let c = 20, n = 0; c < 314; c += 13 + (n * 5) % 7, n++) at('jungletree', c, { n, h: 15 + n % 3 * 2, far: true }, -9 - (n % 3) * 3, -.5); for (let c = 26, n = 0; c < 312; c += 17, n++) if (Math.abs(c - 205) > 30) at('jungletree', c, { n: n + 1, h: 13 + n % 2 * 2 }, -6.2, -.2);
   i.green(16, 64, { trees: ['palm', 'kit:fern'], every: 14, z: -3.4 }); i.green(72, 104, { every: 12, trees: ['palm'], z: -5 }); i.green(162, 172, { trees: ['palm'], every: 8 }); i.green(240, 314, { trees: ['palm', 'kit:fern'], every: 9, z: -3.4 }); return i;

@@ -19,6 +19,7 @@ export const GOALS = {
   cart: ['Off the rails', 'Ride the old cart under Emberfell up the chimney, and down the low road', (s) => !!(s.got.cartup && s.got.cartdown), (s) => [(s.got.cartup ? 1 : 0) + (s.got.cartdown ? 1 : 0), 2]],
   winds: ['Second wind', 'Find an island that breathes, and let it blow you up both of its shafts', (s) => !!(s.got.windeast && s.got.windwest), (s) => [(s.got.windeast ? 1 : 0) + (s.got.windwest ? 1 : 0), 2]],
   quiz: ['Knows a loaf when they see one', 'Get every question right for Magpie Jo and for Mabel Coop', (s) => !!(s.got.quizjo && s.got.quizmabel), (s) => [(s.got.quizjo ? 1 : 0) + (s.got.quizmabel ? 1 : 0), 2]], light: ['Answered', 'Set the light going again on Frostlight Isle', (s) => (s.step.frostlight ?? 0) >= 3], glass: ['It goes down', 'Play the tune in the Glass Desert', (s) => (s.step.glass ?? 0) >= 3],
+  sap: ['Sap happy', 'Go up the inside of a tree, at both ends of Rootholm', (s) => !!(s.got.sapeast && s.got.sapwest), (s) => [(s.got.sapeast ? 1 : 0) + (s.got.sapwest ? 1 : 0), 2]],
   drain: ['Go with the flow', 'Let the water under Highcrown carry you both ways', (s) => !!(s.got.swepte && s.got.sweptw), (s) => [(s.got.swepte ? 1 : 0) + (s.got.sweptw ? 1 : 0), 2]],
   medal: ['It goes with the hat', 'Finish an island, and get the medal for it', (s) => Object.keys(s.medals ?? {}).length > 0],
   off: ['Everybody got off', 'Leave nobody behind', (s) => (s.step.sunspire ?? 0) >= 7], savior: ['Savior of the Lost Isle', 'Lean on something nobody else could wake', (s) => (s.step.lostisle ?? 0) >= 4],

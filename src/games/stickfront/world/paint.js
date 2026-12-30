@@ -193,8 +193,8 @@ clock() { // up: the gallery you can walk along is part of the tower, 9.5 up
     A.slope(x, 5, 3.4, 1.38, r, { over: .3 }); A.box(x + 3.62, 5, 1.8, 1.9, w); for (const q of [3.68, 5.36]) A.beam(x + q, 5, x + q, 6.9, .13, t); A.kit('win4', x + 4.52, 5.6, .95); A.slope(x + 3.5, 6.85, 2, 1.03, '#6d63a8', { over: .3, tuck: .4 }); A.sign(x + W * .5, 3.02, 2.1, 'MARKET'); return A;
   },
   /** The front edge of a hole in the street: its iron rim, seen from the side, and the stones round it. h: how far down the shaft goes. */
-  shaft({ w, h }) {
-    const A = new Art(w + 1.4, h + .5, 5, 80), l = .7, r = l + w, c = '#a59d94', iron = '#5b5868', R = A.R ?? Math.random; for (const [x, s] of [[l, -1], [r, 1]]) for (let y = 0, i = 0; y < h - .2; y += .42, i++) { const q = i % 2 ? .3 : .46; A.part([[x, y], [x + s * q, y + .03], [x + s * q, y + .37], [x, y + .4]], shade(c, i % 3 ? -.12 : .02), { dots: 0, line: .035 }); }
+  shaft({ w, h, wood }) {
+    const A = new Art(w + 1.4, h + .5, 5, 80), l = .7, r = l + w, c = wood ? '#8a6240' : '#a59d94', iron = wood ? '#6b4a30' : '#5b5868', R = A.R ?? Math.random; for (const [x, s] of [[l, -1], [r, 1]]) for (let y = 0, i = 0; y < h - .2; y += .42, i++) { const q = i % 2 ? .3 : .46; A.part([[x, y], [x + s * q, y + .03], [x + s * q, y + .37], [x, y + .4]], shade(c, i % 3 ? -.12 : .02), { dots: 0, line: .035 }); }
     A.part([[l - .32, h - .24], [r + .32, h - .24], [r + .24, h + .07], [l - .24, h + .07]], iron, { dots: 0 }); for (let x = l + .1; x < r; x += .22) A.beam(x, h - .16, x, h, .05, '#2a2433'); for (const [x, s] of [[l - .1, -1], [r + .1, 1]]) A.curl(x, h + .05, .13, s, iron, .07); return A;
   },
   /** An old pipe, and a green stain under it. */
