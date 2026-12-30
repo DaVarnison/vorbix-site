@@ -122,7 +122,13 @@ Every special has a `move`, and the shape has to say what is coming: arms to the
 
 ## Looking at everything
 
-`node scripts/catalogue/build.mjs <folder>` draws every outfit, face part, weapon, item, person, enemy, animal, skill and place onto one page, with what was added when, and puts the story and its letters in the order you play them. It gives the story away, so the page is never put on the website.
+`node scripts/catalogue/build.mjs <folder> <notes>` makes *Secrets of Windloft*, a sketchbook of everything in the game: every outfit, weapon, person, enemy, skill and place, the story in the order you play it, and every puzzle. `<notes>` is a folder of private writing that isn't in this repository. The page gives the story away, so what it builds is never committed.
+
+Everything on it is drawn. Pictures go down in pencil first and then get coloured in, edges are wobbly pen lines gone over twice, and colour is crayon, all one way.
+
+## The logo
+
+The name in white Grenze Gotisch with an ink line round it, and our mark: two curls of wind, one white and one sky blue, dancing. The mark is drawn by `mark()` in `src/games/stickfront/mark.js`, with the same brush as everything else. It goes under the name. On the menu it goes over it. On its own it sits in the bottom right corner of videos. Never stretch it, and never wrap it round the name.
 
 ## Planning a town
 

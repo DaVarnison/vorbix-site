@@ -17,6 +17,7 @@ import { GOALS } from './goals.js';
 import { glyph } from './icons.js';
 import { credits } from './credits.js';
 import { looseLogo, looseParts } from './float.js';
+import { windy } from './mark.js';
 import { overview } from './world/chart.js';
 import { fieldOf } from './world/places.js';
 import { Scene } from './world/scene.js';
@@ -36,7 +37,7 @@ const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } c
 
 // ---------- screens ----------
 const gl = h('canvas.sf-gl', { 'aria-hidden': 'true' });
-const canvas = h('canvas.sf-canvas', { 'aria-label': 'Battlefield' }), view = h('.sf-screen'), tip = h('p'), fade = h('.sf-fade', { 'aria-hidden': 'true' }, h('b.sf-logo', {}, WORLD_NAME), tip);
+const canvas = h('canvas.sf-canvas', { 'aria-label': 'Battlefield' }), view = h('.sf-screen'), tip = h('p'), fade = h('.sf-fade', { 'aria-hidden': 'true' }, windy('b.sf-logo', {}, h('span', { 'data-c': WORLD_NAME }, WORLD_NAME)), tip);
 const top = h('.sf-top'), banner = h('.sf-banner', { 'aria-live': 'polite' }), overlay = h('.sf-overlay', { hidden: true }), hud = h('.sf-hud');
 const field = h('.sf-stage', { hidden: true }, canvas, top, banner, hud), talkBox = h('.sf-talk', { hidden: true, 'aria-live': 'polite' }), walkBox = h('.sf-walk', { hidden: true });
 const turn = h('.sf-turn', { role: 'dialog', 'aria-label': 'Turn your phone' }, h('i'), h('h2', {}, 'Turn your phone sideways'), h('p', {}, `${WORLD_NAME} is wide. You see a lot more of it that way.`), btn('sf-small', 'Carry on like this', () => turn.classList.add('no')));
@@ -85,7 +86,7 @@ function start() {
 const away = root.dataset.home ?? '/arcade/', exit = () => h('a.sf-mark.cross', { href: away, title: 'Leave to the Arcade', 'aria-label': 'Leave to the Arcade' }, ink('cross')); // the X in the corner
 function home() {
   const a = adventure.save, back = adventure.had && a.made;
-  show('home', exit(), h('h1.sf-lead', {}, looseLogo()), h('p.sf-tag', {}, tag.toUpperCase()),
+  show('home', exit(), h('h1.sf-lead', {}, looseLogo(true)), h('p.sf-tag', {}, tag.toUpperCase()),
     h('.sf-enter', {}, btn('sf-join', back ? 'Return' : 'Join', join), hasServer() ? btn('sf-who2', me.on ? `Logged in as ${me.name}` : 'Log in', () => (me.on ? through(join) : account())) : null),
     h('.sf-under', {}, btn('sf-plain', 'Settings', () => settingsWindow(root, { offline, home: away, restart: adventure.had && adventure.save.made ? restart : null }, () => view.querySelector('.sf-plain')?.focus({ preventScroll: true }))), btn('sf-plain', 'Credits', () => { show('credits', ...credits({ back: home, assets: root.dataset.assets, calm: CALM })); view.querySelector('.sf-credroll').focus({ preventScroll: true }); })));
 }

@@ -1,5 +1,6 @@
 // The front page is a toy: sweep the mouse (or a finger) through the letters and the islands and they scatter, then drift back to where they belong.
 import { WORLD_NAME } from './quest.js';
+import { windy } from './mark.js';
 import { h } from './ui.js';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,7 +20,8 @@ function run(was) {
   running = requestAnimationFrame((now) => { let any = false; for (const l of letters) { if (!l.el?.isConnected) { l.off = [0, 0]; l.go = [0, 0]; continue; } any = settle(l, (now - was) / 1000, 26, 3.4) || any; l.el.style.translate = `${l.off[0].toFixed(1)}px ${l.off[1].toFixed(1)}px`; l.el.style.rotate = `${Math.max(-50, Math.min(50, l.off[0] * .22)).toFixed(1)}deg`; } if (any) run(now); else running = 0; });
 }
 /** The name of the world, a letter at a time. */
-export function looseLogo() { return h('b.sf-logo.loose', { 'aria-label': WORLD_NAME }, [...WORLD_NAME].map((c, i) => (letters[i].el = h('span', { 'aria-hidden': 'true', style: `--i:${i}` }, c)))); }
+/** over: our mark goes above the name, not under it. */
+export function looseLogo(over) { return windy(`b.sf-logo.loose${over ? '.over' : ''}`, { 'aria-label': WORLD_NAME, role: 'img' }, h('span', {}, [...WORLD_NAME].map((c, i) => (letters[i].el = h('span', { 'aria-hidden': 'true', 'data-c': c, style: `--i:${i}` }, c))))); }
 
 /** Lets the pointer knock the letters, and the islands behind the page, about. */
 export function looseParts(view, stage) {

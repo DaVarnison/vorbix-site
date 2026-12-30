@@ -2,6 +2,7 @@
 // Licences in full are in public/arcade/stickfront/CREDITS.md. Change both together. The CC BY music needs its credit to stay here.
 import { HARD, SKILLS } from './brawl.js';
 import { GOALS } from './goals.js';
+import { windy } from './mark.js';
 import { JOBS, WORLD, WORLD_NAME } from './quest.js';
 import { ROOMS } from './rooms.js';
 import * as sound from './sound.js';
@@ -54,7 +55,7 @@ export function credits({ back, assets, calm }) {
   const tunes = h('ul.sf-notes'); let on = null; sound.music('credits');
   const paint = (focus) => { tunes.replaceChildren(...TUNES.map(([k, name, by, href, licence, where]) => h('li.sf-tune', {}, h('span', {}, h('b', {}, name), ' by ', link(by, href), ` (${licence})`, h('small', {}, where)), btn(`sf-small${on === k ? '.on' : ''}`, on === k ? 'Stop' : 'Listen', () => { on = on === k ? null : k; sound.music(on ?? 'credits'); paint(k); }, { 'aria-label': `${on === k ? 'Stop' : 'Listen to'} ${name}` })))); if (focus) tunes.children[TUNES.findIndex((t) => t[0] === focus)].querySelector('button').focus({ preventScroll: true }); }; paint();
   const [vorbix, varnison, claude] = makers(assets), part = (name, ...kids) => h('.sf-made', {}, h('h2', {}, name), ...kids);
-  const roll = h('.sf-credroll', { tabIndex: 0, role: 'region', 'aria-label': 'Credits' }, h('.sf-credin', {}, h('h1.sf-credname', {}, WORLD_NAME), h('p.sf-credby', {}, 'A game by'), vorbix, varnison, claude,
+  const roll = h('.sf-credroll', { tabIndex: 0, role: 'region', 'aria-label': 'Credits' }, h('.sf-credin', {}, windy('h1.sf-credname', {}, h('span', { 'data-c': WORLD_NAME }, WORLD_NAME)), h('p.sf-credby', {}, 'A game by'), vorbix, varnison, claude,
     part('Who did what', h('h3', {}, 'People'), h('p', {}, 'The story, the quests and the world were all human ideas, slowly built into something more. Every idea for how things look and work came from people, and so did every change to the artwork.'),
       h('h3', {}, 'AI'), h('p', {}, 'The parts of the game were built with AI: the code, the artwork, and putting the story into words. AI also filled some of the gaps in the story and the puzzles.'),
       h('h3', {}, 'What happens to the gaps'), h('p', {}, 'People will slowly replace them with stories and puzzles of their own.')),

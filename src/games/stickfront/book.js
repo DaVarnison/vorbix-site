@@ -1,6 +1,7 @@
 // Your journal, held open: a cloth cover, two pages with a stitched middle, and ribbons down the side to turn to a page.
 import { FACTIONS } from './data.js';
 import { glyph } from './icons.js';
+import { mark } from './mark.js';
 import { btn, crossBtn, h, ink } from './ui.js';
 import { windfolk, pose } from './world/folk.js';
 import { Art } from './world/paint.js';
@@ -89,5 +90,5 @@ function front(w, h2, name = 'Windloft') { const a = new Art(w, h2, 3, 130), m =
 /** The same book lying shut on a table, for the opening of the game: its front, what's on the back of that, and the page under it. on: what's lying across both pages once it's open. */
 export function shut(...on) {
   const W = 6.4, H = 7.8, half = (side) => h(`.sf-half.${side < 0 ? 'left' : 'right'}`, {}, copy('tomecover', () => cover(W * 2, H), 'sf-coverpic'), h('.sf-halfpage', {}, copy(`tome${side}`, () => leaf(W - .14, H - .28, side), 'sf-leafpic')));
-  return h('.sf-tome', {}, h('.sf-tomein', {}, half(1), h('.sf-flapcover', {}, h('.sf-recto', {}, copy('tomefront', () => front(W, H, ''), 'sf-leafpic'), ink('isle'), h('b', {}, 'Windloft'), h('i.sf-strap')), h('.sf-recto.behind', {}, half(-1), h('i.sf-folded'))), h('.sf-across', {}, on)));
+  return h('.sf-tome', {}, h('.sf-tomein', {}, half(1), h('.sf-flapcover', {}, h('.sf-recto', {}, copy('tomefront', () => front(W, H, ''), 'sf-leafpic'), Object.assign(mark(100, '#ffdf94', '#e0ab48'), { className: 'sf-goldmark' }), h('b', {}, 'Windloft'), h('i.sf-strap')), h('.sf-recto.behind', {}, half(-1), h('i.sf-folded'))), h('.sf-across', {}, on)));
 }

@@ -13,6 +13,9 @@ import { picture } from '../../src/games/stickfront/world/paint.js';
 import { portrait } from '../../src/games/stickfront/world/chart.js';
 import { REST, windfolk } from '../../src/games/stickfront/world/folk.js';
 import { WHO, folk, recipe } from '../../src/games/stickfront/world/wardrobe.js';
+import { at as onMap } from '../../src/games/stickfront/atlas.js';
+import { sketch } from '../../src/games/stickfront/world/sketch.js';
+import { mark } from '../../src/games/stickfront/mark.js';
 import { faces } from './faces.js';
 import { ORDER, story } from './story.js';
 
@@ -32,10 +35,24 @@ const held2 = (p, held) => { const r = WHO[p.name]; return held && r?.arms ? { h
 const figure = (p, held = null) => drawn((g) => { const F = FACTIONS[p.nation] ?? FACTIONS.vanguard; windfolk(g, { ...folk(recipe({ ...F, who: p.name, look: p.look, giant: p.giant, nation: p.nation ?? 'vanguard', hat: p.hat ?? 'helm', cape: p.cape, color: F.color, dark: F.dark }), p.name), tall: p.tall ?? 1, ...held2(p, held) }, { ...REST }, { t: .5, noShadow: true, plain: true }); });
 const coins = (n) => (n ? `${n} coins` : ''), soldAt = (k) => Object.values(SHOPS).filter((s) => s.goods.includes(k)).map((s) => s.name).join(', ');
 
+/** The same picture before it was coloured in: only its lines, a bit wobbly, and gone over twice. */
+function pencil(src) {
+  const { width: w, height: h } = src, d = src.getContext('2d').getImageData(0, 0, w, h).data, c = document.createElement('canvas'), g = c.getContext('2d'), out = g.createImageData(w, h), o = out.data; c.width = w; c.height = h;
+  const lum = new Float32Array(w * h); for (let i = 0; i < w * h; i++) { const a = d[i * 4 + 3] / 255; lum[i] = 255 * (1 - a) + (d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11) * a; }
+  const dark = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) return 0; const i = y * w + x, l = lum[i], e = Math.abs(lum[i + 1] - lum[i - 1]) + Math.abs(lum[i + w] - lum[i - w]); return Math.min(1, Math.max(0, (88 - l) / 40) + Math.max(0, (e - 46) / 150)); };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = Math.min(1, dark(x + Math.sin(y / 9) * 1.2, y + Math.sin(x / 11) * 1.2) * .86 + dark(x - 1.7 + Math.sin(y / 14 + 2) * 1.6, y + 1.5 + Math.sin(x / 8) * 1.2) * .3), i = (y * w + x) * 4; o[i] = 61; o[i + 1] = 42; o[i + 2] = 72; o[i + 3] = v * 235; }
+  g.putImageData(out, 0, 0); return c;
+}
+/** Which room something is lying in. */
+const lying = (k) => { const R = Object.values(ROOMS).find((r) => (r.finds ?? []).some((f) => f.of === k)); return R ? { isle: place(R.isle), room: R.name } : null; };
+const MEDALED = Object.fromEntries(Object.keys(WORLD).map((k) => [WORLD[k].name.toLowerCase(), WORLD[k].name]));
+/** The island a thing belongs to, from where it's lying or from the words about how you get it. */
+const home = (k, how, shop) => lying(k)?.isle ?? Object.entries({ ...MEDALED, everrise: 'Everrise', 'crow\u2019s rest': "The Crow's Rest", 'red camp': 'Rootholm', 'lost post': 'Highcrown' }).find(([n]) => `${how} ${shop}`.toLowerCase().includes(n))?.[1];
+
 export function gather() {
   const { chapters, quests, letters } = story();
   const LOOK = { skin: '#f0b98d', hair: '#5a3420', cut: 'messy', head: 'pebble', trim: '#6b4630' };
-  for (const [k, f] of Object.entries(FITS)) put('outfits', k, f.name, { start: 'Yours from the start', shop: 'From shops' }[f.from] ?? 'Earned', f.about, [['How you get it', f.how], ['Price', coins(f.price ?? GOODS[k]?.price)], ['Sold at', soldAt(k)]], () => fitArt(k, LOOK));
+  for (const [k, f] of Object.entries(FITS)) put('outfits', k, f.name, { start: 'From the start', shop: 'Sold' }[f.from] ?? (lying(k) || /chest|Sandspire\u2019s small|parcel/.test(f.how) ? 'Found' : 'Rewards'), f.about, [['How you get it', f.how], ['Island', home(k, f.how, '')], ['Room', lying(k)?.room], ['Price', coins(f.price ?? GOODS[k]?.price)], ['Sold at', soldAt(k)]], () => fitArt(k, LOOK), { isle: f.from === 'start' ? undefined : home(k, f.how, '') });
   for (const [k, a] of Object.entries(ARMS)) put('weapons', k, a.name, CALLINGS[a.cls]?.name ?? 'Anyone', a.about, [['How you get it', a.how], ['Blows', `${RUNS[runOf(a)].name}. ${RUNS[runOf(a)].about}`], ['Damage', `${a.dmg}`], ['Time between hits', `${a.wait} s`], ['Damage a second', (a.dmg / a.wait).toFixed(1)], ['Reach', `${a.reach} steps`], ['Extra', a.fx ? `${chance(a.fx)}. ${STATUS[a.fx[0]]?.[1] ?? ''}` : ''], ['Price', coins(a.price)], ['Sold at', soldAt(k)]], () => armArt(k));
   const at = {}; for (const [w, W] of Object.entries(WORLD)) for (const t of W.items ?? []) at[t.id] = W.name;
   for (const [k, [name, about]] of Object.entries(PARTS_BAG)) put('items', k, name, 'Materials', about, [], () => itemArt(k));
@@ -62,7 +79,9 @@ export function gather() {
   for (const [k, m] of Object.entries(MEDALS)) put('rewards', k, m.name, 'Medals', m.line, [['For finishing', place(k)]], () => medalArt(k), { isle: place(k) });
   for (const [k, [name, about]] of Object.entries(GOALS)) put('rewards', k, name, 'Awards', about);
   for (const l of letters) put('letters', l.id, l.name, l.set, l.about, l.facts, l.art ? () => itemArt(l.art) : null, { isle: l.isle, find: l.find });
-  const sheets = []; for (let i = 0; i < art.length; i += COLS * ROWS) { const some = art.slice(i, i + COLS * ROWS), c = document.createElement('canvas'); c.width = COLS * SIZE; c.height = Math.ceil(some.length / COLS) * SIZE; const g = c.getContext('2d'); some.forEach((a, n) => g.drawImage(a, n % COLS * SIZE, Math.floor(n / COLS) * SIZE)); sheets.push(c.toDataURL('image/webp', .9)); }
-  return { list, sheets, chapters, order: ORDER, cols: COLS, per: COLS * ROWS, rows: sheets.map((_, i) => Math.ceil(Math.min(COLS * ROWS, art.length - i * COLS * ROWS) / COLS)) };
+  const lines = [], sheets = []; for (let i = 0; i < art.length; i += COLS * ROWS) { const some = art.slice(i, i + COLS * ROWS), c = document.createElement('canvas'); c.width = COLS * SIZE; c.height = Math.ceil(some.length / COLS) * SIZE; const g = c.getContext('2d'); some.forEach((a, n) => g.drawImage(a, n % COLS * SIZE, Math.floor(n / COLS) * SIZE)); sheets.push(c.toDataURL('image/webp', .9)); lines.push(pencil(c).toDataURL('image/webp', .8)); }
+  const isles = {}; for (const [k, W] of Object.entries(WORLD)) { try { const { canvas: c } = sketch(k, .62, k === 'lostisle'), [x, y] = onMap(k, k === 'lostisle'); isles[k] = { name: W.name, x, y, art: c.toDataURL('image/webp', .9), line: pencil(c).toDataURL('image/webp', .8) }; } catch (e) { console.log(`no picture for the island ${k}: ${e.message}`); } }
+  const m = mark(120); isles.mark = { art: m.toDataURL('image/webp', .92), line: pencil(m).toDataURL('image/webp', .8) };
+  return { list, sheets, lines, isles, chapters, order: ORDER, cols: COLS, per: COLS * ROWS, rows: sheets.map((_, i) => Math.ceil(Math.min(COLS * ROWS, art.length - i * COLS * ROWS) / COLS)) };
 }
 globalThis.gather = async () => { await Promise.all(['700 20px "Grenze Gotisch"', '700 20px "Alegreya Sans"'].map((f) => document.fonts.load(f))); return gather(); };
