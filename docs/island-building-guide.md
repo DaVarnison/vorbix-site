@@ -62,6 +62,10 @@ After each one, the newspaper reports it. At the very end, somebody else takes t
 ### Not looking like a flat platform game
 
 - **Nothing floats.** Everything you stand on is *something*: a roof, a branch, a crate, a yard on a mast.
+- **The line and the picture are two things.** Where your feet go is a thin, hidden line. What you see is a finished drawing that happens to have an edge there: a sill, a porch roof, an awning, a sign. Never draw the line itself.
+- **Show what holds it up.** Legs to the ground, brackets to a wall, or a limb that starts at the trunk. If you can't say what stops it falling, it looks wrong. In the code, that's `perch()` in `isles.js`: you choose what it's made of, and it draws the edge and the support.
+- **Match the place.** Porch roofs over a market street, broken arches in a ruin, lit walkways in a city. The same plank everywhere is what makes a level look clunky.
+- **Pale on top, dark behind.** The edge you land on is the lightest thing near it, so it can be part of the scenery and still be easy to see.
 - **Three layers at least.** A pale, slow background; the place you walk in; and a few big dark things close to you, passing in front.
 - **Far means paler and simpler.** Save outlines, strong colour and detail for what you can touch. If everything is equally loud, it goes flat.
 - **Rooms go back.** Put things against the back wall and on the floor in front, so people stand between them.

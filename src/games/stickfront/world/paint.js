@@ -231,6 +231,52 @@ export const PICTURES = {
     if (n === 2) { const A = new Art(10, 11, 23, 56); rods(A, [[3.2, 7, 3, 8.2], [4.3, 7.4, 4.8, 8.4]]); A.part([[2, 0], [5.6, 0], [5.2, 6.4], [4.6, 7.4], [4, 6.6], [3.3, 7.3], [2.5, 6.7]], wall, O); for (const y of [1.6, 3.4, 5.2]) win(A, 3.4, y, .8, .8); A.box(2.2, 2.7, 3.2, .24, '#2fa39a', { dots: 0 }); A.part([[4.8, 6.9], [5.9, 7.7], [9.6, 3.4], [9.3, 1.9], [7.8, 2]], shade(wall, -.08), O); A.part([[6.3, 1.2], [9.7, 1.9], [9.5, 2.8], [7.6, 2.9]], iron, O); A.beam(8.8, 0, 8.6, 2.2, .16, iron); rubble(A, 10); return A; }
     const A = new Art(3.4, 5, 24, 72), g = A.g; A.box(.5, 0, 2.4, .8, iron, O); A.part([[.75, .8], [2.65, .8], [2.65, 3.2], [2.3, 2.8], [2, 3.7], [1.6, 3], [1.2, 3.9], [.75, 3.4]], '#9fc4cf', { dots: 0, lo: .2 }); g.fillStyle = lit ? 'rgba(143,240,255,.6)' : 'rgba(90,150,130,.5)'; g.fillRect(.8, .85, 1.8, 1); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(1, 1, .14, 1.9); A.beam(.65, .8, .65, 4.4, .12, iron); A.beam(2.75, .8, 2.75, 4.4, .12, iron); A.box(.5, 4.3, 2.4, .4, iron, O); return A;
   },
+  // ---- things you can stand on. Each one is something, and something holds it up. The top of a lip is where your feet go, 1.5 up its picture
+  /** The front edge. branch: a limb, thick at the trunk (dir -1: trunk on the left). porch: a tiled roof. stone: a gallery. timber, awning, catwalk, arch. */
+  lip({ w, kind, a, b, dir = 1, n = 0 }) {
+    const T = 1.5, A = new Art(w + 1.4, T + .5, Math.round(w * 7) + n * 5 + 3, 72), l = .7, r = l + w, g = A.g, F = { dots: 0, lo: .25 };
+    if (kind === 'branch') {
+      const c = '#6b4a30', x = (q) => (dir > 0 ? r - q : l + q), t = w; A.beam(x(t * .55), T - .3, x(t * .72), T - .95, .1, c); A.beam(x(t * .3), T - .35, x(t * .42), T - .8, .08, c);
+      A.leaves(x(t * .74), T - 1, .34, '#5c8a3c', 5); A.leaves(x(t * .43), T - .86, .26, '#6f9a3c', 5);
+      A.part([[x(-.5), T], [x(t * .5), T + .02], [x(t + .1), T], [x(t + .35), T - .1], [x(t), T - .26], [x(t * .6), T - .4], [x(t * .25), T - .5], [x(-.5), T - .72]], c, { lo: .3, hi: .16, inside: (q) => { q.strokeStyle = shade(c, -.34); q.lineWidth = .04; for (const [i, d] of [[.02, .2], [.2, .34], [.45, .17], [.62, .26]]) { q.beginPath(); q.moveTo(x(t * i), T - d); q.lineTo(x(t * i + .9), T - d - .02); q.stroke(); } } });
+      A.round(x(t * .33), T - .27, .13, .09, shade(c, -.25), { dots: 0, line: .025 }); A.leaves(x(t + .2), T - .42, .42, '#6f9a3c', 6); A.leaves(x(t - .35), T - .6, .3, '#5c8a3c', 5); return A;
+    }
+    if (kind === 'porch') {
+      const c = a ?? '#6d63a8', wood = '#7a5632'; for (let x = l + .3, i = Math.max(1, Math.round(w / 1.6)); x < r; x += (w - .6) / i) A.part([[x - .08, .1], [x + .08, .1], [x + .08, .75], [x - .08, .75]], wood, { dots: 0 });
+      A.part([[l - .05, T], [r + .05, T], [r + .5, T - .82], [l - .5, T - .82]], c, { inside: A.tiles(c, .22, .36) }); A.beam(l - .1, T - .04, r + .1, T - .04, .13, shade(c, -.12)); A.beam(l - .52, T - .86, r + .52, T - .86, .13, wood); return A;
+    }
+    if (kind === 'awning') {
+      const p = Math.max(4, Math.round(w / .55)), s = (w + .5) / p; for (let i = 0; i < p; i++) { const x = l - .25 + i * s; g.beginPath(); g.moveTo(x, T); g.lineTo(x + s, T); g.lineTo(x + s, T - .55); g.arc(x + s / 2, T - .55, s / 2, 0, Math.PI, true); g.closePath(); g.fillStyle = i % 2 ? b : a; g.fill(); g.fillStyle = 'rgba(20,12,40,.16)'; g.fillRect(x, T - .55, s, .2); g.lineWidth = .045; g.strokeStyle = INK; g.stroke(); } A.beam(l - .28, T - .03, r + .28, T - .03, .1, '#8a5a34'); return A;
+    }
+    if (kind === 'catwalk') {
+      const c = a ?? '#2ff0c8'; A.part([[l - .1, T], [r + .1, T], [r - .15, T - .52], [l + .15, T - .52]], '#3b485e', F); for (let x = l + .35, i = 0; x < r - .4; x += .55, i++) A.beam(x, i % 2 ? T - .14 : T - .46, x + .5, i % 2 ? T - .46 : T - .14, .06, '#5d6c88'); A.box(l - .18, T - .14, w + .36, .14, '#5d6c88', { dots: 0 }); A.neon([[l + .15, T - .58], [r - .15, T - .58]], c, .09); return A;
+    }
+    if (kind === 'stone' || kind === 'arch') {
+      const c = a ?? '#b5aca0'; if (kind === 'stone') for (let x = l + .25, i = Math.max(1, Math.round(w / 1.4)); x < r; x += (w - .5) / i) A.part([[x - .2, T - .4], [x + .2, T - .4], [x + .16, T - .75], [x - .02, T - 1.1], [x - .16, T - 1.1]], shade(c, -.12), { dots: 0 });
+      A.box(l - .02, T - .5, w + .04, .4, c, { inside: A.stones(c, .4, .62) }); A.box(l - .16, T - .16, w + .32, .16, shade(c, .12), { dots: 0 });
+      if (kind === 'arch') { A.part([[l + .1, T - .5], [l + .75, T - .5], [l + .5, T - .72], [l + .1, T - .8]], c, F); A.part([[r - .1, T - .5], [r - .8, T - .5], [r - .55, T - .7], [r - .1, T - .85]], c, F); for (const [x, q] of [[l + .5, .16], [r - w * .3, .2]]) A.leaves(x, T - .28, q, '#6f9a3c', 4); }
+      return A;
+    }
+    const c = '#a9713f'; for (let x = l + .25; x < r; x += .8) A.box(x - .09, T - .42, .2, .22, '#6b4a30', { dots: 0 }); A.box(l - .15, T - .22, w + .3, .22, c, { dots: .4, inside: (q) => { q.strokeStyle = shade(c, -.34); q.lineWidth = .035; for (let x = l + .5; x < r; x += .72) { q.beginPath(); q.moveTo(x, T - .3); q.lineTo(x, T); q.stroke(); } } }); return A;
+  },
+  /** What holds it up, behind you: h is how far down it goes, rail whether it has one. wall: braces going back into a building. */
+  prop({ w, h, kind, a, rail, wall }) {
+    const A = new Art(w + 1.4, h + 1.3, Math.round(w * 5 + h * 3), h > 5 ? 52 : 64), l = .7, r = l + w, wood = '#8a5a34';
+    if (kind === 'arch') { const c = shade(a ?? '#b5aca0', -.1); for (const [x, q] of [[l + .1, h], [r - 1, h]]) { A.box(x, 0, .9, q - .3, c, { inside: A.stones(c, .42, .6) }); A.box(x - .14, 0, 1.18, .34, shade(c, .06), { dots: 0 }); A.box(x - .12, q - .72, 1.14, .28, shade(c, .1), { dots: 0 }); } for (const y of [.5, h * .55]) A.leaves(l + .2, y, .26, '#5c8a3c', 5); return A; }
+    if (kind === 'stone') { const c = a ?? '#b5aca0'; if (rail) { for (let x = l + .1; x < r; x += .42) A.part([[x - .07, h], [x + .07, h], [x + .12, h + .25], [x + .06, h + .55], [x - .06, h + .55], [x - .12, h + .25]], c, { dots: 0, line: .03 }); A.box(l - .1, h + .52, w + .2, .16, shade(c, .1), { dots: 0 }); } return A; }
+    if (kind === 'catwalk') { const c = a ?? '#2ff0c8', md = '#46546c'; if (wall) { for (const x of [l + .3, r - .3]) A.beam(x, h - .4, l + w / 2 + (x < l + w / 2 ? -.35 : .35), Math.max(0, h - 1.7), .16, md); } else for (const x of [l + .45, r - .45]) { A.part([[x - .42, 0], [x + .42, 0], [x + .15, .8], [x + .15, h - .2], [x - .15, h - .2], [x - .15, .8]], md, { dots: 0 }); A.neon([[x, .9], [x, h - .4]], c, .06); } if (rail) { for (let x = l; x <= r + .01; x += w / Math.max(2, Math.round(w / 1.1))) A.beam(x, h - .1, x, h + .95, .07, md); A.neon([[l, h + .95], [r, h + .95]], c, .08); A.beam(l, h + .5, r, h + .5, .05, md); } return A; }
+    if (kind === 'awning') { for (const x of [l + .12, r - .12]) A.beam(x, 0, x, h, .13, '#7a5632'); return A; }
+    if (wall) for (const x of [l + .15, r - .15]) { const m = l + w / 2 + (x < l + w / 2 ? -.3 : .3); A.beam(x, h - .2, m, Math.max(.05, h - 1.6), .15, wood); }
+    else { for (const x of [l + .15, r - .15]) A.beam(x, 0, x, h, .17, wood); for (let y = .25; y < h - 1; y += 2.3) { const t = Math.min(h - .3, y + 2.1); A.beam(l + .15, y, r - .15, t, .1, shade(wood, .12)); A.beam(l + .1, t, r - .1, t, .11, wood); } }
+    if (rail) { for (let x = l + .05; x <= r; x += (w - .1) / Math.max(1, Math.round(w / 1.2))) A.beam(x, h - .1, x, h + .92, .1, '#a9713f'); A.beam(l - .08, h + .88, r + .08, h + .88, .12, '#c08a4c'); A.beam(l, h + .45, r, h + .45, .07, '#a9713f'); } return A;
+  },
+  /** The rest of a branch, from the trunk to where you can stand on it. dir 1: the trunk is on the right. */
+  limb({ l, dir = 1 }) { const A = new Art(l + 1, 2.2, Math.round(l * 9), 72), x = (q) => (dir > 0 ? l + .8 - q : .2 + q), c = '#6b4a30'; A.part([[x(0), 0], [x(0), 1.15], [x(l * .5), 1.72], [x(l + .4), 2.08], [x(l + .4), 1.42], [x(l * .5), .98]], c, { lo: .3, inside: (q) => { q.strokeStyle = shade(c, -.34); q.lineWidth = .04; q.beginPath(); q.moveTo(x(.1), .6); q.quadraticCurveTo(x(l * .5), 1.35, x(l + .3), 1.75); q.stroke(); } }); return A; },
+  /** Leaves behind a branch. */
+  spray({ w, n = 0 }) { const A = new Art(w + 2, 2.6, n + 40, 64); for (let i = 0, k = Math.max(2, Math.round(w / .8)); i < k; i++) A.leaves(1 + (i + .5) * w / k + (A.R() - .5) * .3, .9 + A.R() * .7, .5 + A.R() * .22, ['#4f7a34', '#5c8a3c', '#6f9a3c'][(i + n) % 3], 6); return A; },
+  /** A ladder. You climb it like a rope. */
+  ladder({ h = 6 }) { const A = new Art(1.1, h + .2, 3, 64), c = '#a9713f'; for (const x of [.2, .9]) A.beam(x, 0, x, h, .12, c); for (let y = .3; y < h - .1; y += .42) A.beam(.2, y, .9, y, .09, '#c08a4c'); return A; },
+
   // ---- Everrise, rebuilt: dark metal, sharp corners, and light running through all of it
   /** A house on one leg: a six-sided pod, with a lit window all the way round. */
   jethome({ c = '#2ff0c8', h = 5 }) {
@@ -281,7 +327,7 @@ export const PICTURES = {
     for (const s of stairs ?? []) { const n = Math.round(h / .3); for (let i = 0; i < n; i++) A.box(s - .9 - (n - i) * .03, i * h / n, 1.8 + (n - i) * .06, h / n + .02, shade(wall, .22), { line: .03, dots: 0, lo: .3 }); } return A;
   },
   /** The oak you can climb. Its lower branches are part of the ground; this is what's behind them. */
-  oldoak() { const A = new Art(17, 14.5, 9, 60), g = '#6b4a30', c = '#5c8a3c'; A.part([[7, 0], [10.4, 0], [9.6, 1.4], [9.3, 5], [9.6, 9], [7.7, 9], [8, 5], [7.8, 1.4]], g, { inside: (q) => { q.strokeStyle = shade(g, -.35); q.lineWidth = .05; for (const x of [8.2, 8.7, 9.1]) { q.beginPath(); q.moveTo(x, .3); q.lineTo(x + .1, 8); q.stroke(); } } }); for (const [x, y, X, Y] of [[8.4, 2, 5.6, 2.9], [9, 3, 11.6, 3.7], [8.4, 4.2, 5.8, 5], [9, 5.6, 11.4, 6.4], [8.4, 7, 5.4, 7.8], [8.6, 8, 3.6, 9.2]]) A.beam(x, y, X, Y, .34, g); for (const [x, y, r] of [[4, 10, 2.1], [13, 10, 2.1], [6, 11.6, 2.3], [11, 11.7, 2.3], [8.5, 11.4, 2.8]]) A.leaves(x, y, r, shade(c, -.06), 9); return A; },
+  oldoak({ bare } = {}) { const A = new Art(17, 14.5, 9, 60), g = '#6b4a30', c = '#5c8a3c'; A.part([[7, 0], [10.4, 0], [9.6, 1.4], [9.3, 5], [9.6, 9], [7.7, 9], [8, 5], [7.8, 1.4]], g, { inside: (q) => { q.strokeStyle = shade(g, -.35); q.lineWidth = .05; for (const x of [8.2, 8.7, 9.1]) { q.beginPath(); q.moveTo(x, .3); q.lineTo(x + .1, 8); q.stroke(); } } }); if (!bare) for (const [x, y, X, Y] of [[8.4, 2, 5.6, 2.9], [9, 3, 11.6, 3.7], [8.4, 4.2, 5.8, 5], [9, 5.6, 11.4, 6.4], [8.4, 7, 5.4, 7.8], [8.6, 8, 3.6, 9.2]]) A.beam(x, y, X, Y, .34, g); for (const [x, y, r] of [[4, 10, 2.1], [13, 10, 2.1], [6, 11.6, 2.3], [11, 11.7, 2.3], [8.5, 11.4, 2.8]]) A.leaves(x, y, r, shade(c, -.06), 9); return A; },
   // ---- bits for bridges, mills and ships ----
   rail({ w = 6, stone }) {
     const A = new Art(w, 1.5, Math.round(w * 3), Math.min(72, 4000 / w)), g = A.g;
