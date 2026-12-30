@@ -185,14 +185,14 @@ export class Sim {
   moveUnit(u) {
     if (u.rope) return;
     const dry = !u.ground && u.vy > 60 && this.pools.length && !this.wading(u);
-    if (u.ground && !u.vx && u.vy >= 0 && this.solid(u.x - HALF, u.y, HALF * 2, 1)) { u.vy = 0; return; }
+    if (u.ground && !u.vx && u.vy >= 0 && this.solid(u.x - HALF, u.y, HALF * 2, 1, u.y)) { u.vy = 0; return; }
     u.vy += this.g * DT;
     let nx = u.x + u.vx * DT;
-    const wall = u.vx && this.solid(nx - HALF, u.y - TALL, HALF * 2, TALL - 0.5);
+    const wall = u.vx && (this.solid(nx - HALF, u.y - TALL, HALF * 2, TALL - 0.5, Infinity) || (u.vy >= 0 && !u.loose && this.land?.thin.size && this.solid(nx - HALF, u.y - 21, HALF * 2, 20.5))); // a ledge only counts if you nearly made it
     if (wall) {
       const lift = u.y - wall[1];
       const reach = u.loose ? 0 : u.ground ? (this.land ? 21 : 16) : 30; // step up, or grab a ledge you nearly made
-      if (lift > 0 && lift <= reach && !this.solid(nx - HALF, wall[1] - TALL, HALF * 2, TALL - 0.5)) { u.y = wall[1]; u.vy = Math.min(u.vy, 0) * 0.3; }
+      if (lift > 0 && lift <= reach && !this.solid(nx - HALF, wall[1] - TALL, HALF * 2, TALL - 0.5, Infinity)) { u.y = wall[1]; u.vy = Math.min(u.vy, 0) * 0.3; }
       else { nx = u.x; u.vx *= u.loose ? -0.35 : 0; }
     }
     u.x = nx;
@@ -200,7 +200,7 @@ export class Sim {
     const s = this.roam && u.vy > 90 && this.land?.springs.find((s) => u.x > s.x0 && u.x < s.x1 && u.y <= s.y && ny > s.y); // higher if you're holding jump
     if (s) { Object.assign(u, { y: s.y, vy: -RULES.jump * (this.input.jump ? 1.5 : 1.15), hop: false, stepped: false }); this.events.push(['spring', u.x, u.y]); return; }
     if (u.vy >= 0) {
-      const f = this.solid(u.x - HALF, u.y - 0.5, HALF * 2, ny - u.y + 0.5);
+      const f = this.solid(u.x - HALF, u.y - 0.5, HALF * 2, ny - u.y + 0.5, u.y);
       if (f && u.y <= f[1] + 0.5) {
         ny = f[1];
         if (u.vy > 680) this.hurt(u, (u.vy - 680) / 9);
@@ -213,15 +213,15 @@ export class Sim {
           }
         }
       } else u.ground = false;
-    } else if (this.solid(u.x - HALF, ny - TALL, HALF * 2, TALL - 1)) { ny = u.y; u.vy = 0; }
+    } else if (this.solid(u.x - HALF, ny - TALL, HALF * 2, TALL - 1, Infinity)) { ny = u.y; u.vy = 0; }
     u.y = ny;
     if (dry && this.wading(u)) this.events.push(['wade', u.x, u.y]);
   }
 
   /** First block overlapping a rectangle. */
-  solid(x, y, w, h) {
+  solid(x, y, w, h, feet) {
     for (const b of this.walls) if (x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1]) return b;
-    if (this.land) return this.land.solid(x, y, w, h);
+    if (this.land) return this.land.solid(x, y, w, h, feet);
     for (const b of this.boxes) if (x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1]) return b;
     return null;
   }

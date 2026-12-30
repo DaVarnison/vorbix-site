@@ -4,7 +4,7 @@
 import { B, CELL, Land } from './land.js';
 
 const rand = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed & 0xffffff) / 0x1000000; };
-export const STREET = -2.3, WALLS = { none: 0, rock: 1, tomb: 2 };
+export const STREET = -2.3, NEAR = -1.5, WALLS = { none: 0, rock: 1, tomb: 2 };
 
 export class Isle {
   constructor(o) {
@@ -39,11 +39,15 @@ export class Isle {
   perch(c0, c1, r, kind = 'timber', { trunk, wall, h, rail, z, a, b } = {}) {
     if (kind === 'branch' && trunk > c0 + 1 && trunk < c1 - 1) { this.perch(c0, Math.round(trunk), r, kind, { trunk }); return this.perch(Math.round(trunk) + 1, c1, r, kind, { trunk }); } // one each side of the trunk
     const w = (c1 - c0 + 1) / 2, c = (c0 + c1) / 2, cell = r * this.land.cols + Math.round(c), n = (c0 * 3 + r) % 7, tall = h ?? ((this.top[Math.round(c)] ?? 30) - r) / 2, [top, z0, z1] = { branch: ['bark', .3, -.45], porch: [`roof|${a ?? '#6d63a8'}`, .5, -2.3], awning: [`cloth|${a}|${b}`, .5, -1.5], catwalk: ['metal', .5, -1.3], stone: ['stone', .5, -2.1], arch: ['stone', .4, -.9], timber: ['wood', .5, -1.3] }[kind];
-    this.line(c0, c1, r, kind === 'branch' ? B.leaf : B.plank); for (let q = c0; q <= c1; q++) this.perches.set(r * this.land.cols + q, { top: a && (kind === 'stone' || kind === 'arch') ? `plain|${a}` : top, z0, z1: z ?? z1 });
+    this.line(c0, c1, r, kind === 'branch' ? B.leaf : B.plank); for (let q = c0; q <= c1; q++) this.land.thin.add(r * this.land.cols + q), this.perches.set(r * this.land.cols + q, { top: a && (kind === 'stone' || kind === 'arch') ? `plain|${a}` : top, z0, z1: z ?? z1 });
     const dir = trunk == null ? 1 : trunk > c ? 1 : -1, put = (name, at, o, d, up) => this.pics.push({ name, c: at, o, z: d, up, r, cell }); put('lip', c, { w, kind, a, b, dir, n }, z0 + .01, -1.5);
     if (kind === 'branch') { put('spray', c + dir * -.6, { w: w * .8, n }, -.75, -.75); const near = dir > 0 ? c1 : c0, l = dir * (trunk - near) / 2 - .2; if (l > .6) put('limb', near + dir * (l + .1), { l, dir }, -.6, -2.1); }
     else if (kind !== 'porch') put('prop', c, { w, h: tall, kind, a, rail, wall }, kind === 'arch' ? -.35 : wall ? -1.15 : -1, -tall);
   }
+  /** Somewhere to stand that's already part of a picture, like the ridge of a roof. */
+  stand(c0, c1, r) { this.line(c0, c1, r, B.plank); for (let q = c0; q <= c1; q++) { this.perches.set(r * this.land.cols + q, {}); this.land.thin.add(r * this.land.cols + q); } }
+  /** A whole building, from the street up to a roof you can walk along. Its ridge runs from column c0 to c1 at row r. */
+  hall(c0, c1, r, o = {}, z = NEAR, name = 'house') { const c = (c0 + c1) / 2, g = this.top[Math.round(c)] ?? 30; this.stand(c0, c1, r); return this.art(name, c, { w: (c1 - c0 + 1) / 2, ridge: (g - r) / 2, ...o }, z); }
   /** A ladder in column c. It climbs like a rope does. */
   ladder(c, to, from, z = -.3) { this.rope(c, to, from, z); this.pics.pop(); this.pics.push({ name: 'ladder', c, o: { h: (from - to) / 2 + .4 }, z, up: 0, r: from }); }
   /** A washing line you can bounce on, w units long, level with the top of row r. */
@@ -73,26 +77,27 @@ export function highcrown({ proud = false, fell = true } = {}) {
   const i = new Isle({ nation: 'aurel', cols: 360, seed: 23 }), S = 30, T = S - 5, at = (...a) => i.art(...a);
   i.mass(3, 336, (c) => (c < 5 ? S + 1 : c < 258 ? S : c < 268 ? S - Math.floor((c - 256) / 2) : T), 21); i.bridge(337, 359, T, true); i.pave(5, 78, B.path); i.pave(79, 336, B.cobble); i.pave(232, 256, B.sand);
   // outside the wall: the long house, right on the edge, with the school and the post up the lane
-  if (!fell) at('frond', -9, { sheds: true }, -3.4, -2); at('house', 16, { nation: 'farm', n: 1, w: 5.4, floors: 2 }); at('fence', 8.5, { w: 3 }, -2.1); at('kit', 21.5, { name: 'veg', k: 1.1 }, -2); at('tree', 5.5, { n: 1, s: .9 }, -3); at('dovecote', 75, {}, -2.1);
-  at('house', 34, { nation: 'farm', n: 2, w: 4.4, floors: 1 }); at('house', 62, { nation: 'farm', n: 4, w: 5, floors: 1, sign: 'SCHOOL', a: '#5b8fe6' }); at('fence', 26, { w: 4 }, -2); at('crops', 48, { w: 8 }, -3); at('scarecrow', 48, {}, -2.7); at('kit', 41, { name: 'wagon' }, -2); at('kit', 55, { name: 'hay' }, -2);
+  if (!fell) at('frond', -9, { sheds: true }, -3.4, -2); at('house', 16, { nation: 'farm', n: 1, w: 5.4, floors: 2 }, NEAR); at('fence', 8, { w: 3 }, -1.6); at('kit', 22.5, { name: 'veg', k: 1.1 }, -1.4); at('tree', 5.5, { n: 1, s: .9 }, -3); at('dovecote', 75, {}, NEAR);
+  at('house', 34, { nation: 'farm', n: 2, w: 4.4, floors: 1 }, NEAR); at('house', 62, { nation: 'farm', n: 4, w: 5, floors: 1, sign: 'SCHOOL', a: '#5b8fe6' }, NEAR); at('fence', 26, { w: 3.6 }, -1.6); at('crops', 48, { w: 8 }, -3); at('scarecrow', 48, {}, -2.7); at('kit', 41, { name: 'wagon' }, -1.4); at('kit', 55, { name: 'hay' }, -1.4);
   const out = i.tier(20, 78, 1.5, -8, { wall: '#9c8a6a' }); out('windmill', 28, { nation: 'farm' }); out('crops', 42, { w: 9 }); out('house', 57, { nation: 'farm', n: 4, w: 4, floors: 1 }); out('tree', 68, { n: 1 }); out('tree', 51, { n: 0 });
-  at('gatehouse', 86, {}, -2.5); i.torches.push([82, S - 7, -2.2], [90, S - 7, -2.2]);
-  // the high street: tight rows, one shop to a corner, lanes between them
-  at('house', 106, { n: 0, w: 5.2, sign: 'SMITH', a: '#6d7484' }); at('house', 122, { n: 4, w: 5, sign: 'ARMOUR', a: '#5b8fe6' }); at('house', 138, { n: 2, w: 5, sign: 'POTIONS', a: '#2fa39a' }); at('house', 154, { n: 6, w: 5.2, sign: 'TAILOR', a: '#ef8fbd' });
-  at('house', 96, { n: 8, w: 4.2, floors: 1, sign: 'BATHS', a: '#58b7e6' }); for (const [c, w] of [ [114, 3], [130, 3], [146, 3], [163, 3.4]]) at('house', c, { n: c % 11, w, floors: 2 }, -2.7); at('kit', 101.5, { name: 'barrel' }, -1.9); at('kit', 111, { name: 'crate' }, -1.9); at('kit', 134, { name: 'barrel' }, -1.9);
+  at('gatehouse', 86, {}, -1.8); i.torches.push([82, S - 7, -1.6], [90, S - 7, -1.6]);
+  // the high street: tall houses shoulder to shoulder, with one lane between them. Every roof you can walk along belongs to one of them
+  at('house', 96, { n: 8, w: 4.2, floors: 1, sign: 'BATHS', a: '#58b7e6' }, NEAR);
+  i.hall(101, 111, S - 12, { n: 0, sign: 'SMITH', a: '#6d7484' }); i.hall(117, 127, S - 10, { n: 4, sign: 'ARMOUR', a: '#5b8fe6' }); i.hall(128, 132, S - 11, { n: 9 }, NEAR - .1); i.hall(133, 143, S - 12, { n: 2, sign: 'POTIONS', a: '#2fa39a' }); i.hall(144, 148, S - 11, { n: 3 }, NEAR - .1); i.hall(149, 159, S - 13, { n: 6, sign: 'TAILOR', a: '#ef8fbd' }); i.hall(160, 166, S - 10, { n: 7 });
+  i.rope(114, S - 13, S); i.rope(181, S - 20, S); at('house', 114, { n: 3, w: 3, floors: 2 }, -4.4); at('kit', 100.5, { name: 'barrel' }, -1.35); at('kit', 112.6, { name: 'crate' }, -1.35); at('kit', 133, { name: 'barrel' }, -1.35);
   // over the roofs: up the rope in the lane, along the ridges, past the post loft, and on to the clock
-  i.rope(114, S - 13, S); for (const [a, b, r] of [[103, 112, S - 12], [116, 127, S - 10], [131, 133, S - 11], [136, 141, S - 12], [145, 148, S - 11], [152, 157, S - 12], [161, 165, S - 10], [170, 172, S - 13], [176, 178, S - 16], [182, 196, S - 19]]) a < 168 ? i.perch(a, b, r, 'porch', { a: ['#6d63a8', '#5f6f9c', '#7a5f9c'][a % 3] }) : a < 180 ? i.perch(a, b, r, 'timber', { rail: true }) : i.perch(a, b, r, 'stone', { rail: true, z: -3.8, a: '#c3bbb2' }); i.rope(180, S - 20, S); const roof = (name, c, o, r, z = -1.2) => i.pics.push({ name, c, o, z, up: 0, r });
-  roof('garret', 121, {}, S - 10); for (const [c, w, n] of [[129, 1.8, 0], [143, 2.2, 2], [150, 1.8, 1], [159, 1.9, 3], [167.5, 2, 4]]) i.wash(c, w, S - 8, n);
-  // the square: wide and open, with the clock tower over it
-  at('clock', 190, {}, -4.4); at('well', 184, {}, -2.1); at('stall', 174, { k: 0 }, -2.2); at('house', 203, { n: 7, w: 6, floors: 2, sign: 'GUARD', a: '#6d63a8' }); at('lamp', 166.6, {}, -1.95); at('grate', 169, {}, -1.5); at('lamp', 178, {}, -1.95);
-  at('house', 215, { n: 3, w: 6.4, floors: 2, sign: 'INN', a: '#8b7bff' }); at('house', 226, { n: 5, w: 3.8, floors: 2 }); at('fence', 249, { w: 6 }, -3.6); at('house', 236, { n: 9, w: 5.4, floors: 1, sign: 'TRAINING', a: '#c94f4f' }); for (const c of [247, 253]) at('target', c, {}, -3);
+  const roof = (name, c, o, r, z = -1.2, up = 0) => i.pics.push({ name, c, o, z, up, r }); roof('garret', 121, {}, S - 10, -1.42, -1); for (const [c, w, n] of [[129.5, 1.8, 0], [146, 2.2, 2], [163, 1.9, 3]]) i.wash(c, w, S - 6, n);
+  // the square: wide and open, with the market hall at one end and the clock tower over it
+  at('market', 174, {}, NEAR); i.stand(170, 175, S - 13); i.stand(177, 179, S - 16); at('stall', 174, { k: 0 }, -2.4); at('grate', 168, {}, -1.35); at('clock', 190, {}, NEAR); i.stand(183, 197, S - 19); at('well', 184, {}, -1.35);
+  at('house', 203.5, { n: 7, w: 6, floors: 2, sign: 'GUARD', a: '#6d63a8' }, NEAR); at('lamp', 197, {}, -1.3); at('bench', 179, {}, -2);
+  at('house', 215.7, { n: 3, w: 6.2, floors: 2, sign: 'INN', a: '#8b7bff' }, NEAR); at('house', 226, { n: 5, w: 3.8, floors: 2 }, NEAR); at('fence', 249, { w: 6 }, -3.6); at('house', 236, { n: 9, w: 5.4, floors: 1, sign: 'TRAINING', a: '#c94f4f' }, NEAR); for (const c of [247, 253]) at('target', c, {}, -3);
   // the upper town: two more streets, higher and higher
   const a = i.tier(92, 256, 2.6, -8, { stairs: [16, 46, 70] }); i.row(a, 'aurel', [[97, 4, 1], 104, 113, [129, 4.4, 2], 137, 145, [152, 4, 1], 160, 168, [205, 4.2, 2], 213, 221, [236, 4.4, 1], 246]); a('tree', 121, { n: 2, s: .8 }); a('tree', 199, { n: 1, s: .8 }); a('tree', 229, { n: 0, s: .8 });
   const b = i.tier(104, 262, 5.4, -14.5); i.row(b, 'aurel', [110, 118, [127, 4.4, 2], 136, 144, 153, 162, 171, 180, 189, 198, 207, 216, 225, 235, 245, 254]);
   // the castle on its own hill, inside its own wall
-  at('bigstone', 302, { h: 15 }, -9.5, 5.5); if (proud) at('middle', 254, {}, -46, 7); else at('buried', 281, {}, -46, 2.5); at('castle', 302, {}, -6.5); at('bandstand', 285, {}, -3.2); at('bench', 277, {}, -2); at('bench', 293, {}, -2); at('bench', 176, {}, -2); at('wall', 302, { w: 44, h: 2.6 }, -11); for (const c of proud ? [332] : [274, 332]) at('kit', c, { name: 'pine', k: 1.7 }, -3.5); for (const c of [291, 328]) at('hedge', c, { w: 2.6 }, -2.3); for (const c of [279, 296, 330]) at('lamp', c, {}, -2); if (!proud) at('fountain', 324, {}, -3.4);
+  at('bigstone', 302, { h: 15 }, -9.5, 5.5); if (proud) at('middle', 254, {}, -46, 7); else at('buried', 281, {}, -46, 2.5); at('castle', 302, {}, -6.5); at('bandstand', 285, {}, -3.2); at('bench', 277, {}, -2); at('bench', 293, {}, -2); at('wall', 300, { w: 34, h: 2.6 }, -11); for (const c of proud ? [332] : [274, 332]) at('kit', c, { name: 'pine', k: 1.7 }, -3.5); for (const c of [291, 328]) at('hedge', c, { w: 2.6 }, -2.3); for (const c of [279, 296, 330]) at('lamp', c, {}, -2); if (!proud) at('fountain', 324, {}, -3.4);
   // one side of the castle is a hand lower than the other. Nobody has said so
-  i.pics.push({ name: 'scaffold', c: 311, o: { w: 8, h: 8 }, z: -1.5, up: 0, r: T }); i.ladder(311, T - 17, T); i.perch(313, 317, T - 7, 'timber', { h: .3 }); i.perch(305, 309, T - 11, 'timber', { h: .3, rail: true }); i.perch(313, 318, T - 16, 'stone', { a: '#c3bbb2' }); roof('belfry', 316, {}, T - 16);
+  i.pics.push({ name: 'scaffold', c: 311, o: { w: 8, h: 8 }, z: -1.5, up: 0, r: T }); i.ladder(311, T - 17, T); i.perch(313, 317, T - 7, 'timber', { h: .3 }); i.perch(305, 309, T - 11, 'timber', { h: .3, rail: true }); at('belltower', 315.5, { h: 8 }, -1.6); i.stand(313, 318, T - 16); roof('belfry', 315.8, {}, T - 16, -1.55);
   if (proud) { at('norman', 323, {}, -2.2); at('house', 271, { nation: 'aurel', n: 7, w: 4.6, floors: 1, sign: 'NORMAN', a: '#ffce4a' }); for (const [c, w] of [[100, 9], [120, 10], [200, 12], [226, 11], [284, 12], [298, 13]]) i.pics.push({ name: 'bunting', c, o: { w }, z: -1.75, up: 4.3, r: c < 258 ? S : T }); } i.torches.push([298, T - 6, -6.2]);
   i.green(20, 78, { every: 14 }); i.green(262, 336, { every: 10, trees: ['tree', 'kit:pine'], z: -8, small: false }); return i;
 }
