@@ -280,7 +280,7 @@ export function createAdventure(ui) {
   function use(o) {
     const q = quest(); keys.clear(); sound.play('click');
     if (o.exit) return o.exit();
-    if (q?.at === o.id) return say(call(q.talk, a), () => (q.then ? q.then(a) : a.next()));
+    if (q?.at === o.id && q.talk) return say(call(q.talk, a), () => (q.then ? q.then(a) : a.next()));
     if (working(o.id)) return say(JOBS[s.job.id].talk, paid);
     if (q?.clues?.[o.id] && !s.clues?.includes(o.id)) return clue(o.id, q.clues[o.id]);
     if (o.kind === 'chest') { if (s.got[s.isle + o.id]) return; s.got[s.isle + o.id] = 1; s.coins += o.coins; sound.play('crate'); burst(o.x, o.y - 20, '#ffce4a', 14); toast(`+${o.coins} coins`, loot(W.hidden ? { iron: 2, dust: 1 } : o.coins % 2 ? { cloth: 1 } : { cloth: 1, iron: 1 })); store(); return hud(); }
@@ -968,7 +968,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
   function frame(t, dt) {
     now = t; if (!on) return; if (made?.nest) nested();
     if (mode === 'pause') acc = 0; else if (stopped > 0) stopped -= dt; else acc += Math.min(dt, .25); while (acc >= TICK) { acc -= TICK; tick(); } if (!place) return; if (trip) { voyage(dt); if (!trip) return; }
-    const k = Math.min(1, acc / TICK), x = from[0] + (hero.x - from[0]) * k, y = from[1] + (hero.y - from[1]) * k, L = isle.land; if (cue?.shot) eye = X(cue.shot.at ? whereIs(cue.shot.at) : cue.shot.x); if (talk.wait && mode === 'talk' && now >= talk.wait.until) { const { go } = talk.wait; talk.wait = null; go(); } if (guide.on) { if (mode === 'walk') mode = 'guide'; guide.frame(); } place.focus = eye ?? X(x);
+    const k = Math.min(1, acc / TICK), x = from[0] + (hero.x - from[0]) * k, y = from[1] + (hero.y - from[1]) * k, L = isle.land; if (cue?.shot) eye = X(cue.shot.at ? whereIs(cue.shot.at) : cue.shot.x); if (talk.wait && mode === 'talk' && now >= talk.wait.until) { const { go } = talk.wait; talk.wait = null; go(); } if (guide.on) { if (mode === 'walk') mode = 'guide'; guide.frame(); } if (!guide.on && mode === 'guide') mode = 'walk'; place.focus = eye ?? X(x);
     const v = riding ? 0 : Math.abs(hero.vx) / 40, moving2 = hero.ground && !riding && !gliding && Math.abs(hero.vx) > 12, talking = mode === 'talk' && said && said !== 'me' ? who(said) : null, dir = talking && Math.abs(talking.px - x) < 400 ? Math.sign(talking.px - x) || 1 : hero.face, side = dir > 0 ? -.45 : .45 - Math.PI, want = mode === 'create' ? -Math.PI / 2 + .2 + turned + Math.sin(now * .5) * .12 : mode === 'sheet' ? -Math.PI / 2 + .5 + Math.sin(now * .5) * .25 : side; face.yaw += (want - face.yaw) * Math.min(1, dt * 13);
     if (moving2 && (face.step += v * dt) > .95) { face.step = 0; sound.play(trip || (s.isle !== 'rootholm' && s.isle !== 'emberfell') ? 'step-hard' : 'step-grass'); }
     const idleEdge = hero.ground && !hero.vx && mode === 'walk' && L.floorAt(x + hero.face * 15, y - 30) == null, L2 = look();
