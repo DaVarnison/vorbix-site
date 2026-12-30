@@ -42,6 +42,15 @@ The two hands can meet on one island. After the rebuild, everything on the stree
 
 Signs and titles are Grenze Gotisch, cream on plum, in ordinary capitals and small letters. Everything you read at length is Alegreya Sans. The journal map is handwriting.
 
+## The journal
+
+The journal is an open book, painted in Windcut by `book.js`: a cloth cover with brass corners, two sheets of paper with a stitched middle, and a ribbon for every page. The left page says where you are, with a drawing taped in. The right page is what you came to read.
+
+- Boxes on the paper are drawn by hand: uneven corners (`--hand` in the stylesheet), plum lines, nothing ruled.
+- Going to another tab turns a page, forwards or backwards. What you were reading is on the front of it and bare paper is on the back. Using something on the same page never turns it, and never scrolls you back to the top.
+- What's new on the page arrives a little at a time, as if it's being written down. All of it stands still for anybody who has asked for less movement.
+- On an upright phone there is one page, and the ribbons go along the top.
+
 ## The journal map
 
 The map isn't in Windcut, because *you* drew it. It's a scratchy pen that goes over most lines twice, hatching on the dark side, and crayon that misses the edges. See `world/sketch.js`.
