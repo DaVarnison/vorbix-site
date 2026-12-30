@@ -1,6 +1,7 @@
 // The rules of a battle: no drawing, no DOM, no timers. The browser runs this for local
 // games and server/index.js runs the very same file for online ones.
 import { ARMS, BOSSES, CLASSES, FACTIONS, MANA, MAPS, NAMES, RULES, WEAPONS, WORLD_W, buildMap, poolsOf } from './data.js';
+import { BLOCKS, CELL } from './land.js';
 
 export const TICK = 1 / 20;
 const SUB = 3, DT = TICK / SUB;
@@ -160,11 +161,18 @@ export class Sim {
     const r = u.rope; if (!mx) u.keep = 0; u.vx = u.vy = 0; u.ground = u.stepped = false; this.held = jump; this.want = 0;
     if (mx && mx !== u.keep) { Object.assign(u, { rope: null, let: .3, hop: true, face: mx, vx: mx * RULES.speed, vy: -RULES.jump * .72 }); return true; }
     if (down && u.y >= r.y1) { u.rope = null; u.let = .3; return true; }
-    u.y = clamp(u.y + (down ? 270 : jump ? -185 : 0) * DT, r.y0, r.y1); return true;
+    u.y = clamp(u.y + (down ? 270 : jump ? -185 : 0) * DT, r.y0, r.y1); if (r.out && jump && u.y <= r.y0) Object.assign(u, { rope: null, let: .4, hop: true, vy: -90 }); return true; // out: it comes up through a hole, and the top is somewhere to stand
+  }
+
+  /** Down through whatever you're standing on, if it's only a ledge. Says whether you went. */
+  fall(u) {
+    const L = this.land; if (!this.roam || !L?.thin.size || !u.ground) return false; const r = L.row(u.y + 1); for (const x of [u.x - HALF, u.x + HALF - .1]) { const c = Math.floor(x / CELL); if (BLOCKS[L.get(c, r)].solid && !L.thin.has(r * L.cols + c)) return false; }
+    Object.assign(u, { y: u.y + 2, vy: 90, vx: 0, ground: false, drop: .3, off: 1, hop: true }); this.events.push(['fall', u.x, u.y]); return true;
   }
 
   drive(u) {
-    if (u.loose) { this.want = 0; return; } if (this.roam && this.land?.ropes.length && this.climb(u)) return;
+    const fresh = this.input.down && !this.low; this.low = this.input.down; u.drop = Math.max(0, (u.drop ?? 0) - DT);
+    if (u.loose) { this.want = 0; return; } if (this.roam && this.land?.ropes.length && this.climb(u)) return; if (fresh) this.fall(u);
     const { mx, jump, run } = this.input, wet = this.wading(u);
     if (mx) u.face = mx;
     if (u.ground) { u.off = 0; u.hop = false; } else u.off += DT;
@@ -189,7 +197,7 @@ export class Sim {
     if (u.ground && !u.vx && u.vy >= 0 && this.solid(u.x - HALF, u.y, HALF * 2, 1, u.y)) { u.vy = 0; return; }
     if (u.coil > 0) { u.coil -= DT; u.vy = u.coil > 0 ? 0 : -RULES.jump * .94 * (u.cls.jump ?? 1); } else u.vy += this.g * DT * (u.lift ? .42 : 1);
     let nx = u.x + u.vx * DT;
-    const wall = u.vx && (this.solid(nx - HALF, u.y - TALL, HALF * 2, TALL - 0.5, Infinity) || (u.vy >= 0 && !u.loose && this.land?.thin.size && this.solid(nx - HALF, u.y - 21, HALF * 2, 20.5))); // a ledge only counts if you nearly made it
+    const wall = u.vx && (this.solid(nx - HALF, u.y - TALL, HALF * 2, TALL - 0.5, Infinity) || (u.vy >= 0 && !u.loose && !u.drop && this.land?.thin.size && this.solid(nx - HALF, u.y - 21, HALF * 2, 20.5))); // a ledge only counts if you nearly made it
     if (wall) {
       const lift = u.y - wall[1];
       const reach = u.loose ? 0 : u.ground ? (this.land ? 21 : 16) : 30; // step up, or grab a ledge you nearly made

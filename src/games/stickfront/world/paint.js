@@ -162,7 +162,14 @@ clock() { // up: the gallery you can walk along is part of the tower, 9.5 up
     A.box(x - .15, 3, W + .3, 2, w); for (const y of [3.04, 4.96]) A.beam(x - .15, y, x + W + .15, y, .15, t); for (const q of [0, .335, .67, 1]) A.beam(x - .08 + q * (W + .16), 3, x - .08 + q * (W + .16), 5, .14, t); for (const q of [.17, .5, .84]) A.kit('win3', x + W * q, 3.5, 1);
     A.slope(x, 5, 3.4, 1.38, r, { over: .3 }); A.box(x + 3.62, 5, 1.8, 1.9, w); for (const q of [3.68, 5.36]) A.beam(x + q, 5, x + q, 6.9, .13, t); A.kit('win4', x + 4.52, 5.6, .95); A.slope(x + 3.5, 6.85, 2, 1.03, '#6d63a8', { over: .3, tuck: .4 }); A.sign(x + W * .5, 3.02, 2.1, 'MARKET'); return A;
   },
-  /** The way under the street: an old drain in a stone arch, with its gate left open. */
+  /** The front edge of a hole in the street: its iron rim, seen from the side, and the stones round it. h: how far down the shaft goes. */
+  shaft({ w, h }) {
+    const A = new Art(w + 1.4, h + .5, 5, 80), l = .7, r = l + w, c = '#a59d94', iron = '#5b5868', R = A.R ?? Math.random; for (const [x, s] of [[l, -1], [r, 1]]) for (let y = 0, i = 0; y < h - .2; y += .42, i++) { const q = i % 2 ? .3 : .46; A.part([[x, y], [x + s * q, y + .03], [x + s * q, y + .37], [x, y + .4]], shade(c, i % 3 ? -.12 : .02), { dots: 0, line: .035 }); }
+    A.part([[l - .32, h - .24], [r + .32, h - .24], [r + .24, h + .07], [l - .24, h + .07]], iron, { dots: 0 }); for (let x = l + .1; x < r; x += .22) A.beam(x, h - .16, x, h, .05, '#2a2433'); for (const [x, s] of [[l - .1, -1], [r + .1, 1]]) A.curl(x, h + .05, .13, s, iron, .07); return A;
+  },
+  /** An old pipe, and a green stain under it. */
+  drip() { const A = new Art(3, 2.4, 6, 80), p = '#7a7488'; A.part([[1.2, 0], [1.75, 0], [1.6, 1.3], [1.35, 1.3]], '#4c7a4e', { dots: 0, line: .03 }); A.box(0, 1.35, 1.7, .62, p, { dots: 0 }); A.box(1.45, 1.25, .34, .82, shade(p, .15), { dots: 0 }); A.box(.4, 1.25, .26, .82, shade(p, .1), { dots: 0 }); A.round(1.62, 1.66, .16, .26, '#1c1626', { dots: 0 }); return A; },
+  /** The way into the ropes: an old drain in a stone arch, with its gate left open. */
   grate() {
     const A = new Art(4.4, 3, 4, 80), s = '#a59d94', d = shade(s, -.12), m = 2, g = A.g, arch = (w, h) => { const p = [[m - w, 0], [m - w, h - w * .8]]; for (let i = 0; i <= 12; i++) { const a = Math.PI * (1 - i / 12); p.push([m + Math.cos(a) * w, h - w * .8 + Math.sin(a) * w * .8]); } p.push([m + w, 0]); return p; };
     A.part([[.2, 0], [3.8, 0], [3.7, 2.2], [.3, 2.2]], s, { inside: A.stones(s, .32, .62) }); A.box(.05, 2.16, 3.9, .26, shade(s, .12), { dots: 0 }); A.part(arch(1.2, 1.9), d, { inside: A.stones(d, .2, .34) }); A.part(arch(.92, 1.62), '#15101f', { lo: 0, hi: 0, dots: 0 }); for (let i = 0; i < 3; i++) { const y = i * .13; A.box(m - .86 + i * .1, y, 1.72 - i * .2, .13, shade('#6a6472', -.2 * i), { dots: 0, line: .03 }); }
@@ -334,7 +341,7 @@ clock() { // up: the gallery you can walk along is part of the tower, 9.5 up
   /** Leaves behind a branch. */
   spray({ w, n = 0 }) { const A = new Art(w + 2, 2.6, n + 40, 64); for (let i = 0, k = Math.max(2, Math.round(w / .8)); i < k; i++) A.leaves(1 + (i + .5) * w / k + (A.R() - .5) * .3, .9 + A.R() * .7, .5 + A.R() * .22, ['#4f7a34', '#5c8a3c', '#6f9a3c'][(i + n) % 3], 6); return A; },
   /** A ladder. You climb it like a rope. */
-  ladder({ h = 6 }) { const A = new Art(1.1, h + .2, 3, 64), c = '#a9713f'; for (const x of [.2, .9]) A.beam(x, 0, x, h, .12, c); for (let y = .3; y < h - .1; y += .42) A.beam(.2, y, .9, y, .09, '#c08a4c'); return A; },
+  ladder({ h = 6, iron }) { const A = new Art(1.1, h + .2, 3, 64), c = iron ? '#6a6678' : '#a9713f'; for (const x of [.2, .9]) A.beam(x, 0, x, h, .12, c); for (let y = .3; y < h - .1; y += .42) A.beam(.2, y, .9, y, .09, iron ? '#8a8698' : '#c08a4c'); return A; },
 
   // ---- Everrise, rebuilt: dark metal, sharp corners, and light running through all of it
   /** A house on one leg: a six-sided pod, with a lit window all the way round. */

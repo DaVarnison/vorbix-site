@@ -4,7 +4,7 @@
 import { B, CELL, Land } from './land.js';
 
 const rand = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed & 0xffffff) / 0x1000000; };
-export const STREET = -2.3, NEAR = -1.5, WALLS = { none: 0, rock: 1, tomb: 2 };
+export const STREET = -2.3, NEAR = -1.5, WALLS = { none: 0, rock: 1, tomb: 2, drain: 3 };
 
 export class Isle {
   constructor(o) {
@@ -15,7 +15,7 @@ export class Isle {
   box(c0, c1, r0, r1, b) { for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) this.land.set(c, r, b); }
   line(c0, c1, r, b) { this.box(c0, c1, r, r, b); }
   /** Something painted, standing on the ground at column c. o goes to its painter in world/paint.js. */
-  art(name, c, o = {}, z = STREET, up = 0) { this.pics.push({ name, c, o, z, up, r: this.top[Math.round(c)] ?? 30 }); return this; }
+  art(name, c, o = {}, z = STREET, up = 0, r = this.top[Math.round(c)] ?? 30) { this.pics.push({ name, c, o, z, up, r }); return this; }
   /** A higher street behind this one: h units up, from c0 to c1. Returns a function that stands things on it. */
   tier(c0, c1, h, z, o = {}) { const r = this.top[Math.round((c0 + c1) / 2)] ?? 30; this.pics.push({ name: 'terrace', c: (c0 + c1) / 2, o: { w: (c1 - c0) / 2, h, ...o }, z, up: 0, r }); return (name, c, q = {}, up = 0) => { this.pics.push({ name, c, o: q, z: z - .5 - (this.pics.length % 3) * .15, up: h + up, r }); }; }
   /** A floating mass of ground from c0 to c1. top(c) is its surface row. */
@@ -51,6 +51,12 @@ export class Isle {
   hall(c0, c1, r, o = {}, z = NEAR, name = 'house') { const c = (c0 + c1) / 2, g = this.top[Math.round(c)] ?? 30; this.stand(c0, c1, r); return this.art(name, c, { w: (c1 - c0 + 1) / 2, ridge: (g - r) / 2, ...o }, z); }
   /** A ladder in column c. It climbs like a rope does. */
   ladder(c, to, from, z = -.3) { this.rope(c, to, from, z); this.pics.pop(); this.pics.push({ name: 'ladder', c, o: { h: (from - to) / 2 + .4 }, z, up: 0, r: from }); }
+  /** A hole in the street, from column c0 to c1, with an iron cover you can drop through (down, or a press) and a ladder back up. deep: rows from the street to the floor at the bottom. a, b: how far the space down there runs. */
+  hatch(c0, c1, a, b, deep) {
+    const c = (c0 + c1) / 2, r = this.top[c0], w = (c1 - c0 + 1) / 2, L = this.land; this.room(c0, c1, r + 1, r + deep - 5, WALLS.drain); this.room(a, b, r + deep - 5, r + deep - 1, WALLS.drain); this.line(a - 1, b + 1, r + deep, B.cobble); this.line(c0, c1, r, B.plank);
+    for (let q = c0; q <= c1; q++) { L.thin.add(r * L.cols + q); this.perches.set(r * L.cols + q, { top: 'metal', z0: .55, z1: -1.55, street: true }); } (this.hatches ??= []).push({ x: c * CELL + 10, y: L.top(r) }); L.ropes.push({ x: c * CELL + 10, y0: L.top(r), y1: L.top(r + deep) - 5, out: true });
+    this.pics.push({ name: 'ladder', c, o: { h: deep / 2 + .75, iron: true }, z: -1.6, up: 0, r: r + deep }, { name: 'shaft', c, o: { w, h: (deep - 5) / 2 }, z: .57, up: -(deep - 5) / 2, r }); return this;
+  }
   /** A washing line you can bounce on, w units long, level with the top of row r. */
   wash(c, w, r, n = 0) { this.land.springs.push({ x0: c * CELL + 10 - w * 20, x1: c * CELL + 10 + w * 20, y: this.land.top(r) }); this.pics.push({ name: 'washing', c, o: { w, n }, z: -.2, up: -1.6, r }); }
   /** A cargo net, slung between two posts. It throws you back up, like a washing line does. */
@@ -89,7 +95,7 @@ export function highcrown({ proud = false, fell = true } = {}) {
   // over the roofs: up the rope in the lane, along the ridges, past the post loft, and on to the clock
   const roof = (name, c, o, r, z = -1.2, up = 0) => i.pics.push({ name, c, o, z, up, r }); roof('garret', 121, {}, S - 10, -1.42, -1); for (const [c, w, n] of [[129.5, 1.8, 0], [146, 2.2, 2], [163, 1.9, 3]]) i.wash(c, w, S - 6, n);
   // the square: wide and open, with the market hall at one end and the clock tower over it
-  at('market', 174, {}, NEAR); i.stand(170, 175, S - 13); i.stand(177, 179, S - 16); at('stall', 174, { k: 0 }, -2.4); at('grate', 168, {}, -1.35); at('clock', 190, {}, NEAR); i.stand(183, 197, S - 19); at('well', 184, {}, -1.35);
+  at('market', 174, {}, NEAR); i.stand(170, 175, S - 13); i.stand(177, 179, S - 16); at('stall', 174, { k: 0 }, -2.4); i.hatch(167, 169, 160, 178, 14); at('grate', 163.6, {}, -1.7, 0, 44); at('drip', 174.5, {}, -1.75, 0, 44); i.torches.push([166, 41, -1.6], [172, 41, -1.6]); at('clock', 190, {}, NEAR); i.stand(183, 197, S - 19); at('well', 184, {}, -1.35);
   at('guardhouse', 203.8, {}, NEAR); at('lamp', 197, {}, -1.3); at('bench', 179, {}, -2);
   at('inn', 217, {}, NEAR); at('house', 228, { n: 5, w: 3.6, floors: 2 }, NEAR); at('fence', 249, { w: 6 }, -3.6); at('training', 237.6, {}, NEAR); for (const c of [247, 253]) at('target', c, {}, -3);
   i.beasts.push({ kind: 'hen', c0: 22, c1: 32, n: 3 }, { kind: 'pigeon', c0: 70, c1: 79, n: 4 }, { kind: 'pigeon', c0: 169, c1: 186, n: 5 }, { kind: 'cat', c0: 208 , z: -1.1 }, { kind: 'dove', c0: 284, c1: 298, n: 4 }, { kind: 'pigeon', c0: 316, c1: 330, n: 3 });
