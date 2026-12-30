@@ -273,7 +273,7 @@ export function practice() {
   const t = i.tier(10, 72, 2.4, -8, {}); i.row(t, 'aurel', [22, 31, [40, 4.4, 2], 49, 58, 66]); at('castle', 88, {}, -22, 1); at('wall', 52, { w: 34, h: 2.4 }, -6.4); i.green(74, 98, { every: 12, z: -5 }); return i;
 }
 export function perch() {
-  const i = new Isle({ cols: 60, seed: 5 }); for (const [c, z, up] of [[26, -5, 7], [36, 1.6, 9.5], [24, 1.2, 14], [33, -4, 18], [28, 1.8, 22]]) i.art('cloudbed', c, {}, z, up, 30); i.art('cloudbed', 30, {}, -.8, -3.15, 30); i.art('cloudbed', 30, { front: 1 }, .45, -2.38, 30); return i;
+  const i = new Isle({ cols: 60, seed: 5 }); for (const [n, [c, z, up]] of [[26, -5, 7], [38, 1.6, 9.5], [21, 1.2, 14], [34, -4, 18], [27, 1.8, 22]].entries()) i.art('cloud', c, { n: n + 4 }, z, up, 30); i.art('cloudbed', 30, {}, -.8, -3.15, 30); i.art('cloudbed', 30, { front: 1 }, .45, -2.38, 30); return i;
 }
 
 // ---------- hidden islands: small, quiet, and each one a puzzle with something worth having at the end ----------

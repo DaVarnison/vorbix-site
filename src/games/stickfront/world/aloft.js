@@ -1,6 +1,6 @@
 // The islands as you'd see them from high up: the ground is laid out below you, and the houses still stand up. The front page flies over these.
 import { rand } from './kit.js';
-import { Art, INK, mix, picture, shade } from './paint.js';
+import { Art, INK, PICTURES, mix, picture, shade } from './paint.js';
 
 /** What the ground is made of: [grass, a lighter patch, path, rock, deep rock]. */
 const LAND = { highcrown: ['#8fb344', '#a8c65a', '#e2cda0', '#93694a', '#5f4a4c'], rootholm: ['#4f8f4c', '#6ba85a', '#b99a68', '#6d5440', '#40403f'], sunspire: ['#e8c47e', '#f2d798', '#f8e6b8', '#cf9250', '#8a5a40'], emberfell: ['#85787a', '#988a86', '#b8a696', '#5d5058', '#3a3242'], lostisle: ['#7f9f6a', '#94ae78', '#aaa392', '#74756c', '#4c5162'], pigeonrock: ['#9dae62', '#b3c278', '#dcc898', '#8f8a78', '#5a5562'], frostlight: ['#eef6ff', '#ffffff', '#cddcf0', '#8ea6c4', '#566c90'], glass: ['#ecd9a8', '#f6e8c2', '#fff3d4', '#c9a978', '#8a7470'], thistledown: ['#a39a58', '#b8ae6c', '#d8c494', '#7d6148', '#4f4040'], halfpenny: ['#a9b86a', '#bfcc82', '#dcc898', '#a07a4a', '#65504a'], crowsrest: ['#7f9a5a', '#93ab6c', '#b5a9a0', '#6d6270', '#443f56'], cogwater: ['#a89a78', '#baad8c', '#d0c0a0', '#7a6450', '#4c4048'], stair: ['#a3a2a8', '#b8b7bd', '#d0cfd4', '#77737e', '#4a4758'] };
@@ -87,6 +87,7 @@ export function cloud(n, { hi = '#ffffff', lo = '#b9c6ee', edge = '#8c9bd2', k =
   g.fillStyle = edge; all(.05, -.07, .15); g.fillStyle = lo; all(0, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = mix(lo, hi, .5); all(-.2, .5, -.04); g.fillStyle = hi; all(-.42, 1.02, -.1); g.globalCompositeOperation = 'source-over';
   g.lineCap = 'round'; for (const [i, s, z] of [[[2, 1, .5], [9, -1, .62]], [[5, -1, .66]], [[8, 1, .6], [4, 1, .4]], [[10, 1, .6]]][n % 4]) { const [x, y, r] = puffs[i], c = r * z; g.beginPath(); for (let j = 0; j <= 20; j++) { const q = j / 20, t = -2.6 + q * 6.4, m = c * (1.2 - q * .92); g.lineTo(x + s * Math.cos(t) * m, y + Math.sin(t) * m); } g.strokeStyle = mix(lo, edge, .55); g.lineWidth = .16; g.stroke(); } return a;
 }
+PICTURES.cloud = ({ n = 1 }) => cloud(n, { k: 76 }); // one to fall past
 /** A line of wind: a long lazy stroke that ends in our curl. */
 export function gust(n) {
   const a = new Art(26, 7, n + 1, 22), g = a.g, up = n % 2 ? -1 : 1, y0 = up > 0 ? 2.4 : 4.6, pts = []; for (let i = 0; i <= 40; i++) { const q = i / 40; pts.push([.6 + q * 19, y0 + Math.sin(q * 5 + n) * .5 * (1 - q * .6)]); } const [x, y] = pts.at(-1); for (let i = 1; i <= 34; i++) { const q = i / 34, r = 2 * (1 - q * .82), t = -1.57 + q * 7.4; pts.push([x + Math.cos(t) * r, y + up * (2 + Math.sin(t) * r)]); }
