@@ -1,7 +1,7 @@
 // The adventure: is the story sound, can everything be reached on foot, and can every fight be fought?
 import { NEWS, PAPERS, fresh as unread } from '../src/games/stickfront/news.js';
 import { ARMS, COVERS, EARNED, FITS, STATUS, STOCK, armed, armoury, basic, closet, earn, perSecond, wield } from '../src/games/stickfront/wares.js';
-import { Brawl, CALLINGS, FOES, GIFT, HARD, PASSIVES, SKILLS, SLOTS, SPECIALS, TRICKS, after, cost, gifted, gifts, knows, learnable, loadout, opened } from '../src/games/stickfront/brawl.js';
+import { Brawl, CALLINGS, FOES, GIFT, HARD, PASSIVES, SKILLS, SLOTS, SPECIALS, TREES, TRICKS, after, cost, gifted, gifts, knows, learnable, loadout, opened, ready, rival } from '../src/games/stickfront/brawl.js';
 import { EDGE, LETTERS, ROOMS, roomLand, spotIn } from '../src/games/stickfront/rooms.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -97,7 +97,7 @@ test('every fight can be won by every class, and lost by standing still', () => 
 test('every skill can be used, and you can only carry what you know', () => {
   const land = WORLD.highcrown.build({}).land, y = footing(land, { c: 245 }); for (const [k, S] of Object.entries(SKILLS)) {
     const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'A', x: mid(245), y }] }, { faction: 'tide', fighters: [] }] }), b = new Brawl({ land, hero: sim.units[0], loads: { attack: k, one: k, two: k }, foes: [{ name: 'B', hp: 300, kind: 'grunt', x: mid(247), y }], rng: seeded(3) }); sim.units[0].face = 1; b.me.hp = 50;
-    assert.equal(b.press('attack'), true, k); if (S.hold) { b.charge.t = 1; b.release(); } for (let i = 0; i < 24; i++) { sim.command(0, { c: 'move', mx: 0, jump: false }); sim.step(); b.step(0); } if (S.dmg) assert.ok(b.foes[0].hp < b.foes[0].maxHp, `${k} hits nobody`); if (S.hp) assert.ok(b.me.hp > 60, k); assert.ok(S.icon && S.about); }
+    assert.equal(b.press('attack'), true, k); if (S.hold) { b.charge.t = 1; b.release(); } for (let i = 0; i < (S.do === 'decoy' ? 180 : S.do === 'lamp' ? 60 : 30); i++) { sim.command(0, { c: 'move', mx: 0, jump: false }); sim.step(); b.step(0); } if (S.dmg) assert.ok(b.foes[0].hp < b.foes[0].maxHp, `${k} hits nobody`); if (S.hp) assert.ok(b.me.hp > 60, k); assert.ok(S.icon && S.about); }
   for (const cls of Object.keys(CALLINGS)) { const q = learnable(cls); for (const k of [...q.attacks, ...q.skills]) assert.ok(SKILLS[k], k); assert.ok(q.attacks.every((k) => SKILLS[k].attack)); const s = { ...freshSave, cls, step: { practice: 8 }, lvl: 9, pick: { attack: 'rocket', one: '__proto__', two: 'meteor' } }, l = loadout(s); assert.ok(knows(s, l.one) && knows(s, l.two) && l.one !== l.two); assert.ok(q.attacks.includes(l.attack)); }
 });
 test('the bell kites hang in the open, where you can hit them', () => {
@@ -208,13 +208,29 @@ test('people come in waves, bosses lose their temper, and coins can be picked up
 });
 test('the skill trees hold together, passives do something, and the gift only wakes with the story', () => {
   for (const cls of Object.keys(CALLINGS)) {
-    const L = learnable(cls); assert.equal(L.attacks.length, 4); assert.ok(L.skills.length >= 8 && L.passives.length === 7); for (const k of [...L.attacks, ...L.skills]) assert.ok(SKILLS[k], k); for (const k of L.passives) assert.ok(PASSIVES[k] && !SKILLS[k], k);
+    const L = learnable(cls); assert.equal(L.attacks.length, 4); assert.ok(L.skills.length === 10 && L.passives.length === 9); for (const k of [...L.attacks, ...L.skills]) assert.ok(SKILLS[k], k); for (const k of L.passives) assert.ok(PASSIVES[k] && !SKILLS[k], k);
     for (const k of [...L.attacks, ...L.skills, ...L.passives]) { let n = 0; for (let q = k; q; q = after(cls, q)) assert.ok(n++ < 9, k); }
     const none = gifts({ ...freshSave, cls, step: {} }), all = gifts({ ...freshSave, cls, skills: Object.fromEntries(L.passives.map((k) => [k, 1])), step: {} }); assert.notDeepEqual(none, all);
     for (const k of [...L.attacks, ...L.skills, ...L.gift]) for (const at of [247, 256]) { const T = bout({ gifts: all, loads: { attack: SKILLS[k].attack ? k : L.attacks[0], one: SKILLS[k].attack ? L.skills[0] : k } }, cls, [{ name: 'B', hp: 200, kind: 'grunt', at }, { name: 'C', hp: 200, kind: 'brute', at: at + 1 }]); const slot = SKILLS[k].attack ? 'attack' : 'one'; assert.ok(T.b.press(slot), k); if (T.b.charge) { T.run(4); T.b.release(); } T.run(60); for (const f of [T.b.me, ...T.b.foes]) assert.ok(Number.isFinite(f.hp) && Number.isFinite(f.u.x) && Number.isFinite(f.u.y), k); assert.ok(T.seen.length, k); }
   }
   const s = { ...freshSave, cls: 'mage', skills: { cloudburst: 1, unmoored: 1 }, step: { highcrown: 0 } }; assert.deepEqual(gifted(s), ['skystep']); assert.ok(!knows(s, 'cloudburst'), 'it can not be bought'); s.step = { practice: 8, highcrown: 11, rootholm: 7 }; assert.equal(gifted(s).length, GIFT.length - 1); s.lvl = 9; s.pick = { one: 'unmoored' }; assert.equal(loadout(s).one, 'unmoored');
+  for (const [cls, T] of Object.entries(TREES)) { const q = { ...freshSave, cls, skills: {} }; assert.ok(T.knack.about && T.limbs.length === 2); const [a, b] = [T.left[5], T.right[5]]; assert.ok(PASSIVES[a].crown && PASSIVES[b].crown); assert.ok(ready(q, T.left[1]) && !ready(q, a)); for (const k of [T.left[1], T.left[2]]) q.skills[k] = 1; assert.ok(ready(q, a)); for (const k of [T.right[4], T.right[3]]) q.skills[k] = 1; assert.ok(ready(q, b), 'either way up will do'); q.skills[a] = 1; assert.equal(rival(q, b), a); assert.ok(!ready(q, b), 'only one crown'); }
   const c = bout({ gifts: gifts(s) }, 'mage'); c.b.hurt(c.b.me, 500); assert.ok(c.b.me.hp > 0); c.b.me.safe = 0; c.b.hurt(c.b.me, 500); assert.equal(c.b.me.hp, 0, 'only once');
+});
+test('special buttons open in order, and every class has a knack that does something', () => {
+  const s = { ...freshSave, cls: 'mage', step: { practice: 6 }, lvl: 1, awards: { a: 1, b: 1, c: 1, d: 1, e: 1 } }; assert.deepEqual(opened(s), ['one'], '3 waits for 2'); s.lvl = 3; assert.deepEqual(opened(s), ['one', 'two', 'three']);
+  const make = (cls, more = {}) => bout({ gifts: gifts({ ...freshSave, cls, ...more }) }, cls, [{ name: 'B', hp: 900, kind: 'grunt', at: 249 }, { name: 'C', hp: 900, kind: 'grunt', at: 250 }]);
+  const lost = (g, f, fn) => { const was = f.hp; fn(); return was - f.hp; };
+  { const g = make('mage'), [a, c] = g.b.foes; const cold = lost(g, a, () => g.b.hurt(a, 20, 0, g.b.me, { el: 'fire' })); a.slow = 2; const was = c.hp; assert.ok(lost(g, a, () => g.b.hurt(a, 20, 0, g.b.me, { el: 'fire' })) > cold * 1.3); assert.ok(c.hp < was, 'steam gets the one beside them'); }
+  { const g = make('warrior'); for (let i = 0; i < 30; i++) g.b.hurt(g.b.foes[0], 1, 0, g.b.me); assert.equal(g.b.knack, 1); const force = g.b.me.force; assert.ok(g.b.press('one')); assert.equal(g.b.me.force, force, 'a full temper is free'); assert.equal(g.b.knack, 0); }
+  { const g = make('priest'); g.b.heal(g.b.me, 25); assert.equal(g.b.me.shell, 25); const hp = g.b.me.hp; g.b.hurt(g.b.me, 10); assert.equal(g.b.me.hp, hp); }
+  { const g = make('hunter'); assert.equal(g.b.gather2(10, true), 10); g.b.wait = 2; assert.equal(g.b.gather2(10, true), 20); }
+  { const g = make('paladin'); g.b.owed = 30; assert.equal(g.b.gather2(10, true), 40); assert.equal(g.b.owed, 0); }
+  const P = make('mage'); P.b.me.force = 3; P.b.drink('stone'); assert.equal(P.b.me.force, P.b.me.maxForce);
+});
+test('every kind of enemy does everything it knows, and a decoy is worth more than you are', () => {
+  for (const [kind, F] of Object.entries(FOES)) { assert.ok(F.name, kind); for (const M of F.moves) { const g = bout({}, 'warrior', [{ name: 'B', hp: 900, kind, at: 247 }, { name: 'C', hp: 900, kind: 'grunt', at: 256 }]), f = g.b.foes[0], c = g.b.foes[1]; c.hp = 300; f.F = { ...F, moves: [{ ...M, near: 0, far: 900, below: undefined, wind: .2 }] }; f.cools = []; f.rest = 0; g.b.me.maxHp = g.b.me.hp = 9999; g.run(200, () => { c.rest = 1e9; c.act = null; }); assert.ok(g.b.me.hp < 9999 || c.hp > 300 || c.keen > 0 || g.b.props.length || ['hop', 'vanish'].includes(M.do), `${kind} ${M.do}`); for (const q of [f, c, g.b.me]) assert.ok(Number.isFinite(q.u.x) && Number.isFinite(q.u.y) && Number.isFinite(q.hp), `${kind} ${M.do}`); } }
+  const g = bout({ loads: { attack: 'fire', one: 'mirror' } }, 'mage', [{ name: 'B', hp: 900, kind: 'grunt', at: 249 }]); g.b.press('one'); assert.equal(g.b.decoys.length, 1); g.b.foes[0].rest = 0; g.b.me.u.x -= 90; const hp = g.b.me.hp; g.run(100); assert.equal(g.b.me.hp, hp); assert.ok(g.b.decoys[0]?.hp < 45 || !g.b.decoys.length);
 });
 test('ranks and standing come from jobs, and the right rank opens an island', async () => {
   const { fresh, heard, mend, passage, reached } = await game(), s = fresh(); assert.equal(rank(s), 0); assert.equal(standing(s, 'rootholm'), 0); s.step.highcrown = 7; s.seen.highcrown = 1;

@@ -95,7 +95,7 @@ export class Figure {
   /** Works out how the body should be standing now, and eases it there. */
   move(dt, o, held, unit) {
     const { pose = 'idle', time = 0, speed = 0, air, vy = 0, loose } = o, fast = speed / unit, ease = (n, to, r) => n + (to - n) * (1 - Math.exp(-dt * r)); let T, rate = 16;
-    const kind = HOW[held] ?? 'punch', M = MOVES[kind], wind = o.charge > 0 && o.charge < 1;
+    const kind = MOVES[o.prep] ? o.prep : HOW[held] ?? 'punch', M = MOVES[kind], wind = o.charge > 0 && o.charge < 1;
     if (o.fired && !this.fired) { const again = this.act && this.at < this.move1.len; this.combo = again ? this.combo + 1 : 0; this.act = MOVES[o.how] ? o.how : kind === 'swing' ? ['swing', 'rise', 'thrust'][this.combo % 3] : kind; this.move1 = MOVES[this.act]; this.at = this.move1.hit - (this.move1.lead ?? .035); } this.fired = o.fired; // the hit lands the moment you press, so the strike starts just before it. how: a move to use instead of the weapon's own
     if (o.hit && !this.hurt && !loose && pose !== 'lie') { this.act = pose === 'guard' || o.up ? 'block' : 'hurt'; this.move1 = MOVES[this.act]; this.at = this.act === 'block' ? .5 : .02; } this.hurt = o.hit;
     if (this.act && pose === 'guard' && this.act !== 'block') this.act = null; if (this.act && fast > 60 && this.act !== 'hurt' && this.at > this.move1.hit + .16) this.act = null;
@@ -124,13 +124,14 @@ export class Figure {
     this.el = ease(this.el, pose === 'aim' || o.fired || this.act === 'shoot' ? o.el ?? 0 : 0, 24); if (Math.abs(this.el) > .02 && ['bow', 'gun', 'tube', 'staff', 'bell', 'bomb'].includes(held)) { const c = Math.cos(this.el), s = Math.sin(this.el); T = { ...T, ax: T.ax * c + T.ay * s, ay: T.ay * c - T.ax * s, bx: T.bx * c + T.by * s, by: T.by * c - T.bx * s, wp: T.wp - this.el, hr: T.hr - this.el * .3 }; }
     const k = 1 - Math.exp(-dt * rate), p = this.p; for (const q in REST) p[q] += (T[q] - p[q]) * k; p.arc = this.act ? T.arc : 0; p.draw = this.act === 'shoot' || wind ? T.draw : 0; if (T.lid > .9 && !this.act) p.lid = 1;
     this.spin = pose === 'lie' ? ease(this.spin, -1.5, 8) : loose ? clamp(this.spin + (o.push > 0 ? 1 : -1) * dt * 6, -1.5, 1.5) : pose === 'fall' ? this.spin - dt * 1.4 : ease(this.spin, 0, 11);
+    const A = this.act && this.act !== 'hurt' && this.act !== 'block' ? this.act : null; if (A === 'flip') this.spin = this.at > .46 ? 0 : -6.283 * clamp((this.at - .08) / .36); this.twirl = A === 'spin' && this.at > .14 && this.at < .56 ? Math.cos((this.at - .14) / .42 * 12.566) : null;
     this.wind = ease(this.wind, clamp(fast / 190), 6); this.lag = ease(this.lag, clamp(vy / 420, -1, 1) * (air ? 1 : 0), 9);
   }
 
   draw(b, dt, o) {
     const { x, y, z = 0, yaw = 0, s = 1.1, nation = 'vanguard', pose = 'idle', weapon = null, time = 0, armor = 0 } = o, key = `${o.who}|${o.giant}|${o.hat}|${o.color}|${o.cape}|${nation}|${armor}`;
     if (this.key !== key || this.of !== o.look) { this.key = key; this.of = o.look; this.who = folk(recipe({ ...FACTIONS[nation], ...o, color: o.color ?? FACTIONS[nation].color, dark: o.dark ?? FACTIONS[nation].dark, nation }), o.who ?? nation, armor); this.fresh = true; }
-    const who = this.who, held = pose === 'lie' || o.loose ? null : who.own ?? THINGS[weapon] ?? null, unit = STEP * s * (who.small ?? 1), c = Math.cos(yaw); this.dir = c > .12 ? 1 : c < -.12 ? -1 : this.dir; this.flip = clamp(this.flip + Math.sign(this.dir - this.flip) * dt * 10, -1, 1); if (Math.abs(this.dir - this.flip) < dt * 5) this.flip = this.dir; const about = Math.abs(this.flip), turn = about * about * (3 - 2 * about);
+    const who = this.who, held = pose === 'lie' || o.loose ? null : who.own ?? THINGS[weapon] ?? null, unit = STEP * s * (who.small ?? 1), c = Math.cos(yaw); this.dir = c > .12 ? 1 : c < -.12 ? -1 : this.dir; this.flip = clamp(this.flip + Math.sign(this.dir - this.flip) * dt * 10, -1, 1); if (Math.abs(this.dir - this.flip) < dt * 5) this.flip = this.dir; if (this.twirl != null) this.flip = this.twirl * this.dir; const about = Math.abs(this.flip), turn = about * about * (3 - 2 * about);
     this.move(dt, o, held, PX * s);
     const q = b.card(this), wide = held || this.act || this.spin || pose === 'lie' || o.up || who.cape || who.own, w = wide ? 210 : 132, h = wide ? 176 : 136, low = wide ? 26 : 10, busy = this.act || wideAwake(pose) || o.air || o.charge || this.flip !== this.dir; q.next -= dt; q.shown--;
     const flat = this.flip < 0 ? -1 : 1, thin = .86 + .14 * turn, lean = pose === 'lie' ? 30 * clamp(-this.spin / 1.5) : 0; q.mesh.scale.set(w * unit * thin * flat, h * unit, 1); q.mesh.position.set(x + lean * unit * flat, y + (h / 2 - low) * unit, z + q.n % 24 * .0035); q.mat.color.set(b.tint ?? '#ffffff');

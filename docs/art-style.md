@@ -54,6 +54,14 @@ The journal is an open book, painted in Windcut by `book.js`: a cloth cover with
 - You is a page somebody filled in about themselves: bars coloured in with crayon (`scribble`), counting done in strokes (`tally`), answers in handwriting, and anything official taped or stuck on.
 - The opening of the game uses the same painted book (`shut`). The cover turns, the book slides along so both pages are in the middle, and the map folds out square across them.
 
+## The skill tree
+
+A tree, growing out of the bottom of the page and leaning the way the wind goes. Bare wood is what you haven't learned; learned boughs go brown, get a lit edge and grow leaves. Squares are things you do, circles are always on, gold is the knack in the roots and the crown at the top. A dashed ring means you can have it now. All of it fits on one page at every size, so nothing on it has a label: the left page says what the picked one is. No two icons in a tree are the same.
+
+## The bar
+
+Attack and block are round, specials are square and always the same size, and the quick pocket is parchment. Each has its key on a paper cap, and the two mouse buttons have a picture of a mouse. Resting: a dark sweep and the seconds left. No life force: grey with a blue drop. Empty: a dashed outline. Not open: a padlock. It never moves or resizes.
+
 ## The bag
 
 A leather satchel lying open, painted by `satchel.js`. You stand on the left with what you're wearing in slots round you, and an empty slot has a faint drawing of what goes there. The pockets are all the same size, so everything has to be readable at 60 pixels: one shape, one idea, and no two things alike. Clothes are shown without the head. What you've picked out is explained on a paper tag on a string.
@@ -82,6 +90,10 @@ The map isn't in Windcut, because *you* drew it. It's a scratchy pen that goes o
 ## The arrow
 
 The goal sits at the top of the main screen, and the arrow hangs under it on a brass swivel. It swings left, right, up or down, the short way round. The right level comes first: up out of the tunnels or down off the roofs, with a line saying which side the ladder is, and only then left or right. It turns into a target when you're there and a question mark when you have to ask somebody. News appears under the arrow.
+
+## How a body does a special
+
+Every special has a `move`, and the shape has to say what is coming: arms to the sky for something that falls, a fist to the ground for something that comes up, both hands for a push, one knee for something you put down. Wind-up first, then a snap, then hold it long enough to be read. Enemies use the same ones, so you can tell their class by how they stand. They're `MOVES` in `world/folk.js`.
 
 ## Looking at everything
 

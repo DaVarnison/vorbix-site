@@ -7,15 +7,16 @@ import { btn, cards, crossBtn, h } from './ui.js';
 export const ACTIONS = {
   left: ['Walk left', ['KeyA', 'ArrowLeft']], right: ['Walk right', ['KeyD', 'ArrowRight']], jump: ['Jump', ['Space', 'KeyW', 'ArrowUp']], sprint: ['Sprint (hold while you walk)', ['ShiftLeft', 'ShiftRight']], slide: ['Slide down a rope', ['KeyS', 'ArrowDown']],
   use: ['Talk, use, pick up', ['KeyE', 'KeyX']], bag: ['Bag', ['KeyB', 'KeyI']], map: ['World map', ['KeyM']], journal: ['Journal', ['KeyJ', 'Tab']],
-  hit: ['Attack (left mouse button does this too)', ['KeyF', 'Enter']], one: ['Special 1', ['Digit1']], two: ['Special 2', ['Digit2']], three: ['Special 3', ['Digit3']], four: ['Special 4', ['Digit4']], guard: ['Block (right mouse button does this too)', ['KeyR']], drink: ['Drink a health potion', ['KeyQ']], tonic: ['Drink a swift tonic', ['KeyC']],
+  hit: ['Attack (left mouse button does this too)', ['Enter']], one: ['Special 1', ['Digit1']], two: ['Special 2', ['Digit2']], three: ['Special 3', ['Digit3']], four: ['Special 4', ['Digit4']], guard: ['Block (right mouse button does this too)', ['KeyR']], quick: ['Use what is in your quick pocket', ['KeyF']], swap: ['Put something else in your quick pocket', ['KeyQ']],
   up: ['Quick battle: aim up', ['KeyR']], down: ['Quick battle: aim down', ['KeyF']], fire: ['Quick battle: fire', ['Enter', 'NumpadEnter']], end: ['Quick battle: end turn', ['KeyE', 'KeyT']],
 };
-const GROUPS = [['left', 'right', 'jump', 'sprint', 'slide', 'use', 'bag', 'map', 'journal', 'hit', 'one', 'two', 'three', 'four', 'guard', 'drink', 'tonic'], ['left', 'right', 'jump', 'up', 'down', 'fire', 'end']]; // used at the same time, so keys can't clash inside one
+const GROUPS = [['left', 'right', 'jump', 'sprint', 'slide', 'use', 'bag', 'map', 'journal', 'hit', 'one', 'two', 'three', 'four', 'guard', 'quick', 'swap'], ['left', 'right', 'jump', 'up', 'down', 'fire', 'end']]; // used at the same time, so keys can't clash inside one
 const KEY = 'stickfront-settings', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const usual = () => ({ keys: Object.fromEntries(Object.entries(ACTIONS).map(([k, [, c]]) => [k, [...c]])), music: .7, effects: 1, air: .6, text: 'normal', words: 'type', shake: !still, charge: 'hold', walk: 'hold', move: 'keys', camera: 'normal', hints: true, hard: 'normal' });
 export const prefs = usual();
 try { const old = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (old) for (const k of Object.keys(prefs)) if (typeof old[k] === typeof prefs[k]) prefs[k] = k === 'keys' ? { ...prefs.keys, ...Object.fromEntries(Object.entries(old.keys).filter(([a, c]) => ACTIONS[a] && Array.isArray(c))) } : old[k];
-  if (old?.keys && !old.keys.journal) prefs.keys.hit = [...new Set(['KeyF', ...prefs.keys.hit.filter((c) => c !== 'KeyJ')])]; } catch {} // J used to be attack
+  if (old?.keys && !old.keys.journal) prefs.keys.hit = [...new Set(['KeyF', ...prefs.keys.hit.filter((c) => c !== 'KeyJ')])]; // J used to be attack
+  if (old?.keys && !old.keys.quick) { prefs.keys.hit = prefs.keys.hit.filter((c) => c !== 'KeyF'); if (!prefs.keys.hit.length) prefs.keys.hit = ['Enter']; for (const a of ['quick', 'swap']) prefs.keys[a] = prefs.keys[a].filter((c) => !GROUPS[0].some((g) => g !== a && prefs.keys[g].includes(c))); } } catch {} // so did F, and now it opens your pocket
 let root, tell = () => {};
 const apply = () => { tell(); sound.setLevels(prefs.music, prefs.effects, prefs.air); root?.classList.toggle('large', prefs.text === 'large'); try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
 /** Change one of them from somewhere else in the game. */
