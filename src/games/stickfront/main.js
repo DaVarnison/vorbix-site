@@ -16,9 +16,9 @@ import { backBtn, btn, h, ink } from './ui.js';
 import { GOALS } from './goals.js';
 import { glyph } from './icons.js';
 import { credits } from './credits.js';
-import { looseLogo, looseParts } from './float.js';
+import { looseLogo } from './float.js';
 import { windy } from './mark.js';
-import { overview } from './world/chart.js';
+import { CHART, overview, place as whereIs } from './world/chart.js';
 import { fieldOf } from './world/places.js';
 import { Scene } from './world/scene.js';
 import { CALM, Stage } from './world/stage.js';
@@ -48,7 +48,7 @@ let stage;
 try { stage = new Stage(gl); } catch (e) { root.replaceChildren(h('.sf-screen', {}, h('h1', {}, `${WORLD_NAME} needs 3D graphics`), h('p', {}, 'Your browser has WebGL turned off. Try turning on hardware acceleration, or use another browser.'))); throw e; }
 const battle = new BattleView(canvas, stage);
 startSettings(root, () => { stage.steady = !prefs.shake; });
-let match = null, scene = null; looseParts(view, stage);
+let match = null, scene = null;
 
 function show(kind, ...kids) { walkBox.hidden = true; field.hidden = talkBox.hidden = overlay.hidden = true; view.hidden = false; view.className = `sf-screen ${kind}`; view.replaceChildren(...kids.filter(Boolean)); view.scrollTop = 0; }
 function quit() { adventure.quit(); match?.net?.close(); match = null; overlay.hidden = true; battle.cur = null; scene?.stop(); scene = null; }
@@ -65,13 +65,14 @@ const adventure = createAdventure({ stage, through, talkBox, view, overlay, walk
   friends: (redraw) => friendsPage(redraw, () => through(() => { quit(); account(); }), () => setup('online')) });
 
 /** The camera for the front page: over the world, with Highcrown in the middle under the title. */
-const front = (o) => { const tall = stage.w / stage.h < 1; Object.assign(stage.world(overview), { known: cleared(adventure.save), fallen: fallen(adventure.save), city: rebuilt(adventure.save) }); stage.shot(tall ? [-24, 170, 170] : [-24, 116, 124], tall ? [-24, 0, -14] : [-24, 0, -43], { ease: .9, drift: .1, ...o }); };
+const above = () => Object.assign(stage.world(overview), { known: cleared(adventure.save), fallen: fallen(adventure.save), city: rebuilt(adventure.save), fall: 0 });
+const front = (o) => { const tall = stage.w / stage.h < 1; above(); stage.shot(tall ? [-22, 116, 126] : [9, 72, 96], tall ? [-22, 0, -8] : [9, 0, -28], { ease: .9, drift: .09, ...o }); };
 let tag = ''; // the line under the title. It changes each time you come back to the front page
 let opened = false; // the opening plays once each time you load the page
 function title() {
   const go = () => {
     quit(); try { tag = tagline(adventure.save, tag || localStorage.getItem('windloft-tag')); localStorage.setItem('windloft-tag', tag); } catch { tag ||= tagline(adventure.save); } sound.music('story'); view.hidden = overlay.hidden = field.hidden = talkBox.hidden = true;
-    if (!opened && !CALM) { opened = true; Object.assign(stage.world(overview), { known: cleared(adventure.save), fallen: fallen(adventure.save), city: rebuilt(adventure.save) }); return playIntro(root, stage, { names: charted(adventure.save), city: rebuilt(adventure.save), fallen: fallen(adventure.save), land: () => { front({ ease: 1.1 }); start(); }, done: () => view.querySelector('.sf-any')?.focus({ preventScroll: true }) }); }
+    if (!opened && !CALM) { opened = true; above(); return playIntro(root, stage, { names: charted(adventure.save), city: rebuilt(adventure.save), fallen: fallen(adventure.save), land: () => { front({ ease: 1.1 }); start(); }, done: () => view.querySelector('.sf-any')?.focus({ preventScroll: true }) }); }
     front({ cut: true }); if (opened) return home(); opened = true; start();
   };
   match || scene || adventure.on || (stage.place && stage.place !== stage.chart) ? through(go) : go();
@@ -90,7 +91,14 @@ function home() {
     h('.sf-enter', {}, btn('sf-join', back ? 'Return' : 'Join', join), hasServer() ? btn('sf-who2', me.on ? `Logged in as ${me.name}` : 'Log in', () => (me.on ? through(join) : account())) : null),
     h('.sf-under', {}, btn('sf-plain', 'Settings', () => settingsWindow(root, { offline, home: away, restart: adventure.had && adventure.save.made ? restart : null }, () => view.querySelector('.sf-plain')?.focus({ preventScroll: true }))), btn('sf-plain', 'Credits', () => { show('credits', ...credits({ back: home, assets: root.dataset.assets, calm: CALM })); view.querySelector('.sf-credroll').focus({ preventScroll: true }); })));
 }
-const enter = () => through(() => adventure.enter(), true);
+/** Into the world. Somebody new drops straight through the clouds and carries on falling on the other side. Anybody else is flown down to the island they left, and lands where they were. */
+let diving = false;
+function enter() {
+  if (diving) return; if (CALM || stage.place !== stage.chart) return through(() => adventure.enter(), true);
+  const s = adventure.save, back = adventure.had && s.made, [x, z] = back ? whereIs(CHART[s.isle] ? s.isle : 'highcrown', rebuilt(s)) : [6, 44], secs = back ? 2.5 : 2.2; diving = true; view.inert = true; view.classList.add('off'); sound.play('jump');
+  stage.fly(back ? [x, 17, z + 34] : [x, -8, z + 14], back ? [x, 3, z] : [x, -60, z - 6], secs, (k) => { stage.chart.fall = Math.max(0, (k - .42) / .58); });
+  setTimeout(() => { diving = false; through(() => { view.inert = false; stage.chart.fall = 0; adventure.enter(); }, !!back); }, secs * 1000 - 260);
+}
 /** Wipes the adventure and goes back to the front page, as if you'd never played. */
 const restart = () => through(() => { quit(); adventure.erase(); sync(adventure.save); sound.music('story'); front({ cut: true }); home(); sound.play('win'); const n = adventure.save.again; view.querySelector('.sf-tag').after(h('p.sf-wiped', { role: 'status' }, glyph('cup'), h('span', {}, h('b', {}, `Award: ${GOALS.again[0]}`), n > 1 ? `You have now forgotten everything ${n} times.` : 'You erased everything. Except this.'))); });
 function join() { if (hasServer() && !me.on && !adventure.had) account('signup'); else enter(); }

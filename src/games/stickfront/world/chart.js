@@ -1,7 +1,7 @@
-// Every island of Windloft as one small painting. The front page, the opening, the travel map and the island cards all use them.
-import { settle, shove } from '../float.js';
+// Every island of Windloft as one small painting, for the travel map and the island cards. And all of them together from high up, for the front page.
 import * as THREE from 'three';
 import { Batch } from './figures.js';
+import { FRAME, above, cloud, gust } from './aloft.js';
 import { SKIES, lights, rand, sky } from './kit.js';
 import { Art, INK, mix, picture, shade } from './paint.js';
 
@@ -55,50 +55,56 @@ export function vignette(name, k = .4, city = false) {
 /** A page that already has the island painted on it, for the menus. */
 export function portrait(name, k = .3, city) { const c = vignette(name, k, city).canvas; c.className = 'sf-isle'; c.setAttribute('aria-hidden', 'true'); return c; }
 
-/** One soft cloud with a flat bottom. */
-function puff(seed, hi, lo) {
-  const k = document.createElement('canvas'), g = k.getContext('2d'), R = rand(seed * 31 + 5); k.width = 256; k.height = 128; const list = []; for (let i = 0; i < 9; i++) { const q = (i + .5) / 9; list.push([26 + q * 204, 96 - R() * 12, 16 + Math.sin(q * 3.14) * (26 + R() * 16)]); }
-  const all = (dy, s) => { g.beginPath(); for (const [x, y, r] of list) { g.moveTo(x + r, y + dy); g.arc(x, y + dy, r * s, 0, 7); } g.fill(); }; g.save(); g.beginPath(); g.rect(0, 0, 256, 108); g.clip(); g.fillStyle = lo; all(0, 1); g.globalCompositeOperation = 'source-atop'; g.fillStyle = hi; all(-9, .94); g.restore();
-  const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-/** The whole world from above, as cut-out paintings that always turn to face you. Built once and kept. */
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, SPAN = 620;
+const paper = (canvas) => Object.assign(new THREE.CanvasTexture(canvas), { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
+/** How hard it's blowing: always from the left, never quite the same twice. */
+const blow = (t, o = 0) => .62 + Math.sin(t * .31 + o) * .24 + Math.sin(t * .83 + o * 1.7) * .14;
+/** The whole world from high up, all of it going gently downwind. Built once and kept. */
 export function overview() {
-  const key = 'day', s = SKIES[key], scene = new THREE.Scene(), dome = sky(key), R = rand(5), batch = new Batch(scene, 900), sun = lights(scene, key, { span: 70 }); sun.castShadow = false; scene.fog.near = 230; scene.fog.far = 480;
-  const sea = '#c4d8f1', floor = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshBasicMaterial({ color: sea })); floor.rotation.x = -Math.PI / 2; floor.position.y = -9; scene.add(dome, floor);
-  const near = (x, z) => Object.entries(CHART).some(([n, [a, b, q]]) => Math.hypot((x - a) / 1.3, z - b) < (n === 'lostisle' ? 14 : 6 * q)), clouds = [0, 1, 2].map((i) => { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 1), new THREE.MeshBasicMaterial({ map: puff(i + 1, i ? '#ffffff' : '#f4f8ff', mix(s.under, '#ffffff', .35)), alphaTest: .5 }), 150); m.frustumCulled = false; m.userData.at = []; scene.add(m); return m; });
-  for (let n = 0; n < 2200 && clouds.some((c) => c.userData.at.length < 150); n++) { const x = (R() - .5) * 420, z = -210 + R() * 330, m = clouds[n % 3].userData.at; if (m.length < 150 && !near(x, z)) m.push([x, -7.5 + R() * 1.5, z, 7 + R() * 9 + Math.max(0, -z) * .05, R() * 9]); }
-  const isles = {}; for (const [name, [x, z, size]] of Object.entries(CHART)) { const city = name === 'lostisle'; if ((HIDDEN.includes(name) && !city)) continue; const a = vignette(name, size > 1 || city ? .42 : .26, city), t = new THREE.CanvasTexture(a.canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const w = city ? 36 : (size > 1 ? 23 : 27) * size, m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * HIGH / WIDE).translate(0, w * (HIGH / 2 - G) / WIDE, 0), new THREE.MeshBasicMaterial({ map: t, alphaTest: .12, transparent: true })); m.position.set(...(city ? [RISEN[0], 0, RISEN[1]] : [x, 0, z])); m.userData = { off: [0, 0], go: [0, 0], hide: name === 'highcrown' ? 0 : 1, w, n: Object.keys(isles).length }; scene.add(m); isles[name] = m; }
+  const key = 'day', s = SKIES[key], scene = new THREE.Scene(), dome = sky(key), R = rand(5), batch = new Batch(scene, 900), sun = lights(scene, key, { span: 70 }); sun.castShadow = false; scene.fog.near = 190; scene.fog.far = 470; scene.fog.color.set('#c4defa');
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), new THREE.MeshBasicMaterial({ color: '#86b2ea', depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.position.y = -34; floor.renderOrder = -5; scene.add(dome, floor);
+  /** A lot of clouds in one go, the far ones first so the near ones lie over them. looks: the different clouds. list: [x, y, z, size, own beat, speed] */
+  const flock = (looks, list, { opacity = 1, order = 1 } = {}) => {
+    const arts = looks.map((l) => cloud(l.n, l).canvas), N = arts.length, { width: w, height: h } = arts[0], sheet = document.createElement('canvas'); sheet.width = w; sheet.height = h * N; const g = sheet.getContext('2d'); arts.forEach((c, i) => g.drawImage(c, 0, h * i));
+    const own = [...list].sort((a, b) => a[2] - b[2]), geo = new THREE.PlaneGeometry(2, 2 * h / w); geo.setAttribute('look', new THREE.InstancedBufferAttribute(new Float32Array(own.map((_, i) => (i * 5 + Math.floor(i / N)) % N)), 1));
+    const mat = new THREE.MeshBasicMaterial({ map: paper(sheet), transparent: true, depthWrite: false, opacity }); mat.onBeforeCompile = (p) => { p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nattribute float look;').replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv.y = (${N}. - 1. - look + mix(.012, .988, vMapUv.y)) / ${N}.;`); }; mat.customProgramCacheKey = () => `flock${N}`;
+    const m = new THREE.InstancedMesh(geo, mat, own.length); m.frustumCulled = false; m.userData.at = own; m.renderOrder = order; scene.add(m); return m;
+  };
+  const rows = (n, y0, y1, z0, z1, w0, w1, v) => Array.from({ length: n }, (_, i) => { const z = z0 + (z1 - z0) * ((i + R() * .8) / n); return [(i * .618 % 1 - .5) * SPAN, y0 + R() * (y1 - y0), z, w0 + R() * (w1 - w0), R() * 9, v * (.8 + R() * .4)]; });
+  const deep = flock([1, 2, 3].map((n) => ({ n, hi: '#b4d3f7', lo: '#94bbee', edge: '#86aee6', k: 16 })), rows(220, -33, -29, -290, 110, 13, 26, 1.1), { order: -1 }), sea = flock([4, 5, 6, 7, 14, 17].map((n) => ({ n, k: 36 })), rows(120, -27, -17, -270, 104, 9, 20, 2.1)), high = flock([8, 9].map((n) => ({ n, k: 26 })), rows(8, 26, 44, -70, 40, 12, 20, 6), { opacity: .5, order: 6 });
+  const isles = {}; for (const [name, [x, z, size]] of Object.entries(CHART)) {
+    const city = name === 'lostisle'; if (HIDDEN.includes(name) && !city) continue; const F = FRAME(name), big = size > 1 || city, w = city ? 48 : big ? 31 * size : 28 * size + 6, a = above(name, big ? .36 : .26, city), m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * F.h / F.w).translate(0, w * (F.h / 2 - F.y) / F.w, 0), new THREE.MeshBasicMaterial({ map: paper(a.canvas), alphaTest: .12, transparent: true }));
+    m.position.set(...(city ? [RISEN[0], 0, RISEN[1]] : [x, 0, z])); m.userData = { hide: name === 'highcrown' ? 0 : 1, w, n: Object.keys(isles).length }; scene.add(m); isles[name] = m; }
   // the one that's scratched off every map: you can still see it, sunk in cloud that has gone dark
-  const [lx, lz] = CHART.lostisle, sunk = (() => { const a = vignette('lostisle', .3), t = new THREE.CanvasTexture(a.canvas); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(20, 20 * HIGH / WIDE).translate(0, 20 * (HIGH / 2 - G) / WIDE, 0), new THREE.MeshBasicMaterial({ map: t, alphaTest: .4, color: '#8f8cb4' })); m.position.set(lx, -3.4, lz); scene.add(m); return m; })();
-  const gloom = ['#5d5a83', '#767399', '#8f8cb0'].map((c, i) => { const list = Array.from({ length: 16 }, (_, j) => { const q = j / 16 * 6.283 + i, d = [7, 11.5, 15.5][i] * (.8 + R() * .35), z = Math.sin(q) * d * .8; return [lx + Math.cos(q) * d, z > 1 ? -8.2 + R() * .8 : -5 + R() * 2.4, lz + z + 1.5, 8 + R() * 5, R() * 9]; }), m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 1), new THREE.MeshBasicMaterial({ map: puff(i + 11, c, mix(c, '#2c2a4e', .4)), alphaTest: .5 }), 16); m.frustumCulled = false; m.userData.at = list; scene.add(m); return m; });
-  // white cloud in front of every place you haven't heard of. It draws apart when you have
-  const soft = puff(4, '#ffffff', '#dfe9f8'), veils = Object.entries(isles).filter(([n]) => n !== 'highcrown').map(([n, m]) => { const w = m.userData.w, list = Array.from({ length: 13 }, (_, j) => ({ dx: ((j % 5) / 4 - .5) * w * 1.15 + (R() - .5) * 3, dy: (Math.floor(j / 5) - .35) * w * .24 + (R() - .5) * 2, s: w * (.3 + R() * .16), o: R() * 9 })), v = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 1), new THREE.MeshBasicMaterial({ map: soft, transparent: true, depthWrite: false, opacity: .8 }), list.length); v.frustumCulled = false; v.renderOrder = 2; scene.add(v); return { n, m, v, list }; });
-  const art = picture('ship', { w: 9, sail: '#fff6e2', stripe: '#2fc4bc' }, .5), boat = new THREE.Mesh(new THREE.PlaneGeometry(art.w * .8, art.h * .8), new THREE.MeshBasicMaterial({ map: Object.assign(new THREE.CanvasTexture(art.canvas), { colorSpace: THREE.SRGBColorSpace }), alphaTest: .4, side: THREE.DoubleSide })); scene.add(boat);
-  const M = new THREE.Matrix4(), P = new THREE.Vector3(), S = new THREE.Vector3(), legs = ['highcrown', 'rootholm', 'sunspire', 'emberfell'];
+  const [lx, lz] = CHART.lostisle, sunk = (() => { const F = FRAME('lostisle'), a = above('lostisle', .3), m = new THREE.Mesh(new THREE.PlaneGeometry(26, 26 * F.h / F.w).translate(0, 26 * (F.h / 2 - F.y) / F.w, 0), new THREE.MeshBasicMaterial({ map: paper(a.canvas), alphaTest: .4, color: '#7f7ca6' })); m.position.set(lx, -13, lz); scene.add(m); return m; })();
+  const gloom = flock([[11, '#8b88b4', '#5a5786'], [12, '#7572a0', '#47446f'], [13, '#a09dc4', '#6d6a98']].map(([n, hi, lo]) => ({ n, hi, lo, edge: '#393660', k: 22 })), Array.from({ length: 36 }, (_, i) => { const q = i / 36 * 6.283, d = [9, 14, 18][i % 3] * (.85 + R() * .3), z = Math.sin(q) * d * .8; return [lx + Math.cos(q) * d, z > 2 ? -17 + R() * 2 : -13 + R() * 4, lz + z + 2, 7 + R() * 5, R() * 9, 0]; }), { order: 3 });
+  // white cloud over every place you haven't heard of. It blows away when you have
+  const soft = paper(cloud(4, { k: 26 }).canvas), veils = Object.entries(isles).filter(([n]) => n !== 'highcrown').map(([n, m]) => { const w = m.userData.w, list = Array.from({ length: 15 }, (_, j) => ({ dx: ((j % 5) / 4 - .5) * w * .8 + (R() - .5) * w * .16, dy: (Math.floor(j / 5) - .45) * w * .2 + (R() - .5) * w * .16, s: w * (.15 + R() * .17), o: R() * 9 })), v = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, .9), new THREE.MeshBasicMaterial({ map: soft, transparent: true, depthWrite: false, opacity: .92 }), list.length); v.frustumCulled = false; v.renderOrder = 2; scene.add(v); return { n, m, v, list }; });
+  const art = picture('ship', { w: 9, sail: '#fff6e2', stripe: '#2fc4bc' }, .5), boat = new THREE.Mesh(new THREE.PlaneGeometry(art.w * .9, art.h * .9), new THREE.MeshBasicMaterial({ map: paper(art.canvas), alphaTest: .4, side: THREE.DoubleSide })); scene.add(boat);
+  // the wind itself: a line that draws itself, curls over, and is gone
+  const winds = [0, 1, 2, 3, 4, 5].map((n) => { const a = gust(n), m = new THREE.Mesh(new THREE.PlaneGeometry(1, a.h / a.w), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: paper(a.canvas) }, at: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 u; uniform sampler2D map; uniform float at; void main(){ vec4 c = texture2D(map, u); float a = c.a * smoothstep(0., .12, at * 1.9 - u.x) * smoothstep(0., .3, u.x - (at * 1.9 - .95)) * .8; if (a < .01) discard; gl_FragColor = vec4(c.rgb, a);\n#include <colorspace_fragment>\n}' })); m.renderOrder = 7; m.frustumCulled = false; m.visible = false; scene.add(m); return { m, o: n * 2.3, turn: -1 }; });
+  // going down through it: cloud that comes up past you
+  const RUSH = 34, rush = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, .9), new THREE.MeshBasicMaterial({ map: soft, transparent: true, depthTest: false, depthWrite: false, fog: false }), RUSH), rushing = Array.from({ length: RUSH }, () => ({ q: R(), a: R() * 6.283, d: .5 + R() * .9, s: 5 + R() * 6 })); rush.frustumCulled = false; rush.renderOrder = 20; rush.visible = false; scene.add(rush);
+  const M = new THREE.Matrix4(), P = new THREE.Vector3(), S = new THREE.Vector3(), legs = ['highcrown', 'rootholm', 'sunspire', 'emberfell'], tilt = new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1);
   const spot = (n) => (isles[n] ? isles[n].position : new THREE.Vector3(CHART[n][0], 0, CHART[n][1]));
+  /** Everything in a flock, a little further downwind than last time. */
+  const drift = (m, t, cam) => { m.userData.at.forEach(([x, y, z, w, o, v], i) => { const X = v ? ((x + t * v + SPAN * 1.5) % SPAN) - SPAN / 2 : x + Math.sin(t * .16 + o) * 1.3; m.setMatrixAt(i, M.compose(P.set(X, y + Math.sin(t * .4 + o) * .35, z), cam.quaternion, S.set(w, w, 1))); }); m.instanceMatrix.needsUpdate = true; };
   const world = { scene, batch, known: ['highcrown'], // known: the places the cloud has cleared from
     fallen: false, city: false, // city: the Lost Isle is up here with everybody else now
-    /** The pointer went from a to b on the screen: anything it hit goes flying, and drifts back. */
-    knock(a, b, speed, soft, stage) {
-      const px = (v) => { v.project(stage.cam); return [(v.x + 1) / 2 * stage.w, (1 - v.y) / 2 * stage.h]; }; for (const m of Object.values(isles)) {
-        const u = m.userData, c = px(P.copy(m.position).add(S.set(0, u.w * .1, 0))), e = px(P.copy(m.position).add(S.set(u.w / 2, u.w * .1, 0))), wide = Math.abs(e[0] - c[0]); if (!(wide > 2) || !m.visible) continue; const f = shove(c, a, b, wide * .85, speed); if (!f) continue;
-        const per = u.w / 2 / wide; u.go = [u.go[0] + f[0] * per * 1.3 * soft, u.go[1] + f[1] * per * 2 * soft].map((v) => Math.max(-75, Math.min(75, v))); }
-    },
-    at(name) { const [x, z, q] = place(name, world.city); return new THREE.Vector3(x, 8 * q + 4, z); },
-    tick(t, dt, cam) {
-      dome.position.copy(cam.position); for (const [n, m] of Object.entries(isles)) { m.quaternion.copy(cam.quaternion); const u = m.userData, [x, z] = place(n, true), w = still ? 0 : 1; settle(u, dt, 6, 1.9);
-        m.position.set(x + u.off[0] + Math.sin(t * .11 + u.n * 2.1) * 2.6 * w, -1.5 + Math.sin(t * .5 + u.n * 1.7) * .5 * w, z + u.off[1] + Math.cos(t * .083 + u.n * 1.3) * 2.1 * w); // nothing up here ever really stays put
-        if (n === 'lostisle') m.visible = world.city; if (n === 'sunspire') m.visible = !world.fallen; if (n === 'thistledown') { const q = (t * .012 + .35) % 1; m.position.y -= 1.5 + q * 12; } } // the lost ones slip under. Nobody up here knows what's down there
-      for (const c of clouds) { c.userData.at.forEach(([x, y, z, w, o], i) => c.setMatrixAt(i, M.compose(P.set(x + Math.sin(t * .1 + o) * 1.6, y + Math.sin(t * .4 + o) * .2, z), cam.quaternion, S.set(w, w, 1)))); c.count = c.userData.at.length; c.instanceMatrix.needsUpdate = true; }
+    fall: 0, // fall: 0 when you're only looking, up to 1 when you're dropping through the cloud
+    tick(now, dt, cam) {
+      const t = still ? 0 : now; dome.position.copy(cam.position); for (const [n, m] of Object.entries(isles)) { const u = m.userData, [x, z] = place(n, true), b = blow(t, u.n * 1.9);
+        m.quaternion.copy(cam.quaternion).multiply(tilt.setFromAxisAngle(Z, still ? 0 : (.55 - b) * .034 + Math.sin(t * .7 + u.n) * .006)); m.position.set(x + (b - .6) * 5, -1.5 + Math.sin(t * .47 + u.n * 1.7) * .9, z + Math.sin(t * .13 + u.n * 1.3) * 1.2); // they give with the wind, and come back when it drops
+        if (n === 'lostisle') m.visible = world.city; if (n === 'sunspire') m.visible = !world.fallen; if (n === 'thistledown') { const q = (now * .012 + .35) % 1; m.position.y -= 1.5 + q * 12; } } // the lost ones slip under. Nobody up here knows what's down there
+      drift(deep, t, cam); drift(sea, t, cam); drift(high, t, cam);
       for (const { n, m, v, list } of veils) {
-        const u = m.userData, to = world.known.includes(n) ? 0 : 1; u.hide = still ? to : u.hide + Math.max(-dt * .45, Math.min(dt * .45, to - u.hide)); m.material.opacity = 1 - u.hide * .5; v.visible = m.visible && u.hide > .01; if (!v.visible) continue; v.material.opacity = .8 * Math.min(1, u.hide * 1.6);
-        const k = 1 + (1 - u.hide) * 1.7; list.forEach((c, i) => { P.set(c.dx * k + Math.sin(t * .13 + c.o) * 1.2, c.dy + Math.sin(t * .4 + c.o) * .3 + (1 - u.hide) * 2, 1.2).applyQuaternion(cam.quaternion).add(m.position); v.setMatrixAt(i, M.compose(P, cam.quaternion, S.set(c.s, c.s, 1))); }); v.instanceMatrix.needsUpdate = true;
+        const u = m.userData, to = world.known.includes(n) ? 0 : 1; u.hide = still ? to : u.hide + Math.max(-dt * .45, Math.min(dt * .45, to - u.hide)); m.material.opacity = 1 - u.hide * .3; v.visible = m.visible && u.hide > .01; if (!v.visible) continue; v.material.opacity = .92 * Math.min(1, u.hide * 1.6);
+        list.forEach((c, i) => { P.set(c.dx + (1 - u.hide) * (26 + c.o * 4) + Math.sin(t * .23 + c.o) * 1.6, c.dy + Math.sin(t * .4 + c.o) * .4 + (1 - u.hide) * 3, 1.2).applyQuaternion(cam.quaternion).add(m.position); v.setMatrixAt(i, M.compose(P, cam.quaternion, S.set(c.s, c.s, 1))); }); v.instanceMatrix.needsUpdate = true;
       }
-      sunk.visible = !world.city; sunk.quaternion.copy(cam.quaternion); for (const c of gloom) { c.visible = !world.city; if (c.visible) { c.userData.at.forEach(([x, y, z, w, o], i) => c.setMatrixAt(i, M.compose(P.set(x + Math.sin(t * .16 + o) * 1.3, y + Math.sin(t * .5 + o) * .35, z), cam.quaternion, S.set(w, w, 1)))); c.instanceMatrix.needsUpdate = true; } }
-      const ports = legs.filter((n) => world.known.includes(n) && isles[n].visible).map(spot); if (ports.length < 2) ports.push(P.set(CHART.highcrown[0] - 6, 0, CHART.highcrown[1] + 26).clone()); const N = ports.length, q = t * .025 % N, a = ports[Math.floor(q)], b = ports[(Math.floor(q) + 1) % N], e = q % 1; boat.position.set(a.x + (b.x - a.x) * e, 1 + Math.sin(e * 3.14) * 3, a.z + (b.z - a.z) * e + 9); boat.quaternion.copy(cam.quaternion); boat.scale.x = b.x >= a.x ? 1 : -1;
-      const m = t % 5; if (m < .2 || (m > .5 && m < .7) || (m > 1 && m < 1.2) || (m > 1.6 && m < 2.6)) { const f = spot('frostlight'); batch.spark([f.x + .9, f.y + 10.6, f.z + 1], 1, '#fff3b0'); } // three short, one long
+      sunk.visible = !world.city; sunk.quaternion.copy(cam.quaternion); gloom.visible = !world.city; if (!world.city) drift(gloom, t, cam);
+      for (const w of winds) { const q = (t + w.o) / 6.5, turn = Math.floor(q), k = (q - turn) * 1.5; w.m.visible = !still && k < 1; if (turn !== w.turn) { w.turn = turn; const f = (n) => Math.abs(Math.sin((turn * 7.3 + w.o * 3.1 + n) * 91.7)); w.x = -100 + f(1) * 150; w.y = 6 + f(2) * 16; w.z = -110 + f(3) * 165; w.s = 34 + f(4) * 24; } w.m.position.set(w.x + k * 9, w.y, w.z); w.m.quaternion.copy(cam.quaternion); w.m.scale.set(w.s, w.s, 1); w.m.material.uniforms.at.value = k; }
+      rush.visible = world.fall > 0; if (rush.visible) { rushing.forEach((c, i) => { c.q = (c.q + dt * (.35 + world.fall * 1.5)) % 1; const near = 4 + (1 - c.q) * 46, wide = c.d * (9 + 10 * (1 - world.fall)); P.set(Math.cos(c.a) * wide * 1.5, Math.sin(c.a) * wide * .9 - 9 + c.q * 13, -near).applyQuaternion(cam.quaternion).add(cam.position); const w = c.s * Math.min(1, c.q * 4) * Math.min(1, world.fall * 3); rush.setMatrixAt(i, M.compose(P, cam.quaternion, S.set(w, w, 1))); }); rush.instanceMatrix.needsUpdate = true; }
+      const ports = legs.filter((n) => world.known.includes(n) && isles[n].visible).map(spot); if (ports.length < 2) ports.push(P.set(CHART.highcrown[0] + 40, 0, CHART.highcrown[1] + 40).clone()); const N = ports.length, q = t * .025 % N, a = ports[Math.floor(q)], b = ports[(Math.floor(q) + 1) % N], e = q % 1, L = Math.hypot(b.x - a.x, b.z - a.z) || 1, off = Math.min(27, L * .4), k = (off + (L - off * 2) * e) / L; boat.position.set(a.x + (b.x - a.x) * k, 1 + Math.sin(e * 3.14) * 6 + Math.sin(t * .9) * .5, a.z + (b.z - a.z) * k + 5); boat.quaternion.copy(cam.quaternion); boat.scale.x = b.x >= a.x ? 1 : -1;
     }, dispose() {} };
   return world;
 }

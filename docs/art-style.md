@@ -62,6 +62,16 @@ People follow the same rules as buildings, and `windfolk()` in `world/folk.js` d
 - Every part gets a warm sliver at the top left and a violet one at the bottom right, cut with a hard edge and never blended. When somebody turns round, the light stays where it is.
 - The curl is in their hair and sewn on their hem.
 
+## From high up
+
+The front page is a view from a drone: every island seen from above, laid out by `world/aloft.js` and flown over by `overview()` in `world/chart.js`.
+
+- The ground lies down and the buildings stand up. They are the same pictures as on the street, so an island is always recognisable by its own castle, tree, river or volcano.
+- The wind always blows from the left. Clouds drag their tails behind them, islands give a little and come back, letters lean and straighten. Nothing up here moves against the wind, and nothing runs away from the mouse.
+- Clouds are paper too: three flat steps from violet to white, a thin edge, and a curl or two, never the same number on neighbours.
+- Joining is one long fall. Somebody new drops between the islands, through the cloud, and out of the bottom of it on to their first one. Anybody else is flown to the island they left, and drops in where they were standing.
+- With reduced motion, all of it holds still and joining is a plain fade.
+
 ## Making yourself
 
 A page out of the journal, with ribbons. Every choice is a picture of you with it on, drawn the moment you look at the page; only plain colours are dabs of paint. Holding the mouse over something puts it on you. It all happens on a cloud, which sinks when you land on it and bobs when you hop.
@@ -106,6 +116,7 @@ The map isn't in Windcut, because *you* drew it. It's a scratchy pen that goes o
 | `world/landmarks.js`, `jungle.js`, `sands.js`, `north.js`, `ever.js` | Buildings there's only one of, island by island |
 | `world/paper.js` | The ground |
 | `world/sketch.js` | The islands on the journal map |
+| `world/aloft.js` | The islands from above, the clouds round them, and lines of wind |
 
 ## Nothing floats, nothing fights
 

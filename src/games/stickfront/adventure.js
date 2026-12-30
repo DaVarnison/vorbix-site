@@ -186,7 +186,7 @@ export function createAdventure(ui) {
     const cam = camera(); stage.shot(cam[0], cam[1], { cut: true });
   }
   function leavePlace() { mail = null; if (inside) { s.x = inside.x; inside = null; } else if (drill != null || W?.start === 30) s.x = null; else if (hero && W && !trip) s.x = hero.x; drill = null; bits = []; actors = []; moving = []; eyes = []; glow = slab = crack = puppet = grab = eye = null; combat.clear(); said = null; bubble.hidden = prompt.hidden = true; raising = trying = null; talk.wait = null; endCue(true); guide.stop(); }
-  function enter() { on = true; view.hidden = field.hidden = overlay.hidden = true; hush(); walkBox.hidden = false; buildHud(); if (!s.made) born(); else if (s.step.practice < 8) found(); else { load(s.isle, s.x); morning(); } }
+  function enter() { on = true; view.hidden = field.hidden = overlay.hidden = true; hush(); walkBox.hidden = false; buildHud(); if (!s.made) born(); else if (s.step.practice < 8) found(); else { load(s.isle, s.x); if (!CALM && !inside) { hero.y = from[1] = hero.y - 460; hero.ground = false; const c = camera(); stage.shot(c[0], c[1], { cut: true }); } morning(); } }
   function quit() { gloom.hidden = true; sound.air(''); if (!on) return; if (s.made) leavePlace(); store(); on = false; walkBox.hidden = true; hush(); mode = 'walk'; keys.clear(); }
 
   /** Travel by ship. The first trip can't be skipped, because it's lovely. */
