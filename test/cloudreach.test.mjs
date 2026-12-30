@@ -9,7 +9,7 @@ import { EDGE, LETTERS, ROOMS, roomLand, spotIn } from '../src/games/stickfront/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { footing } from '../src/games/stickfront/land.js';
-import { ALSO, CALLED, called, DIARY, EDGES, FOLK, GOODS, GOSSIP, REMARKS, JOBS, LORE, PARTS, PARTS_BAG, PRACTICE, RANKS, SHOPS, STANDING, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, adrift, fallen, favour, nameOf, rank, renown, standing, woken, written } from '../src/games/stickfront/quest.js';
+import { ALSO, BIRTHDAY, CALLED, called, DIARY, EDGES, FOLK, GOODS, GOSSIP, REMARKS, JOBS, LORE, PARTS, PARTS_BAG, PRACTICE, RANKS, SHOPS, STANDING, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, adrift, fallen, favour, nameOf, rank, renown, standing, woken, written } from '../src/games/stickfront/quest.js';
 import { battle, seeded } from './battle.mjs';
 import { GOALS, award } from '../src/games/stickfront/goals.js';
 import { HEARTS, perish, strength } from '../src/games/stickfront/lives.js';
@@ -141,7 +141,7 @@ test('capitals open one voyage at a time, and small islands have to be walked to
 test('when the arrow is missing, somebody on the island can tell you the way', () => {
   let n = 0; for (const [k, w] of Object.entries(WORLD)) w.quest.forEach((q, i) => { if (!q.where) return; n++; assert.ok(w.people.some((p) => p.about && !p.goat && i >= (p.from ?? 0) && i < (p.to ?? 99) && p.id !== q.at), `${k} ${i}`); }); assert.ok(n >= 5);
 });
-test('specials open one at a time, cost life force, and get it back', () => {
+test('specials open one at a time, cost life energy, and get it back', () => {
   const s = { ...freshSave, cls: 'mage', step: { practice: 0 }, awards: {} }, n = () => opened(s).length; assert.equal(n(), 0); assert.deepEqual(Object.keys(loadout(s)), ['attack']); s.step.practice = 6; assert.equal(n(), 1, 'your first comes in the training yard'); s.lvl = 3; assert.equal(n(), 2); s.awards = { a: 1, b: 1, c: 1, d: 1, e: 1 }; assert.equal(n(), 3); s.lvl = 6; assert.equal(n(), 4);
   s.skills = { meteor: 1, mendme: 1 }; const l = loadout(s); assert.equal(new Set(SLOTS.map((k) => l[k])).size, 4); assert.equal(after('mage', 'meteor'), 'frost'); assert.equal(after('mage', 'frost'), null); for (const v of Object.values(SPECIALS)) assert.ok(v[0]);
   const land = WORLD.highcrown.build({}).land, y = footing(land, { c: 245 }), sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'A', x: mid(245), y }] }, { faction: 'tide', fighters: [] }] }), b = new Brawl({ land, hero: sim.units[0], loads: l, foes: [{ name: 'B', hp: 300, kind: 'grunt', x: mid(247), y }], rng: seeded(3) });
@@ -159,11 +159,11 @@ test('awards, side quests and gear steps can all be earned', async () => {
   assert.equal(mend({ v: 1, r: 1, made: true, step: { mirrormere: 11, highcrown: 4 } }).step.highcrown, 7); assert.equal(mend(fresh()).step.practice, 0); const kept = mend({ ...fresh(), step: { ...fresh().step, practice: 8, highcrown: 6 } }); assert.equal(kept.step.highcrown, 6);
 });
 
-test('blocking stops what comes from in front, and costs life force until it breaks', () => {
+test('blocking stops what comes from in front, and costs life energy until it breaks', () => {
   const land = WORLD.highcrown.build({}).land, y = footing(land, { c: 245 }), make = () => { const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'A', x: mid(245), y }] }, { faction: 'tide', fighters: [] }] }); sim.units[0].face = 1; return new Brawl({ land, hero: sim.units[0], loads: { attack: 'fire' }, foes: [{ name: 'B', hp: 300, kind: 'grunt', x: mid(248), y }], rng: seeded(3) }); };
   let b = make(), m = b.me; b.block(true); b.hurt(m, 20, -200, b.foes[0]); assert.equal(m.hp, 100); assert.ok(b.events.some((e) => e[0] === 'block' && e[2]), 'a last-moment block is perfect'); assert.ok(b.foes[0].rest > 1);
   b = make(); m = b.me; b.block(true); b.t += 1; b.hurt(m, 20, -200, b.foes[0]); assert.equal(m.hp, 100); assert.equal(m.force, 82); m.safe = 0; b.hurt(m, 20, 200); assert.ok(m.hp < 100, 'hits from behind get through'); const hp = m.hp; m.safe = 0; m.force = 5; b.hurt(m, 20, -200); assert.ok(m.hp < hp && !m.block && m.broken > 0); b.block(true); assert.ok(!m.block, 'a broken guard needs a moment'); m.broken = 0; m.force = 50; b.block(true); assert.ok(m.block); assert.ok(b.press('attack')); assert.ok(!m.block, 'attacking drops your guard');
-  b = make(); m = b.me; b.foes[0].hp = 0; b.block(true); for (let i = 0; i < 20; i++) b.step(0); assert.ok(Math.abs(m.force - 95) < .01, `a held barrier burns life force: ${m.force}`); m.force = .1; b.step(0); assert.ok(!m.block && m.force === 0);
+  b = make(); m = b.me; b.foes[0].hp = 0; b.block(true); for (let i = 0; i < 20; i++) b.step(0); assert.ok(Math.abs(m.force - 95) < .01, `a held barrier burns life energy: ${m.force}`); m.force = .1; b.step(0); assert.ok(!m.block && m.force === 0);
   const br = make(); br.me.ward = 'brace'; br.block(true); br.t += 1; br.hurt(br.me, 20, -200, br.foes[0]); assert.equal(br.me.force, 93); assert.equal(br.me.hp, 100);
 });
 
@@ -278,9 +278,16 @@ test('ranks and standing come from jobs, and the right rank opens an island', as
   RANKS.forEach((R, i) => { assert.ok(!i || (R.need > RANKS[i - 1].need && R.gives && R.prize)); s.jobs = { sacks: R.need }; assert.equal(rank(s), i); assert.equal(renown(s), R.need); for (const k of Object.keys(R.prize?.bag ?? {})) assert.ok(GOODS[k], k); for (const [k, w] of Object.entries(WORLD)) if (w.lead) { assert.equal(reached(s, k), i >= w.lead, `${k} at rank ${i}`); assert.equal(heard(s, k), i >= w.lead); if (i >= w.lead) assert.equal(passage(s, k, true), 'sky'); } });
   assert.ok(Object.values(WORLD).filter((w) => w.lead).every((w) => RANKS[w.lead] && (w.left.map || w.right.map)), 'a way back'); s.jobs = { mine: 1 }; assert.equal(renown(s), 2, 'a fight is worth two'); assert.equal(favour(s, 'rootholm'), 2); assert.equal(favour(s, 'sunspire'), 0); s.step.rootholm = 7; assert.equal(STANDING[standing(s, 'rootholm')][0], 'Welcome'); assert.equal(mend({ ...fresh(), rank: -3 }).rank, 0);
 });
+test('scenes only use people and moves that exist, and Highcrown starts out knowing you', async () => {
+  const { fresh } = await game(), s = fresh(), moves = new Set(['wait', 'see', 'near', 'up', 'ease', 'cut', 'enter', 'go', 'leave', 'face', 'pose', 'tint', 'snow', 'dark', 'hide', 'alone', 'prop', 'play', 'tune', 'jolt', 'stay']), ids = new Set(Object.values(WORLD).flatMap((w) => w.people.flatMap((p) => [p.id, p.name]))); let n = 0;
+  const check = (l) => { for (const d of l) { if (Array.isArray(d) || typeof d === 'string') continue; n++; for (const k in d) assert.ok(moves.has(k), k); for (const [who] of [...d.enter ?? [], ...d.go ?? []]) assert.ok(who === 'me' || cast.has(who), who); for (const who of [...Object.keys(d.face ?? {}), ...Object.keys(d.pose ?? {}), ...(typeof d.see === 'string' ? [d.see] : [])]) assert.ok(who === 'me' || ids.has(who), who); assert.ok((d.wait ?? 0) < 6, 'nobody wants to wait that long'); } };
+  const a = { s, along: () => 9, step: 1, event: (k, f) => f(), say: (l) => check(l), give() {}, next() {}, fight() {}, map() {}, learn() {} }; check(BIRTHDAY.night); check(BIRTHDAY.morning);
+  for (const q of WORLD.highcrown.quest.slice(0, 7)) { check(typeof q.talk === 'function' ? q.talk(a) : q.talk ?? []); check(typeof q.after === 'function' ? q.after(a) : q.after ?? []); q.then?.(a); } check(ROOMS.guardhall.first(a)); assert.ok(n > 40);
+  assert.equal(STANDING[standing(s, 'highcrown')][0], 'Known here'); assert.equal(STANDING[standing(s, 'rootholm')][0], 'Stranger'); assert.equal(Object.keys(PRACTICE.lessons).length, 9);
+});
 test('the diary only knows what you know', async () => {
   const { fresh } = await game(), s = fresh(), order = []; assert.equal(written(s).length, 0); s.step.practice = 8; let had = written(s).length; assert.equal(had, 2);
-  for (const [isle, n] of [['highcrown', 7], ['rootholm', 7], ['highcrown', 8], ['sunspire', 7], ['lostisle', 9], ['highcrown', 10], ['emberfell', 5], ['highcrown', 12]]) while (s.step[isle] < n) { s.own.wheel = 1; s.step[isle]++; const now = written(s); assert.ok(now.length >= had, 'nothing gets rubbed out'); had = now.length; }
+  for (const [isle, n] of [['highcrown', 7], ['rootholm', 7], ['highcrown', 8], ['sunspire', 7], ['lostisle', 9], ['highcrown', 10], ['emberfell', 5], ['highcrown', 12]]) while (s.step[isle] < n) { s.own.wheel = s.own.card = 1; s.step[isle]++; const now = written(s); assert.ok(now.length >= had, 'nothing gets rubbed out'); had = now.length; }
   s.tags = 1; s.got.carried = 1; s.got.book = s.got.song = s.got.lesson = s.got.face = s.got.bonk = s.got.kings = s.got.swepte = s.got.sweptw = s.got.windeast = s.got.windwest = s.got.cartup = s.got.cartdown = s.got.quizjo = s.got.quizmabel = s.got.sapeast = s.got.sapwest = 1; s.own.whistle = 1; assert.equal(written(s).length, DIARY.length); for (const [, title, text] of DIARY) assert.ok(title && text && !/bloodline|Evermade|water|\bsea\b/i.test(text), title);
   const early = fresh(); early.step.practice = 8; early.own.wheel = 1; early.step.highcrown = 4; assert.ok(!written(early).some((d) => /What the King saw|tree/.test(d[1])), 'no spoilers before you have met him');
 });

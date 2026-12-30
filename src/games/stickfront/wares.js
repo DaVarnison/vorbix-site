@@ -51,7 +51,7 @@ export const FITS = {
 /** What a weapon can do to somebody besides hurt: [name, what happens, colour]. */
 export const STATUS = {
   burn: ['Burn', '4 damage a second', '#ff8a3c'], poison: ['Poison', '2 damage a second, for longer, and they hit softer', '#8fcf4a'], chill: ['Chill', 'Half speed', '#8fd8f5'], freeze: ['Freeze', "Can't move at all", '#bfeaff'],
-  stun: ['Stun', 'Dizzy, and wide open', '#ffd84a'], shock: ['Shock', 'Jumps to the next enemy for half', '#c9a4ff'], drain: ['Drain', 'Gives you life force back', '#6fd6c0'], mend: ['Mend', 'Gives you health back', '#ff9ab0'],
+  stun: ['Stun', 'Dizzy, and wide open', '#ffd84a'], shock: ['Shock', 'Jumps to the next enemy for half', '#c9a4ff'], drain: ['Drain', 'Gives you life energy back', '#6fd6c0'], mend: ['Mend', 'Gives you health back', '#ff9ab0'],
   push: ['Knockback', 'Sends them flying', '#e6d3a8'], pierce: ['Pierce', 'Goes through everybody in a line, and past a shield', '#ffffff'], crit: ['Sharp', 'Double damage', '#ff6a5a'],
 };
 // dmg: each hit. wait: seconds between hits. reach: in steps. fx: [status, chance, and how long, how much or how hard].

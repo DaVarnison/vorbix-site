@@ -137,14 +137,14 @@ export const PASSIVES = {
   quiver:  { name: 'Deep quiver', about: 'Attacks come 15% faster', icon: 'quiver', fx: { rate: .85 } },
   showoff: { name: 'Show-off', about: '2% more damage for every hit in a row, up to 30%', icon: 'cup', fx: { show: .02 } },
   updraft: { name: 'Updraft', about: '35% more damage to anyone in the air', icon: 'updraft', fx: { air: 1.35 } },
-  grace:   { name: 'Grace', about: 'Each hit gives you 3 more life force', icon: 'leaf', fx: { drink: 3 } },
+  grace:   { name: 'Grace', about: 'Each hit gives you 3 more life energy', icon: 'leaf', fx: { drink: 3 } },
   kindness: { name: 'Kindness', about: '1 hit in 7 misses you. People feel bad about it', icon: 'wing', fx: { dodge: .14 } },
   choir:   { name: 'Choir', about: 'Every 5th hit jumps to somebody else', icon: 'book', fx: { static: 10 } },
   oath:    { name: 'Oath', about: 'Knocking somebody out gives you 12 health back', icon: 'heart', fx: { rest: 12 } },
   thick:   { name: 'Thick skin', about: '30 more health', icon: 'heart', fx: { hp: 30 } },
   rooted:  { name: 'Rooted', about: '15% less damage, and nobody pushes you far', icon: 'roots', fx: { take: .85, still: .4 } },
   wrecker: { name: 'Wrecker', about: '30% more damage up close', icon: 'kick', fx: { close: 1.3 } },
-  well:    { name: 'Deep well', about: '30 more life force', icon: 'drop', fx: { force: 30 } },
+  well:    { name: 'Deep well', about: '30 more life energy', icon: 'drop', fx: { force: 30 } },
   echo:    { name: 'Echo', about: '1 special in 5 is free', icon: 'echo', fx: { echo: .2 } },
   cinders: { name: 'Cinders', about: 'Whatever you hit smoulders for a bit', icon: 'ember', fx: { burn: 1 } },
   // crowns: one of two, at the very top of your tree
@@ -160,7 +160,7 @@ export const PASSIVES = {
   kept:    { name: 'A kept promise', about: 'You can keep twice as much, and giving it back hits everybody near you', icon: 'scales', crown: 1, fx: { kept: 1 } },
   tough:   { name: 'Second helping', about: '15 more health', icon: 'heart', fx: { hp: 15 } },
   breather: { name: 'Breather', about: 'Knocking somebody out gives you 8 health back', icon: 'potion', fx: { rest: 8 } },
-  strongarm: { name: 'Strong arm', about: 'Blocking costs 40% less life force', icon: 'shield', fx: { brace: .6 } },
+  strongarm: { name: 'Strong arm', about: 'Blocking costs 40% less life energy', icon: 'shield', fx: { brace: .6 } },
   highjump: { name: 'Higher still', about: 'Hold Jump and you go higher. It works off a cloud too', icon: 'wing', fx: { hold: 1 } },
   // part of the gift
   skystep: { name: 'Cloud step', about: 'You can jump off nothing. You always could', icon: 'wing', gift: 1, fx: {} },
@@ -180,7 +180,7 @@ export const GIFT = [
 ];
 export const gifted = (s) => GIFT.filter((g) => g[1](s)).map((g) => g[0]);
 
-/** Holding your guard up burns life force. A mage's barrier takes whole hits; everybody else braces behind their weapon, which burns faster but shrugs hits off. */
+/** Holding your guard up burns life energy. A mage's barrier takes whole hits; everybody else braces behind their weapon, which burns faster but shrugs hits off. */
 export const GUARD = { ward: { drain: 5, toll: .9 }, brace: { drain: 8, toll: .35 } };
 /** Anybody can learn these. The first one can't be bought: the King's captain teaches it to you. */
 export const SHARED = ['slam', 'wind'], SHARED_PASSIVES = ['highjump', 'tough', 'breather', 'strongarm'], TAUGHT = ['slam'];
@@ -199,7 +199,7 @@ export const ready = (s, k) => { const B = before(s.cls, k); return !knows(s, k)
 /** The four special buttons, and what opens each one. */
 export const SPECIALS = { one: ['Captain Wren shows you your first', (s) => (s.step?.practice ?? 0) >= 6], two: ['Reach level 3', (s) => s.lvl >= 3], three: ['Earn 5 awards', (s) => Object.keys(s.awards ?? {}).length >= 5], four: ['Reach level 6', (s) => s.lvl >= 6] };
 export const SLOTS = Object.keys(SPECIALS), opened = (s) => { const n = SLOTS.findIndex((k) => !SPECIALS[k][1](s)); return SLOTS.slice(0, n < 0 ? SLOTS.length : n); }; // always in order: 3 never opens before 2
-/** Life force. Specials spend it, and landing a hit gives some back. Attacks are free. */
+/** Life energy. Specials spend it, and landing a hit gives some back. Attacks are free. */
 export const cost = (S) => (S.attack ? 0 : Math.round(12 + S.wait * 1.5));
 /** What's on your buttons, with anything you can't have swapped for something you can. */
 export function loadout(s) {
@@ -461,8 +461,8 @@ export class Brawl {
     const W = m.flurry; if (W && (W.t -= dt) <= 0) { const u = m.u, q = m.hp > 0 && this.up(1).filter((v) => Math.abs(v.u.x - u.x) < W.S.far && Math.abs(v.u.y - u.y) < 120 && this.sight(m, v)).sort((a, b) => (W.hit.get(a) ?? 0) - (W.hit.get(b) ?? 0) || Math.abs(a.u.x - u.x) - Math.abs(b.u.x - u.x))[0]; if (!q || W.i >= W.n) { m.flurry = null; } else { const f = W.i % 2 ? -1 : 1, x = clamp(q.u.x - f * 30, ...this.bounds), g = this.land.floorAt(x, q.u.y - 40); this.events.push(['streak', u.x, u.y, x, q.u.y]); u.x = x; u.y = g != null && Math.abs(g - q.u.y) < 50 ? g : q.u.y; u.vx = u.vy = 0; u.face = f; W.hit.set(q, (W.hit.get(q) ?? 0) + 1); W.i++; W.t = .16; m.safe = Math.max(m.safe, .4); m.how = ['swing', 'rise', 'swing', 'finish'][W.i - 1] ?? 'swing'; m.firedAt = this.t; this.events.push(['slash', m, W.i === W.n ? 2 : W.i % 2]); this.hurt(q, W.dmg * (W.i === W.n ? 1.6 : 1), f * (W.i === W.n ? 260 : 10), m, null, W.i === W.n ? 260 : 0); } }
   }
   /**
-   * Hold your guard up. It stops anything that comes from in front. Holding it burns life force, and so does each hit it stops.
-   * Raise it at the last moment and it costs nothing, and whoever swung is left wide open. Run out of life force and it breaks.
+   * Hold your guard up. It stops anything that comes from in front. Holding it burns life energy, and so does each hit it stops.
+   * Raise it at the last moment and it costs nothing, and whoever swung is left wide open. Run out of life energy and it breaks.
    */
   block(on) {
     const m = this.me; if (!on) { m.block = false; return; } if (m.block || m.hp <= 0 || m.frozen > 0 || m.dash || m.slam || this.charge || m.broken > 0 || m.force < 8) return; m.block = true; m.blockAt = this.t; this.events.push(['raise', m]);

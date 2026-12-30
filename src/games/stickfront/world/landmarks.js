@@ -33,11 +33,11 @@ export const LANDMARKS = {
     A.part([[x + .12, 0], [x + w - .12, 0], [x + w, 1.8], [x, 1.8]], '#e6d3ac'); A.box(x + .04, 0, w - .08, .4, '#b0a896', { inside: A.stones('#b0a896', .2, .4) }); A.chimney(x + w - .9, 2.4, 1.6, '#b0a896'); A.slope(x, 1.75, w, 2.2, r, { tuck: .8 });
     A.kit('door3', x + 1, 0, 1); A.box(x + 1.95, .5, 2.6, 1.1, BEAM, { dots: 0 }); for (let i = 0; i < 4; i++) A.glass(x + 2 + i * .63, .55, .62, 1, BEAM, '#bfe3ee'); A.box(x + 1.85, .38, 2.8, .18, '#a06a40', { dots: 0 }); A.sign(m + .1, 1.72, 1.7, 'SCHOOL'); return A;
   },
-  /** The guard hall: more fort than house. */
+  /** The Guild hall: more fort than house. */
   guardhouse(Art) {
     const A = new Art(8, 9, 7), s = '#b3a9b2', x = .9, w = 6; A.part([[x + 4.1, 0], [x + 6.1, 0], [x + 6, 5.6], [x + 4.2, 5.6]], s, { inside: A.stones(s, .34, .62) }); A.box(x + 3.95, 5.5, 2.3, .42, '#cbc2c8', { dots: 0 }); A.cone(x + 3.8, x + 6.4, 5.9, 8.8, PLUM); for (const y of [2.6, 4.1]) A.kit('arch1', x + 5.1, y, .95);
     A.part([[x + .05, 0], [x + 4.3, 0], [x + 4.3, 3.6], [x, 3.6]], s, { inside: A.stones(s, .34, .62) }); A.box(x - .12, 3.5, 4.5, .3, '#cbc2c8', { dots: 0 }); battle(A, x - .12, x + 4.38, 3.8, '#cbc2c8'); for (const q of [.95, 2.2, 3.45]) A.box(x + q - .09, 2.35, .18, .75, DARK, { dots: 0, line: .035, lo: 0, hi: 0 });
-    A.kit('gate4', x + 1.2, 0, .95); for (const q of [2.75, 3.65]) A.kit('arch2', x + q, .55, .9); A.kit('banner2', x + 5.1, .75, 1.5); A.sign(x + 2.15, 1.72, 1.5, 'GUARD'); return A;
+    A.kit('gate4', x + 1.2, 0, .95); for (const q of [2.75, 3.65]) A.kit('arch2', x + q, .55, .9); A.kit('banner2', x + 5.1, .75, 1.5); A.sign(x + 2.15, 1.72, 1.5, 'GUILD'); return A;
   },
   /** The inn: tall, a bit drunk, and lit all the way up. An anchor hangs over the door. */
   inn(Art) {
