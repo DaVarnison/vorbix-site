@@ -1,4 +1,4 @@
-// What everybody looks like. A look is a small recipe that figures.js knows how to build:
+// What everybody looks like. A look is a small recipe, which folk() turns into parts from folk.js:
 //   skin, hair, cut (hair style), beard, brow, hat, wear (outfit), top, trim, legs, boots, and a few extras.
 // Named people have their own recipe, the big ones have a kind, and invent() makes up everybody else.
 const rand = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed & 0xffffff) / 0x1000000; };
@@ -73,4 +73,17 @@ export function recipe(o) {
   // the hat somebody was given in the story, unless their own look says otherwise
   if (!set.hat && !kind) r.hat = o.hat === 'helm' ? (LOCAL[o.nation]?.helm ?? 'helm') : o.hat === 'none' ? 'band' : o.hat ?? 'band';
   r.team = f.color; r.cape = o.cape ?? r.cape; return r;
+}
+
+/* ---------- from a recipe to the parts folk.js draws ---------- */
+const HAIR = { short: 'crop', messy: 'gust', long: 'mane', pony: 'pony', bun: 'bun', braids: 'tails', braid: 'braid', bob: 'bob', curls: 'curls', mohawk: 'crest', fringe: 'bald', bald: 'none' }, BEARD = { stubble: 'tache', point: 'point', full: 'full', long: 'long' }, HAT = { nemes: 'linen', wizard: 'point' }, WEAR = { fur: 'tunic', mail: 'tunic', wraps: 'tunic' };
+const HEAD = ['pebble', 'acorn', 'loaf', 'turnip', 'moon', 'bean'], IRIS = ['#5a3420', '#3f7fd6', '#3f9a5a', '#c98a2a', '#3fa7b8', '#6a7a8a'], METAL = '#c3cedc';
+const hatCol = (r) => ({ helm: METAL, plume: METAL, horns: '#8a93a5', horncrown: '#8a93a5', straw: '#e8c86a', goggles: '#6b432a', nemes: '#fff4e0', pharaoh: '#fff4e0', band: r.team, tricorn: '#4a3a44', bandana: r.team, fur: r.top, bonnet: r.trim === '#ffffff' ? r.top : r.trim, mask: '#3a3148' })[r.hat] ?? r.top;
+/** key: anything that belongs to this person, so their face is always the same one. */
+export function folk(r, key = '', armor = 0) {
+  let n = 7; for (const c of `${key}${r.skin}${r.cut}${r.iris ?? ''}`) n = (n * 31 + c.charCodeAt(0)) % 9973; const beast = !!r.kind, metal = armor > 1 ? '#ffce6a' : METAL, plate = r.wear === 'plate';
+  return { head: r.head ?? (beast ? 'turnip' : HEAD[n % 6]), hair: HAIR[r.cut] ?? r.cut, hat: ['bare', 'none'].includes(r.hat) ? null : HAT[r.hat] ?? r.hat, hatCol: r.hatCol ?? hatCol(r), skin: r.skin, hairCol: r.hair, iris: r.iris ?? IRIS[(n >> 3) % 6], eyes: r.eyes, lids: r.lids, nose: r.nose ?? undefined, ears: r.ears, rings: r.rings, tusks: r.tusks, spots: r.spots,
+    wear: WEAR[r.wear] ?? r.wear, top: r.wear === 'mail' ? METAL : plate ? r.kind ? r.top : r.team : r.top, sleeve: r.wear === 'mail' ? r.team : plate ? metal : r.sleeve, trim: plate ? (r.kind ? r.trim : metal) : r.wear === 'apron' ? '#f6ead0' : r.wear === 'fur' ? '#e8dcc4' : r.trim, legs: r.legs ?? r.skin, boots: r.boots ?? r.skin, belt: ['dress', 'robe', 'kilt', 'hide', 'wraps'].includes(r.wear) ? r.belt : r.belt ?? '#6b4630', fur: r.wear === 'fur' ? r.furCol ?? '#e8dcc4' : r.furCol,
+    pads: r.pads ?? (plate || armor ? metal : undefined), pat: r.pat ?? { mail: 'dots', wraps: 'stripe' }[r.wear], patCol: r.patCol ?? (r.wear === 'mail' ? '#93a0b4' : r.trim), beard: BEARD[r.beard], scarf: r.scarf ?? (r.neck === 'scarf' ? r.team : undefined), neck: r.neck === 'scarf' || r.neck === 'none' ? null : r.neck, collar: r.collar, badge: r.badge ?? r.medal, cape: r.cape ? (typeof r.cape === 'string' ? r.cape : r.team) : undefined,
+    build: (r.stout ?? 1) * (beast ? 1.5 : plate ? 1.1 : 1), headW: beast ? 1.12 : 1, headH: beast ? 1.06 : 1, small: beast ? 1.06 : 1, glasses: r.glasses, freckles: r.freckles, scar: r.scar, patch: r.patch, flower: r.flower, age: ['#eeeaf2', '#d8d4e0', '#c9c6d2'].includes(r.hair), mood: { up: 1, flat: .3, cross: -.2, sad: -.5 }[r.brow] ?? .5, frown: { cross: .55, sad: -.8 }[r.brow] ?? 0, blush: r.brow === 'cross' ? 0 : 1, team: r.team, own: r.arms ?? null };
 }

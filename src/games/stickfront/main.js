@@ -74,7 +74,7 @@ function title() {
 }
 function home() {
   const a = adventure.save, back = adventure.had && a.made;
-  show('home', h('h1.sf-lead', {}, h('span', {}, back ? `Welcome back, ${a.name}, to the world of` : 'Join the world of'), looseLogo()), h('p.sf-tag', {}, 'A war above the clouds.'),
+  show('home', h('h1.sf-lead', {}, h('span', {}, back ? `Welcome back, ${a.name}, to the world of` : 'Join the world of'), looseLogo()), h('p.sf-tag', {}, 'THE GROUND IS FALLING!'),
     h('.sf-enter', {}, btn('sf-join', back ? 'Return' : 'Join', join), hasServer() ? btn('sf-who2', me.on ? `Logged in as ${me.name}` : 'Log in', () => (me.on ? through(join) : account())) : null),
     h('.sf-foot', {}, muteBtn(), btn('sf-small', 'Settings', () => show('sheet', ...settingsSheet(home, adventure.had && adventure.save.made ? restart : null))), btn('sf-small', 'Play offline', offline), btn('sf-small', 'Made with', () => show('sheet', ...madeWith(home))), h('a.sf-small', { href: root.dataset.home ?? '/arcade/' }, 'Back to Arcade')));
 }

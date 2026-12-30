@@ -22,7 +22,7 @@ export const games = [
     trailer: { src: '/arcade/trailer/cloudreach.mp4', poster: '/images/arcade/cloudreach-title.webp', note: 'Filmed in an earlier version, so a few things look different now. Music: "Remember" and "Reign of Anarchy" by <a href="https://github.com/tannerhelland/free-music" rel="noopener">Tanner Helland</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, edited for length).' },
     story: [
       'Every island in the sky hangs from one old stone. One morning, on your sixteenth birthday, the small ones start to fall.',
-      'You grew up in a house for children nobody came back for, and you can do one thing nobody else can: jump off a cloud. The guard who took you in has trained you for this day, and now you're an adventurer: somebody who goes from isle to isle, on their own, helping whoever asks. Your first job is supposed to be a simple one.',
+      'You grew up in a house for children nobody came back for, and you can do one thing nobody else can: jump off a cloud. The guard who took you in has trained you for this day, and now you’re an adventurer: somebody who goes from isle to isle, on their own, helping whoever asks. Your first job is supposed to be a simple one.',
       'Walk around towns, talk to people, solve puzzles, find secrets, and fight your way out of trouble.',
     ],
     facts: [

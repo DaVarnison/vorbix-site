@@ -98,7 +98,7 @@ const TINT = { day: '#ffffff', dawn: '#fff0dc', ember: '#ffe6d8', doom: '#ffd3bf
 /** A whole walkable island, ready for the stage. Also works as the place a battle happens in. */
 export function paperPlace(isle) {
   isle.pics.sort((p, q) => (q.cell != null) - (p.cell != null)); // what you can stand on is painted first
-  const key = isle.sky, s = SKIES[key], scene = new THREE.Scene(), dome = sky(key), land = isle.land, wide = land.w / 40, mid = X(land.w / 2), sun = lights(scene, key, { span: 24, at: [0, 0, 0] }), from = sun.position.clone(), batch = new Batch(scene, 2600), tint = new THREE.Color(TINT[key]); scene.add(dome); scene.fog.near = key === 'mist' ? 23 : 26; scene.fog.far = key === 'mist' ? 95 : 230; batch.lined = true;
+  const key = isle.sky, s = SKIES[key], scene = new THREE.Scene(), dome = sky(key), land = isle.land, wide = land.w / 40, mid = X(land.w / 2), sun = lights(scene, key, { span: 24, at: [0, 0, 0] }), from = sun.position.clone(), batch = new Batch(scene, 2600), tint = new THREE.Color(TINT[key]); batch.tint = tint; scene.add(dome); scene.fog.near = key === 'mist' ? 23 : 26; scene.fog.far = key === 'mist' ? 95 : 230; batch.lined = true;
   const xc = (c) => X(c * CELL), yr = (r) => Y(land.y0 + r * CELL), soft = isle.drift ? (b) => HULL.has(b) : (b) => SOFT.has(b), get = (c, r) => land.get(c, r), tops = {}, strips = [], cut = (map, o = {}) => new THREE.MeshBasicMaterial({ map, color: tint, alphaTest: .45, side: THREE.DoubleSide, ...o });
   const floorOf = (kind) => (tops[kind] ??= new THREE.MeshLambertMaterial({ map: topPicture(kind), side: THREE.DoubleSide })), ends = [], inside = []; isle.top.forEach((t, c) => { if (t != null && isle.top[c - 1] == null) ends.push(c); if (t != null && isle.top[c + 1] == null) inside.push(c + 1); });
   /** How far back the ground goes behind a column edge: less at the ends of an island, and none where a piece has come off. */
@@ -164,6 +164,6 @@ export function paperPlace(isle) {
     },
     /** On a ship: the world slides past instead. */
     slide(x) { const dx = x - (place.slid ?? 0); place.slid = x; for (const g of far) { g.position.x -= dx * (g.position.z < -90 ? .35 : .7); if (g.position.x < mid - span * .6) g.position.x += span * 1.15; } },
-    dispose() { strips.forEach((_, n) => drop(n)); for (const q of shared.values()) { q.mat.map.dispose(); q.mat.dispose(); } for (const q of Object.values(tops)) q.map.dispose(); for (const { map } of rows) map.dispose(); bank.dispose(); for (const m of far) m.material.map.dispose(); blot.map.dispose(); dispose(scene); } };
+    dispose() { batch.dispose(); strips.forEach((_, n) => drop(n)); for (const q of shared.values()) { q.mat.map.dispose(); q.mat.dispose(); } for (const q of Object.values(tops)) q.map.dispose(); for (const { map } of rows) map.dispose(); bank.dispose(); for (const m of far) m.material.map.dispose(); blot.map.dispose(); dispose(scene); } };
   return place;
 }

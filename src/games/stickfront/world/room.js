@@ -150,5 +150,5 @@ export function roomPlace(R) {
   bar(R.w + T * 2, T, (x0 + x1) / 2, y0 - T / 2); bar(R.w + T * 2, T, (x0 + x1) / 2, y1 + T / 2); bar(T, H, x0 - T / 2, y0 + H / 2); bar(T, H, x1 + T / 2, y0 + H / 2);
   const none = () => {}, place = { scene, key: 'room', batch, isle: null, land, focus: 0, room: { x0, x1, y0, y1, tall: H }, redraw: none, collapse: none, add: none, slide: none,
     tick(t) { for (const [x, y, k] of fires) for (let q = 0; q < 6; q++) { const e = (t * 1.3 + q / 6 + x) % 1; batch.spark([x0 + x + Math.sin(t * 6 + q * 2.4) * .16 * k, y0 + y + e * .8 * k, BACK + .15], .2 * k * (1 - e * .85), e < .35 ? '#ffe89a' : e < .7 ? '#ff9a3c' : '#e2543a'); } },
-    dispose() { scene.traverse((m) => m.material?.map?.dispose()); dispose(scene); } }; return place;
+    dispose() { batch.dispose(); scene.traverse((m) => m.material?.map?.dispose()); dispose(scene); } }; return place;
 }

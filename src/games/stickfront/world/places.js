@@ -18,7 +18,7 @@ function base(key, o = {}) {
     for (const m of place.spin) m.rotation.z = t * .7;
     for (const [i, [x, y0, z, g]] of place.smoke.entries()) { const y = y0 + (g ? g.position.y : 0); for (let n = 0; n < 4; n++) { const k = (t * .16 + n / 4 + i * .37) % 1; place.batch.ball([x + k * 1.6, y + k * 4.5, z], .25 + k * .7 * (1 - k * .5), SKIES[key].cloud); }
     }
-  }, dispose() { dispose(scene); } };
+  }, dispose() { place.batch.dispose(); dispose(scene); } };
   return place;
 }
 function ship(place, nation, { x0, x1, y, z, v = .01, o = 0, s = 1 }) {
