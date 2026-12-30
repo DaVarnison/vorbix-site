@@ -15,4 +15,4 @@ export function mendLives(f, now = Date.now()) {
   if (!w || !['health', 'force'].includes(w.k) || !(w.pct > 0 && w.pct <= 15) || !(w.until > now)) f.weak = null; else f.weak = { k: w.k, pct: w.pct, until: Math.min(w.until, now + 600000) };
 }
 /** Tied to each heart that falls out of the sky. Nobody finds out who writes them for a long time: see the guide. */
-export const TAGS = ['Get up. You always did.', 'We counted the steps you took on the cloud. Eleven. Same as the teeth.', 'Not yet. Soon. Eat something.', 'You have his stubbornness. It is not a compliment. It is a bit of a compliment.', 'We never stopped looking down.'];
+export const TAGS = ['Get up. You always did.', 'We counted the steps you took on the cloud. Eleven. Same as the teeth.', 'Not yet. Soon. Eat something.', 'You have his stubbornness. It is not a compliment. It is a bit of a compliment.', 'We never stopped looking up.'];
