@@ -1,0 +1,96 @@
+// Everything you can wear and everything you can hit people with: what it's called, where it comes from, how it looks and what it does.
+// from: start (free), shop (coins), unlock (for doing something) or find (lying about somewhere).
+
+/** What an outfit covers, in the words folk.js uses. Anything an outfit leaves out isn't there. */
+export const COVERS = ['wear', 'top', 'sleeve', 'trim', 'legs', 'boots', 'belt', 'fur', 'pads', 'pat', 'patCol', 'scarf', 'collar', 'badge', 'cape'];
+const O = (from, name, how, parts, price) => ({ from, name, how, price, ...parts });
+export const FITS = {
+  doorstep: O('start', 'Doorstep coat', 'Yours since you grew into it', { wear: 'coat', top: '#3c8c9e', trim: '#f2c14e', legs: '#4c4a6a', boots: '#7a4a2c', belt: '#6b432a', scarf: '#e8573f' }),
+  yard: O('start', 'Yard tunic', 'For falling over in', { wear: 'tunic', top: '#7fb069', trim: '#fff4dc', legs: '#5a4a6a', boots: '#6b4a34', belt: '#6b432a' }),
+  sleeves: O('start', 'Rolled sleeves', 'You look ready to carry something', { wear: 'vest', top: '#fff4dc', trim: '#8a5a34', legs: '#4c5a6a', boots: '#4a3424', belt: '#4a3424' }),
+  frock: O('start', 'Fair day frock', 'It has pockets', { wear: 'robe', top: '#e07a5a', trim: '#fff4dc', legs: '#5a4a6a', boots: '#6b4a34', belt: '#fff4dc', pat: 'dots' }),
+  jumper: O('start', 'Mended jumper', 'Nettie did the elbows', { wear: 'tunic', top: '#d9a441', trim: '#b5563c', legs: '#3f5a7a', boots: '#5a3b2a', pat: 'stripe', patCol: '#b5563c' }),
+  kitchen: O('start', 'Kitchen duty', 'The porridge is not your fault', { wear: 'apron', top: '#5a7ad0', trim: '#fff4dc', legs: '#4c4a5c', boots: '#4a3424' }),
+  raincape: O('shop', 'Rain cape', 'Highcrown tailor', { wear: 'tunic', top: '#e3b83a', trim: '#e3b83a', legs: '#4c5a6a', boots: '#e3b83a', cape: '#e3b83a', hat: 'hood', hatCol: '#e3b83a' }, 45),
+  sunday: O('shop', 'Sunday best', 'Highcrown tailor', { wear: 'coat', top: '#5b2a52', trim: '#f2c14e', legs: '#2b2438', boots: '#2b2438', collar: '#fff4dc', belt: '#f2c14e', badge: 1 }, 70),
+  waders: O('shop', 'Bog waders', 'Hettie’s stall, Rootholm', { wear: 'vest', top: '#c9b58a', trim: '#5a7a52', legs: '#5a7a52', boots: '#3f5a3a', hat: 'straw' }, 40),
+  stripes: O('shop', 'Bazaar stripes', 'Sunspire bazaar', { wear: 'robe', top: '#fff4dc', trim: '#d9782f', legs: '#a88e6a', boots: '#8a6a4a', pat: 'bars', patCol: '#d9782f', scarf: '#3f8fb0' }, 55),
+  linen: O('shop', 'River linen', 'Sunspire bazaar', { wear: 'robe', top: '#fffaf0', trim: '#3f8fb0', legs: '#c9b58a', boots: '#b98148', belt: '#f2c14e', hat: 'linen', hatCol: '#fffaf0' }, 80),
+  longship: O('shop', 'Longship furs', 'Runa’s trade hall, Emberfell', { wear: 'coat', top: '#7a4a3a', trim: '#e3cf9e', legs: '#4a3f52', boots: '#3a2a2a', belt: '#3a2a2a', fur: '#e9ddc2', hat: 'bobble', hatCol: '#a3303f' }, 85),
+  lights: O('shop', 'Street lights', 'Everrise', { wear: 'coat', top: '#2b2f45', trim: '#7fe0f0', legs: '#23263a', boots: '#23263a', pat: 'lines', patCol: '#7fe0f0', hat: 'goggles', hatCol: '#2b2f45' }, 120),
+  adventurer: O('unlock', 'Adventurer’s coat', 'The day you sign up', { wear: 'coat', top: '#6d5236', trim: '#f2c14e', legs: '#4c5a6a', boots: '#4a3424', belt: '#3a2a20', scarf: '#3c8c9e', badge: 1, pads: '#8a6a4a' }),
+  greenleaf: O('unlock', 'The Green Leaf', 'Rootholm’s medal', { wear: 'tunic', top: '#2f6a45', trim: '#9ccf6a', legs: '#5a4632', boots: '#4a3424', pat: 'leaf', patCol: '#6fb04c', hat: 'leaves', hatCol: '#6fb04c' }),
+  lastoff: O('unlock', 'The Last One Off', 'Sunspire’s medal', { wear: 'tabard', top: '#e9c46a', trim: '#8a2f4a', legs: '#7a5236', boots: '#5a3b2a', cape: '#8a2f4a', belt: '#5a3b2a' }),
+  leaning: O('unlock', 'The Leaning Star', 'Everrise’s medal', { wear: 'robe', top: '#2f3a7a', trim: '#7fe0f0', legs: '#23263a', boots: '#23263a', pat: 'stars', patCol: '#f7e6a0', cape: '#23285a' }),
+  goodguest: O('unlock', 'The Good Guest', 'Emberfell’s medal', { wear: 'plate', top: '#5a5260', trim: '#c98a4a', legs: '#3b3142', boots: '#2f2430', belt: '#7a4a2c', fur: '#8a5a3a', hat: 'horns', hatCol: '#8a5a3a' }),
+  wayfarer: O('unlock', 'Far Wayfarer', 'Twenty jobs off the boards', { wear: 'coat', top: '#8a8fa0', trim: '#e8573f', legs: '#4c4a5c', boots: '#5a3b2a', pat: 'patch', patCol: '#e8b23a', scarf: '#e8573f', hat: 'cap', hatCol: '#5a5f72' }),
+  norman: O('unlock', 'The Norman', 'Read every newspaper about yourself', { wear: 'tabard', top: '#c3cedc', trim: '#e8b23a', legs: '#aab6c6', boots: '#aab6c6', pads: '#e8b23a', hat: 'crown', cape: '#e8573f' }),
+  keeper: O('find', 'Pigeon keeper', 'At the back of the loft. Wash it', { wear: 'tunic', top: '#9aa3b5', trim: '#fff4dc', legs: '#5a5f72', boots: '#4a3424', pat: 'feather', patCol: '#c8cfdc', hat: 'beak', hatCol: '#9aa3b5' }),
+  redsail: O('find', 'Red sail', 'In a chest at the red camp', { wear: 'vest', top: '#fff4dc', trim: '#a3303f', legs: '#3b3148', boots: '#2f2430', belt: '#a3303f', pat: 'stripe', patCol: '#a3303f', hat: 'bandana', hatCol: '#a3303f' }),
+  underroot: O('find', 'Under the roots', 'In the dark. It is a bit damp', { wear: 'robe', top: '#4f6a42', trim: '#8fe0b0', legs: '#4a3f32', boots: '#4a3f32', pat: 'dots', patCol: '#8fe0b0', hat: 'hood', hatCol: '#4f6a42' }),
+  goldleaf: O('find', 'Gold leaf mask', 'Behind the small stone door', { wear: 'robe', top: '#23486a', trim: '#f2c14e', legs: '#c9b58a', boots: '#b98148', belt: '#f2c14e', pat: 'sash', patCol: '#f2c14e', hat: 'mask', hatCol: '#f2c14e' }),
+  lightsoff: O('find', 'Lights-off coat', 'The room with the lights off', { wear: 'coat', top: '#e8ecf0', trim: '#aab6c6', legs: '#4c5a6a', boots: '#3a3f50', pat: 'patch', patCol: '#aab6c6', hat: 'goggles', hatCol: '#5a3b2a' }),
+  miner: O('find', 'Deep miner', 'Past the river of fire', { wear: 'vest', top: '#c98a5e', trim: '#5a4a42', legs: '#4c4a5c', boots: '#2f2430', belt: '#e8b23a', hat: 'lamp', hatCol: '#e8b23a' }),
+  crows: O('find', 'All the crows', 'The Crow’s Rest vault', { wear: 'coat', top: '#2b2438', trim: '#5b4bb5', legs: '#231c2c', boots: '#231c2c', pat: 'feather', patCol: '#40365a', cape: '#231c2c', hat: 'beak', hatCol: '#2b2438' }),
+};
+
+/** What a weapon can do to somebody besides hurt: [name, what happens, colour]. */
+export const STATUS = {
+  burn: ['Burn', '4 damage a second', '#ff8a3c'], poison: ['Poison', '2 damage a second, for longer, and they hit softer', '#8fcf4a'], chill: ['Chill', 'Half speed', '#8fd8f5'], freeze: ['Freeze', "Can't move at all", '#bfeaff'],
+  stun: ['Stun', 'Dizzy, and wide open', '#ffd84a'], shock: ['Shock', 'Jumps to the next enemy for half', '#c9a4ff'], drain: ['Drain', 'Gives you life force back', '#6fd6c0'], mend: ['Mend', 'Gives you health back', '#ff9ab0'],
+  push: ['Knockback', 'Sends them flying', '#e6d3a8'], pierce: ['Pierce', 'Goes through everybody in a line, and past a shield', '#ffffff'], crit: ['Sharp', 'Double damage', '#ff6a5a'],
+};
+// dmg: each hit. wait: seconds between hits. reach: in steps. fx: [status, chance, and how long, how much or how hard].
+// Damage a second is worth about the same inside a tier, so choosing is about how you like to fight. Slow ones hit harder, and strong effects cost damage.
+const w = (cls, from, name, how, about, dmg, wait, reach, fx, held, look, price) => ({ cls, from, name, how, about, dmg, wait, reach, fx, held, look, price });
+export const ARMS = {
+  staff1: w('mage', 'start', 'Training staff', 'Captain Wren gives you it', 'It has teeth marks on it.', 14, .5, 9, null, 'staff', {}),
+  kettle: w('mage', 'shop', 'Kettle staff', 'Highcrown smithy', 'Always a bit too hot.', 13, .5, 7, ['burn', 1, 3], 'staff', { gem: '#ff8a3c', wood: '#5a3b2a', head: 'orb' }, 60),
+  reed: w('mage', 'shop', 'Frost reed', 'Sunspire bazaar', 'It snows, slightly, on your shoes.', 14, .46, 9, ['chill', .6, 1.4], 'staff', { gem: '#dff6ff', wood: '#7fa8b8', head: 'spike' }, 60),
+  rootwood: w('mage', 'unlock', 'Rootwood staff', 'Rootholm’s medal', 'It is still growing. Don’t put it down too long.', 15, .44, 8, ['drain', 1, 3], 'staff', { gem: '#9ccf6a', wood: '#5a4632', head: 'leaf' }),
+  jar: w('mage', 'find', 'Lightning in a jar', 'The room with the lights off, on Everrise', 'Somebody has written DO NOT on the lid.', 11, .36, 8, ['shock', .4, .5], 'staff', { gem: '#c9a4ff', wood: '#6a7086', head: 'orb' }),
+  sword1: w('warrior', 'start', 'Yard sword', 'Captain Wren gives you it', 'Blunt in a friendly way.', 15, .36, 4, null, 'sword', {}),
+  knife: w('warrior', 'shop', 'Bread knife', 'Highcrown smithy', 'Very quick, and very short.', 10, .22, 3, ['crit', .15, 2], 'sword', { size: .74, blade: '#e8ecf0', guard: '#8a5a34' }, 45),
+  harpoon: w('warrior', 'shop', 'Harpoon', 'Hettie’s stall, Rootholm', 'Nobody gets close enough to argue.', 18, .44, 6, ['pierce', 1, 1], 'spear', {}, 70),
+  axe: w('warrior', 'unlock', 'Torvald’s second axe', 'Emberfell’s medal', 'He says he has another one. He is lying.', 34, .68, 4, ['push', 1, 280], 'axe', { size: 1.12, blade: '#d7dee8' }),
+  icicle: w('warrior', 'find', 'Icicle', 'Under the river, at Sunspire', 'It has never melted. You have checked.', 17, .4, 4, ['freeze', .12, 1.2], 'sword', { blade: '#bfeaff', guard: '#5a8ab0', shape: 'ice' }),
+  bell1: w('priest', 'start', 'Hand bell', 'Captain Wren gives you it', 'Rings when people are rude.', 13, .44, 9, null, 'holy', {}),
+  candle: w('priest', 'shop', 'Candle pole', 'Highcrown smithy', 'Lights three at once.', 13, .42, 8, ['burn', .5, 3], 'holy', { head: 'candle' }, 50),
+  gong: w('priest', 'shop', 'Dinner gong', 'Runa’s trade hall, Emberfell', 'Everybody stops. It’s a habit.', 19, .6, 6, ['stun', .15, 1], 'holy', { head: 'gong' }, 65),
+  sun: w('priest', 'unlock', 'Small sun', 'Sunspire’s medal', 'Warm on one side.', 15, .42, 9, ['mend', .2, 4], 'holy', { head: 'sun' }),
+  lostbell: w('priest', 'find', 'The bell that missed a note', 'Behind the clock', 'You hear it a second before it rings.', 13, .36, 9, ['shock', .35, .5], 'holy', { metal: '#8fb8c8' }),
+  bow1: w('hunter', 'start', 'Yard bow', 'Captain Wren gives you it', 'Pulls a little to the left. So do you.', 15, .5, 10, null, 'bow', {}),
+  pigeon: w('hunter', 'shop', 'Pigeon bow', 'Highcrown smithy', 'Small, fast and annoying.', 8, .24, 8, null, 'bow', { size: .82, wood: '#9aa3b5' }, 50),
+  bog: w('hunter', 'shop', 'Bog bow', 'Hettie’s stall, Rootholm', 'Hettie will not say what’s on the arrows.', 15, .48, 10, ['poison', .7, 6], 'bow', { wood: '#5a7a42', tip: '#8fcf4a' }, 65),
+  longview: w('hunter', 'unlock', 'Long view', 'Twenty jobs off the boards', 'You can see your house from here.', 26, .7, 12, ['pierce', 1, 1], 'bow', { size: 1.18, wood: '#3f6fd0', tip: '#f2c14e' }),
+  crow: w('hunter', 'find', 'Crow’s wing', 'The Crow’s Rest vault', 'The arrows look back at you.', 15, .4, 10, ['crit', .2, 2], 'bow', { wood: '#2b2438', tip: '#c9a4ff', feather: 1 }),
+  hammer1: w('paladin', 'start', 'Yard hammer', 'Captain Wren gives you it', 'Mostly used for tent pegs.', 20, .52, 4, null, 'hammer', {}),
+  pan: w('paladin', 'shop', 'Frying pan', 'Highcrown smithy', 'It makes exactly the noise you want it to.', 17, .4, 3, ['stun', .1, .8], 'hammer', { head: 'pan' }, 45),
+  meat: w('paladin', 'shop', 'Meat hammer', 'Runa’s trade hall, Emberfell', 'For big arguments.', 30, .7, 4, ['push', 1, 260], 'hammer', { metal: '#8a5a34', band: '#aab6c6', size: 1.15 }, 70),
+  mallet: w('paladin', 'unlock', 'Bridge mallet', 'Highcrown’s medal', 'It has put up forty bridges.', 27, .56, 4, ['mend', .15, 5], 'hammer', { metal: '#f2c14e', band: '#3f6fd0' }),
+  anchor: w('paladin', 'find', 'Small anchor', 'Under the great hall', 'It’s heavy, and then it isn’t.', 29, .62, 5, ['chill', .5, 1.6], 'hammer', { head: 'anchor' }),
+};
+export const perSecond = (q) => q.dmg / q.wait;
+/** Which one a class starts with. */
+export const basic = (cls) => Object.keys(ARMS).find((k) => ARMS[k].cls === cls && ARMS[k].from === 'start') ?? 'sword1';
+/** The weapon in your hand: the one you chose, if it's yours and you know how to hold it. */
+export const armed = (s) => (typeof s.arm === 'string' && Object.hasOwn(ARMS, s.arm) && ARMS[s.arm].cls === s.cls && s.arms?.includes(s.arm) ? s.arm : basic(s.cls));
+/** Your weapons, the plain one first. */
+export const armoury = (s) => [basic(s.cls), ...(s.arms ?? []).filter((k) => Object.hasOwn(ARMS, k) && ARMS[k].cls === s.cls)];
+export const closet = (s) => [...Object.keys(FITS).filter((k) => FITS[k].from === 'start'), ...(s.fits ?? []).filter((k) => Object.hasOwn(FITS, k))];
+/** The way you fight, with this weapon in your hand. S: one of the attacks from brawl.js. The weapon you start with changes nothing. */
+export function wield(S, k) {
+  const A = ARMS[k], Z = A && ARMS[basic(A.cls)]; if (!A || A === Z) return S; const far = A.reach / Z.reach, out = { ...S, dmg: S.dmg * A.dmg / Z.dmg, wait: S.wait * A.wait / Z.wait, held: A.held, fx: A.fx, heft: A.dmg / Z.dmg, pace: A.wait / Z.wait };
+  if (S.reach) out.reach = S.reach * (1 + (far - 1) * .8); if (S.speed) out.life = (S.life ?? 1.5) * far; if (A.fx?.[0] === 'pierce') out.pierce = 1; if (A.fx?.[0] === 'push') out.push = Math.max(S.push ?? 0, A.fx[2]); return out;
+}
+/** What a weapon's effect is, and how often. */
+export const chance = (fx) => (fx ? `${STATUS[fx[0]][0]}${fx[1] < 1 ? `, ${Math.round(fx[1] * 100)}% of hits` : ''}` : 'None');
+/** Things you're given for doing something, and what that was. */
+export const EARNED = {
+  adventurer: (s) => !!s.own.badge, greenleaf: (s, m) => m.includes('rootholm'), rootwood: (s, m) => m.includes('rootholm'), lastoff: (s, m) => m.includes('sunspire'), sun: (s, m) => m.includes('sunspire'), leaning: (s, m) => m.includes('lostisle'), goodguest: (s, m) => m.includes('emberfell'), axe: (s, m) => m.includes('emberfell'), mallet: (s, m) => m.includes('highcrown'),
+  wayfarer: (s, m, n) => n.jobs >= 20, longview: (s, m, n) => n.jobs >= 20, norman: (s, m, n) => n.papers, crows: (s) => !!s.own.gauntlet, crow: (s) => !!s.own.gauntlet,
+};
+/** Anything you've earned since last time. m: the islands you have a medal for. n: jobs done, and whether you've read every paper. */
+export function earn(s, m, n) { const got = []; for (const [k, f] of Object.entries(EARNED)) { const l = ARMS[k] ? s.arms : s.fits; if (!l.includes(k) && f(s, m, n)) { l.push(k); got.push(k); } } return got; }
+/** For shops: the same things, with a price on. */
+export const STOCK = Object.fromEntries([...Object.entries(FITS), ...Object.entries(ARMS)].filter(([, q]) => q.from === 'shop').map(([k, q]) => [k, { name: q.name, about: q.about ?? 'A whole outfit. It comes with the hat, if there is one', price: q.price, kind: FITS[k] ? 'fit' : 'arm' }]));

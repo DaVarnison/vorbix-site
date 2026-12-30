@@ -1,24 +1,30 @@
 // Making your character: the designer, and then choosing what you're good at. The figure itself is drawn by adventure.js.
 import { CALLINGS, HARD, SKILLS, starts } from './brawl.js';
-import { glyph } from './icons.js';
 import { GOODS, LOOKS } from './quest.js';
 import { btn, h } from './ui.js';
+import { FITS, closet } from './wares.js';
+import { fitArt, glyph } from './icons.js';
 
 /** Each round button opens one of these: [title, symbol, [row title, part of the look, colours?]...] */
 const PAGES = [
-  ['Body', 'body', ['Skin', 'skin', 1], ['Height', 'tall'], ['Build', 'stout']], ['Hair', 'hair', ['Style', 'cut'], ['Colour', 'hair', 1]], ['Eyes', 'eyes', ['Shape', 'lids'], ['Colour', 'iris', 1], ['Mood', 'brow']],
-  ['Face', 'face', ['Beard', 'beard'], ['Extras', 'extra']], ['Outfit', 'wear', ['Clothes', 'wear'], ['Main colour', 'top', 1], ['Second colour', 'trim', 1], ['Legs', 'legs', 1]], ['Hat', 'hat', ['On your head', 'hat'], ['Around your neck', 'neck']],
+  ['Body', 'body', ['Skin', 'skin', 1], ['Head', 'head'], ['Height', 'tall'], ['Build', 'stout']], ['Hair', 'hair', ['Style', 'cut'], ['Colour', 'hair', 1]], ['Eyes', 'eyes', ['Shape', 'lids'], ['Colour', 'iris', 1], ['Mood', 'brow']],
+  ['Face', 'face', ['Beard', 'beard'], ['Extras', 'extra']], ['Outfit', 'wear', ['Whole outfits', 'outfit'], ['Or mix your own', 'wear'], ['Main colour', 'top', 1], ['Second colour', 'trim', 1], ['Legs', 'legs', 1]], ['Hat', 'hat', ['On your head', 'hat'], ['Around your neck', 'neck']],
 ];
 const value = (v) => (Array.isArray(v) ? v[0] : v), any = (l) => l[Math.floor(Math.random() * l.length)];
 /** Somebody completely different. */
-export function shuffle(look) { for (const [k, l] of Object.entries(LOOKS)) if (k !== 'extra') look[k] = value(any(l)); for (const [k] of LOOKS.extra) look[k] = Math.random() < .16; if (Math.random() < .55) look.beard = 'none'; }
+export function shuffle(look) { for (const [k, l] of Object.entries(LOOKS)) if (k !== 'extra') look[k] = value(any(l)); for (const [k] of LOOKS.extra) look[k] = Math.random() < .16; if (Math.random() < .55) look.beard = 'none'; look.outfit = Math.random() < .6 ? any(closet({})) : null; if (look.outfit) look.hat = 'own'; }
 
 /** look is changed as you click. touched() is called after every change. done(name) gets a tidied name, and returns a complaint if it won't do. */
-export function designer({ look, name, hats = [], touched, spin, done, back }) {
+export function designer({ look, name, hats = [], fits = [], touched, spin, done, back }) {
   let page = 0; const box = h('.sf-makerbox'), tabs = h('.sf-makertabs', { role: 'tablist', 'aria-label': 'What to change' });
+  /** Pictures of you, in each of them. */
+  const outfits = (label) => {
+    const row = h('.sf-fits', { role: 'group', 'aria-label': label }), paint = () => row.replaceChildren(...closet({ fits }).map((k, i) => btn(`sf-fit${look.outfit === k ? '.on' : ''}`, [fitArt(k, look), h('span', {}, FITS[k].name)], () => { look.outfit = k; look.hat = 'own'; open(page); box.querySelectorAll('.sf-fit')[i].focus({ preventScroll: true }); touched(); }, { 'aria-pressed': String(look.outfit === k), title: FITS[k].how }))); paint(); return h('.sf-makerrow', {}, h('h3', {}, label), row);
+  };
   const pick = (label, k, colour) => {
-    const list = [...LOOKS[k], ...(k === 'hat' ? hats.map((q) => [q, GOODS[q].name]) : [])], many = k === 'extra', row = h(colour ? '.sf-dots' : '.sf-chips', { role: 'group', 'aria-label': label }), on = (v) => (many ? look[v] : look[k] === v);
-    const paint = () => row.replaceChildren(...list.map((q, i) => { const v = value(q); return btn(`${colour ? 'sf-dot' : 'sf-chipbtn'}${on(v) ? '.on' : ''}`, colour ? '' : q[1], () => { if (many) look[v] = !look[v]; else look[k] = v; paint(); row.children[i].focus({ preventScroll: true }); touched(); }, { style: colour ? `--c:${v}` : '', 'aria-pressed': String(!!on(v)), ...(colour ? { 'aria-label': `${label} ${i + 1}` } : {}) }); }));
+    if (k === 'outfit') return outfits(label);
+    const list = [...LOOKS[k], ...(k === 'hat' ? hats.map((q) => [q, GOODS[q].name]) : [])], many = k === 'extra', row = h(colour ? '.sf-dots' : '.sf-chips', { role: 'group', 'aria-label': label }), mix = ['wear', 'top', 'trim', 'legs'].includes(k), on = (v) => (many ? look[v] : look[k] === v && !(mix && look.outfit));
+    const paint = () => row.replaceChildren(...list.map((q, i) => { const v = value(q); return btn(`${colour ? 'sf-dot' : 'sf-chipbtn'}${on(v) ? '.on' : ''}`, colour ? '' : q[1], () => { if (many) look[v] = !look[v]; else look[k] = v; if (mix && look.outfit) { const y = box.scrollTop; look.outfit = null; if (look.hat === 'own') look.hat = 'band'; open(page); box.scrollTop = y; return touched(); } paint(); row.children[i].focus({ preventScroll: true }); touched(); }, { style: colour ? `--c:${v}` : '', 'aria-pressed': String(!!on(v)), ...(colour ? { 'aria-label': `${label} ${i + 1}` } : {}) }); }));
     paint(); return h('.sf-makerrow', {}, h('h3', {}, label), row);
   };
   const open = (n, focus) => { page = n; tabs.replaceChildren(...PAGES.map(([t, g], i) => btn(`sf-round${i === n ? '.on' : ''}`, [glyph(g), h('span', {}, t)], () => open(i, true), { role: 'tab', 'aria-selected': String(i === n) }))); const [title, , ...rows] = PAGES[n]; box.replaceChildren(h('h2', {}, title), ...rows.map((r) => pick(...r))); box.scrollTop = 0; if (focus) tabs.children[n].focus({ preventScroll: true }); };

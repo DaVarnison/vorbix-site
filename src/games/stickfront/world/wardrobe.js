@@ -1,6 +1,8 @@
 // What everybody looks like. A look is a small recipe, which folk() turns into parts from folk.js:
 //   skin, hair, cut (hair style), beard, brow, hat, wear (outfit), top, trim, legs, boots, and a few extras.
 // Named people have their own recipe, the big ones have a kind, and invent() makes up everybody else.
+import { COVERS, FITS } from '../wares.js';
+
 const rand = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed & 0xffffff) / 0x1000000; };
 export const SKINS = ['#f0b98d', '#fbd3b0', '#d99a6c', '#a8683f', '#7a4a2e', '#8fc46a'];
 export const HAIRS = ['#5a3420', '#23232e', '#b5532a', '#e6b85a', '#9a9aa8', '#7a4fd0'];
@@ -72,7 +74,8 @@ export function recipe(o) {
   const r = { ...PLAIN, top: f.color, trim: f.dark, legs: '#6a6480', ...kind, ...set, kind: o.giant ?? me?.kind ?? o.look?.kind };
   // the hat somebody was given in the story, unless their own look says otherwise
   if (!set.hat && !kind) r.hat = o.hat === 'helm' ? (LOCAL[o.nation]?.helm ?? 'helm') : o.hat === 'none' ? 'band' : o.hat ?? 'band';
-  r.team = f.color; r.cape = o.cape ?? r.cape; return r;
+  r.team = f.color; r.cape = o.cape ?? r.cape; if (r.hat === 'own') r.hat = 'bare';
+  const F = FITS[r.outfit]; if (F) { r.fit = F; if (set.hat === 'own') { r.hat = F.hat ?? 'bare'; r.hatCol = F.hatCol; } if (r.neck === 'scarf') r.neck = 'none'; if (r.cape) r.fit = { cape: r.team, ...F }; } return r;
 }
 
 /* ---------- from a recipe to the parts folk.js draws ---------- */
@@ -81,6 +84,9 @@ const HEAD = ['pebble', 'acorn', 'loaf', 'turnip', 'moon', 'bean'], IRIS = ['#5a
 const hatCol = (r) => ({ helm: METAL, plume: METAL, horns: '#8a93a5', horncrown: '#8a93a5', straw: '#e8c86a', goggles: '#6b432a', nemes: '#fff4e0', pharaoh: '#fff4e0', band: r.team, tricorn: '#4a3a44', bandana: r.team, fur: r.top, bonnet: r.trim === '#ffffff' ? r.top : r.trim, mask: '#3a3148' })[r.hat] ?? r.top;
 /** key: anything that belongs to this person, so their face is always the same one. */
 export function folk(r, key = '', armor = 0) {
+  const parts = clothed(r, key, armor); if (r.fit) { for (const k of COVERS) if (k !== 'pads') parts[k] = r.fit[k]; parts.pads = r.fit.pads ?? (armor ? parts.pads : undefined); parts.build = (r.stout ?? 1) * (r.fit.wear === 'plate' ? 1.1 : 1); } return parts;
+}
+function clothed(r, key, armor) {
   let n = 7; for (const c of `${key}${r.skin}${r.cut}${r.iris ?? ''}`) n = (n * 31 + c.charCodeAt(0)) % 9973; const beast = !!r.kind, metal = armor > 1 ? '#ffce6a' : METAL, plate = r.wear === 'plate';
   return { head: r.head ?? (beast ? 'turnip' : HEAD[n % 6]), hair: HAIR[r.cut] ?? r.cut, hat: ['bare', 'none'].includes(r.hat) ? null : HAT[r.hat] ?? r.hat, hatCol: r.hatCol ?? hatCol(r), skin: r.skin, hairCol: r.hair, iris: r.iris ?? IRIS[(n >> 3) % 6], eyes: r.eyes, lids: r.lids, nose: r.nose ?? undefined, ears: r.ears, rings: r.rings, tusks: r.tusks, spots: r.spots,
     wear: WEAR[r.wear] ?? r.wear, top: r.wear === 'mail' ? METAL : plate ? r.kind ? r.top : r.team : r.top, sleeve: r.wear === 'mail' ? r.team : plate ? metal : r.sleeve, trim: plate ? (r.kind ? r.trim : metal) : r.wear === 'apron' ? '#f6ead0' : r.wear === 'fur' ? '#e8dcc4' : r.trim, legs: r.legs ?? r.skin, boots: r.boots ?? r.skin, belt: ['dress', 'robe', 'kilt', 'hide', 'wraps'].includes(r.wear) ? r.belt : r.belt ?? '#6b4630', fur: r.wear === 'fur' ? r.furCol ?? '#e8dcc4' : r.furCol,

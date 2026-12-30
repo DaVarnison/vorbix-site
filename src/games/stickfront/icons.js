@@ -1,5 +1,8 @@
 // Pictures for the menus: small round-button symbols, and a painting of everything you can own.
+import { ARMS, FITS } from './wares.js';
+import { REST, item, person } from './world/folk.js';
 import { Art, INK, shade } from './world/paint.js';
+import { folk, recipe } from './world/wardrobe.js';
 
 const PATHS = {
   menu: 'M3 10c0-4 2-6 5-6h8c3 0 5 2 5 6v1H3zM3 13h7v3h4v-3h7v7H3zM11 11h2v3.500h-2z', bag: 'M8 7a4 4 0 0 1 8 0h2.500l1.500 14H4L5.500 7zM10 7h4a2 2 0 0 0-4 0z', map: 'M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 5v11l1 .4V5.400zM15 8v11l1-.3V7.700z', book: 'M3 4c4-1 7 0 8 1.500V21c-2-1.500-5-2-8-1zM21 4c-4-1-7 0-8 1.500V21c2-1.500 5-2 8-1z',
@@ -52,3 +55,15 @@ export function medalArt(k) {
 }
 /** A painting of something you can own, about as big as a button. */
 export function itemArt(k) { const a = new Art(2, 2, 5, 80); (ART[k] ?? (/^(page|jour|leaf|scrap|note|song)|reply/.test(k) ? ART.page : ART.bare))(a); a.canvas.className = 'sf-item-art'; a.canvas.setAttribute('aria-hidden', 'true'); return a.canvas; }
+
+/** Something from folk.js, drawn as big as it'll go. */
+function trimmed(draw) {
+  const big = document.createElement('canvas'), c = document.createElement('canvas'), N = 420; big.width = big.height = N; const g = big.getContext('2d', { willReadFrequently: true }); g.setTransform(2, 0, 0, 2, N / 2, N * .68); draw(g);
+  const d = g.getImageData(0, 0, N, N).data; let x0 = N, x1 = 0, y0 = N, y1 = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) { const q = (i - 3) / 4, x = q % N, y = (q - x) / N; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const w = Math.max(1, x1 - x0 + 1), h = Math.max(1, y1 - y0 + 1), k = Math.min(152 / w, 152 / h, 1.5); c.width = c.height = 160; c.getContext('2d').drawImage(big, x0, y0, w, h, 80 - w * k / 2, 80 - h * k / 2, w * k, h * k); c.className = 'sf-item-art'; c.setAttribute('aria-hidden', 'true'); return c;
+}
+/** An outfit, on you. look: what you look like. */
+export const fitArt = (k, look) => trimmed((g) => person(g, folk(recipe({ look: { ...look, outfit: k, hat: 'own', cape: false }, color: look.trim, dark: look.trim })), { ...REST, ax: -.4, ay: .8, bx: .45, by: .8 }, { t: .5, noShadow: true, plain: true }));
+export const armArt = (k) => trimmed((g) => { g.rotate(.6); item(g, { holy: 'bell' }[ARMS[k].held] ?? ARMS[k].held, ARMS[k].look); });
+/** Any of the things a shop sells. */
+export const wareArt = (k, look) => (Object.hasOwn(FITS, k) ? fitArt(k, look) : Object.hasOwn(ARMS, k) ? armArt(k) : itemArt(k));

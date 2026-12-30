@@ -1,5 +1,6 @@
 // The adventure: is the story sound, can everything be reached on foot, and can every fight be fought?
 import { NEWS, PAPERS, fresh as unread } from '../src/games/stickfront/news.js';
+import { ARMS, COVERS, EARNED, FITS, STATUS, STOCK, armed, armoury, basic, closet, earn, perSecond, wield } from '../src/games/stickfront/wares.js';
 import { Brawl, CALLINGS, FOES, GIFT, HARD, PASSIVES, SKILLS, SLOTS, SPECIALS, TRICKS, after, cost, gifted, gifts, knows, learnable, loadout, opened } from '../src/games/stickfront/brawl.js';
 import { EDGE, LETTERS, ROOMS, roomLand, spotIn } from '../src/games/stickfront/rooms.js';
 import assert from 'node:assert/strict';
@@ -77,7 +78,7 @@ test('everything inside every room can be reached, and every door is on the stre
     const land = roomLand(R), at = (x, up) => { const q = spotIn(R, x, up); return [(q.c + .5) * 20, footing(land, q)]; }, { touched, stuck } = explore(land, ...at(R.door, R.doorUp), [EDGE * 20, (EDGE + R.w * 2) * 20]), home = WORLD[R.isle];
     for (const [id, x, up] of R.people ?? []) { if (!home.people.some((p) => p.id === id)) bad.push(`${key}: nobody called ${id}`); if (!near(touched, ...at(x, up), 48, 56)) bad.push(id); }
     for (const [id, x, lines, o = {}] of R.look) { if (!near(touched, ...at(x, o.up), 46, 54)) bad.push(id); if (typeof lines !== 'function') assert.ok(lines.length || o.lever, id); }
-    for (const f of R.finds ?? []) { assert.ok(TREASURES[f.id]); const [x, y] = at(f.x, f.up); if (!near(touched, x, y + 6, 28, 48)) bad.push(f.id); }
+    for (const f of R.finds ?? []) { assert.ok(f.of ? ARMS[f.of]?.from === 'find' || FITS[f.of]?.from === 'find' : TREASURES[f.id], f.id); const [x, y] = at(f.x, f.up); if (!near(touched, x, y + 6, 28, 48)) bad.push(f.id); }
     for (const [x, to, , up] of R.ways ?? []) { if (!near(touched, ...at(x, up), 46, 54)) bad.push(`${key}: the way to ${to}`); assert.equal(ROOMS[to].from, key); } if (R.from) assert.ok(ROOMS[R.from].ways.some((v) => v[1] === key), key); if (R.lock) assert.ok(R.shut.length); if (R.buy) assert.ok(R.look.some((l) => l[3]?.label?.includes('wardrobe')), `${key} has no wardrobe`);
     if (R.page) { const [x, y] = at(R.page[1], R.page[2]); assert.ok(LETTERS[R.page[0]]); if (!near(touched, x, y + 6, 28, 48)) bad.push(R.page[0]); }
     R.coins.forEach(([x, up], i) => { const [a, b] = at(x, up); if (!near(touched, a, b - 22 - (R.plats || (up === 1 && R.loft) ? 0 : up * 40) + 20, 25, 42)) bad.push(`${key} coin ${i}`); });
@@ -236,7 +237,7 @@ test('Sunspire falls, everybody gets off, and nobody can lose anything by it', a
   // an older save, from when there was a boat to mend, starts the island again, or carries on from the end of it
   const boat = (L, H) => mend({ v: 1, r: 4, made: true, isle: 'lostisle', step: { mirrormere: 12, practice: 7, highcrown: H, quay: 5, sunspire: 7, lostisle: L }, own: { lsail: 1, seal3: 1 }, got: {} }); assert.equal(boat(3, 8).step.lostisle, 0); assert.ok(!boat(3, 8).own.lsail && boat(3, 8).own.seal3); assert.equal(boat(6, 8).step.lostisle, 9); assert.equal(boat(6, 8).step.highcrown, 10); assert.ok(boat(6, 8).got.kings && reached(boat(6, 8), 'emberfell')); assert.equal(boat(6, 12).step.highcrown, 12);
   // whoever and whatever you could have missed over there turns up in the new city
-  s.step.lostisle = 9; s.got.kings = 1; const camp = WORLD.lostisle.people.filter((p) => p.when && p.nation === 'sunforge'); assert.ok(camp.every((p) => p.when(s) && !p.when(fresh()))); for (const n of ['Queen Amunet', 'Sena', 'Tia', 'Kheti', 'Quill', 'Nebet']) assert.ok(camp.some((p) => p.name === n), n); assert.deepEqual(camp.filter((p) => p.shop).map((p) => p.shop).sort(), ['bazaar', 'sunsmith']);
+  s.step.lostisle = 9; s.got.kings = 1; const camp = WORLD.lostisle.people.filter((p) => p.when && p.nation === 'sunforge'); assert.ok(camp.every((p) => p.when(s) && !p.when(fresh()))); for (const n of ['Queen Amunet', 'Sena', 'Tia', 'Kheti', 'Quill', 'Nebet']) assert.ok(camp.some((p) => p.name === n), n); assert.deepEqual(camp.filter((p) => p.shop).map((p) => p.shop).sort(), ['newbazaar', 'sunsmith']);
   const a = { s: { ...fresh(), own: {} }, got: [], has: (k) => !!a.s.own[k], give: (k) => { a.s.own[k] = 1; a.got.push(k); }, letter: () => {}, eyes: (k) => a.got.push(k), refund: () => a.got.push('coins'), face: () => { a.s.got.face = 1; a.got.push('face'); }, note: () => {} }; a.s.got.sunrefund = 1; const say = (id) => camp.find((p) => p.id === id).lines(a).then?.(); say('hsena'); say('hsena'); say('hsena'); say('hchild'); say('hboat'); assert.deepEqual(a.got, ['page4', 'face', 'coin3', 'sunspire', 'coins']);
 });
 test('sprinting is faster along the ground, jumps are no higher, and a walk to the next island never lands you in its way back', () => {
@@ -299,4 +300,21 @@ test('every picture an island or a room asks for has been drawn', async () => {
   const { readFileSync } = await import('node:fs'), read = (f) => readFileSync(new URL(`../src/games/stickfront/${f}`, import.meta.url), 'utf8'), paint = new Set([...read('world/paint.js').matchAll(/(?:^|[ ;}])(\w+)\([^()]*(?:\{[^}]*\})?[^()]*\) \{/gm)].map((m) => m[1])), room = read('world/room.js');
   for (const [name, w, how] of cases) for (const p of w.build(how).pics) assert.ok(paint.has(p.name), `${name}: no picture called ${p.name}`);
   for (const [k, R] of Object.entries(ROOMS)) for (const [name] of R.set) assert.ok(new RegExp(`[ {,]${name}: `).test(room), `${k}: no picture called ${name}`);
+});
+
+test('every outfit and weapon can be got, and does what it says', async () => {
+  const { mend } = await game();
+  const lying = Object.values(ROOMS).flatMap((R) => (R.finds ?? []).map((f) => f.of).filter(Boolean)), sold = Object.values(SHOPS).flatMap((q) => q.goods);
+  for (const [k, q] of [...Object.entries(FITS), ...Object.entries(ARMS)]) { assert.ok(q.name && q.how, k); const at = { start: true, shop: sold.includes(k) && q.price > 0 && STOCK[k], unlock: !!EARNED[k], find: lying.includes(k) || !!EARNED[k] }[q.from]; assert.ok(at, `nowhere to get ${k}`); }
+  for (const cls of Object.keys(CALLINGS)) { const mine = Object.values(ARMS).filter((q) => q.cls === cls); assert.equal(mine.length, 5); assert.equal(mine.filter((q) => q.from === 'start').length, 1); assert.ok(SHOPS.smith.goods.some((k) => ARMS[k]?.cls === cls), `${cls} can buy something in Highcrown`); }
+  for (const A of Object.values(ARMS)) { if (A.fx) assert.ok(STATUS[A.fx[0]]); const Z = ARMS[basic(A.cls)], r = perSecond(A) / perSecond(Z); assert.ok(r > .85 && r < 1.35, A.name); }
+  for (const q of Object.values(FITS)) for (const k of ['wear', 'top', 'trim']) assert.ok(q[k] && COVERS.includes(k));
+  const s = mend({ v: 1, cls: 'mage', arms: ['reed', 'knife', 'nope', 'reed', 5], arm: 'knife', fits: ['norman', '__proto__'], look: { outfit: 'constructor' } }); assert.deepEqual(s.arms, ['reed', 'knife']); assert.equal(armed(s), 'staff1', 'not a mage thing'); s.arm = 'reed'; assert.equal(armed(s), 'reed'); assert.deepEqual(armoury(s), ['staff1', 'reed']); assert.equal(closet(s).length, 7); assert.equal(s.look.outfit, null);
+  assert.deepEqual(earn(s, ['rootholm'], { jobs: 20 }).sort(), ['greenleaf', 'longview', 'rootwood', 'wayfarer']); assert.deepEqual(earn(s, ['rootholm'], { jobs: 21 }), []);
+});
+test('a weapon changes the attack, and leaves its mark', () => {
+  const S = SKILLS.longsword; assert.equal(wield(S, 'sword1'), S); assert.equal(wield(S, 'knife').dmg, 10); assert.ok(wield(S, 'harpoon').reach > S.reach); assert.equal(wield(SKILLS.greataxe, 'knife').held, 'sword');
+  const one = (arm, cls, look) => { const { b, run } = bout({ arm }, cls, [{ name: 'B', hp: 300, kind: 'grunt', at: 247 }, { name: 'C', hp: 300, kind: 'grunt', at: 249 }]); let seen = false; run(200, () => { b.me.hp = 100; b.press('attack'); seen ||= look(b); }); assert.ok(seen, arm); return b; };
+  one('kettle', 'mage', (b) => b.foes[0].burn > 0); one('reed', 'mage', (b) => b.foes[0].slow > 0); one('bog', 'hunter', (b) => b.foes[0].poison > 0); one('icicle', 'warrior', (b) => b.foes.some((f) => f.frozen > 0)); one('gong', 'priest', (b) => b.foes.some((f) => f.dizzy > 0)); one('jar', 'mage', (b) => b.foes[1].hp < b.foes[1].maxHp);
+  const { b } = bout({ arm: 'icicle' }, 'warrior', [{ name: 'B', hp: 300, kind: 'brute', boss: 1, at: 247 }]), q = b.foes[0]; b.proc(q, ['freeze', 1, 1.2], 5); assert.equal(q.frozen, .6); q.frozen = 0; b.proc(q, ['freeze', 1, 1.2], 5); assert.equal(q.frozen, 0, 'a boss cannot be kept frozen');
 });

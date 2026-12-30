@@ -9,6 +9,7 @@
 //   { goal, fight: key, near: column, talk }       starts when you get there
 //   Lines are [who, words]; 'me' is the player and {me} is their name. See `a` (the helper object) in adventure.js.
 
+import { STOCK } from './wares.js';
 import { crowsrest, emberfell, halfpenny, highcrown, lostisle, pigeonrock, practice, rootholm, skyship, sunspire } from './isles.js';
 
 const V = { nation: 'vanguard' }, T = { nation: 'tide' }, G = { nation: 'sunforge' }, C = { nation: 'ember' };
@@ -57,11 +58,11 @@ export const GOODS = {
   swift:  { name: 'Swift tonic', about: 'Your attacks and skills come back faster for 10 seconds', price: 12, kind: 'bag' },
   cap:    { name: 'Felt cap', about: 'A sensible hat', price: 15, kind: 'hat' }, hood: { name: 'Traveller\'s hood', about: 'Keeps the cloud out', price: 20, kind: 'hat' }, straw: { name: 'Straw hat', about: 'For the farm in you', price: 10, kind: 'hat' },
   helm:   { name: 'Guard helmet', about: 'Pointy', price: 30, kind: 'hat' }, wizard: { name: 'Mage\'s hat', about: 'Does nothing. Looks incredible', price: 45, kind: 'hat' }, plume: { name: 'Plumed helmet', about: 'You could lead a parade', price: 60, kind: 'hat' }, crown: { name: 'A crown', about: 'Whose was it? Best not to ask', price: 150, kind: 'hat' },
-  cape:   { name: 'Cape', about: 'It swishes', price: 50, kind: 'cape' },
+  cape:   { name: 'Cape', about: 'It swishes', price: 50, kind: 'cape' }, ...STOCK,
 };
 export const SHOPS = {
-  smith: { name: 'Blacksmith', goods: ['forge'] }, armour: { name: 'Armourer', goods: ['armour', 'helm'] }, potion: { name: 'Potions', goods: ['health', 'swift'] }, tailor: { name: 'Tailor', goods: ['cap', 'straw', 'hood', 'plume', 'cape'] },
-  dock: { name: 'Dockside stall', goods: ['health', 'swift', 'cap'] }, bazaar: { name: 'The bazaar', goods: ['health', 'swift', 'crown', 'wizard'] }, sunsmith: { name: 'Bronze and gold', goods: ['forge', 'armour'] }, ember: { name: 'Trading post', goods: ['health', 'swift', 'forge', 'hood'] },
+  smith: { name: 'Blacksmith', goods: ['forge', 'knife', 'pan', 'candle', 'pigeon', 'kettle'] }, armour: { name: 'Armourer', goods: ['armour', 'helm'] }, potion: { name: 'Potions', goods: ['health', 'swift'] }, tailor: { name: 'Tailor', goods: ['raincape', 'sunday', 'cap', 'straw', 'hood', 'plume', 'cape'] },
+  dock: { name: 'Dockside stall', goods: ['health', 'swift', 'waders', 'harpoon', 'bog', 'cap'] }, bazaar: { name: 'The bazaar', goods: ['health', 'swift', 'stripes', 'linen', 'reed', 'crown', 'wizard'] }, newbazaar: { name: 'The bazaar, again', goods: ['health', 'swift', 'lights', 'stripes', 'linen', 'reed', 'crown', 'wizard'] }, sunsmith: { name: 'Bronze and gold', goods: ['forge', 'armour'] }, ember: { name: 'Trading post', goods: ['health', 'swift', 'forge', 'longship', 'gong', 'meat', 'hood'] },
 };
 
 /** What you tell the general you can do. */
@@ -297,7 +298,7 @@ export const WORLD = {
       { id: 'hdoor', name: 'The Doorman', c: 252, r: 27, ...G, giant: 'stone', tall: 1.3, about: 'Holds the door. All of the doors', when: rebuilt, lines: ['NAME? ...IT DOES NOT MATTER. COME IN.', 'It used to have a list with one name on it. Now it has a tray, with little sandwiches.'] },
       { id: 'hchild', name: 'Tia', c: 262, ...G, tall: .8, hat: 'none', about: 'Climbs everything', when: rebuilt, lines: (a) => (!a.s.got.sunspireeyes ? { lines: ['You never opened the brass eyes, on the steps! So I did. While you were shouting. The star, and the moon, and the sun is always late.', 'Something fell out. It is not my colour. You have it.'], then: () => a.eyes('sunspire') } : { lines: ['I live in a house on a STICK.', 'I saw the light again. When we fell. It came right up under us, and it was HOLDING on. It was too heavy for it. I told a grown-up. He gave me a biscuit.', 'Past our edge there was a desert made of glass. It is still there. We are not.'], then: () => a.note('glass') }) },
       { id: 'hboat', name: 'Kheti', c: 243, ...G, hat: 'straw', about: 'Ferryman. Drives a car now', when: rebuilt, lines: (a) => (a.s.got.sunrefund === 1 ? { lines: ['The house by the river. It was a good house. I could not carry it.', 'I went back for the money, though. It is all there. The frog is with me.'], then: () => a.refund() } : ['No river, so they gave me a car. It goes over things. I still shout when I turn round. It is only manners.', 'I counted them on, and I counted them off. It was the same number. Somebody should sing about that.']) },
-      shop('hbazaar', 'Quill', 240, 'bazaar', ['Grand opening! Everything is new. For you, a special price. Also new.'], { ...G, hat: 'cap', about: 'Merchant. Still open', when: rebuilt }),
+      shop('hbazaar', 'Quill', 240, 'newbazaar', ['Grand opening! Everything is new. For you, a special price. Also new.'], { ...G, hat: 'cap', about: 'Merchant. Still open', when: rebuilt }),
       shop('hsmith', 'Nebet', 281, 'sunsmith', ['I carried the anvil. Do not ask me how. Now there is a machine that would have done it. I am not speaking to the machine.'], { ...G, hat: 'none', about: 'Metalworker', when: rebuilt }),
     ],
     things: [{ id: 'anchor', kind: 'look', c: 212, label: 'Touch the stone', lines: (a) => (a.step < 3 ? ['A crystal as tall as a house, and quite dark. The metal round it is colder than snow, and it does not hurt. You put your hand out.', 'Behind you, very politely, something metal puts down a watering can. You put your hand back.'] : ['It is warm. It hums the same note as you, whatever note you try.', 'It has never missed one. You have checked.']) },
@@ -488,12 +489,13 @@ export const VOYAGE = { name: 'The Second Thoughts', build: skyship, start: 44, 
 export const RUMOURS = [['Thistledown', 'Fell when its bridge was called back. It slipped under the cloud, and that was that. Dex does not talk about it.'], ['Frostlight Isle', 'A light blinks there: three short, one long.'], ['The Glass Desert', 'It was sand, once.'], ['Cogwater', 'A harbour built out of whatever floats up from below. None of it rusts.'], ['The Listening Stair', 'Scholars who dug down until they could hear something, and then stopped digging.'], ['Evermade', 'Scratched out on every map. They say its people got closer to the truth about the Blank Years than anyone.']];
 /** What you can change about yourself: [saved value, what it's called]. Colours have no name. The first of each is what you start with. */
 export const LOOKS = {
+  head: [['pebble', 'Pebble'], ['acorn', 'Acorn'], ['loaf', 'Loaf'], ['turnip', 'Turnip'], ['moon', 'Moon'], ['bean', 'Bean']],
   skin: ['#f0b98d', '#ffe0c8', '#fbd3b0', '#d99a6c', '#c07f50', '#a8683f', '#7a4a2e', '#56321f', '#8fc46a', '#7fa6cf'], tall: [[1, 'Medium'], [.9, 'Short'], [1.1, 'Tall']], stout: [[1, 'Medium'], [.88, 'Slim'], [1.16, 'Sturdy']],
-  cut: [['messy', 'Messy'], ['short', 'Short'], ['long', 'Long'], ['pony', 'Ponytail'], ['bun', 'Bun'], ['braids', 'Braids'], ['bob', 'Bob'], ['mohawk', 'Mohawk'], ['bald', 'None']], hair: ['#5a3420', '#23232e', '#8a5a34', '#b5532a', '#e6b85a', '#9a9aa8', '#eeeaf2', '#7a4fd0', '#ef8fbd', '#2fa89c'],
+  cut: [['messy', 'Messy'], ['short', 'Short'], ['long', 'Long'], ['pony', 'Ponytail'], ['bun', 'Bun'], ['braids', 'Pigtails'], ['braid', 'One braid'], ['curls', 'Curls'], ['bob', 'Bob'], ['mohawk', 'Mohawk'], ['bald', 'None']], hair: ['#5a3420', '#23232e', '#8a5a34', '#b5532a', '#e6b85a', '#9a9aa8', '#eeeaf2', '#7a4fd0', '#ef8fbd', '#2fa89c'],
   lids: [['round', 'Round'], ['wide', 'Wide'], ['sleepy', 'Sleepy'], ['lash', 'Lashes']], iris: ['#5a3420', '#3f7fd6', '#3f9a5a', '#c98a2a', '#7a4fd0', '#8a94a8'], brow: [['up', 'Cheerful'], ['flat', 'Calm'], ['cross', 'Fierce'], ['sad', 'Worried']],
   beard: [['none', 'None'], ['stubble', 'Moustache'], ['point', 'Goatee'], ['full', 'Full beard'], ['long', 'Long beard']], extra: [['glasses', 'Glasses'], ['freckles', 'Freckles'], ['scar', 'Scar'], ['patch', 'Eye patch']],
   wear: [['tunic', 'Tunic'], ['coat', 'Coat'], ['dress', 'Dress'], ['apron', 'Apron'], ['robe', 'Robe'], ['kilt', 'Kilt'], ['fur', 'Furs']], top: ['#8b7bff', '#2fc4bc', '#eeb33f', '#f0604d', '#62b65a', '#ef8fbd', '#5b8fe6', '#e8e4da', '#6b4630', '#3f4658'], trim: ['#5546d6', '#12857f', '#a8740f', '#ab2f20', '#357a38', '#b04f82', '#2f559e', '#fff4e0', '#ffce4a', '#2b2e44'], legs: ['#6a6480', '#5d4330', '#33363f', '#4a5a8a', '#5d7a5a', '#e8d9b8'],
-  hat: [['band', 'Headband'], ['bare', 'Nothing'], ['straw', 'Straw hat'], ['cap', 'Felt cap'], ['hood', 'Hood'], ['bandana', 'Bandana']], neck: [['scarf', 'Scarf'], ['none', 'Nothing'], ['beads', 'Beads']],
+  hat: [['own', 'Goes with the outfit'], ['band', 'Headband'], ['bare', 'Nothing'], ['straw', 'Straw hat'], ['cap', 'Felt cap'], ['hood', 'Hood'], ['bandana', 'Bandana']], neck: [['scarf', 'Scarf'], ['none', 'Nothing'], ['beads', 'Beads']],
 };
 /** Experience needed to leave a level, and what each level lets you pick. */
 export const need = (level) => 40 + level * 40;
