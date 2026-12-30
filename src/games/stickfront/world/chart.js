@@ -6,7 +6,7 @@ import { SKIES, lights, rand, sky } from './kit.js';
 import { Art, INK, mix, picture, shade } from './paint.js';
 
 /** Where everything is, as [x, z, size]. The page in your journal and the opening are drawn from the same numbers. North is -z. */
-export const CHART = { highcrown: [-24, -12, 1.6], lostisle: [24, 0, .8], sunspire: [58, 20, 1.5], rootholm: [46, -46, 1.5], emberfell: [-34, 43, 1.5], pigeonrock: [-74, -26, .6], thistledown: [-104, 6, .6], halfpenny: [-82, 46, .6], frostlight: [-30, -56, .7], stair: [-88, -54, .6], crowsrest: [92, -56, .6], glass: [98, -14, .8], cogwater: [22, 52, .7] };
+export const CHART = { highcrown: [-24, -12, 1.6], lostisle: [24, 0, .8], sunspire: [58, 20, 1.5], rootholm: [46, -46, 1.5], emberfell: [-34, 43, 1.5], pigeonrock: [-74, -26, .6], thistledown: [-104, 6, .6], halfpenny: [-82, 46, .6], frostlight: [-52, -58, .7], stair: [-88, -54, .6], crowsrest: [92, -56, .6], glass: [87, -14, .8], cogwater: [22, 52, .7] };
 /** Two islands that became one, a good way further out. */
 export const RISEN = [52, 8, 1.5];
 export const place = (k, city) => (city && k === 'lostisle' ? RISEN : CHART[k]);
