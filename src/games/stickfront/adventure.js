@@ -24,7 +24,7 @@ import { X, Y } from './world/places.js';
 import { roomPlace } from './world/room.js';
 import { EDGE, LEAVES, LETTERS, LOFT, PAGES, ROOMS, SCRAPS, VERSES, spotIn } from './rooms.js';
 import { CALM } from './world/stage.js';
-import { invent } from './world/wardrobe.js';
+import { WHO, invent } from './world/wardrobe.js';
 import { ARMS, FITS, STATUS, armed, armoury, chance, closet, earn, perSecond, wield } from './wares.js';
 
 const KEY = 'cloudreach-save', /* the game's old name, kept so nobody loses their save */ mid = (c) => c * CELL + 10, SIZE = 1.15, touch = matchMedia('(hover: none)').matches;
@@ -84,7 +84,7 @@ export function createAdventure(ui) {
   const brassBird = new Beast('tick');
   let lookKey = '', lookNow = null; // the same object until something changes, so the figure isn't worked out again every frame
   const look = () => { const l = { ...s.look, ...(s.medal ? { neck: 'medal' } : null), ...trying }, k = JSON.stringify(l); if (k !== lookKey) { lookKey = k; lookNow = l; } return { who: null, look: lookNow, color: l.trim, dark: l.trim, hat: l.hat, cape: l.cape, tall: l.tall, armor: s.gear.armour ?? 0 }; };
-  const personLook = (p) => ({ who: p.name, look: p.look, giant: p.giant, nation: p.nation, hat: p.hat ?? 'helm', cape: p.cape, tall: p.tall ?? 1, color: FACTIONS[p.nation ?? 'vanguard'].color, dark: FACTIONS[p.nation ?? 'vanguard'].dark });
+  const personLook = (p) => ({ who: p.name, look: p.look, giant: p.giant, nation: p.nation, hat: p.hat ?? 'helm', cape: p.cape, tall: p.tall ?? WHO[p.name]?.tall ?? 1, color: FACTIONS[p.nation ?? 'vanguard'].color, dark: FACTIONS[p.nation ?? 'vanguard'].dark });
   const here = (o) => { const n = step(); return n >= (o.from ?? 0) && n < (o.to ?? Infinity) && (!o.when || o.when(s)); }, quaking = () => s.isle === 'sunspire' && s.step.sunspire >= 4;
 
   // ---------- the helper that missions in quest.js talk to ----------
