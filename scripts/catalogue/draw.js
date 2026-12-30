@@ -9,7 +9,7 @@ import { FACTIONS } from '../../src/games/stickfront/data.js';
 import { beast } from '../../src/games/stickfront/world/beasts.js';
 import { picture } from '../../src/games/stickfront/world/paint.js';
 import { portrait } from '../../src/games/stickfront/world/chart.js';
-import { REST, person } from '../../src/games/stickfront/world/folk.js';
+import { REST, windfolk } from '../../src/games/stickfront/world/folk.js';
 import { WHO, folk, recipe } from '../../src/games/stickfront/world/wardrobe.js';
 
 const SIZE = 220, COLS = 10, ROWS = 8, THINGS = { staff: 'staff', holy: 'bell', sword: 'sword', axe: 'axe', spear: 'spear', hammer: 'hammer', rifle: 'gun', club: 'club', mace: 'mace' };
@@ -25,7 +25,7 @@ function put(tab, id, name, group, about, facts = [], draw, more = {}) {
 }
 const drawn = (f, n = 640) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.setTransform(n / 200, 0, 0, n / 200, n / 2, n * .72); f(g); return c; };
 const held2 = (p, held) => { const r = WHO[p.name]; return held && r?.arms ? { held: r.arms, look: r.armsLook ?? null } : { held }; };
-const figure = (p, held = null) => drawn((g) => { const F = FACTIONS[p.nation] ?? FACTIONS.vanguard; person(g, { ...folk(recipe({ ...F, who: p.name, look: p.look, giant: p.giant, nation: p.nation ?? 'vanguard', hat: p.hat ?? 'helm', cape: p.cape, color: F.color, dark: F.dark }), p.name), tall: p.tall ?? 1, ...held2(p, held) }, { ...REST }, { t: .5, noShadow: true, plain: true }); });
+const figure = (p, held = null) => drawn((g) => { const F = FACTIONS[p.nation] ?? FACTIONS.vanguard; windfolk(g, { ...folk(recipe({ ...F, who: p.name, look: p.look, giant: p.giant, nation: p.nation ?? 'vanguard', hat: p.hat ?? 'helm', cape: p.cape, color: F.color, dark: F.dark }), p.name), tall: p.tall ?? 1, ...held2(p, held) }, { ...REST }, { t: .5, noShadow: true, plain: true }); });
 const coins = (n) => (n ? `${n} coins` : ''), soldAt = (k) => Object.values(SHOPS).filter((s) => s.goods.includes(k)).map((s) => s.name).join(', ');
 
 export function gather() {

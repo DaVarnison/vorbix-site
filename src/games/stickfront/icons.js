@@ -1,7 +1,7 @@
 // Pictures for the menus: small round-button symbols, and a painting of everything you can own.
 import { AGAIN } from './papers.js';
 import { ARMS, FITS } from './wares.js';
-import { REST, item, person } from './world/folk.js';
+import { PROUD, REST, item, windfolk } from './world/folk.js';
 import { Art, INK, shade } from './world/paint.js';
 import { folk, recipe } from './world/wardrobe.js';
 
@@ -65,7 +65,13 @@ function trimmed(draw) {
   const w = Math.max(1, x1 - x0 + 1), h = Math.max(1, y1 - y0 + 1), k = Math.min(152 / w, 152 / h, 1.5); c.width = c.height = 160; c.getContext('2d').drawImage(big, x0, y0, w, h, 80 - w * k / 2, 80 - h * k / 2, w * k, h * k); c.className = 'sf-item-art'; c.setAttribute('aria-hidden', 'true'); return c;
 }
 /** An outfit, on you. look: what you look like. */
-export const fitArt = (k, look) => trimmed((g) => person(g, folk(recipe({ look: { ...look, outfit: k, hat: 'own', cape: false }, color: look.trim, dark: look.trim })), { ...REST, ax: -.4, ay: .8, bx: .45, by: .8 }, { t: .5, noShadow: true, plain: true }));
+export const fitArt = (k, look) => trimmed((g) => windfolk(g, folk(recipe({ look: { ...look, outfit: k, hat: 'own', cape: false }, color: look.trim, dark: look.trim })), { ...REST, ax: -.4, ay: .8, bx: .45, by: .8 }, { t: .5, noShadow: true, plain: true }));
+/** You with one thing changed, for the character screen. view: how much of you to show. held: something to hold, ready to use it. */
+const VIEWS = { head: [72, -3, -76], eyes: [42, 4, -68], all: [112, 0, -52], body: [98, 1, -41] };
+export function portrait(look, view, held) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), [span, x, y] = VIEWS[view], N = 208, tall = view === 'all' ? look.tall ?? 1 : 1, k = N / span * (view === 'all' ? tall * .93 : 1), o = view === 'all' ? look : { ...look, tall: 1 }; c.width = c.height = N; c.className = 'sf-mkpic'; c.setAttribute('aria-hidden', 'true');
+  g.setTransform(k, 0, 0, k, N / 2 - x * k, view === 'all' ? N * .955 : N / 2 - y * k); windfolk(g, { ...folk(recipe({ look: o, color: o.trim, dark: o.trim, hat: o.hat, cape: o.cape })), held: held ?? null }, held ? { ...REST, ax: .56, ay: .52, bx: .5, by: .7, wp: held === 'bow' ? 0 : .5, fx: .3, gx: -.3 } : { ...REST, ...PROUD }, { t: .5, plain: true, noShadow: view !== 'all', look: .3 }); return c;
+}
 export const armArt = (k) => trimmed((g) => { g.rotate(.6); item(g, { holy: 'bell' }[ARMS[k].held] ?? ARMS[k].held, ARMS[k].look); });
 /** Any of the things a shop sells. */
 export const wareArt = (k, look) => (Object.hasOwn(FITS, k) ? fitArt(k, look) : Object.hasOwn(ARMS, k) ? armArt(k) : itemArt(k));

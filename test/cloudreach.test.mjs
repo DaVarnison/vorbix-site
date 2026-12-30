@@ -369,3 +369,11 @@ test('washing and flags hang from poles that stand on the ground, and no two pic
     for (const [i, p] of flat.entries()) for (const q of flat.slice(0, i)) assert.ok(Math.abs(p.z - q.z) > .005 || Math.abs(p.c - q.c) / 2 >= wide(p) + wide(q), `${k}: ${p.name} at ${p.c} and ${q.name} at ${q.c}`);
   }
 });
+
+test('you arrive by falling, getting up and jumping twice, and only then choose who you are', async () => {
+  const { DOWN, HOP, LAND, READY, STAND, TWICE, UP, arriving, give, leaving } = await import('../src/games/stickfront/arrive.js');
+  assert.ok([LAND, UP, STAND, HOP, TWICE, DOWN, READY].every((t, i, l) => !i || t > l[i - 1])); assert.ok(arriving(0).up > 15); assert.equal(arriving(LAND).pose, 'lie'); assert.equal(arriving(STAND).up, 0);
+  for (const t of [HOP, TWICE, DOWN]) assert.ok(Math.abs(arriving(t - .001).up - arriving(t).up) < .06, `no jolt at ${t}`);
+  const top = (a, b) => { let m = 0; for (let t = a; t < b; t += .01) m = Math.max(m, arriving(t).up); return m; }; assert.ok(top(TWICE, DOWN) > top(HOP, TWICE) + 1); assert.equal(arriving(99).up, 0);
+  assert.ok(Math.abs(give(2.4)) < .01); assert.ok(leaving(.5).up > .5 && leaving(1.5).up < -3);
+});

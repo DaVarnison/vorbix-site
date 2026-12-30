@@ -26,6 +26,14 @@ export const SMALL = {
   crowstone(Art) { const A = new Art(6, 5.2, 143), c = '#8d879c'; A.box(1.2, 0, 3.6, .7, c, { dots: 0, inside: A.stones(c) }); A.part([[1.3, .7], [3.5, .7], [4.4, 1.6], [4.5, 3.1], [3.9, 4], [3, 4], [2.6, 3.1]], c, { dots: .3, lo: .24 }); A.part([[4.4, 3.5], [5.5, 3.1], [4.4, 2.9]], GOLD, { dots: 0 }); A.round(3.8, 3.4, .16, .16, GOLD, { dots: 0, line: .04 }); A.curl(3, 2, .5, -1, A.dim(c), .12, .03); A.beam(5.1, 3, 5.1, 2, .1, GOLD); A.round(5.1, 1.85, .2, .2, GOLD, { dots: 0 }); return A; },
   /** The front of a vault. */
   vaultfront(Art, { c = '#8b8498', n = 0 }) { const A = new Art(12, 4.8, 144 + n); A.part([[.4, 0], [11.6, 0], [11.4, 3.6], [6, 4.6], [.6, 3.6]], c, { dots: 0, lo: .2, inside: A.stones(c, .5, 1) }); for (const x of [1.4, 4.4, 7.6, 10.6]) A.box(x - .3, 0, .6, 3.4, A.dim(c), { dots: 0 }); A.curl(6, 2.9, .5, 1, GOLD, .14); return A; },
+  /** A cloud that somebody has slept on. The back of it, and then the lip that goes in front of your feet. */
+  cloudbed(Art, { front }) {
+    const W = front ? 15 : 17, H = front ? 3.6 : 5.4, A = new Art(W, H, front ? 191 : 190), g = A.g, m = W / 2, L = front ? [[1.5, 1.5, .8], [2.7, 1.9, 1.05], [4.2, 2, 1.1], [5.7, 1.75, 1], [7.1, 1.6, .95], [8.5, 1.7, 1], [10, 1.95, 1.1], [11.5, 2, 1.1], [12.8, 1.7, .95], [13.8, 1.4, .7]] : [[1.4, 2, 1], [2.8, 2.7, 1.25], [4.4, 3.2, 1.3], [6, 2.9, 1.2], [7.5, 2.55, 1.15], [9, 2.6, 1.15], [10.6, 3, 1.25], [12.2, 3.25, 1.3], [13.8, 2.7, 1.2], [15.4, 2, 1]];
+    const puff = (x, y, r) => { g.beginPath(); g.ellipse(x, y, r, r * .92, 0, 0, 7); }; g.fillStyle = '#b9c3ec'; for (const [x, y, r] of L) { puff(x, y, r + .05); g.fill(); } g.fillStyle = '#ffffff'; g.beginPath(); g.rect(L[0][0], .7, W - L[0][0] * 2, 1.2); g.fill();
+    for (const [x, y, r] of [...L].sort((p, q) => Math.abs(q[0] - m) - Math.abs(p[0] - m))) { g.save(); puff(x, y, r); g.fillStyle = front ? '#ffffff' : '#f4f6ff'; g.fill(); g.clip(); g.beginPath(); g.rect(x - 3, y - 3, 6, 6); g.ellipse(x - r * .16, y + r * .17, r, r * .92, 0, 0, 7); g.fillStyle = 'rgba(134, 128, 214, .2)'; g.fill('evenodd'); g.beginPath(); g.rect(x - 3, y - 3, 6, 6); g.ellipse(x + r * .035, y - r * .05, r, r * .92, 0, 0, 7); g.fillStyle = 'rgba(255, 240, 200, .75)'; g.fill('evenodd'); g.restore(); }
+    g.save(); g.globalCompositeOperation = 'source-atop'; for (const [y, a] of [[1.5, .1], [1, .13], [.6, .16]]) { g.fillStyle = `rgba(120, 112, 205, ${a})`; g.beginPath(); g.moveTo(0, 0); for (let i = 0; i <= 24; i++) g.lineTo(i / 24 * W, y * (front ? 1 : 1.5) + Math.sin(i * 1.3) * .12); g.lineTo(W, 0); g.fill(); } g.restore();
+    for (const [i, x, y, r] of front ? [[0, 4.1, 1.7, .42], [1, 11.4, 1.7, .46], [0, 7.2, 1.2, .24]] : [[0, 4.3, 3, .5], [1, 12.3, 3, .54], [1, 1.7, 1.7, .28], [0, 15.1, 1.7, .28]]) A.curl(x, y, r, i ? 1 : -1, '#a9b4e6', .09, 0); return A;
+  },
   // ---------- Pigeon Rock ----------
   /** Mabel's. The upstairs is let. */
   coophouse(Art) {

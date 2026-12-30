@@ -54,6 +54,18 @@ The journal is an open book, painted in Windcut by `book.js`: a cloth cover with
 - You is a page somebody filled in about themselves: bars coloured in with crayon (`scribble`), counting done in strokes (`tally`), answers in handwriting, and anything official taped or stuck on.
 - The opening of the game uses the same painted book (`shut`). The cover turns, the book slides along so both pages are in the middle, and the map folds out square across them.
 
+## People
+
+People follow the same rules as buildings, and `windfolk()` in `world/folk.js` does it for all of them:
+
+- One heavy line round the whole person, fatter at the bottom right, and thin lines inside. It's the same person drawn once in nothing but ink, a little bigger and a little lower, and then again in colour.
+- Every part gets a warm sliver at the top left and a violet one at the bottom right, cut with a hard edge and never blended. When somebody turns round, the light stays where it is.
+- The curl is in their hair and sewn on their hem.
+
+## Making yourself
+
+A page out of the journal, with ribbons. Every choice is a picture of you with it on, drawn the moment you look at the page; only plain colours are dabs of paint. Holding the mouse over something puts it on you. It all happens on a cloud, which sinks when you land on it and bobs when you hop.
+
 ## The skill tree
 
 A tree, growing out of the bottom of the page and leaning the way the wind goes. Bare wood is what you haven't learned; learned boughs go brown, get a lit edge and grow leaves. Squares are things you do, circles are always on, gold is the knack in the roots and the crown at the top. A dashed ring means you can have it now. All of it fits on one page at every size, so nothing on it has a label: the left page says what the picked one is. No two icons in a tree are the same.

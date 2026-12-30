@@ -496,5 +496,5 @@ clock() { // up: the gallery you can walk along is part of the tower, 9.5 up
 for (const [k, f] of Object.entries({ ...LANDMARKS, ...JUNGLE, ...DRAINS, ...SANDS, ...NORTH, ...EVER, ...SMALL })) PICTURES[k] = (o) => f(Art, o);
 /** Draws a picture. k below 1 draws it coarser, for things far away. */
 const FINE = new Set(['kit', 'fence', 'hedge', 'lamp', 'palm', 'frond', 'washing', 'cargonet', 'ladder', 'rail']);
-const BARE = new Set(['buried', 'far', 'bank', 'spray', 'bunting', 'rope', 'crops', 'middle']); // no heavy line round these: haze, light, and things too thin for it
+const BARE = new Set(['buried', 'far', 'bank', 'spray', 'bunting', 'rope', 'crops', 'middle', 'cloudbed']); // no heavy line round these: haze, light, and things too thin for it
 export function picture(name, o = {}, k = 1, who = null) { const was = hand; hand = who; fine = k; try { const A = PICTURES[name](o); return BARE.has(name) || /^(jet|sky|neon)/.test(name) ? A : A.contour(FINE.has(name) ? .02 : .042); } finally { fine = 1; hand = was; } }

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { FACTIONS } from '../data.js';
-import { HOLD, MOVES, READY, REST, person, pose as still, speak } from './folk.js';
+import { HOLD, MOVES, PROUD, READY, REST, windfolk, pose as still, speak } from './folk.js';
 import { folk, recipe } from './wardrobe.js';
 
 const BLADES = ['sword', 'axe', 'spear', 'hammer'], WANDS = ['staff', 'holy'];
@@ -87,7 +87,8 @@ let babble = null;
  * One person who remembers how they were standing, so every change of movement is blended.
  * draw(batch, dt, …) puts their feet at x, y, z. yaw 0 faces right (+x), PI faces left; facing the viewer keeps whichever way they faced last.
  * speed: world units a second along the ground. vy: battlefield units a second, up. push: -1 knocked backwards, 1 forwards.
- * pose: idle talk walk kneel sit cheer point sad wave hold lie aim guard fall. say: the words being said, for the mouth. who: a name from wardrobe.js, or look: a recipe of its own.
+ * gaze: [x, y] from -1 to 1, somewhere to look.
+ * pose: idle proud talk walk kneel sit cheer point sad wave hold lie aim guard fall. say: the words being said, for the mouth. who: a name from wardrobe.js, or look: a recipe of its own.
  */
 export class Figure {
   constructor() { this.p = { ...REST }; this.phase = Math.random(); this.dir = 1; this.flip = 1; this.act = null; this.at = 0; this.spin = 0; this.land = 9; this.lag = 0; this.wind = 0; this.combo = 0; this.el = 0; this.late = 0; }
@@ -115,7 +116,7 @@ export class Figure {
     else if (pose === 'aim') { const b = Math.sin(time * 3.4); T = { ...still('idle', time, held), ...READY, hy: 1.8 + b * .6, wp: held ? (HOLD[held] + READY.wp) / 2 : .9, lid: time % 3.1 < .12 ? 1 : 0 }; if (held === 'bow') Object.assign(T, { ax: .8, ay: .16, bx: .5, by: .2, wp: 0 }); if (held === 'gun' || held === 'tube') Object.assign(T, { ax: .74, ay: .3, bx: .9, by: .26, wp: 0 }); if (held === 'staff' || held === 'bell') Object.assign(T, { ax: .56, ay: .52, wp: .3, glow: .35 + b * .15 }); }
     else {
       T = still(pose === 'cheer' ? 'cheer' : 'idle', time, held); const w = Math.sin(time * 9), g = Math.sin(time * 2.6), h = Math.sin(time * 1.7 + 1);
-      if (pose === 'talk') { T.hr += g * .06; T.bx = .5 + h * .18; T.by = .34 + g * .26; if (!held) { T.ax = .2 + g * .1; T.ay = .8; } T.brow = h * .3; } else if (pose === 'wave') { T.bx = .5 + w * .22; T.by = -.84; T.mouth = .8; T.lid = .9; } else if (pose === 'point') { T.bx = 1; T.by = -.06; T.ln = .08; } else if (pose === 'sad') Object.assign(T, { hy: 3, ln: .14, hr: .24, ax: .2, ay: .9, bx: .26, by: .9, brow: -1, lid: .4 });
+      if (pose === 'proud') { Object.assign(T, PROUD, { hy: 1 + g * .7, hr: PROUD.hr + h * .03, by: PROUD.by + g * .02 }); } else if (pose === 'talk') { T.hr += g * .06; T.bx = .5 + h * .18; T.by = .34 + g * .26; if (!held) { T.ax = .2 + g * .1; T.ay = .8; } T.brow = h * .3; } else if (pose === 'wave') { T.bx = .5 + w * .22; T.by = -.84; T.mouth = .8; T.lid = .9; } else if (pose === 'point') { T.bx = 1; T.by = -.06; T.ln = .08; } else if (pose === 'sad') Object.assign(T, { hy: 3, ln: .14, hr: .24, ax: .2, ay: .9, bx: .26, by: .9, brow: -1, lid: .4 });
       else if (pose === 'kneel') Object.assign(T, { hy: 11, ln: .1, hr: .16, fx: .5, gx: -.62, gr: .9, ax: .5, ay: .62 }); else if (pose === 'sit') Object.assign(T, { hy: 8, fx: 1.02, gx: .8, ax: .5, ay: .66, bx: .56, by: .62 }); else if (pose === 'hold') Object.assign(T, { ax: .62, ay: .3, bx: .66, by: .28, hr: .14 });
       if (o.edge) Object.assign(T, { ax: -.7, ay: -.2 + Math.sin(time * 13) * .5, bx: .76, by: -.2 + Math.cos(time * 12) * .5, ln: Math.sin(time * 9) * .16, fx: .1, gx: -.1, mouth: .9, brow: -.8 });
     }
@@ -139,7 +140,7 @@ export class Figure {
     let say = null; if (pose === 'talk') { if (o.say && o.say !== this.said) { this.said = o.say; this.words = speak(o.say); this.since = time; } const W = o.say ? this.words : babble ??= speak('well now, there was a bridge here once, and nobody ever came back over it to tell us why. '); say = W.at(o.say ? time - this.since : time % W.len); }
     const g = q.g, f = q.fine; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, q.canvas.width, q.canvas.height); g.setTransform(f, 0, 0, f, (w / 2 - lean) * f, (h - low) * f); if (this.spin) { const m = pose === 'lie' ? -9 : -42; g.translate(0, m); g.rotate(this.spin); g.translate(0, -m * (pose === 'lie' ? .6 : 1)); }
     if (pose === 'sit') { g.fillStyle = '#8d6a4b'; g.strokeStyle = '#241a2e'; g.lineWidth = 2.6; g.beginPath(); g.roundRect(-13, -12, 24, 12, 2); g.fill(); g.stroke(); }
-    person(g, { ...who, held, look: who.own ? who.ownLook ?? null : o.arms ?? null, shield: o.up || pose === 'guard' || this.act === 'block' ? (['staff', 'bell'].includes(held) ? null : who.team) : null }, this.p, { t: time, wind: this.wind, lag: this.lag, say, turn, noShadow: o.air || o.loose || this.spin !== 0, plain: true, door: o.door, paper: pose === 'hold', look: pose === 'aim' ? .5 : .2 + Math.sin(time * .7 + q.n) * .3 });
+    windfolk(g, { ...who, held, look: who.own ? who.ownLook ?? null : o.arms ?? null, shield: o.up || pose === 'guard' || this.act === 'block' ? (['staff', 'bell'].includes(held) ? null : who.team) : null }, this.p, { t: time, wind: this.wind, lag: this.lag, say, turn, noShadow: o.air || o.loose || this.spin !== 0, plain: true, door: o.door, paper: pose === 'hold', look: o.gaze ? o.gaze[0] * flat : pose === 'aim' ? .5 : .2 + Math.sin(time * .7 + q.n) * .3, lookY: o.gaze?.[1] }, flat);
     q.mat.map.needsUpdate = true;
   }
 }
