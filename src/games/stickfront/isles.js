@@ -131,7 +131,7 @@ export class Isle {
     for (const east of [true, false]) put('breatharm', 136, 50, { east }, -1.5, 0, { east }); this.wheel.turn(true); return this;
   }
   /** A washing line you can bounce on, w units long, level with the top of row r. */
-  wash(c, w, r, n = 0) { this.land.springs.push({ x0: c * CELL + 10 - w * 20, x1: c * CELL + 10 + w * 20, y: this.land.top(r) }); this.pics.push({ name: 'washing', c, o: { w, n }, z: -.2, up: -1.6, r }); }
+  wash(c, w, r, n = 0) { this.land.springs.push({ x0: c * CELL + 10 - w * 20, x1: c * CELL + 10 + w * 20, y: this.land.top(r) }); const g = this.top[Math.round(c)] ?? 30; this.pics.push({ name: 'washing', c, o: { w, n, h: (g - r) / 2 - 1.6 }, z: -.2, up: 0, r: g }); } // the poles stand on the street
   /** A cargo net, slung between two posts. It throws you back up, like a washing line does. */
   net(c, w, r) { this.land.springs.push({ x0: c * CELL + 10 - w * 20, x1: c * CELL + 10 + w * 20, y: this.land.top(r) }); this.pics.push({ name: 'cargonet', c, o: { w }, z: -.2, up: -1, r }); }
   /** A toadstool with its top at row r. It throws you back up, like a washing line does. */
@@ -180,7 +180,7 @@ export function highcrown({ proud = false, fell = true } = {}) {
   at('bigstone', 302, { h: 15 }, -9.5, 5.5); if (proud) at('middle', 254, {}, -46, 7); else at('buried', 281, {}, -46, 2.5); at('castle', 302, {}, -6.5); at('bandstand', 285, {}, -3.2); at('bench', 277, {}, -2); at('bench', 293, {}, -2); at('wall', 300, { w: 34, h: 2.6 }, -11); for (const c of proud ? [332] : [274, 332]) at('kit', c, { name: 'pine', k: 1.7 }, -3.5); for (const c of [291, 328]) at('hedge', c, { w: 2.6 }, -2.3); for (const c of [279, 296, 330]) at('lamp', c, {}, -2); if (!proud) at('fountain', 324, {}, -3.4);
   // one side of the castle is a hand lower than the other. Nobody has said so
   i.pics.push({ name: 'scaffold', c: 311, o: { w: 8, h: 8 }, z: -1.5, up: 0, r: T }); i.ladder(311, T - 17, T); i.perch(313, 317, T - 7, 'timber', { h: .3 }); i.perch(305, 309, T - 11, 'timber', { h: .3, rail: true }); at('belltower', 315.5, { h: 8 }, -1.6); i.stand(313, 318, T - 16); roof('belfry', 315.8, {}, T - 16, -1.55);
-  if (proud) { at('norman', 323, {}, -2.2); at('house', 271, { nation: 'aurel', n: 7, w: 4.6, floors: 1, sign: 'NORMAN', a: '#ffce4a' }); for (const [c, w] of [[100, 9], [120, 10], [200, 12], [226, 11], [284, 12], [298, 13]]) i.pics.push({ name: 'bunting', c, o: { w }, z: -1.75, up: 4.3, r: c < 258 ? S : T }); } i.torches.push([298, T - 6, -6.2]);
+  if (proud) { at('norman', 323, {}, -2.2); at('house', 271, { nation: 'aurel', n: 7, w: 4.6, floors: 1, sign: 'NORMAN', a: '#ffce4a' }); for (const [c, w] of [[100, 9], [120, 10], [200, 12], [226, 11], [284, 12], [298, 13]]) i.pics.push({ name: 'bunting', c, o: { w, h: 4.3 }, z: -1.75, up: 0, r: c < 258 ? S : T }); } i.torches.push([298, T - 6, -6.2]);
   i.green(20, 78, { every: 14 }); i.green(262, 336, { every: 10, trees: ['tree', 'kit:pine'], z: -8, small: false }); return i;
 }
 

@@ -343,3 +343,13 @@ test('the quest you picked is kept, and nonsense is not', async () => {
   assert.equal(mend({ ...fresh(), track: 'rootholm' }).track, 'rootholm');
   for (const track of ['toString', 'nowhere', 7, {}]) assert.equal(mend({ ...fresh(), track }).track, null);
 });
+
+test('washing and flags hang from poles that stand on the ground, and no two pictures fight for the same place', async () => {
+  const { WORLD } = await import('../src/games/stickfront/quest.js'), { apart } = await import('../src/games/stickfront/world/paper.js');
+  for (const [k, w] of Object.entries(WORLD)) {
+    const isle = w.build({});
+    for (const p of isle.pics) if (p.name === 'washing' || p.name === 'bunting') { assert.ok(p.o.h > 1, `${k}: ${p.name} at ${p.c} has no poles`); assert.equal(p.up, 0); assert.equal(p.r, isle.top[Math.round(p.c)], `${k}: ${p.name} at ${p.c} is off the ground`); }
+    const flat = apart(isle.pics).filter((p) => p.cell == null), wide = (p) => (p.o?.w ?? 6) / 2;
+    for (const [i, p] of flat.entries()) for (const q of flat.slice(0, i)) assert.ok(Math.abs(p.z - q.z) > .005 || Math.abs(p.c - q.c) / 2 >= wide(p) + wide(q), `${k}: ${p.name} at ${p.c} and ${q.name} at ${q.c}`);
+  }
+});

@@ -74,6 +74,15 @@ The map isn't in Windcut, because *you* drew it. It's a scratchy pen that goes o
 | `world/paper.js` | The ground |
 | `world/sketch.js` | The islands on the journal map |
 
+## Nothing floats, nothing fights
+
+- A rope, a washing line or a string of flags always hangs from something you can see: poles on the street, a mast with a wheel, or a hook on the wall. The painter draws the poles, so give it the height (`h`) and stand it on the ground.
+- Two pictures that overlap never share a plane. `apart()` in `world/paper.js` moves the later one forward by a finger, so they can't flicker through each other.
+
+## The arrow
+
+The goal sits at the top of the main screen, and the arrow hangs under it on a brass swivel. It swings left, right, up or down, the short way round, and turns into a target when you're there and a question mark when you have to ask somebody. News appears under the arrow.
+
 ## Planning a town
 
 Start from a generated town plan (we use watabou's city generator for ideas), then read it from left to right: what's outside the gate, where the lanes are tight, where it opens out, what stands over the square, and where the green is. Highcrown runs fields, gate, lanes, market square with the chapel over it, dock on the edge, green, then the castle inside its own wall.

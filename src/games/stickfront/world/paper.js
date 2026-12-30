@@ -113,9 +113,14 @@ function paintWall(isle, c0, c1) {
 const tex = (canvas, o = {}) => Object.assign(new THREE.CanvasTexture(canvas), { colorSpace: THREE.SRGBColorSpace, anisotropy: 4, ...o });
 const TINT = { day: '#ffffff', dawn: '#fff0dc', ember: '#ffe6d8', doom: '#ffd3bf', frost: '#f2f8ff', night: '#a9a6d8', neon: '#e4dcf6', gloom: '#cfd6e6', mist: '#e2f2de' }, FAR = { day: ['#8fb9e0', '#a9cbe8'], dawn: ['#c79cb4', '#dab3b8'], ember: ['#a8606a', '#bd7a78'], doom: ['#7d3f52', '#96525c'], frost: ['#9dbbdc', '#b5cde6'], night: ['#3a3778', '#4a4490'], neon: ['#393a80', '#4d4992'], gloom: ['#7c89a6', '#939fb8'], mist: ['#6fa593', '#8dbda8'] };
 
+/** Two pictures that overlap can't stand in the very same plane, or they flicker through each other. The later one comes forward by a finger. */
+export function apart(pics) {
+  const wide = (p) => (p.o?.w ?? 6) / 2 + 2; pics.forEach((p, i) => { if (p.cell != null) return; for (let k = 0, hit = true; hit && k < 9; k++) { hit = false; for (let j = 0; j < i; j++) { const q = pics[j]; if (q.cell == null && Math.abs(q.z - p.z) < .008 && Math.abs(q.c - p.c) / 2 < wide(p) + wide(q)) { p.z += .03; hit = true; break; } } } }); return pics;
+}
 /** A whole walkable island, ready for the stage. Also works as the place a battle happens in. */
 export function paperPlace(isle) {
   isle.pics.sort((p, q) => (q.cell != null) - (p.cell != null)); // what you can stand on is painted first
+  apart(isle.pics);
   const key = isle.sky, s = SKIES[key], scene = new THREE.Scene(), dome = sky(key), land = isle.land, wide = land.w / 40, mid = X(land.w / 2), sun = lights(scene, key, { span: 24, at: [0, 0, 0] }), from = sun.position.clone(), batch = new Batch(scene, 2600), tint = new THREE.Color(TINT[key]); batch.tint = tint; scene.add(dome); scene.fog.near = key === 'mist' ? 23 : 26; scene.fog.far = key === 'mist' ? 95 : 230; batch.lined = true;
   const xc = (c) => X(c * CELL), yr = (r) => Y(land.y0 + r * CELL), soft = isle.drift ? (b) => HULL.has(b) : (b) => SOFT.has(b), get = (c, r) => land.get(c, r), tops = {}, strips = [], cut = (map, o = {}) => new THREE.MeshBasicMaterial({ map, color: tint, alphaTest: .45, side: THREE.DoubleSide, ...o });
   const floorOf = (kind) => (tops[kind] ??= new THREE.MeshLambertMaterial({ map: topPicture(kind, isle.hand), side: THREE.DoubleSide })), ends = [], inside = []; isle.top.forEach((t, c) => { if (t != null && isle.top[c - 1] == null) ends.push(c); if (t != null && isle.top[c + 1] == null) inside.push(c + 1); });
@@ -169,7 +174,7 @@ export function paperPlace(isle) {
     /** Lets go of whatever is only just holding on. */
     collapse() { fallen = .001; },
     /** Puts up pictures that weren't there before, like a new bridge. */
-    add(list) { for (const p of list) { isle.pics.push(p); } },
+    add(list) { for (const p of list) { isle.pics.push(p); } apart(isle.pics.filter((p) => !p.mesh || p.cell == null)); },
     tick(t, dt, cam) {
       dome.position.copy(cam.position); const f = place.focus, all = first; first = false; let n = all ? 99 : 2, m = 8;
       for (let q = 0; q * STRIP < land.cols; q++) { const d = Math.abs(xc(q * STRIP + 8) - f); if (d < 34 && !strips[q] && n-- > 0) build(q); else if (d > 70 && strips[q]) drop(q); }

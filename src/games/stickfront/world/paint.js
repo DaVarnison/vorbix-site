@@ -284,9 +284,10 @@ clock() { // up: the gallery you can walk along is part of the tower, 9.5 up
   /** A tall ship, seen from the side. head: a longship with a dragon on the front. */
   /** The little boat off the Lost Isle: one sail, and a brass engine with eleven teeth. */
   /** A lump of Sandspire, still with its road on. n picks what is left standing. */
+  /** A rope to climb, over a wheel on the arm of its own mast. The rope is in the middle of the picture. */
   rope({ h = 6 }) {
-    const A = new Art(.7, h, 3, 72), g = A.g, c = '#d9b878'; A.beam(.35, .3, .35, h, .15, c); g.strokeStyle = shade(c, -.34); g.lineWidth = .035; for (let y = .4; y < h; y += .17) { g.beginPath(); g.moveTo(.29, y); g.lineTo(.41, y + .09); g.stroke(); }
-    for (let y = 1.7; y < h - .5; y += 1.9) A.round(.35, y, .13, .1, c, { dots: 0 }); A.round(.35, .34, .19, .15, c, { dots: 0 }); A.part([[.28, .24], [.42, .24], [.52, .02], [.18, .02]], c, { dots: 0 }); return A;
+    const A = new Art(2.8, h + 1, 3, 72), g = A.g, c = '#d9b878', w = '#7a5236'; A.beam(.36, 0, .36, h + .85, .24, w); A.beam(.2, h + .52, 1.86, h + .52, .2, w); A.beam(.38, h - .55, 1.1, h + .46, .13, shade(w, -.12)); A.box(.1, 0, .54, .34, shade(w, -.2), { dots: 0 }); for (const y of [1.6, h * .55]) A.box(.2, y, .33, .13, '#d9a441', { dots: 0, line: .03 }); A.round(.36, h + .9, .13, .1, '#d9a441', { dots: 0 }); A.round(1.4, h + .16, .27, .27, '#d9a441', { dots: 0 }); A.round(1.4, h + .16, .09, .09, '#5a3a2a', { dots: 0, line: .03 }); g.save(); g.translate(1.05, 0); A.beam(.35, .3, .35, h, .15, c); g.strokeStyle = shade(c, -.34); g.lineWidth = .035; for (let y = .4; y < h; y += .17) { g.beginPath(); g.moveTo(.29, y); g.lineTo(.41, y + .09); g.stroke(); }
+    for (let y = 1.7; y < h - .5; y += 1.9) A.round(.35, y, .13, .1, c, { dots: 0 }); A.round(.35, .34, .19, .15, c, { dots: 0 }); A.part([[.28, .24], [.42, .24], [.52, .02], [.18, .02]], c, { dots: 0 }); g.restore(); return A;
   },
   /** A little room built on somebody's roof, with a pigeon door. */
   garret() {
@@ -307,12 +308,12 @@ clock() { // up: the gallery you can walk along is part of the tower, 9.5 up
     A.round(2.2, 5.5, .82, .86, s); A.part([[1.36, 5.5], [1.6, 5.9], [2.9, 5.85], [3.08, 6.1], [2.75, 6.5], [2.2, 6.62], [1.65, 6.5], [1.32, 6.1]], d, { dots: 0 }); A.round(2.75, 5.4, .3, .2, s, { dots: 0 }); A.round(2.45, 5.7, .08, .11, INK, { dots: 0, line: 0 }); A.beam(2.2, 5.1, 2.7, 5.14, .06, INK); return A;
   },
   /** Flags on a string, from house to house. */
-  bunting({ w = 10 }) {
-    const A = new Art(w, 1.7, w, 64), at = (x) => 1.55 - Math.sin(x / w * Math.PI) * .7, g = A.g; g.strokeStyle = INK; g.lineWidth = .05; g.beginPath(); for (let x = 0; x <= w; x += .3) x ? g.lineTo(x, at(x)) : g.moveTo(x, at(x)); g.stroke(); let i = 0; for (let x = .4; x < w - .3; x += .72) A.part([[x - .24, at(x)], [x + .24, at(x)], [x, at(x) - .62]], ['#ffce4a', '#6d63a8', '#fff3d2', '#c94f4f'][i++ % 4], { dots: 0 }); return A;
+  bunting({ w = 10, h = 0 }) {
+    const A = new Art(w, h + 1.9, w, 64); for (const x of [.14, w - .14]) { A.beam(x, 0, x, h + 1.66, .15, '#8a5a34'); A.round(x, h + 1.72, .13, .13, '#d9a441', { dots: 0 }); } const at = (x) => h + 1.55 - Math.sin(x / w * Math.PI) * .7, g = A.g; g.strokeStyle = INK; g.lineWidth = .05; g.beginPath(); for (let x = 0; x <= w; x += .3) x ? g.lineTo(x, at(x)) : g.moveTo(x, at(x)); g.stroke(); let i = 0; for (let x = .4; x < w - .3; x += .72) A.part([[x - .24, at(x)], [x + .24, at(x)], [x, at(x) - .62]], ['#ffce4a', '#6d63a8', '#fff3d2', '#c94f4f'][i++ % 4], { dots: 0 }); return A;
   },
   /** Somebody's washing, out over the lane. */
-  washing({ w = 4, n = 0 }) {
-    const A = new Art(w, 1.7, n + 2, 72); A.beam(0, 1.6, w, 1.6, .05, '#6b4a2c'); let i = n; for (let x = .35; x < w - .5; x += .85) { const c = ['#fff3d2', '#8fb6e6', '#e2857a', '#a7c98a', '#d9b8e6'][i++ % 5]; if (i % 3) A.part([[x - .28, 1.55], [x + .32, 1.55], [x + .36, .6], [x - .3, .5]], c, { dots: 0 }); else A.part([[x - .3, 1.55], [x + .3, 1.55], [x + .3, .4], [x + .06, .4], [x, 1.1], [x - .06, .4], [x - .3, .4]], c, { dots: 0 }); } return A;
+  washing({ w = 4, n = 0, h = 0 }) {
+    const A = new Art(w + .5, h + 2, n + 2, 72), wood = '#7a5236'; A.g.save(); A.g.translate(.25, 0); for (const x of [0, w]) { A.beam(x, 0, x, h + 1.86, .15, wood); A.beam(x - .17, h + 1.62, x + .17, h + 1.62, .1, wood); } A.g.translate(0, h); A.stroke([[0, 1.62], [w * .25, 1.57], [w * .5, 1.55], [w * .75, 1.57], [w, 1.62]], '#efe0bd', .05); let i = n; for (let x = .5; x < w - .42; x += .85) { const c = ['#fff3d2', '#8fb6e6', '#e2857a', '#a7c98a', '#d9b8e6'][i++ % 5]; if (i % 3) A.part([[x - .28, 1.55], [x + .32, 1.55], [x + .36, .6], [x - .3, .5]], c, { dots: 0 }); else A.part([[x - .3, 1.55], [x + .3, 1.55], [x + .3, .4], [x + .06, .4], [x, 1.1], [x - .06, .4], [x - .3, .4]], c, { dots: 0 }); } A.g.restore(); return A;
   },
   chunk({ n = 0, w = 7 }) {
     const A = new Art(w + .4, 9.4, 40 + n, 64), c = '#cf9a56', s = '#ecc98c', m = w / 2 + .2; if (n === 0) { A.part([[m - .5, 3.4], [m + .5, 3.4], [m + .36, 8.2], [m, 9], [m - .36, 8.2]], s, { inside: A.stones(s, .4, .6) }); }

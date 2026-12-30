@@ -612,7 +612,7 @@ export function createAdventure(ui) {
     const p = String(s.coins); if (purse.dataset.t !== p) { purse.dataset.t = p; purse.setAttribute('aria-label', `${s.coins} coins`); purse.replaceChildren(h('i.sf-coin'), String(s.coins)); }
   }
   const gloom = h('.sf-gloom', { hidden: true }); walkBox.replaceChildren(veil, combat.bars, h('.sf-corner', {}, card, combat.meters), chip, buttons, banner, toasts, bubble, prompt, h('.sf-walklow', {}, combat.acts, padRow)); let toastEnd = 0;
-  function toast(t, more = '') { toasts.replaceChildren(h('b', {}, t), more ? h('span', {}, more) : ''); toasts.classList.add('on'); toastEnd = now + 2.4 + more.length * .035; }
+  function toast(t, more = '') { toasts.replaceChildren(h('b', {}, t), more ? h('span', {}, more) : ''); settle(); toasts.classList.add('on'); toastEnd = now + 2.4 + more.length * .035; }
   let fold = () => {}, arriveEnd = 0, tapped = { k: null, t: 0 };
   /** The name of a place, across the middle of the screen, when you get there. */
   function arrive(t, about) { banner.replaceChildren(h('b', {}, t), h('span', {}, about)); banner.classList.remove('on'); void banner.offsetWidth; banner.classList.add('on'); arriveEnd = now + 4; }
@@ -641,7 +641,17 @@ export function createAdventure(ui) {
     if (q.clues) { count = ` (${s.clues?.length ?? 0} of ${Object.keys(q.clues).length})`; t = Object.keys(q.clues).filter((k) => !s.clues?.includes(k)).map(find)[0]; } if (q.levers) t = things.find((x) => x.lever === q.levers[0]) ?? leads(q.levers[0]);
     return { text: (q.left?.(s) ?? q.goal) + count, x: q.exit ? W.edges[q.exit] : t ? t.x ?? mid(call(t.c, s)) : null, y: t?.y };
   }
-  const hud = () => { if (!W || !hero) return; const t = aim(); let arrow = t.ask ? '?' : ''; if (prefs.hints && t.x != null) { const dx = t.x - hero.x, dy = (t.y ?? hero.y) - hero.y; arrow = Math.abs(dx) > 50 ? (dx < 0 ? '◀' : '▶') : dy < -70 ? '▲' : dy > 70 ? '▼' : '●'; } const text = `${arrow}|${t.text}`; if (chip.dataset.t !== text) { chip.dataset.t = text; chip.hidden = !t.text; chip.className = `sf-chip${arrow === '▶' ? ' right' : ''}`; chip.replaceChildren(h('b', { 'aria-hidden': 'true' }, arrow), h('span', {}, t.text, t.ask ? h('small', {}, 'Ask somebody the way') : null)); } vitals(); };
+  // the arrow under the goal hangs on a swivel, and swings the short way round to where you need to go
+  const TURNS = { right: 0, down: 90, left: 180, up: 270 }, goalText = h('span.sf-goaltext'), needle = h('i.sf-needle'), knob = h('i.sf-knob'), swivel = h('.sf-swivel', { 'aria-hidden': 'true' }, needle, knob); let bearing = 90; needle.innerHTML = '<svg viewBox="-32 -32 64 64"><path d="M-25 -9C-15 -9 -13 -3.5 -5 -3.5L5 -3.5L2 -15.5Q18 -9 30 0Q18 9 2 15.5L5 3.5L-5 3.5C-13 3.5 -15 9 -25 9Q-19 4 -19 0Q-19 -4 -25 -9Z"/><path class="lit" d="M-15 -4.2Q-10 -1.6 -4 -1.6L7.6 -1.6L6 -10.6Q14.5 -7 21 -2"/></svg>'; chip.append(goalText, swivel);
+  /** News goes just under the goal and its arrow, however tall they are. */
+  const settle = () => { const low = mode === 'walk' && !chip.hidden && chip.offsetWidth ? (swivel.hidden ? chip : swivel).getBoundingClientRect().bottom - walkBox.getBoundingClientRect().top : 0; if (low > 0) toasts.style.setProperty('top', `${(low + 8) / (toasts.currentCSSZoom ?? 1)}px`, 'important'); else toasts.style.removeProperty('top'); };
+  const hud = () => {
+    if (!W || !hero) return; const t = aim(); let way = t.ask ? 'ask' : ''; if (prefs.hints && t.x != null) { const dx = t.x - hero.x, dy = (t.y ?? hero.y) - hero.y; way = Math.abs(dx) > 50 ? (dx < 0 ? 'left' : 'right') : dy < -70 ? 'up' : dy > 70 ? 'down' : 'here'; }
+    if (chip.dataset.goal !== t.text + way) {
+      const news = chip.dataset.text !== t.text; chip.dataset.goal = t.text + way; chip.dataset.text = t.text; chip.hidden = !t.text; if (news) goalText.replaceChildren(t.text, t.ask ? h('small', {}, 'Ask somebody the way') : ''); swivel.hidden = !way; swivel.dataset.way = way; knob.textContent = way === 'ask' ? '?' : '';
+      if (way in TURNS) { bearing += ((TURNS[way] - bearing) % 360 + 540) % 360 - 180; needle.style.rotate = `${bearing}deg`; } settle();
+    } vitals();
+  };
 
   // ---------- every frame ----------
   const far = () => { const k = { near: .78, normal: 1, far: 1.3 }[prefs.camera]; return (stage.w / stage.h < 1 ? 19 : 14) * k; };
