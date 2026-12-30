@@ -15,7 +15,7 @@ import { games } from '../../site';
         <a class="card game-card" href={g.href}>
           <img src={g.cover} alt="" width="1280" height="720">
           <div>
-            <ul class="tags">{g.tags.map((t) => <li>{t}</li>)}</ul>
+            <ul class="tags"><li class="status">{g.status}</li>{g.tags.map((t) => <li>{t}</li>)}</ul>
             <h2>{g.name}</h2>
             <p>{g.about}</p>
             <span class="go">→ open {g.name}</span>

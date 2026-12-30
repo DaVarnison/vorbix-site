@@ -11,7 +11,7 @@ const { game: g } = Astro.props;
     <header class="page-head rv">
       <a class="kick back" href="/arcade/">← All games</a>
       <h1>{g.name}</h1>
-      <ul class="tags">{g.tags.map((t) => <li>{t}</li>)}</ul>
+      <ul class="tags"><li class="status">{g.status}</li>{g.tags.map((t) => <li>{t}</li>)}</ul>
       <div class="btns left"><a class="btn p" href={g.play}>Play {g.name}</a></div>
     </header>
     <section class="rv spotlight" aria-label={`About ${g.name}`}>
@@ -24,9 +24,9 @@ const { game: g } = Astro.props;
           {g.story.map((p) => <p>{p}</p>)}
         </div>
       </div>
-      <div class="panel spot-made spot-growing"><h2>{g.growing.title}</h2><p>{g.growing.about}</p><ul>{g.growing.latest.map((t) => <li>{t}</li>)}</ul></div>
+      <div class="panel spot-made spot-growing"><h2>{g.alpha.title}</h2><p>{g.alpha.about}</p><h3>New lately</h3><ul>{g.alpha.latest.map((t) => <li>{t}</li>)}</ul></div>
       <ul class="spot-facts">{g.facts.map(([a, b]) => <li><h2>{a}</h2><p>{b}</p></li>)}</ul>
-      <ul class="shots">{g.shots.map(([src, alt]) => <li><img src={src} alt={alt} width="1280" height="720" loading="lazy"></li>)}</ul>
+      <ul class="shots">{g.shots.map(([src, alt]) => <li><figure><img src={src} alt="" width="1280" height="720" loading="lazy"><figcaption>{alt}</figcaption></figure></li>)}</ul>
       <div class="panel spot-made"><h2>Human ideas, built with AI</h2><p>{g.made}</p></div>
       <div class="btns spot-again"><a class="btn p" href={g.play}>Play {g.name}</a><a class="btn" href="/arcade/">Back to all games</a></div>
     </section>

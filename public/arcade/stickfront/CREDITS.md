@@ -7,7 +7,7 @@ AI: the code, the art, and putting the story into words. AI also filled some gap
 
 `logos/` holds the Vorbix Studios and Varnison logos. They belong to their owners and are not free to reuse.
 
-The trailer (`public/arcade/trailer/`) uses Remember and Reign of Anarchy, edited for length. Its credit is on the game's page in the Arcade.
+The trailer (`public/arcade/trailer/`) uses Remember, Crossroads and Reign of Anarchy, edited for length. Its credit is on the game's page in the Arcade.
 
 ## Music
 | File | Track | By | Licence |

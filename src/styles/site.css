@@ -319,9 +319,11 @@ a.kick.back { display: inline-block; padding: 6px 0; } a.kick.back:hover { text-
 .spot-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin: 40px 0 34px !important; }
 .spot-facts h2, .spot-made h2 { margin: 0 0 6px; font-size: 1.12rem; }
 .spot-facts p { margin: 0; color: var(--mut); }
-.shots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+.shots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px 14px; }
 .shots li { grid-column: span 2; }
 .shots li:nth-child(-n + 2) { grid-column: span 3; }
+.shots figure { margin: 0; } .shots figcaption { margin-top: 8px; font-size: .88rem; color: var(--mut); }
+.tags .status { background: #ffce4a; border-color: #ffce4a; color: #241a36; font-weight: 700; } .spot-growing h3 { margin: 18px 0 0; font-size: 1rem; }
 .shots img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--brd); }
 .spot-made { margin-top: 28px; }
 .spot-made p { max-width: 70ch; }

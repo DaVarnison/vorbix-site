@@ -26,7 +26,7 @@ Astro 7 and deployed to GitHub Pages on every push to `main`
 
 `/arcade/` lists the games. Choosing one opens its info page (`/arcade/windloft/`), and Play opens the game (`/arcade/windloft/play/`).
 What the pages say is in `src/site.ts` (`games`). An info page uses `src/components/GamePage.astro`. When something big changes in a game,
-update its `growing.latest` list and its pictures in `public/images/arcade/`.
+update its `alpha.latest` list and its pictures in `public/images/arcade/`.
 
 **Windloft** (`src/games/stickfront/`, from when it was called Stickfront) is an adventure across floating
 islands, with real-time fights. How to build another island is in
