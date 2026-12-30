@@ -44,11 +44,11 @@ islands, with real-time fights. How to build another island is in
 - `designer.js`, `atlas.js`, `icons.js` — making your character, the travel map, and the symbols and item pictures.
 - `rooms.js` — the insides of buildings and Wick's letters, as data. `world/room.js` paints them.
 - `world/` — the world: painted scenery at several depths with 3D characters in front (Three.js). `paper.js` paints the
-  islands and towns, `paint.js` is its brushes, `chart.js` is the overview of all the islands, `figures.js` and
+  islands and towns, `paint.js` is its brushes (the style is called Windcut, see
+  `docs/art-style.md`), `pieces.js` and `landmarks.js` are doors, trees and one-off buildings, `sketch.js` is the journal map, `chart.js` is the overview of all the islands, `figures.js` and
   `wardrobe.js` are the characters and what they can look like, `motion.js` (recorded human movement), `stage.js` (camera), and
   `kit.js`, `places.js`, `scene.js` for the older battlefields. `render.js` draws a battle with them.
 - `main.js` — menus and battle controls. `settings.js` — settings and keys. `sound.js`, `net.js` — audio and online play.
-- `scripts/kit-sheet.py` — packs the CraftPix pictures the game uses into `kit.webp`.
 - `public/arcade/stickfront/` — music, sound files, scenery pictures and map pictures. Licences are in its
   `CREDITS.md`; the music credit on the game page has to stay.
 

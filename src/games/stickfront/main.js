@@ -17,13 +17,12 @@ import { glyph } from './icons.js';
 import { credits } from './credits.js';
 import { looseLogo, looseParts } from './float.js';
 import { overview } from './world/chart.js';
-import { loadKit } from './world/paint.js';
 import { fieldOf } from './world/places.js';
 import { Scene } from './world/scene.js';
 import { CALM, Stage } from './world/stage.js';
 
 const root = document.getElementById('stickfront');
-sound.setBase(root.dataset.assets); sound.touchy(root); await loadKit(`${root.dataset.assets}kit.webp`); // the pictures are painted from this, so it has to be here first
+sound.setBase(root.dataset.assets); sound.touchy(root);
 
 // ---------- saved progress ----------
 const KEY = 'stickfront-story';
@@ -78,13 +77,13 @@ function title() {
 function start() {
   const on = () => { if (!view.classList.contains('start')) return; removeEventListener('keydown', key); wide(); sound.wake(); sound.play('open'); sound.music('story'); home(); view.querySelector('.sf-join').focus({ preventScroll: true }); };
   const key = (e) => { if (e.target.closest?.('a, .sf-mark') || /^(Tab|Shift|Meta|Alt|Control)/.test(e.key) || root.querySelector('.sf-intro')) return; e.preventDefault(); on(); };
-  show('home start', h('a.sf-mark.cross', { href: away, title: 'Leave to the Arcade', 'aria-label': 'Leave to the Arcade' }, ink('cross')), h('h1.sf-lead', {}, looseLogo()), h('button.sf-any', { type: 'button' }, 'Press anywhere to continue'));
+  show('home start', exit(), h('h1.sf-lead', {}, looseLogo()), h('button.sf-any', { type: 'button' }, 'Press anywhere to continue'));
   view.onclick = (e) => { if (view.classList.contains('start') && !e.target.closest('a')) on(); }; addEventListener('keydown', key);
 }
-const away = root.dataset.home ?? '/arcade/';
+const away = root.dataset.home ?? '/arcade/', exit = () => h('a.sf-mark.cross', { href: away, title: 'Leave to the Arcade', 'aria-label': 'Leave to the Arcade' }, ink('cross')); // the X in the corner
 function home() {
   const a = adventure.save, back = adventure.had && a.made;
-  show('home', h('h1.sf-lead', {}, looseLogo()), h('p.sf-tag', {}, tag.toUpperCase()),
+  show('home', exit(), h('h1.sf-lead', {}, looseLogo()), h('p.sf-tag', {}, tag.toUpperCase()),
     h('.sf-enter', {}, btn('sf-join', back ? 'Return' : 'Join', join), hasServer() ? btn('sf-who2', me.on ? `Logged in as ${me.name}` : 'Log in', () => (me.on ? through(join) : account())) : null),
     h('.sf-under', {}, btn('sf-plain', 'Settings', () => settingsWindow(root, { offline, home: away, restart: adventure.had && adventure.save.made ? restart : null }, () => view.querySelector('.sf-plain')?.focus({ preventScroll: true }))), btn('sf-plain', 'Credits', () => { show('credits', ...credits({ back: home, assets: root.dataset.assets, calm: CALM })); view.querySelector('.sf-credroll').focus({ preventScroll: true }); })));
 }

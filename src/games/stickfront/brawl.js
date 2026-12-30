@@ -210,6 +210,8 @@ const MEND = { do: 'mend', wind: .7, rest: 1.2 }, SHOUT = { do: 'shout', wind: .
 
 /** Shots go through leaves and planks, the things you can climb. */
 const THIN = [B.leaf, B.plank, B.dark_plank], blocked = (L, x, y) => { const b = L.get(Math.floor(x / CELL), L.row(y)); return !!BLOCKS[b].solid && !THIN.includes(b); };
+/** How your body does a special: arms up for asking, a big push for magic, the whole of you for anything heavy. Nothing means do it the way you'd use the weapon. */
+const gesture = (what, held) => ({ mend: 'raise', guard: 'raise', haste: 'raise', free: 'raise', shout: 'raise', slow: 'cast', mark: 'thrust', dash: 'thrust', charge: 'thrust', nova: ['staff', 'holy'].includes(held) ? 'cast' : 'slam', strike: ['staff', 'holy'].includes(held) ? 'cast' : 'finish', quake: 'slam', slam: 'slam', blast: 'cast' })[what] ?? null;
 export class Brawl {
   /**
    * hero: the unit you're already walking around as. loads: { attack, one, two }.
@@ -262,13 +264,13 @@ export class Brawl {
   /** One, two, and up they go. n is how far along the run you are, or 'up' for an uppercut. */
   blow(S, n, { el = null, face = 0 } = {}) {
     const m = this.me, u = m.u, near = this.up(1).filter((q) => Math.abs(q.u.x - u.x) < 70).sort((p, q) => Math.abs(p.u.x - u.x) - Math.abs(q.u.x - u.x))[0], last = n === 2, up = n === 'up', heft = S.heft ?? 1, base = clamp(S.dmg / heft * (S.do === 'swing' ? 1 : S.n ?? 1), 11, S.do === 'swing' ? 26 : 16) * heft, rate = (S.do === 'swing' ? 1 : S.pace ?? 1) * this.g.rate * (this.swift > 0 ? .7 : 1);
-    u.face = (el != null && face) || (near ? Math.sign(near.u.x - u.x) : 0) || u.face; m.held = S.held ?? m.held; m.el = up ? 1.1 : [.1, -.25, .7][n]; m.firedAt = this.t; m.cool.attack = m.wait.attack = (up ? .7 : last ? .5 : S.do === 'swing' ? S.wait * .85 : .27) * rate;
+    u.face = (el != null && face) || (near ? Math.sign(near.u.x - u.x) : 0) || u.face; m.held = S.held ?? m.held; m.el = up ? 1.1 : [.1, -.25, .7][n]; m.how = S.do !== 'swing' ? null : up ? 'rise' : ['swing', 'rise', 'finish'][n]; m.firedAt = this.t; m.cool.attack = m.wait.attack = (up ? .7 : last ? .5 : S.do === 'swing' ? S.wait * .85 : .27) * rate;
     this.events.push(['slash', m, n]); const hit = this.sweep(m, { dmg: base * this.power * (up ? 1.1 : last ? 1.5 : 1), reach: Math.max(64, S.do === 'swing' ? S.reach : 0), push: up ? 24 : last ? (S.fx?.[0] === 'push' ? S.fx[2] : 90) : 30, lift: up ? 460 : last ? 330 : 0, S: S.burn || S.slow || S.fx ? { burn: S.burn, slow: S.slow, fx: S.fx } : null }); if (hit && (last || up)) this.events.push(['smack', u.x + u.face * 34, u.y - 30]);
     this.chain = up ? 0 : hit ? (n + 1) % 3 : n; this.chainT = 1; return true;
   }
   use(slot, S, { el = null, face = 0, targets } = {}, full) {
     const m = this.me, u = m.u, [e, f] = this.aim(el, face, S, targets), k = 1 + full * 2.2, dmg = (S.dmg ?? 0) * this.power * k;
-    const echo = !S.attack && this.g.echo && this.rng() < this.g.echo; if (echo) this.events.push(['say', m, 'Free!']); else m.force -= cost(S); m.cool[slot] = m.wait[slot] = S.wait * (S.attack ? this.g.rate : this.quick) * (this.swift > 0 ? .6 : 1); if (S.do !== 'dash') u.face = f; m.el = e; m.held = S.held ?? m.held; m.firedAt = this.t; this.events.push(['use', S, u.x, u.y, full]);
+    const echo = !S.attack && this.g.echo && this.rng() < this.g.echo; if (echo) this.events.push(['say', m, 'Free!']); else m.force -= cost(S); m.cool[slot] = m.wait[slot] = S.wait * (S.attack ? this.g.rate : this.quick) * (this.swift > 0 ? .6 : 1); if (S.do !== 'dash') u.face = f; m.el = e; m.held = S.held ?? m.held; m.how = S.attack ? null : gesture(S.do, m.held); m.firedAt = this.t; this.events.push(['use', S, u.x, u.y, full]);
     if (S.do === 'bolt') for (let i = 0, n = S.n ?? 1; i < n; i++) { const a = e + (n > 1 ? (i / (n - 1) - .5) * S.spread : 0), v = S.speed * (S.hold ? 1 + full * .25 : 1); this.shots.push({ x: u.x + f * Math.cos(a) * 16, y: u.y - CHEST - Math.sin(a) * 16, vx: f * Math.cos(a) * v, vy: -Math.sin(a) * v, g: S.drop ?? 0, side: 0, dmg, r: S.hold ? 12 + full * 22 : 11, S, push: (S.push ?? 70) * (1 + full * .6), splash: S.splash ?? 0, pierce: S.pierce, life: S.life ?? 1.5, turn: S.turns ? (S.life ?? 1.5) / 2 : 0, hops: S.hops ?? 0, seek: S.seek ?? 0, full, hit: new Set() }); }
     else if (S.do === 'swing') this.sweep(m, { ...S, dmg, S });
     else if (S.do === 'nova') this.blast(u.x, u.y - 20, S.r, dmg, 0, S.push, 'nova', S.color, S);

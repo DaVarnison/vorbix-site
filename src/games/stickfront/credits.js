@@ -25,7 +25,7 @@ export const PARTS = [
   ['Pictures', 'The islands, people, ships and buildings are drawn by the game itself while you play, from shapes and rules. These helped.', [
     ['Windfolk', 'is what we call the way our people look: round, warm, and a bit blown about. We designed them ourselves. One body fits every face, haircut and outfit, and their mouths follow the words.', null],
     ['Your map', 'is a page drawn in crayon and taped into your journal. It is made from the same paintings as the islands.', null],
-    ['CraftPix', 'made the doors, windows, fences, bushes and market things painted into the towns, from the Medieval Field Work and Bush packs. Their boss characters gave us the first idea for big heads.', 'https://craftpix.net'],
+    ['CraftPix', 'made the free boss characters that gave us the first idea for big heads.', 'https://craftpix.net'],
     ['Grenze Gotisch', 'by Omnibus-Type is the fancy lettering (SIL Open Font License).', 'https://github.com/Omnibus-Type/Grenze-Gotisch'], ['Alegreya Sans', 'by Juan Pablo del Peral is the lettering you read (SIL Open Font License).', 'https://github.com/huertatipografica/Alegreya-Sans'],
     ['Patrick Hand', 'by Patrick Wagesreiter is your handwriting, on the map (SIL Open Font License).', 'https://fonts.google.com/specimen/Patrick+Hand']]],
   ['Sounds', 'Every sound effect is CC0, which means it was given away for anybody to use.', [

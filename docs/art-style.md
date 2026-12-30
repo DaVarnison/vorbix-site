@@ -1,0 +1,48 @@
+# Windcut
+
+Windcut is Cloudreach's own art style. Everything looks as if somebody cut it out of coloured paper, inked it by hand, and left it out in the wind.
+
+It started with our characters (the Windfolk) and what we learned from how flat, layered adventure games such as Poptropica stack their scenery. None of the art is theirs. Every line is drawn by the code in `src/games/stickfront/world/`.
+
+## The rules
+
+1. **Nothing is ruler straight.** Long edges bow a little and corners are rounded off. Houses are narrower at the foot than at the top, and each leans its own way.
+2. **Two inks.** A thin line inside a thing, a thick one all the way round it. Both are dark plum (`#2b1a33`), never black, and both are heavier on the bottom right.
+3. **Light is warm and comes from the top left. Shade is violet**, whatever colour it falls on. That is what ties a jungle to a desert.
+4. **Say less.** Draw a few good tiles, stones or leaves and leave the rest plain. The eye fills it in.
+5. **The curl.** Our mark is a curl of wind. It ends hinges, sits on top of roofs, and turns up in trees, clouds, steam and soil.
+6. **Gold is a promise.** Gold trim marks the top of a roof, a sign, a door handle, a coin. Don't use it for filler.
+7. **Pictures before words.** A shop shows what it sells on its sign, in its window and in its outline.
+8. **Whole buildings.** Every roof has a house under it, and every platform is part of something.
+9. **Far things go pale.** The thick outline and strong colour belong to what's close.
+
+## Colours
+
+| Place | Walls | Roofs | Feels like |
+| --- | --- | --- | --- |
+| Highcrown | cream, blush, butter, pale slate | violet, slate, plum, teal | crooked and proud |
+| Rootholm | bark and woven leaf | living leaf | grown, not built |
+| Sunspire | sand and gold | painted bands of blue, red, green | flat roofs you live on |
+| Emberfell | dark timber | turf and straw | low, warm, smoky |
+
+## Lettering
+
+Signs and titles are Grenze Gotisch, cream on plum, in ordinary capitals and small letters. Everything you read at length is Alegreya Sans. The journal map is handwriting.
+
+## The journal map
+
+The map isn't in Windcut, because *you* drew it. It's a scratchy pen that goes over most lines twice, hatching on the dark side, and crayon that misses the edges. See `world/sketch.js`.
+
+## Where it lives
+
+| File | What it draws |
+| --- | --- |
+| `world/paint.js` | The tools (`part`, `cone`, `slope`, `curl`, `leaves`, `contour`) and ordinary buildings |
+| `world/pieces.js` | Doors, windows, plants, barrels, and the pictures on signs |
+| `world/landmarks.js` | Buildings there's only one of |
+| `world/paper.js` | The ground |
+| `world/sketch.js` | The islands on the journal map |
+
+## Planning a town
+
+Start from a generated town plan (we use watabou's city generator for ideas), then read it from left to right: what's outside the gate, where the lanes are tight, where it opens out, what stands over the square, and where the green is. Highcrown runs fields, gate, lanes, market square with the chapel over it, dock on the edge, green, then the castle inside its own wall.

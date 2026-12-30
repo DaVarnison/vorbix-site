@@ -70,8 +70,6 @@ structure and feel. None of their art, words or code is used, and none of them h
 
 ## Scenery
 
-`kit.webp` holds the doors, windows, fences, bushes and market things painted into the towns. They come from two free
-packs by [CraftPix](https://craftpix.net): *Free Medieval Field Work 2D Tileset for Platformer* and *Free Bush Assets Pixel
-Art Pack*, used under the [CraftPix licence](https://craftpix.net/file-licenses/). The packs themselves must not be shared,
-so only this packed sheet is kept here. The characters (Windfolk) are our own design, drawn in code. CraftPix's boss
-pack gave us the first idea for big heads; none of its pictures are in the game.
+Every building, tree, sign and character is our own, drawn in code in our own style, Windcut. What that means is in
+`docs/art-style.md`. [CraftPix](https://craftpix.net)'s free boss pack gave us the first idea for big heads; none of its
+pictures are in the game.

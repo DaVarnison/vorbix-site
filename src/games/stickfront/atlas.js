@@ -3,6 +3,7 @@ import { glyph, itemArt } from './icons.js';
 import { backBtn, btn, h } from './ui.js';
 import { place as where, portrait, vignette } from './world/chart.js';
 import { picture } from './world/paint.js';
+import { sketch } from './world/sketch.js';
 
 const N = 'http://www.w3.org/2000/svg';
 export const at = (k, city) => { const [x, z] = where(k, city); return [(x + 128) / 248 * 100, (z + 78) / 150 * 100]; };
@@ -13,14 +14,11 @@ export const along = (a, b, q, city) => { const [x0, y0] = at(a, city), [x1, y1]
 const bar = (done, of) => h('i.sf-bar', { style: `--k:${of ? Math.round(done / of * 100) : 0}%` }), kept = new Map();
 const line = (d, cls = '', o = {}) => { const p = document.createElementNS(N, 'path'); p.setAttribute('d', d); if (cls) p.setAttribute('class', cls); for (const k in o) p.setAttribute(k, o[k]); return p; };
 export const sheet = (cls, box = '0 0 100 100', ...kids) => { const s = document.createElementNS(N, 'svg'); s.setAttribute('viewBox', box); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); s.append(...kids); return s; };
-/** An island in crayon: the painting, with the paper showing through where you coloured it in too fast. An island you've never been to is a grey smudge. */
+/** An island the way you drew it. One you've never been to is a grey smudge. */
 function crayon(k, known, city) {
   const id = `${k}${known}${city}`; let c = kept.get(id); if (!c) {
-    const a = vignette(k, .36, city).canvas; c = document.createElement('canvas'); c.width = a.width; c.height = a.height; const g = c.getContext('2d'), w = c.width, H = c.height; let n = 41; const R = () => (n = n * 16807 % 2147483647) / 2147483647;
-    if (!known) g.filter = `blur(${Math.round(w / 34)}px) grayscale(1) contrast(.5) brightness(1.15)`; g.drawImage(a, 0, 0); g.filter = 'none'; if (!known) kept.set(id, c); else {
-      g.globalCompositeOperation = 'source-atop'; g.lineCap = 'round'; for (let i = 0; i < 300; i++) { const x = R() * (w + H) - H * .4, y = R() * H, l = w * (.05 + R() * .16); g.strokeStyle = `rgba(255,247,224,${.12 + R() * .3})`; g.lineWidth = w * (.0025 + R() * .004); g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y - l * (.8 + R() * .15)); g.stroke(); }
-      kept.set(id, c);
-    }
+    const a = (known ? sketch : vignette)(k, known ? .72 : .36, city).canvas; c = document.createElement('canvas'); c.width = a.width; c.height = a.height; const g = c.getContext('2d'), w = c.width;
+    if (!known) g.filter = `blur(${Math.round(w / 34)}px) grayscale(1) contrast(.5) brightness(1.15)`; g.drawImage(a, 0, 0); g.filter = 'none'; kept.set(id, c);
   }
   const v = document.createElement('canvas'); v.width = c.width; v.height = c.height; v.getContext('2d').drawImage(c, 0, 0); v.className = 'sf-isle'; v.setAttribute('aria-hidden', 'true'); return v;
 }
