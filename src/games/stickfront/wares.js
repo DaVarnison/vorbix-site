@@ -2,7 +2,7 @@
 // from: start (free), shop (coins), unlock (for doing something) or find (lying about somewhere).
 
 /** What an outfit covers, in the words folk.js uses. Anything an outfit leaves out isn't there. */
-export const COVERS = ['wear', 'top', 'sleeve', 'trim', 'legs', 'boots', 'belt', 'fur', 'pads', 'pat', 'patCol', 'scarf', 'collar', 'badge', 'cape'];
+export const COVERS = ['wear', 'top', 'sleeve', 'trim', 'legs', 'boots', 'belt', 'fur', 'pads', 'pat', 'patCol', 'scarf', 'collar', 'badge', 'cape', 'bells'];
 const O = (from, name, how, parts, price) => ({ from, name, how, price, ...parts });
 export const FITS = {
   doorstep: O('start', 'Doorstep coat', 'Yours since you grew into it', { wear: 'coat', top: '#3c8c9e', trim: '#f2c14e', legs: '#4c4a6a', boots: '#7a4a2c', belt: '#6b432a', scarf: '#e8573f' }),
@@ -11,21 +11,35 @@ export const FITS = {
   frock: O('start', 'Fair day frock', 'It has pockets', { wear: 'robe', top: '#e07a5a', trim: '#fff4dc', legs: '#5a4a6a', boots: '#6b4a34', belt: '#fff4dc', pat: 'dots' }),
   jumper: O('start', 'Mended jumper', 'Nettie did the elbows', { wear: 'tunic', top: '#d9a441', trim: '#b5563c', legs: '#3f5a7a', boots: '#5a3b2a', pat: 'stripe', patCol: '#b5563c' }),
   kitchen: O('start', 'Kitchen duty', 'The porridge is not your fault', { wear: 'apron', top: '#5a7ad0', trim: '#fff4dc', legs: '#4c4a5c', boots: '#4a3424' }),
+  captain: O('start', 'Paper captain', 'The hat is page two of the Highcrown Post', { wear: 'tunic', top: '#f3ead6', trim: '#3f5f8a', legs: '#3f5f8a', boots: '#5a3b2a', pat: 'print', patCol: '#a59fae', belt: '#c9503f', hat: 'paper', hatCol: '#e6dfcf' }),
+  sleptin: O('start', 'Slept in', 'You were in a hurry', { wear: 'robe', top: '#cfe0f2', trim: '#7f9fd0', legs: '#f0b98d', boots: '#c98aa8', pat: 'bars', patCol: '#a9c3e6', hat: 'nightcap', hatCol: '#7f9fd0' }),
+  toobig: O('start', 'Somebody else’s coat', 'You will grow into it. It said so on the peg', { wear: 'robe', top: '#8a6a4f', trim: '#5d4330', sleeve: '#8a6a4f', legs: '#4c4a5c', boots: '#3a2a24', scarf: '#d9a441', collar: '#c9a882', pat: 'patch', patCol: '#6f8f7a', fur: '#b59a78' }),
   raincape: O('shop', 'Rain cape', 'Highcrown tailor', { wear: 'tunic', top: '#e3b83a', trim: '#e3b83a', legs: '#4c5a6a', boots: '#e3b83a', cape: '#e3b83a', hat: 'hood', hatCol: '#e3b83a' }, 45),
   sunday: O('shop', 'Sunday best', 'Highcrown tailor', { wear: 'coat', top: '#5b2a52', trim: '#f2c14e', legs: '#2b2438', boots: '#2b2438', collar: '#fff4dc', belt: '#f2c14e', badge: 1 }, 70),
+  lamplighter: O('shop', 'Lamplighter', 'Highcrown tailor. The hat is lit', { wear: 'coat', top: '#2f3556', trim: '#f2c14e', legs: '#5a4a6a', boots: '#231c2c', belt: '#f2c14e', scarf: '#c9503f', hat: 'topper', hatCol: '#2f3556' }, 75),
   waders: O('shop', 'Bog waders', 'Hettie’s stall, Rootholm', { wear: 'vest', top: '#c9b58a', trim: '#5a7a52', legs: '#5a7a52', boots: '#3f5a3a', hat: 'straw' }, 40),
+  bees: O('shop', 'Bee keeper', 'Hettie’s stall, Rootholm. Two bees come with it', { wear: 'tunic', top: '#f6efd8', trim: '#e8b23a', legs: '#e6dcc0', boots: '#6b4a34', belt: '#5a7a52', hat: 'veil', hatCol: '#e3bf6a' }, 60),
   stripes: O('shop', 'Bazaar stripes', 'Sandspire bazaar', { wear: 'robe', top: '#fff4dc', trim: '#d9782f', legs: '#a88e6a', boots: '#8a6a4a', pat: 'bars', patCol: '#d9782f', scarf: '#3f8fb0' }, 55),
   linen: O('shop', 'River linen', 'Sandspire bazaar', { wear: 'robe', top: '#fffaf0', trim: '#3f8fb0', legs: '#c9b58a', boots: '#b98148', belt: '#f2c14e', hat: 'linen', hatCol: '#fffaf0' }, 80),
+  dunes: O('shop', 'Dune walker', 'Sandspire bazaar', { wear: 'robe', top: '#b5563c', trim: '#f0d9a0', legs: '#7a5236', boots: '#5a3b2a', belt: '#3f8fb0', cape: '#e0b878', hat: 'wrap', hatCol: '#3f8fb0' }, 65),
   longship: O('shop', 'Longship furs', 'Runa’s trade hall, Emberfell', { wear: 'coat', top: '#7a4a3a', trim: '#e3cf9e', legs: '#4a3f52', boots: '#3a2a2a', belt: '#3a2a2a', fur: '#e9ddc2', hat: 'bobble', hatCol: '#a3303f' }, 85),
+  clatter: O('shop', 'Winter noise', 'Runa’s trade hall, Emberfell. For scaring winter off', { wear: 'coat', top: '#8a6a4f', trim: '#5d4330', legs: '#4a3f52', boots: '#3a2a2a', belt: '#3a2a2a', pat: 'shag', patCol: '#a98a68', bells: 1, hat: 'muffle', hatCol: '#8a6a4f' }, 95),
   lights: O('shop', 'Street lights', 'Everrise', { wear: 'coat', top: '#2b2f45', trim: '#7fe0f0', legs: '#23263a', boots: '#23263a', pat: 'lines', patCol: '#7fe0f0', hat: 'goggles', hatCol: '#2b2f45' }, 120),
+  brolly: O('shop', 'No hands', 'Everrise. It has never rained there', { wear: 'coat', top: '#e8f4fa', trim: '#e85f9a', legs: '#2b2f45', boots: '#e85f9a', pat: 'lines', patCol: '#7fc8e0', hat: 'brolly', hatCol: '#e85f9a' }, 130),
   adventurer: O('unlock', 'Adventurer’s coat', 'The day you sign up', { wear: 'coat', top: '#6d5236', trim: '#f2c14e', legs: '#4c5a6a', boots: '#4a3424', belt: '#3a2a20', scarf: '#3c8c9e', badge: 1, pads: '#8a6a4a' }),
+  bridgehand: O('unlock', 'Bridge hand', 'Highcrown’s medal', { wear: 'vest', top: '#f3ead6', trim: '#3f6fd0', legs: '#6b5a4a', boots: '#4a3424', belt: '#8a5a34', pat: 'coil', patCol: '#e0bf7a', hat: 'mason', hatCol: '#e8b23a' }),
   greenleaf: O('unlock', 'The Green Leaf', 'Rootholm’s medal', { wear: 'tunic', top: '#2f6a45', trim: '#9ccf6a', legs: '#5a4632', boots: '#4a3424', pat: 'leaf', patCol: '#6fb04c', hat: 'leaves', hatCol: '#6fb04c' }),
   lastoff: O('unlock', 'The Last One Off', 'Sandspire’s medal', { wear: 'tabard', top: '#e9c46a', trim: '#8a2f4a', legs: '#7a5236', boots: '#5a3b2a', cape: '#8a2f4a', belt: '#5a3b2a' }),
   leaning: O('unlock', 'The Leaning Star', 'Everrise’s medal', { wear: 'robe', top: '#2f3a7a', trim: '#7fe0f0', legs: '#23263a', boots: '#23263a', pat: 'stars', patCol: '#f7e6a0', cape: '#23285a' }),
   goodguest: O('unlock', 'The Good Guest', 'Emberfell’s medal', { wear: 'plate', top: '#5a5260', trim: '#c98a4a', legs: '#3b3142', boots: '#2f2430', belt: '#7a4a2c', fur: '#8a5a3a', hat: 'horns', hatCol: '#8a5a3a' }),
   wayfarer: O('unlock', 'Far Wayfarer', 'Twenty jobs off the boards', { wear: 'coat', top: '#8a8fa0', trim: '#e8573f', legs: '#4c4a5c', boots: '#5a3b2a', pat: 'patch', patCol: '#e8b23a', scarf: '#e8573f', hat: 'cap', hatCol: '#5a5f72' }),
+  buttons: O('unlock', 'All the buttons', 'Twenty awards, and a button for each. Then a few more', { wear: 'coat', top: '#2b2438', trim: '#fffaf0', legs: '#2b2438', boots: '#231c2c', pat: 'buttons', patCol: '#fffaf0', scarf: '#c9503f', hat: 'pearly', hatCol: '#2b2438' }),
+  crumbs: O('unlock', 'Crumbs on the map', 'Stood on all five of the small islands', { wear: 'coat', top: '#ead9a8', trim: '#8a3f30', legs: '#5d7a5a', boots: '#5a3b2a', belt: '#8a3f30', pat: 'map', patCol: '#7d9a86', hat: 'brim', hatCol: '#a9804f' }),
   norman: O('unlock', 'The Norman', 'Read every newspaper about yourself', { wear: 'tabard', top: '#c3cedc', trim: '#e8b23a', legs: '#aab6c6', boots: '#aab6c6', pads: '#e8b23a', hat: 'crown', cape: '#e8573f' }),
   keeper: O('find', 'Pigeon keeper', 'At the back of the loft. Wash it', { wear: 'tunic', top: '#9aa3b5', trim: '#fff4dc', legs: '#5a5f72', boots: '#4a3424', pat: 'feather', patCol: '#c8cfdc', hat: 'beak', hatCol: '#9aa3b5' }),
+  goatsuit: O('find', 'The other goat', 'In a parcel at the Lost Post. The goat is not fooled', { wear: 'tunic', top: '#f6f1e6', trim: '#cfc4b4', legs: '#e6dccb', boots: '#4a3f48', belt: '#c9503f', pat: 'wool', patCol: '#cfc4b4', bells: 1, hat: 'goat', hatCol: '#f6f1e6' }),
+  moth: O('find', 'Moth-eaten', 'On top of a bookcase, in the hall of records', { wear: 'robe', top: '#a08a78', trim: '#efe2c6', legs: '#5a4a52', boots: '#4a3a3a', fur: '#efe2c6', pat: 'wings', patCol: '#e0a05a', cape: '#8a7264', hat: 'feelers', hatCol: '#5a4038' }),
+  oilskin: O('find', 'Cloudfisher', 'In the smokehouse. It will always smell like that', { wear: 'coat', top: '#e0a52f', trim: '#4a6f8a', legs: '#4a6f8a', boots: '#2f4456', scarf: '#f3ead6', pat: 'net', patCol: '#c28a20', hat: 'oilskin', hatCol: '#e0a52f' }),
   redsail: O('find', 'Red sail', 'In a chest at the red camp', { wear: 'vest', top: '#fff4dc', trim: '#a3303f', legs: '#3b3148', boots: '#2f2430', belt: '#a3303f', pat: 'stripe', patCol: '#a3303f', hat: 'bandana', hatCol: '#a3303f' }),
   underroot: O('find', 'Under the roots', 'In the dark. It is a bit damp', { wear: 'robe', top: '#4f6a42', trim: '#8fe0b0', legs: '#4a3f32', boots: '#4a3f32', pat: 'dots', patCol: '#8fe0b0', hat: 'hood', hatCol: '#4f6a42' }),
   goldleaf: O('find', 'Gold leaf mask', 'Behind the small stone door', { wear: 'robe', top: '#23486a', trim: '#f2c14e', legs: '#c9b58a', boots: '#b98148', belt: '#f2c14e', pat: 'sash', patCol: '#f2c14e', hat: 'mask', hatCol: '#f2c14e' }),
@@ -87,7 +101,8 @@ export function wield(S, k) {
 export const chance = (fx) => (fx ? `${STATUS[fx[0]][0]}${fx[1] < 1 ? `, ${Math.round(fx[1] * 100)}% of hits` : ''}` : 'None');
 /** Things you're given for doing something, and what that was. */
 export const EARNED = {
-  adventurer: (s) => !!s.own.badge, greenleaf: (s, m) => m.includes('rootholm'), rootwood: (s, m) => m.includes('rootholm'), lastoff: (s, m) => m.includes('sunspire'), sun: (s, m) => m.includes('sunspire'), leaning: (s, m) => m.includes('lostisle'), goodguest: (s, m) => m.includes('emberfell'), axe: (s, m) => m.includes('emberfell'), mallet: (s, m) => m.includes('highcrown'),
+  adventurer: (s) => !!s.own.badge, greenleaf: (s, m) => m.includes('rootholm'), rootwood: (s, m) => m.includes('rootholm'), lastoff: (s, m) => m.includes('sunspire'), sun: (s, m) => m.includes('sunspire'), leaning: (s, m) => m.includes('lostisle'), goodguest: (s, m) => m.includes('emberfell'), axe: (s, m) => m.includes('emberfell'), mallet: (s, m) => m.includes('highcrown'), bridgehand: (s, m) => m.includes('highcrown'),
+  buttons: (s) => Object.keys(s.awards ?? {}).length >= 20, crumbs: (s) => ['crowsrest', 'halfpenny', 'pigeonrock', 'frostlight', 'glass'].every((k) => s.seen?.[k]),
   wayfarer: (s, m, n) => n.jobs >= 20, longview: (s, m, n) => n.jobs >= 20, norman: (s, m, n) => n.papers, crows: (s) => !!s.own.gauntlet, crow: (s) => !!s.own.gauntlet,
 };
 /** Anything you've earned since last time. m: the islands you have a medal for. n: jobs done, and whether you've read every paper. */

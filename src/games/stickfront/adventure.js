@@ -12,7 +12,7 @@ import { GOALS, award, earned } from './goals.js';
 import { HEARTS, TAGS, mendLives, perish, strength } from './lives.js';
 import { armArt, fitArt, glyph, itemArt, medalArt, wareArt } from './icons.js';
 import { perch } from './isles.js';
-import { BONKS, BOOSTS, LATER, EDGES, FACES, FOLK, GOODS, GOSSIP, JOBS, MEDALS, lit as treeAwake, medals, written, RANKS, STANDING, favour, rank, renown, standing, LOOKS, LORE, ALSO, PARTS, PARTS_BAG, PRACTICE, RUMOURS, SHOPS, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, WORLD_NAME, CALLED, adrift, called, fallen, rebuilt, nameOf, need, woken } from './quest.js';
+import { BONKS, BOOSTS, LATER, EDGES, FACES, FOLK, GOODS, GOSSIP, REMARKS, JOBS, MEDALS, lit as treeAwake, medals, written, RANKS, STANDING, favour, rank, renown, standing, LOOKS, LORE, ALSO, PARTS, PARTS_BAG, PRACTICE, RUMOURS, SHOPS, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, WORLD_NAME, CALLED, adrift, called, fallen, rebuilt, nameOf, need, woken } from './quest.js';
 import { B, CELL, footing } from './land.js';
 import { action, hold, keyFor, prefs, setPref, settingsTabs } from './settings.js';
 import { Sim, TICK } from './sim.js';
@@ -863,7 +863,7 @@ export function createAdventure(ui) {
     // the talk prompt over whoever is near, or what a passer-by is saying
     const spot = (el, wx, wy) => { const p = stage.spot(stage.pos.clone().set(X(wx), Y(wy) + 1.75, -.6)); if (p) el.style.translate = `calc(${Math.max(90, Math.min(stage.w - 90, p[0])).toFixed(1)}px - 50%) calc(${Math.max(120, p[1]).toFixed(1)}px - 100%)`; };
     const f = mode === 'walk' && !busy ? focus : null; prompt.hidden = !f || (now < arriveEnd - .7 && innerWidth <= 760 && innerHeight > 480); if (f) { const label = f.label ?? (f.who ? (f.goat ? 'Say hello' : `Talk to ${f.who}`) : { chest: 'Open', lever: `${f.verb ?? 'Pull'}: ${f.name}`, bell: 'Ring the bell', look: 'Look', door: 'Look at the door', board: 'Read the road board', jobs: 'Read the job board' }[f.kind] ?? 'Read'); if (prompt.dataset.t !== label) { prompt.dataset.t = label; prompt.replaceChildren(...(touch ? [] : [h('kbd', {}, keyFor('use'))]), label); } spot(prompt, f.x, f.y ?? hero.y); }
-    const g = !f && mode === 'walk' ? folk.find((w) => Math.abs(w.x - x) < 90 && Math.abs((w.y ?? 0) - y) < 80) : null; if (g) { if (!g.gossip || now > g.until) { const l = GOSSIP[quaking() ? 'breaking' : (s.isle === 'rootholm' ? treeAwake(s) : rebuilt(s)) && GOSSIP[`${s.isle}+`] ? `${s.isle}+` : s.isle]; g.gossip = l[Math.floor(Math.random() * l.length)]; g.until = now + 9; } if (bubble.textContent !== g.gossip) bubble.textContent = g.gossip; spot(bubble, g.x, g.y); } bubble.hidden = !g;
+    const g = !f && mode === 'walk' ? folk.find((w) => Math.abs(w.x - x) < 90 && Math.abs((w.y ?? 0) - y) < 80) : null; if (g) { if (!g.gossip || now > g.until) { const l = GOSSIP[quaking() ? 'breaking' : (s.isle === 'rootholm' ? treeAwake(s) : rebuilt(s)) && GOSSIP[`${s.isle}+`] ? `${s.isle}+` : s.isle]; const eyes = !quaking() && REMARKS[s.look.outfit]; g.gossip = eyes && g.eyed !== s.look.outfit && Math.random() < .5 ? (g.eyed = s.look.outfit, eyes[Math.floor(Math.random() * eyes.length)]) : l[Math.floor(Math.random() * l.length)]; g.until = now + 9; } if (bubble.textContent !== g.gossip) bubble.textContent = g.gossip; spot(bubble, g.x, g.y); } bubble.hidden = !g;
   }
 
   const SLOT = { guard: 'block', hit: 'attack', one: 'one', two: 'two', three: 'three', four: 'four' };

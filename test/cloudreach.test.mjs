@@ -6,7 +6,7 @@ import { EDGE, LETTERS, ROOMS, roomLand, spotIn } from '../src/games/stickfront/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { footing } from '../src/games/stickfront/land.js';
-import { ALSO, CALLED, called, DIARY, EDGES, FOLK, GOODS, GOSSIP, JOBS, LORE, PARTS, PARTS_BAG, PRACTICE, RANKS, SHOPS, STANDING, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, adrift, fallen, favour, nameOf, rank, renown, standing, woken, written } from '../src/games/stickfront/quest.js';
+import { ALSO, CALLED, called, DIARY, EDGES, FOLK, GOODS, GOSSIP, REMARKS, JOBS, LORE, PARTS, PARTS_BAG, PRACTICE, RANKS, SHOPS, STANDING, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, adrift, fallen, favour, nameOf, rank, renown, standing, woken, written } from '../src/games/stickfront/quest.js';
 import { battle, seeded } from './battle.mjs';
 import { GOALS, award } from '../src/games/stickfront/goals.js';
 import { HEARTS, perish, strength } from '../src/games/stickfront/lives.js';
@@ -329,8 +329,12 @@ test('every outfit and weapon can be got, and does what it says', async () => {
   for (const cls of Object.keys(CALLINGS)) { const mine = Object.values(ARMS).filter((q) => q.cls === cls); assert.equal(mine.length, 5); assert.equal(mine.filter((q) => q.from === 'start').length, 1); assert.ok(SHOPS.smith.goods.some((k) => ARMS[k]?.cls === cls), `${cls} can buy something in Highcrown`); }
   for (const A of Object.values(ARMS)) { if (A.fx) assert.ok(STATUS[A.fx[0]]); const Z = ARMS[basic(A.cls)], r = perSecond(A) / perSecond(Z); assert.ok(r > .85 && r < 1.35, A.name); }
   for (const q of Object.values(FITS)) for (const k of ['wear', 'top', 'trim']) assert.ok(q[k] && COVERS.includes(k));
-  const s = mend({ v: 1, cls: 'mage', arms: ['reed', 'knife', 'nope', 'reed', 5], arm: 'knife', fits: ['norman', '__proto__'], look: { outfit: 'constructor' } }); assert.deepEqual(s.arms, ['reed', 'knife']); assert.equal(armed(s), 'staff1', 'not a mage thing'); s.arm = 'reed'; assert.equal(armed(s), 'reed'); assert.deepEqual(armoury(s), ['staff1', 'reed']); assert.equal(closet(s).length, 7); assert.equal(s.look.outfit, null);
+  const s = mend({ v: 1, cls: 'mage', arms: ['reed', 'knife', 'nope', 'reed', 5], arm: 'knife', fits: ['norman', '__proto__'], look: { outfit: 'constructor' } }); assert.deepEqual(s.arms, ['reed', 'knife']); assert.equal(armed(s), 'staff1', 'not a mage thing'); s.arm = 'reed'; assert.equal(armed(s), 'reed'); assert.deepEqual(armoury(s), ['staff1', 'reed']); assert.equal(closet(s).length, 10); assert.equal(s.look.outfit, null);
   assert.deepEqual(earn(s, ['rootholm'], { jobs: 20 }).sort(), ['greenleaf', 'longview', 'rootwood', 'wayfarer']); assert.deepEqual(earn(s, ['rootholm'], { jobs: 21 }), []);
+});
+test('people notice every outfit, and the harder ones are earned', () => {
+  assert.deepEqual(Object.keys(REMARKS).sort(), Object.keys(FITS).sort()); for (const l of Object.values(REMARKS)) assert.ok(l.length && l.every((q) => q.length < 90));
+  const s = { own: {}, fits: [], arms: [], seen: { crowsrest: 1, halfpenny: 1, pigeonrock: 1, frostlight: 1 }, awards: Object.fromEntries(Array.from({ length: 19 }, (_, i) => [i, 1])) }; assert.deepEqual(earn(s, [], { jobs: 0 }), []); s.seen.glass = s.awards.last = 1; assert.deepEqual(earn(s, [], { jobs: 0 }).sort(), ['buttons', 'crumbs']);
 });
 test('a weapon changes the attack, and leaves its mark', () => {
   const S = SKILLS.longsword; assert.equal(wield(S, 'sword1'), S); assert.equal(wield(S, 'knife').dmg, 10); assert.ok(wield(S, 'harpoon').reach > S.reach); assert.equal(wield(SKILLS.greataxe, 'knife').held, 'sword');
