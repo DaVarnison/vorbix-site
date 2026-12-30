@@ -57,6 +57,25 @@ export class Isle {
     for (let q = c0; q <= c1; q++) { L.thin.add(r * L.cols + q); this.perches.set(r * L.cols + q, { top: 'metal', z0: .55, z1: -1.55, street: true }); } (this.hatches ??= []).push({ x: c * CELL + 10, y: L.top(r) }); L.ropes.push({ x: c * CELL + 10, y0: L.top(r), y1: L.top(r + deep) - 5, out: true });
     this.pics.push({ name: 'ladder', c, o: { h: deep / 2 + .75, iron: true }, z: -1.6, up: 0, r: r + deep }, { name: 'shaft', c, o: { w, h: (deep - 5) / 2 }, z: .57, up: -(deep - 5) / 2, r }); return this;
   }
+  /** A gap in a floor underground, with an iron grid over it to drop through and a ladder back up. r: the floor it's in, to: the floor below. way: false leaves the ladder out. */
+  trap(c0, c1, r, to, ladder = true) {
+    const L = this.land, c = (c0 + c1) / 2; this.room(c0, c1, r + 1, to - 1, WALLS.drain); this.line(c0, c1, r, B.plank); for (let q = c0; q <= c1; q++) { L.thin.add(r * L.cols + q); this.perches.set(r * L.cols + q, { top: 'metal', z0: .5, z1: -1.7 }); }
+    if (ladder) { L.ropes.push({ x: c * CELL + 10, y0: L.top(r), y1: L.top(to) - 5, out: true }); this.pics.push({ name: 'ladder', c, o: { h: (to - r) / 2 + .5, iron: true }, z: -1.6, up: 0, r: to }); } else (this.hatches ??= []).push({ x: c * CELL + 10, y: L.top(r) }); return this;
+  }
+  /** Everything under Highcrown's streets: a hall in the middle that you drop into, a gallery up on each side with its own way out, and fast water underneath all of it. The wheel says which way the water goes, and the water says where you go. */
+  drains() {
+    const L = this.land, D = WALLS.drain, put = (name, c, r, o = {}, z = -1.72, up = 0, q = {}) => this.pics.push({ name, c, o, z, up, r, ...q });
+    this.box(127, 213, 45, 54, B.stone); this.hatch(167, 169, 150, 192, 14); this.hatch(143, 145, 130, 160, 7); this.hatch(205, 207, 174, 210, 7);
+    this.room(130, 202, 46, 50, D); this.line(129, 203, 51, B.cobble); 
+    this.trap(157, 159, 37, 44); this.trap(177, 179, 37, 44); this.trap(184, 186, 44, 51, false); this.trap(131, 133, 37, 51); this.room(196, 200, 37, 45, D); this.line(135, 195, 50, B.water); // and that last one is the steam
+    for (const [a, b] of [[142, 144], [161, 163], [174, 176]]) this.perch(a, b, 48, 'timber', { h: 1.4 });
+    L.flows.push({ x0: 134 * CELL, x1: 197 * CELL, y0: L.top(49), y1: L.top(51) + 2, v: 0 }); L.lifts.push({ x0: 196 * CELL + 8, x1: 201 * CELL - 4, y0: L.top(37) - 26, y1: L.top(51) + 2 });
+    this.wheel = { c: 173, r: 42, turn: (east) => { for (const f of L.flows) f.v = (east ? 1 : -1) * 205; for (const p of this.pics) if (p.east != null) p.hide = p.east !== east; } };
+    for (const east of [true, false]) { put('sluice', 173, 44, { east }, -1.74, 0, { east }); put('outfall', east ? 134.4 : 195.6, 51, { flip: !east }, -1.7, 0, { east }); put('grille', east ? 195.6 : 134.4, 51, {}, -1.71, .2, { east }); }
+    put('grate', 163.6, 44, {}, -1.7); put('drip', 153, 44, {}, -1.75, 1); put('steamvent', 198.1, 51, { h: 7.4 }, -1.6); put('drainden', 189.4, 44, {}, -1.72);
+    for (const [c, r, w, up] of [[136, 37, 9, 1.7], [152, 37, 9, 1.7], [186, 37, 12, 1.7], [160, 51, 14, 1.75], [181, 44, 8, 1.75]]) put('culvert', c, r, { w }, -1.78, up); put('drip', 139, 37, {}, -1.74, .1); put('drip', 192.5, 37, {}, -1.74, .1);
+    put('hammock', 151.6, 37, {}, -1.6); put('ducks', 208.7, 37, {}, -1.4); for (const [c, r] of [[161, 41], [170.4, 41], [152, 41], [181, 41], [137, 34], [148, 34], [155, 34], [183, 34], [193, 34], [203, 34], [146, 47], [168, 47], [189, 47]]) this.torches.push([c, r, -1.6]); this.wheel.turn(true); return this;
+  }
   /** A washing line you can bounce on, w units long, level with the top of row r. */
   wash(c, w, r, n = 0) { this.land.springs.push({ x0: c * CELL + 10 - w * 20, x1: c * CELL + 10 + w * 20, y: this.land.top(r) }); this.pics.push({ name: 'washing', c, o: { w, n }, z: -.2, up: -1.6, r }); }
   /** A cargo net, slung between two posts. It throws you back up, like a washing line does. */
@@ -95,7 +114,7 @@ export function highcrown({ proud = false, fell = true } = {}) {
   // over the roofs: up the rope in the lane, along the ridges, past the post loft, and on to the clock
   const roof = (name, c, o, r, z = -1.2, up = 0) => i.pics.push({ name, c, o, z, up, r }); roof('garret', 121, {}, S - 10, -1.42, -1); for (const [c, w, n] of [[129.5, 1.8, 0], [146, 2.2, 2], [163, 1.9, 3]]) i.wash(c, w, S - 6, n);
   // the square: wide and open, with the market hall at one end and the clock tower over it
-  at('market', 174, {}, NEAR); i.stand(170, 175, S - 13); i.stand(177, 179, S - 16); at('stall', 174, { k: 0 }, -2.4); i.hatch(167, 169, 160, 178, 14); at('grate', 163.6, {}, -1.7, 0, 44); at('drip', 174.5, {}, -1.75, 0, 44); i.torches.push([166, 41, -1.6], [172, 41, -1.6]); at('clock', 190, {}, NEAR); i.stand(183, 197, S - 19); at('well', 184, {}, -1.35);
+  at('market', 174, {}, NEAR); i.stand(170, 175, S - 13); i.stand(177, 179, S - 16); at('stall', 174, { k: 0 }, -2.4); i.drains(); at('clock', 190, {}, NEAR); i.stand(183, 197, S - 19); at('well', 184, {}, -1.35);
   at('guardhouse', 203.8, {}, NEAR); at('lamp', 197, {}, -1.3); at('bench', 179, {}, -2);
   at('inn', 217, {}, NEAR); at('house', 228, { n: 5, w: 3.6, floors: 2 }, NEAR); at('fence', 249, { w: 6 }, -3.6); at('training', 237.6, {}, NEAR); for (const c of [247, 253]) at('target', c, {}, -3);
   i.beasts.push({ kind: 'hen', c0: 22, c1: 32, n: 3 }, { kind: 'pigeon', c0: 70, c1: 79, n: 4 }, { kind: 'pigeon', c0: 169, c1: 186, n: 5 }, { kind: 'cat', c0: 208 , z: -1.1 }, { kind: 'dove', c0: 284, c1: 298, n: 4 }, { kind: 'pigeon', c0: 316, c1: 330, n: 3 });
@@ -117,20 +136,23 @@ export function rootholm({ lit = false, fed = false } = {}) {
   const i = new Isle({ nation: 'veyra', cols: 332, seed: 47, sky: 'mist', earth: ['#6a4f3a', '#4a4540'], pools: [[118 * CELL, 200, 38 * CELL]] }), S = 30, M = S - 5, H = S - 4, at = (...a) => i.art(...a), hang = (name, c, r, o = {}, z = -1.3, up = 0) => i.pics.push({ name, c, o, z, up, r });
   i.mass(14, 316, (c) => (c < 66 ? S : c < 70 ? S - (c - 65) : c < 107 ? H : c < 110 ? H + (c - 106) : c < 173 ? S : c < 178 ? S - (c - 172) : c < 234 ? M : c < 239 ? M + (c - 233) : S), 20); i.bridge(0, 13, S); i.pave(14, 66, B.path); i.pave(70, 106, B.path); i.pave(178, 233, B.mossy); i.pave(240, 268, B.path); i.flies = lit ? 80 : 34;
   // the landing: a jetty, a board, a stall under a leaf
-  at('ship', 7, { w: 10, sail: '#bfe9ea' }, -7, -1.4); at('stall', 31, { a: '#2fc4bc', k: 1 }, -2); at('leafhut', 42, { n: 1, sign: 'JUNO' }); at('leafhut', 56, { n: 2, w: 5, sign: 'KITCHEN' }); at('kit', 49, { name: 'barrel' }, -1.9); at('kit', 26, { name: 'crate' }, -1.9); at('jungletree', 36, { n: 1, h: 15 }, -4.6); at('jungletree', 62, { n: 2, h: 13 }, -5);
+  at('ship', 7, { w: 10, sail: '#bfe9ea' }, -7, -1.4); at('stall', 31, { a: '#2fc4bc', k: 1 }, -2); at('mender', 42, {}, NEAR - .2); at('cookhouse', 56, {}, NEAR - .2); at('kit', 49, { name: 'barrel' }, -1.9); at('kit', 26, { name: 'crate' }, -1.9); at('jungletree', 36, { n: 1, h: 15 }, -4.6); at('jungletree', 23, { n: 2, h: 13 }, -6);
+  // off a village plan: a fence that was planted, a gate in it, huts crowding in round the big one, and a pond outside the far gate
+  for (const [c, n, h, z] of [[29, 3, 1.6, -5.4], [49, 1, 2.4, -6], [60, 4, 1.4, -8.4]]) at('stilthut', c, { n, h }, z); at('rootgate', 66.5, {}, -2.9); const pale = (c, w, n, z = -4.2) => at('palisade', c, { w, n }, z); pale(62, 7, 0, -3.6); pale(109, 4.4, 3, -3.2);
+  for (const [c, n, h, z] of [[72, 0, 2.8, -6.2], [80, 2, 1.2, -8.6], [86, 3, 3.6, -9.6], [92, 1, 1.4, -7.4], [99, 4, 3.2, -6.4], [106, 2, 1.8, -8.2]]) at('stilthut', c, { n, h }, z); at('ropewalk', 78.5, { w: 5 }, -7.6, 3.2); at('ropewalk', 93.5, { w: 5 }, -8.6, 3.6); for (const [c, n] of [[70, 5], [80, 1], [90, 2], [100, 6]]) pale(c, 10.4, n, -11);
   // the village: half of it on the ground, and the better half up the trees
-  at('jungletree', 78, { n: 0, h: 16 }, -1.75); at('jungletree', 98, { n: 1, h: 15 }, -1.75); at('leafhut', 88, { n: 0, w: 6, sign: 'EVERYBODY', a: '#2f7a72' }, -2.4);
+  at('jungletree', 78, { n: 0, h: 16 }, -1.75); at('jungletree', 98, { n: 1, h: 15 }, -1.75); at('everyhall', 88, {}, -2.4);
   for (const [a, b, r, t] of [[71, 75, H - 4, 78], [81, 85, H - 8, 78], [71, 75, H - 12, 78], [81, 85, H - 16, 78], [101, 105, H - 4, 98], [91, 95, H - 8, 98], [101, 105, H - 12, 98], [91, 95, H - 15, 98]]) i.perch(a, b, r, 'branch', { trunk: t }); i.perch(86, 90, H - 16, 'timber', { h: .4, rail: true });
-  hang('podhut', 73, H - 12, { n: 0 }); hang('podhut', 83, H - 8, { n: 1 }); hang('podhut', 103, H - 12, { n: 2 }); hang('podhut', 93, H - 8, { n: 3 });
+  hang('podhut', 73, H - 12, { n: 0 }); hang('podhut', 80.4, H - 10, { n: 1 }, -5.4); hang('podhut', 103, H - 12, { n: 2 }); hang('podhut', 96.4, H - 10, { n: 3 }, -5.4);
   // the bog, with roots to cross it by
-  i.lake(118, 156, S); for (const [a, b] of [[121, 126], [130, 134], [138, 143], [147, 153]]) i.perch(a, b, S - 1, 'branch'); at('jungletree', 114, { n: 2, h: 14 }, -3.6); at('jungletree', 160, { n: 0, h: 15 }, -4.4); at('leafhut', 167, { n: 5, w: 4.4, sign: 'MOSS' });
+  i.lake(118, 156, S); for (const [a, b] of [[121, 126], [130, 134], [138, 143], [147, 153]]) i.perch(a, b, S - 1, 'branch'); at('jungletree', 114, { n: 2, h: 14 }, -3.6); at('jungletree', 160, { n: 0, h: 15 }, -4.4); at('stumphut', 167.6, {}, NEAR - .3);
   i.cap(136, S - 7, 1); i.perch(140, 145, S - 11, 'branch'); i.perch(128, 132, S - 13, 'branch'); for (const [c, n] of [[116, 0], [158, 1], [171, 2]]) at('glowcap', c, { n }, -1.8);
   i.beasts.push({ kind: 'toad', c0: 163.4, z: -1.5, s: 1.25, fed }, { kind: 'frog', c0: 112, c1: 117, n: 2 }, { kind: 'frog', c0: 157, c1: 172, n: 3 }, { kind: 'magpie', c0: 20, c1: 40, n: 2 }, { kind: 'magpie', c0: 180, c1: 190, n: 1 }, { kind: 'frog', c0: 262, c1: 290, n: 3 });
   // the tree
-  at('rootanchor', 205.5, { lit }, -2.7, -.1); for (const [a, b, r] of [[194, 200, M - 3], [210, 216, M - 6], [194, 200, M - 9], [210, 215, M - 12], [195, 200, M - 15], [210, 216, M - 17], [200, 210, M - 20]]) i.perch(a, b, r, 'branch', { trunk: 205 }); i.perch(223, 227, M - 15, 'branch'); i.perch(231, 234, M - 18, 'branch'); hang('podhut', 204, M - 20, { n: 2, l: .4 }); hang('roothole', 184, M, {}, -1.7);
+  at('rootanchor', 205.5, { lit }, -2.7, -.1); for (const [a, b, r] of [[194, 200, M - 3], [210, 216, M - 6], [194, 200, M - 9], [210, 215, M - 12], [195, 200, M - 15], [210, 216, M - 17], [200, 210, M - 20]]) i.perch(a, b, r, 'branch', { trunk: 205 }); at('jungletree', 229, { n: 1, h: 16 }, -1.75); i.perch(223, 227, M - 15, 'branch', { trunk: 229 }); i.perch(231, 234, M - 18, 'branch', { trunk: 229 }); hang('podhut', 204, M - 20, { n: 2, l: .4 }); hang('roothole', 184, M, {}, -1.7);
   for (const c of [180, 189, 222, 230]) at('glowcap', c, { n: c, c: lit ? '#9affe6' : '#5fc9b4' }, -1.85);
   // the far side, where people go when they would rather not be asked
-  at('leafhut', 245, { n: 3, a: '#8a6aa8' }); at('jungletree', 254, { n: 1, h: 16 }, -1.75); for (const [a, b, r] of [[247, 251, S - 4], [257, 261, S - 8], [247, 251, S - 12]]) i.perch(a, b, r, 'branch', { trunk: 254 }); i.cap(265, S - 6, 0); at('jungletree', 272, { n: 2, h: 14 }, -4.8); hang('roothole', 292, S, {}, -1.7); at('kit', 284, { name: 'crate' }, -1.9); at('kit', 299, { name: 'barrel' }, -1.9); at('jungletree', 306, { n: 0, h: 15 }, -4.4); i.torches.push([288, S - 4, -1.6], [296, S - 4, -1.6]);
+  at('budhouse', 245, {}, NEAR - .2); at('budhouse', 238, { c: '#d99a6a' }, -7); at('stilthut', 262, { n: 4, h: 2.2 }, -6.2); at('stilthut', 280, { n: 1, h: 1.4 }, -7.4); at('jungletree', 254, { n: 1, h: 16 }, -1.75); for (const [a, b, r] of [[247, 251, S - 4], [257, 261, S - 8], [247, 251, S - 12]]) i.perch(a, b, r, 'branch', { trunk: 254 }); i.cap(265, S - 6, 0); at('jungletree', 272, { n: 2, h: 14 }, -4.8); at('redcamp', 292, {}, -1.9); at('kit', 284, { name: 'crate' }, -1.9); at('kit', 299, { name: 'barrel' }, -1.9); at('jungletree', 306, { n: 0, h: 15 }, -4.4); i.torches.push([288, S - 4, -1.6], [296, S - 4, -1.6]);
   at('frond', 338, {}, -3.4, lit ? -4 : -7); if (lit) { i.bridge(317, 331, S); for (const c of [52, 74, 112, 164, 240, 280, 310]) at('lamp', c, {}, -1.95); }
   // and behind all of it, more of it
   for (let c = 20, n = 0; c < 314; c += 13 + (n * 5) % 7, n++) at('jungletree', c, { n, h: 15 + n % 3 * 2, far: true }, -9 - (n % 3) * 3, -.5); for (let c = 26, n = 0; c < 312; c += 17, n++) if (Math.abs(c - 205) > 30) at('jungletree', c, { n: n + 1, h: 13 + n % 2 * 2 }, -6.2, -.2);

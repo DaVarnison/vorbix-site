@@ -20,7 +20,7 @@ export const B = Object.fromEntries(BLOCKS.map((b, i) => [b.name, i]));
 
 export class Land {
   /** y0 is the height of the top row. Rows go down, like the battlefield's y. */
-  constructor({ cols, rows, y0 = 0, water = 690, pools = [], gravity = 1, ice = false }) { Object.assign(this, { cols, rows, y0, water, pools, gravity, ice }); this.cells = new Uint8Array(cols * rows); this.w = cols * CELL; this.thin = new Set(); /* cells you can jump up through and land on */ this.ropes = []; this.springs = []; /* springs: { x0, x1, y }. Fall on one and it throws you back up. ropes: { x, y0: as high as your feet get, y1: as low } */ }
+  constructor({ cols, rows, y0 = 0, water = 690, pools = [], gravity = 1, ice = false }) { Object.assign(this, { cols, rows, y0, water, pools, gravity, ice }); this.cells = new Uint8Array(cols * rows); this.w = cols * CELL; this.thin = new Set(); /* cells you can jump up through and land on */ this.ropes = []; this.flows = []; /* running water that carries you: { x0, x1, y0, y1, v } */ this.lifts = []; /* steam that carries you up: { x0, x1, y0, y1 } */ this.springs = []; /* springs: { x0, x1, y }. Fall on one and it throws you back up. ropes: { x, y0: as high as your feet get, y1: as low } */ }
   clone() { const c = Object.create(Land.prototype); Object.assign(c, this, { cells: this.cells.slice() }); return c; }
   get(c, r) { return c < 0 || r < 0 || c >= this.cols || r >= this.rows ? 0 : this.cells[r * this.cols + c]; }
   set(c, r, b) { if (c >= 0 && r >= 0 && c < this.cols && r < this.rows) this.cells[r * this.cols + c] = b; }

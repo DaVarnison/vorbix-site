@@ -10,7 +10,7 @@ export const CHART = { highcrown: [-24, -12, 1.6], lostisle: [24, 0, .8], sunspi
 /** Two islands that became one, a good way further out. */
 export const RISEN = [52, 8, 1.5];
 export const place = (k, city) => (city && k === 'lostisle' ? RISEN : CHART[k]);
-/** Small places nobody has written down. They turn up on the map once you've woken enough brass eyes. */
+/** Small places nobody has written down. They turn up on the map once you've rung enough bell kites. */
 export const HIDDEN = ['crowsrest', 'halfpenny', 'pigeonrock', 'lostisle'];
 const WIDE = 34, HIGH = 31, G = 12; // a painting is 34 by 31, with the ground 12 up
 const EARTH = { lostisle: ['#7f9f6a', '#7c7f6a', '#4f5566'], pigeonrock: ['#9dae62', '#8f8a78', '#5f5a66'], highcrown: ['#8fb344', '#8a5f3c', '#6d5646'], rootholm: ['#4c8a4a', '#6a5138', '#40483c'], sunspire: ['#ecc983', '#d59a52', '#9a6238'], emberfell: ['#8a7d74', '#5d5058', '#3d3542'], thistledown: ['#a39a58', '#7d6148', '#54443c'], frostlight: ['#f4faff', '#8ea6c4', '#5d7394'], glass: ['#e9d7a8', '#c9a978', '#8f7a78'], cogwater: ['#a89a78', '#7a6450', '#50444a'], stair: ['#a3a2a8', '#77737e', '#4f4c5c'], evermade: ['#7a74b8', '#4d4890', '#312e66'], crowsrest: ['#7f9a5a', '#6d6270', '#4a4458'], halfpenny: ['#a9b86a', '#a07a4a', '#6d5646'] };

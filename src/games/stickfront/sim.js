@@ -187,8 +187,9 @@ export class Sim {
     if (u.twice) { u.lift = !!u.high && jump && u.hop && u.vy < 0 && (u.rise += DT) < RULES.hang; if (!jump) u.rise = 9; } // your jump is always the same, until you learn to hold on to it
     else if (u.hop && !jump && u.vy < -170) u.vy = -170; // let go early for a small hop
     if (!u.ground && this.walk <= 0 && mx) return; // out of steps mid-jump: glide on, or let go to drop
-    const to = this.walk > 0 ? mx * RULES.speed * (this.roam ? 1.3 : 1) * (run ? RULES.sprint : 1) * (wet ? RULES.wade : 1) : 0, by = (to ? (u.ground ? 2800 : 1700) : 3800) * DT;
-    u.vx += clamp(to - u.vx, -by, by);
+    const to = this.walk > 0 ? mx * RULES.speed * (this.roam ? 1.3 : 1) * (run ? RULES.sprint : 1) * (wet ? RULES.wade : 1) : 0, by = (to ? (u.ground ? 2800 : 1700) : 3800) * DT, flow = this.roam && this.land?.flows.find((f) => u.x > f.x0 && u.x < f.x1 && u.y > f.y0 && u.y <= f.y1), go = flow ? flow.v + to * .45 : to; // nobody can sprint fast enough to beat it
+    u.vx += clamp(go - u.vx, -by, by);
+    if (this.roam && this.land?.lifts.some((f) => u.x > f.x0 && u.x < f.x1 && u.y > f.y0 && u.y <= f.y1)) { u.vy = Math.max(-400, u.vy - 3400 * DT); u.ground = u.stepped = false; u.hop = true; }
   }
 
   moveUnit(u) {

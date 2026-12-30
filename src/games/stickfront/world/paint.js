@@ -1,6 +1,8 @@
 // The painter: draws every building, tree and prop as a flat picture, in our own style, Windcut (docs/art-style.md says what that means).
 // Sizes are in world units (a person is about 1.3 tall). x runs right, y runs UP from the ground.
 import { beast } from './beasts.js';
+import { DRAINS } from './drains.js';
+import { JUNGLE } from './jungle.js';
 import { FRONTS, LANDMARKS } from './landmarks.js';
 import { EMBLEM, PIECES } from './pieces.js';
 import AT from './piece-sizes.json' with { type: 'json' };
@@ -87,6 +89,8 @@ export class Art {
     if (pic) { g.save(); g.translate(l + .3, y + .29); pic(this, .17, '#ffce4a'); g.restore(); } this.text(text, x + (pic ? .22 : 0), y + .28, Math.min(.36, w / text.length * 1.8));
   }
   glass(x, y, w, h, frame = '#8a6238', pane = '#8fd3ea') { this.box(x, y, w, h, frame, { line: .035, dots: 0 }); const t = .08; this.box(x + t, y + t, w - t * 2, h - t * 2, pane, { line: .025, dots: 0, lo: 0, hi: 0, inside: (g) => { g.fillStyle = 'rgba(255,255,255,.42)'; g.beginPath(); g.moveTo(x, y + h); g.lineTo(x + w * .5, y + h); g.quadraticCurveTo(x + w * .4, y + h * .45, x, y + h * .35); g.fill(); g.fillStyle = 'rgba(66,34,118,.16)'; g.beginPath(); g.moveTo(x + w, y); g.lineTo(x + w, y + h * .5); g.quadraticCurveTo(x + w * .7, y + h * .4, x + w * .6, y); g.fill(); } }); this.stroke([[x + w / 2, y + t], [x + w / 2, y + h - t]], frame, .04, .012); if (h > .7) this.stroke([[x + t, y + h * .52], [x + w - t, y + h * .52]], frame, .04, .012); }
+  /** The same colour, on the side the light doesn't reach. */
+  dim(color, k = 1) { return shade(color, -.14 * k); }
   /** A clump of leaves: one cut shape, combed over by the wind, with a curl or two in it. */
   leaves(x, y, r, color, n = 7) {
     const R = this.R, g = this.g, m = Math.max(6, n + 1), pts = []; for (let i = 0; i < m; i++) { const a = i / m * 6.283 + .3, q = r * (.92 + R() * .16); pts.push([x + Math.cos(a) * q + Math.max(0, Math.sin(a)) * r * .12, y + Math.sin(a) * q * .84]); } const go = (d, e, k = 1) => { g.beginPath(); for (let i = 0; i <= m; i++) { const p = pts[i % m], o = pts[(i + m - 1) % m], f = ([X, Y]) => [x + (X - x) * k + d, y + (Y - y) * k + e]; if (!i) g.moveTo(...f(p)); else { const c = [(p[0] + o[0]) / 2, (p[1] + o[1]) / 2], u = [c[0] - x, c[1] - y]; g.quadraticCurveTo(...f([c[0] + u[0] * .62 + r * .05, c[1] + u[1] * .62]), ...f(p)); } } g.closePath(); };
@@ -462,7 +466,7 @@ clock() { // up: the gallery you can walk along is part of the tower, 9.5 up
     return A;
   },
 };
-for (const [k, f] of Object.entries(LANDMARKS)) PICTURES[k] = (o) => f(Art, o);
+for (const [k, f] of Object.entries({ ...LANDMARKS, ...JUNGLE, ...DRAINS })) PICTURES[k] = (o) => f(Art, o);
 /** Draws a picture. k below 1 draws it coarser, for things far away. */
 const FINE = new Set(['kit', 'fence', 'hedge', 'lamp', 'palm', 'frond', 'washing', 'cargonet', 'ladder', 'rail']);
 const BARE = new Set(['buried', 'far', 'bank', 'spray', 'bunting', 'rope', 'crops', 'middle']); // no heavy line round these: haze, light, and things too thin for it
