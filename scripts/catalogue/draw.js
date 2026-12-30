@@ -1,16 +1,18 @@
 // Runs in a browser: reads the game's own lists and draws a picture of everything in them. build.mjs puts the result on a page.
 import { armArt, fitArt, glyph, itemArt, medalArt } from '../../src/games/stickfront/icons.js';
 import { ARMS, FITS, STATUS, chance } from '../../src/games/stickfront/wares.js';
-import { BONKS, GOODS, JOBS, MEDALS, PARTS_BAG, SHOPS, SIDE, TREASURES, WORLD } from '../../src/games/stickfront/quest.js';
+import { GOODS, JOBS, MEDALS, PARTS_BAG, SHOPS, TREASURES, WORLD } from '../../src/games/stickfront/quest.js';
 import { CALLINGS, FOES, PASSIVES, PATHS, SHARED, SKILLS } from '../../src/games/stickfront/brawl.js';
 import { GOALS } from '../../src/games/stickfront/goals.js';
-import { LETTERS, ROOMS } from '../../src/games/stickfront/rooms.js';
+import { ROOMS } from '../../src/games/stickfront/rooms.js';
 import { FACTIONS } from '../../src/games/stickfront/data.js';
 import { beast } from '../../src/games/stickfront/world/beasts.js';
 import { picture } from '../../src/games/stickfront/world/paint.js';
 import { portrait } from '../../src/games/stickfront/world/chart.js';
 import { REST, windfolk } from '../../src/games/stickfront/world/folk.js';
 import { WHO, folk, recipe } from '../../src/games/stickfront/world/wardrobe.js';
+import { faces } from './faces.js';
+import { ORDER, story } from './story.js';
 
 const SIZE = 220, COLS = 10, ROWS = 8, THINGS = { staff: 'staff', holy: 'bell', sword: 'sword', axe: 'axe', spear: 'spear', hammer: 'hammer', rifle: 'gun', club: 'club', mace: 'mace' };
 const list = [], art = [], say = (v) => (typeof v === 'string' ? v : ''), cap = (s) => s[0].toUpperCase() + s.slice(1), place = (k) => WORLD[k]?.name ?? k;
@@ -29,34 +31,34 @@ const figure = (p, held = null) => drawn((g) => { const F = FACTIONS[p.nation] ?
 const coins = (n) => (n ? `${n} coins` : ''), soldAt = (k) => Object.values(SHOPS).filter((s) => s.goods.includes(k)).map((s) => s.name).join(', ');
 
 export function gather() {
+  const { chapters, quests, letters } = story();
   const LOOK = { skin: '#f0b98d', hair: '#5a3420', cut: 'messy', head: 'pebble', trim: '#6b4630' };
   for (const [k, f] of Object.entries(FITS)) put('outfits', k, f.name, { start: 'Yours from the start', shop: 'From shops' }[f.from] ?? 'Earned', f.about, [['How you get it', f.how], ['Price', coins(f.price ?? GOODS[k]?.price)], ['Sold at', soldAt(k)]], () => fitArt(k, LOOK));
   for (const [k, a] of Object.entries(ARMS)) put('weapons', k, a.name, CALLINGS[a.cls]?.name ?? 'Anyone', a.about, [['How you get it', a.how], ['Damage', `${a.dmg}`], ['Time between hits', `${a.wait} s`], ['Damage a second', (a.dmg / a.wait).toFixed(1)], ['Reach', `${a.reach} steps`], ['Extra', a.fx ? `${chance(a.fx)}. ${STATUS[a.fx[0]]?.[1] ?? ''}` : ''], ['Price', coins(a.price)], ['Sold at', soldAt(k)]], () => armArt(k));
   const at = {}; for (const [w, W] of Object.entries(WORLD)) for (const t of W.items ?? []) at[t.id] = W.name;
   for (const [k, [name, about]] of Object.entries(PARTS_BAG)) put('items', k, name, 'Materials', about, [], () => itemArt(k));
   for (const [k, v] of Object.entries(GOODS)) if (!ARMS[k] && !FITS[k]) put('items', k, v.name, { kit: 'Upgrades', bag: 'Potions', hat: 'Hats', cape: 'Hats' }[v.kind] ?? 'Shop things', v.about, [['Price', coins(v.price)], ['Sold at', soldAt(k)]], () => itemArt(k));
-  for (const [k, [name, about]] of Object.entries(TREASURES)) put('items', k, name, /^(jour|leaf|song|scrap|page|note|reply)/.test(k) ? 'Papers' : 'Story things', about, [['Found on', at[k]]], () => itemArt(k));
+  for (const [k, [name, about]] of Object.entries(TREASURES)) if (!/^((jour|leaf|song|scrap|page|note|bonk|face)\d|reply)/.test(k)) put('items', k, name, 'Story things', about, [['Found on', at[k]]], () => itemArt(k), { isle: at[k] });
+  const face = faces((id, name, group, about, facts, draw, find) => put('faces', id, name, group, about, facts, draw, { find }));
   const folkSeen = {}; const inside = {}; for (const R of Object.values(ROOMS)) for (const [id] of R.people ?? []) (inside[id] ??= []).push(R.name);
   for (const [w, W] of Object.entries(WORLD)) for (const p of W.people ?? []) { const q = folkSeen[p.name] ??= { p, isles: new Set(), says: new Set(), rooms: new Set(), shop: null }; q.isles.add(W.name); if (say(p.about)) q.says.add(p.about); for (const r of inside[p.id] ?? []) q.rooms.add(r); q.shop ??= SHOPS[p.shop]?.name; }
-  for (const [name, q] of Object.entries(folkSeen)) put('people', q.p.id, name, [...q.isles][0], [...q.says][0], [['Later in the story', [...q.says].slice(1).join('. ')], ['Where', [...q.isles].join(', ')], ['Inside', [...q.rooms].join(', ')], ['Runs', q.shop]], () => (q.p.id.includes('goat') ? drawn((g) => beast(g, 'goat')) : figure(q.p)));
-  for (const name of Object.keys(WHO)) if (!folkSeen[name] && !['Ash', 'Thud', 'Wren', 'King Osric', 'General Thorne', 'Queen Amunet'].includes(name)) put('people', name.toLowerCase(), name, 'Seen in scenes', 'Appears in the story, and is not standing on any street.', [], () => figure({ name, hat: 'none' }));
+  for (const [name, q] of Object.entries(folkSeen)) put('people', q.p.id, name, [...q.isles][0], [...q.says][0], [['Later in the story', [...q.says].slice(1).join('. ')], ['Where', [...q.isles].join(', ')], ['Inside', [...q.rooms].join(', ')], ['Runs', q.shop], ['Made from', face(name)]], () => (q.p.id.includes('goat') ? drawn((g) => beast(g, 'goat')) : figure(q.p)), { isle: [...q.isles][0] });
+  for (const name of Object.keys(WHO)) if (!folkSeen[name] && !['Ash', 'Thud', 'Wren', 'King Osric', 'General Thorne', 'Queen Amunet'].includes(name)) put('people', name.toLowerCase(), name, 'Seen in scenes', 'Appears in the story, and is not standing on any street.', [['Made from', face(name)]], () => figure({ name, hat: 'none' }));
   const foes = {}; for (const [w, W] of Object.entries(WORLD)) for (const F of Object.values(W.fights ?? {})) for (const mood of ['free', 'jail']) for (const [n, , hp, o = {}] of typeof F.foes === 'function' ? F.foes({ skeg: mood, won: {}, step: {}, got: {} }) : F.foes ?? []) foes[n] ??= { hp, o, W, F }; for (const J of Object.values(JOBS)) for (const [n, , hp, o = {}] of J.fight?.foes ?? []) foes[n] ??= { hp, o, W: WORLD[J.isle], F: J.fight, job: J.name };
   const KIND = Object.fromEntries(Object.entries(FOES).map(([k, F]) => [k, F.name]));
-  for (const [n, { hp, o, W, F, job }] of Object.entries(foes)) { const kind = FOES[o.kind] ? o.kind : 'grunt', p = Object.values(WORLD).flatMap((v) => v.people).find((v) => v.name === n) ?? { name: n, nation: F.side ?? 'ember', hat: 'hood', tall: WHO[n]?.tall }; put('enemies', n.toLowerCase().replace(/\W+/g, '-'), n, o.boss ? 'Bosses' : KIND[kind], o.boss ?? p.about, [['Fights like a', KIND[kind]], ['Health', `${hp}`], ['Where', W.name], ['The fight', F.brief], ['From the job', job], ['Hits for', [...new Set(FOES[kind].moves.map((m) => m.dmg).filter(Boolean))].join(' or ')]], () => figure(p, THINGS[FOES[kind].held] ?? null)); }
+  for (const [n, { hp, o, W, F, job }] of Object.entries(foes)) { const kind = FOES[o.kind] ? o.kind : 'grunt', p = Object.values(WORLD).flatMap((v) => v.people).find((v) => v.name === n) ?? { name: n, nation: F.side ?? 'ember', hat: 'hood', tall: WHO[n]?.tall }; put('enemies', n.toLowerCase().replace(/\W+/g, '-'), n, o.boss ? 'Bosses' : KIND[kind], o.boss ?? p.about, [['Fights like a', KIND[kind]], ['Health', `${hp}`], ['Where', W.name], ['The fight', F.brief], ['From the job', job], ['Made from', face(n)], ['Hits for', [...new Set(FOES[kind].moves.map((m) => m.dmg).filter(Boolean))].join(' or ')]], () => figure(p, THINGS[FOES[kind].held] ?? null), { isle: W.name }); }
   for (const [k, name, where] of [['pigeon', 'Pigeon', 'Highcrown, Sandspire, Pigeon Rock'], ['dove', 'Dove', 'Highcrown, Pigeon Rock'], ['hen', 'Hen', 'Highcrown, Halfpenny Rock'], ['magpie', 'Magpie', "Rootholm, Emberfell, The Crow's Rest"], ['ibis', 'Ibis', 'Sandspire'], ['tick', 'Brass bird', 'Everrise'], ['cat', 'Cat', 'Highcrown, Halfpenny Rock'], ['sandcat', 'Sand cat', 'Sandspire'], ['goat', 'Goat', 'Highcrown, Emberfell'], ['toad', 'Toad', 'Rootholm'], ['frog', 'Frog', 'Rootholm']]) put('animals', k, name, 'Animals', '', [['Where', where]], () => drawn((g) => beast(g, k)));
   put('animals', 'bellkite', 'Bell kite', 'In the air', 'Flies over the big islands on a string.', [], () => picture('bellkite', {}, 1).canvas);
   const cls = {}; for (const [c, P] of Object.entries(PATHS)) for (const l of Object.values(P).flat()) for (const k of [l].flat()) (cls[k] ??= []).push(CALLINGS[c]?.name ?? c); for (const k of SHARED) cls[k] = ['Everyone'];
   const skill = (kind) => ([k, v]) => put('skills', k, v.name, cls[k]?.length > 1 ? 'Shared' : cls[k]?.[0] ?? 'Only you', say(v.about), [['Kind', v.attack ? 'Basic attack' : kind], ['Damage', v.dmg ? `${v.dmg}` : ''], ['Wait', v.wait ? `${v.wait} s` : ''], ['Class', cls[k]?.join(', ')]], null, { icon: v.icon ? glyph(v.icon).firstChild.getAttribute('d') : '', color: v.color ?? '#6d63a8' });
   Object.entries(SKILLS).forEach(skill('Special')); Object.entries(PASSIVES).forEach(skill('Always on'));
-  for (const [k, W] of Object.entries(WORLD)) put('places', k, W.name, 'Islands', W.about, [['People', `${W.people?.length ?? 0}`], ['Buildings you can go in', `${Object.values(ROOMS).filter((r) => r.isle === k).length}`]], () => portrait(k, .8));
-  for (const [k, R] of Object.entries(ROOMS)) put('places', k, R.name, place(R.isle), R.about, [['On', place(R.isle)], ['For sale', coins(R.buy)], ['Who is in', (R.people ?? []).map(([id]) => Object.values(WORLD).flatMap((w) => w.people).find((p) => p.id === id)?.name).filter(Boolean).join(', ')]]);
-  for (const [k, W] of Object.entries(WORLD)) (W.quest ?? []).forEach((q, n) => { if (say(q.goal)) put('quests', `${k}-${n}`, q.goal, 'Main story', '', [['Island', W.name], ['Step', `${n + 1}`], ['Hint', say(q.where)]]); });
-  for (const [k, S] of Object.entries(SIDE)) put('quests', k, S.name, 'Side quests', S.about, [['Island', place(S.isle)], ['Goal', S.goal]]);
-  for (const [k, J] of Object.entries(JOBS)) put('quests', k, J.name, 'Jobs', J.about, [['Island', place(J.isle)], ['Asked by', J.by], ['Pays', coins(J.pay)], ['Experience', `${J.xp ?? ''}`]]);
-  for (const [k, m] of Object.entries(MEDALS)) put('rewards', k, m.name, 'Medals', m.line, [['For finishing', place(k)]], () => medalArt(k));
+  for (const [k, W] of ORDER.map((n) => Object.entries(WORLD).find(([, v]) => v.name === n))) put('places', k, W.name, 'Islands', W.about, [['People', `${W.people?.length ?? 0}`], ['Buildings you can go in', `${Object.values(ROOMS).filter((r) => r.isle === k).length}`]], () => portrait(k, .8), { isle: W.name });
+  for (const [k, R] of Object.entries(ROOMS).sort((a, b) => ORDER.indexOf(place(a[1].isle)) - ORDER.indexOf(place(b[1].isle)))) put('places', k, R.name, place(R.isle), R.about, [['On', place(R.isle)], ['For sale', coins(R.buy)], ['Who is in', (R.people ?? []).map(([id]) => Object.values(WORLD).flatMap((w) => w.people).find((p) => p.id === id)?.name).filter(Boolean).join(', ')], ['Letters here', letters.filter((l) => l.isle === place(R.isle) && l.facts.some(([f, v]) => f === 'Room' && v.startsWith(R.name))).map((l) => l.name).join(', ')]], null, { isle: place(R.isle) });
+  for (const q of quests) put('quests', q.id, q.name, q.kind, q.about, q.facts, null, { ch: q.ch, find: q.find, isle: q.facts.find(([f]) => f === 'Island')?.[1], ...(q.no ? { no: q.no } : {}), ...(q.script?.length ? { script: q.script } : {}), ...(q.later ? { later: 1 } : {}) });
+  for (const [k, m] of Object.entries(MEDALS)) put('rewards', k, m.name, 'Medals', m.line, [['For finishing', place(k)]], () => medalArt(k), { isle: place(k) });
   for (const [k, [name, about]] of Object.entries(GOALS)) put('rewards', k, name, 'Awards', about);
-  for (const [k, l] of Object.entries(LETTERS)) put('letters', k, TREASURES[k]?.[0] ?? cap(k), /^jour/.test(k) ? 'Journal' : /^(leaf|song|scrap|page|note)/.test(k) ? 'Collected pages' : 'Letters', [l].flat(9).filter((v) => typeof v === 'string').join('\n'), [], TREASURES[k] ? () => itemArt(k) : null);
+  for (const l of letters) put('letters', l.id, l.name, l.set, l.about, l.facts, l.art ? () => itemArt(l.art) : null, { isle: l.isle, find: l.find });
   const sheets = []; for (let i = 0; i < art.length; i += COLS * ROWS) { const some = art.slice(i, i + COLS * ROWS), c = document.createElement('canvas'); c.width = COLS * SIZE; c.height = Math.ceil(some.length / COLS) * SIZE; const g = c.getContext('2d'); some.forEach((a, n) => g.drawImage(a, n % COLS * SIZE, Math.floor(n / COLS) * SIZE)); sheets.push(c.toDataURL('image/webp', .9)); }
-  return { list, sheets, cols: COLS, per: COLS * ROWS, rows: sheets.map((_, i) => Math.ceil(Math.min(COLS * ROWS, art.length - i * COLS * ROWS) / COLS)) };
+  return { list, sheets, chapters, order: ORDER, cols: COLS, per: COLS * ROWS, rows: sheets.map((_, i) => Math.ceil(Math.min(COLS * ROWS, art.length - i * COLS * ROWS) / COLS)) };
 }
 globalThis.gather = async () => { await Promise.all(['700 20px "Grenze Gotisch"', '700 20px "Alegreya Sans"'].map((f) => document.fonts.load(f))); return gather(); };

@@ -109,7 +109,7 @@ Every special has a `move`, and the shape has to say what is coming: arms to the
 
 ## Looking at everything
 
-`node scripts/catalogue/build.mjs <folder>` draws every outfit, weapon, item, person, enemy, animal, skill and place onto one page, with what was added when. It gives the story away, so the page is never put on the website.
+`node scripts/catalogue/build.mjs <folder>` draws every outfit, face part, weapon, item, person, enemy, animal, skill and place onto one page, with what was added when, and puts the story and its letters in the order you play them. It gives the story away, so the page is never put on the website.
 
 ## Planning a town
 
