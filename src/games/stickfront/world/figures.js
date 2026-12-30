@@ -74,7 +74,8 @@ class Card {
   dispose() { this.scene.remove(this.mesh); this.mat.map?.dispose(); this.mat.dispose(); }
 }
 
-const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n)), STEP = PX * .53; // one step of the drawing, in the world
+const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
+export const STEP = PX * .53; // one step of the drawing, in the world
 const THINGS = { staff: 'staff', holy: 'bell', sword: 'sword', axe: 'axe', spear: 'spear', hammer: 'hammer', bow: 'bow', rifle: 'gun', shotgun: 'gun', rocket: 'tube', grenade: 'bomb', club: 'club', mace: 'mace' }, HOW = { sword: 'swing', axe: 'slam', club: 'slam', mace: 'swing', spear: 'thrust', hammer: 'slam', staff: 'thrust', bell: 'thrust', bow: 'shoot', gun: 'jab', tube: 'jab', bomb: 'throw' };
 const PUNCH = { len: .5, hit: .1, T: [[0, READY], [.07, { ...READY, hx: -2, ln: -.1, ax: -.2, ay: .4, brow: .8 }], [.1, { hx: 6, hy: 3, ln: .3, ax: .98, ay: .1, bx: -.3, by: .5, fx: .6, gx: -.56, gr: .4, brow: 1, mouth: 1 }, 'snap'], [.22, { hx: 6, hy: 3, ln: .3, ax: .96, ay: .12, bx: -.3, by: .5, fx: .6, gx: -.56, gr: .4, brow: 1, mouth: 1 }], [.5, READY]] };
 const THROW = { len: .6, hit: .2, T: [[0, READY], [.14, { hx: -3, ln: -.26, ax: -.7, ay: -.6, bx: .7, by: .1, fx: .3, gx: -.5, wp: -.6, brow: .8 }], [.2, { hx: 6, hy: 3, ln: .36, ax: .9, ay: .1, bx: -.5, by: .4, fx: .7, gx: -.6, gr: .5, wp: .8, brow: 1, mouth: 1 }, 'snap'], [.6, READY]] };
@@ -127,15 +128,15 @@ export class Figure {
   draw(b, dt, o) {
     const { x, y, z = 0, yaw = 0, s = 1.1, nation = 'vanguard', pose = 'idle', weapon = null, time = 0, armor = 0 } = o, key = `${o.who}|${o.giant}|${o.hat}|${o.color}|${o.cape}|${nation}|${armor}`;
     if (this.key !== key || this.of !== o.look) { this.key = key; this.of = o.look; this.who = folk(recipe({ ...FACTIONS[nation], ...o, color: o.color ?? FACTIONS[nation].color, dark: o.dark ?? FACTIONS[nation].dark, nation }), o.who ?? nation, armor); this.fresh = true; }
-    const who = this.who, held = pose === 'lie' || o.loose ? null : who.own ?? THINGS[weapon] ?? null, unit = STEP * s * (who.small ?? 1), c = Math.cos(yaw); this.dir = c > .12 ? 1 : c < -.12 ? -1 : this.dir; this.flip += (this.dir - this.flip) * (1 - Math.exp(-dt * 22)); if (Math.abs(this.dir - this.flip) < .04) this.flip = this.dir;
+    const who = this.who, held = pose === 'lie' || o.loose ? null : who.own ?? THINGS[weapon] ?? null, unit = STEP * s * (who.small ?? 1), c = Math.cos(yaw); this.dir = c > .12 ? 1 : c < -.12 ? -1 : this.dir; this.flip = clamp(this.flip + Math.sign(this.dir - this.flip) * dt * 10, -1, 1); if (Math.abs(this.dir - this.flip) < dt * 5) this.flip = this.dir; const about = Math.abs(this.flip), turn = about * about * (3 - 2 * about);
     this.move(dt, o, held, PX * s);
     const q = b.card(this), wide = held || this.act || this.spin || pose === 'lie' || o.up || who.cape || who.own, w = wide ? 210 : 132, h = wide ? 176 : 136, low = wide ? 26 : 10, busy = this.act || wideAwake(pose) || o.air || o.charge || this.flip !== this.dir; q.next -= dt; q.shown--;
-    const flat = this.flip < 0 ? -1 : 1, thin = Math.max(.12, Math.abs(this.flip)), lean = pose === 'lie' ? 30 * clamp(-this.spin / 1.5) : 0; q.mesh.scale.set(w * unit * thin * flat, h * unit, 1); q.mesh.position.set(x + lean * unit * flat, y + (h / 2 - low) * unit, z + q.n % 24 * .0035); q.mat.color.set(b.tint ?? '#ffffff');
+    const flat = this.flip < 0 ? -1 : 1, thin = .86 + .14 * turn, lean = pose === 'lie' ? 30 * clamp(-this.spin / 1.5) : 0; q.mesh.scale.set(w * unit * thin * flat, h * unit, 1); q.mesh.position.set(x + lean * unit * flat, y + (h / 2 - low) * unit, z + q.n % 24 * .0035); q.mat.color.set(b.tint ?? '#ffffff');
     const redo = q.size(w, h, unit); if (!redo && !this.fresh && (q.next > 0 || q.shown < 0)) return; q.next = busy ? 0 : o.tiny ? .12 : .045; this.fresh = false; // whoever's only standing about is drawn a little less often
     let say = null; if (pose === 'talk') { if (o.say && o.say !== this.said) { this.said = o.say; this.words = speak(o.say); this.since = time; } const W = o.say ? this.words : babble ??= speak('well now, there was a bridge here once, and nobody ever came back over it to tell us why. '); say = W.at(o.say ? time - this.since : time % W.len); }
     const g = q.g, f = q.fine; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, q.canvas.width, q.canvas.height); g.setTransform(f, 0, 0, f, (w / 2 - lean) * f, (h - low) * f); if (this.spin) { const m = pose === 'lie' ? -9 : -42; g.translate(0, m); g.rotate(this.spin); g.translate(0, -m * (pose === 'lie' ? .6 : 1)); }
     if (pose === 'sit') { g.fillStyle = '#8d6a4b'; g.strokeStyle = '#241a2e'; g.lineWidth = 2.6; g.beginPath(); g.roundRect(-13, -12, 24, 12, 2); g.fill(); g.stroke(); }
-    person(g, { ...who, held, look: who.own ? null : o.arms ?? null, shield: o.up || pose === 'guard' || this.act === 'block' ? (['staff', 'bell'].includes(held) ? null : who.team) : null }, this.p, { t: time, wind: this.wind, lag: this.lag, say, noShadow: o.air || o.loose || this.spin !== 0, plain: true, door: o.door, paper: pose === 'hold', look: pose === 'aim' ? .5 : .2 + Math.sin(time * .7 + q.n) * .3 });
+    person(g, { ...who, held, look: who.own ? null : o.arms ?? null, shield: o.up || pose === 'guard' || this.act === 'block' ? (['staff', 'bell'].includes(held) ? null : who.team) : null }, this.p, { t: time, wind: this.wind, lag: this.lag, say, turn, noShadow: o.air || o.loose || this.spin !== 0, plain: true, door: o.door, paper: pose === 'hold', look: pose === 'aim' ? .5 : .2 + Math.sin(time * .7 + q.n) * .3 });
     q.mat.map.needsUpdate = true;
   }
 }

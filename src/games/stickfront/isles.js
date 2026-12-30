@@ -9,7 +9,8 @@ export const STREET = -2.3, NEAR = -1.5, WALLS = { none: 0, rock: 1, tomb: 2 };
 export class Isle {
   constructor(o) {
     this.land = new Land({ rows: 56, y0: -400, ...o }); this.wall = new Uint8Array(o.cols * 56); this.top = new Array(o.cols).fill(null); this.R = rand(o.seed ?? 7); this.nation = o.nation; this.sky = o.sky ?? 'day';
-    this.pics = []; this.torches = []; this.smoke = []; this.notch = null; this.perches = new Map(); this.field = o.field ?? 'grass'; this.earth = o.earth ?? ['#8a5f3e', '#5f5452'];
+    this.pics = []; this.torches = []; this.smoke = []; this.beasts = []; // the animals that live here (see world/beasts.js)
+    this.notch = null; this.perches = new Map(); this.field = o.field ?? 'grass'; this.earth = o.earth ?? ['#8a5f3e', '#5f5452'];
   }
   box(c0, c1, r0, r1, b) { for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) this.land.set(c, r, b); }
   line(c0, c1, r, b) { this.box(c0, c1, r, r, b); }
@@ -91,6 +92,7 @@ export function highcrown({ proud = false, fell = true } = {}) {
   at('market', 174, {}, NEAR); i.stand(170, 175, S - 13); i.stand(177, 179, S - 16); at('stall', 174, { k: 0 }, -2.4); at('grate', 168, {}, -1.35); at('clock', 190, {}, NEAR); i.stand(183, 197, S - 19); at('well', 184, {}, -1.35);
   at('house', 203.5, { n: 7, w: 6, floors: 2, sign: 'GUARD', a: '#6d63a8' }, NEAR); at('lamp', 197, {}, -1.3); at('bench', 179, {}, -2);
   at('house', 215.7, { n: 3, w: 6.2, floors: 2, sign: 'INN', a: '#8b7bff' }, NEAR); at('house', 226, { n: 5, w: 3.8, floors: 2 }, NEAR); at('fence', 249, { w: 6 }, -3.6); at('house', 236, { n: 9, w: 5.4, floors: 1, sign: 'TRAINING', a: '#c94f4f' }, NEAR); for (const c of [247, 253]) at('target', c, {}, -3);
+  i.beasts.push({ kind: 'hen', c0: 22, c1: 32, n: 3 }, { kind: 'pigeon', c0: 70, c1: 79, n: 4 }, { kind: 'pigeon', c0: 169, c1: 186, n: 5 }, { kind: 'cat', c0: 208 , z: -1.1 }, { kind: 'dove', c0: 284, c1: 298, n: 4 }, { kind: 'pigeon', c0: 316, c1: 330, n: 3 });
   // the upper town: two more streets, higher and higher
   const a = i.tier(92, 256, 2.6, -8, { stairs: [16, 46, 70] }); i.row(a, 'aurel', [[97, 4, 1], 104, 113, [129, 4.4, 2], 137, 145, [152, 4, 1], 160, 168, [205, 4.2, 2], 213, 221, [236, 4.4, 1], 246]); a('tree', 121, { n: 2, s: .8 }); a('tree', 199, { n: 1, s: .8 }); a('tree', 229, { n: 0, s: .8 });
   const b = i.tier(104, 262, 5.4, -14.5); i.row(b, 'aurel', [110, 118, [127, 4.4, 2], 136, 144, 153, 162, 171, 180, 189, 198, 207, 216, 225, 235, 245, 254]);
@@ -116,7 +118,7 @@ export function rootholm({ lit = false, fed = false } = {}) {
   // the bog, with roots to cross it by
   i.lake(118, 156, S); for (const [a, b] of [[121, 126], [130, 134], [138, 143], [147, 153]]) i.perch(a, b, S - 1, 'branch'); at('jungletree', 114, { n: 2, h: 14 }, -3.6); at('jungletree', 160, { n: 0, h: 15 }, -4.4); at('leafhut', 167, { n: 5, w: 4.4, sign: 'MOSS' });
   i.cap(136, S - 7, 1); i.perch(140, 145, S - 11, 'branch'); i.perch(128, 132, S - 13, 'branch'); for (const [c, n] of [[116, 0], [158, 1], [171, 2]]) at('glowcap', c, { n }, -1.8);
-  at('bigtoad', 163.4, { fed }, -1.7);
+  i.beasts.push({ kind: 'toad', c0: 163.4, z: -1.5, s: 1.25, fed }, { kind: 'frog', c0: 112, c1: 117, n: 2 }, { kind: 'frog', c0: 157, c1: 172, n: 3 }, { kind: 'magpie', c0: 20, c1: 40, n: 2 }, { kind: 'magpie', c0: 180, c1: 190, n: 1 }, { kind: 'frog', c0: 262, c1: 290, n: 3 });
   // the tree
   at('rootanchor', 205.5, { lit }, -2.7, -.1); for (const [a, b, r] of [[194, 200, M - 3], [210, 216, M - 6], [194, 200, M - 9], [210, 215, M - 12], [195, 200, M - 15], [210, 216, M - 17], [200, 210, M - 20]]) i.perch(a, b, r, 'branch', { trunk: 205 }); i.perch(223, 227, M - 15, 'branch'); i.perch(231, 234, M - 18, 'branch'); hang('podhut', 204, M - 20, { n: 2, l: .4 }); hang('roothole', 184, M, {}, -1.7);
   for (const c of [180, 189, 222, 230]) at('glowcap', c, { n: c, c: lit ? '#9affe6' : '#5fc9b4' }, -1.85);
@@ -147,7 +149,7 @@ export function sunspire({ breaking = false } = {}) {
   at('palace', 264, {}, -4.6); for (const c of [248, 280]) at('statue', c, {}, -2.2); for (const c of [252, 256, 272, 276]) at('hedge', c, { w: 1.6 }, -2.3); for (const c of [245, 259, 269, 285]) at('palm', c, { n: c }, -3);
   const d = i.tier(240, 288, 2.6, -12, mud); i.row(d, 'sun', [246, 282]); for (let c = 18; c < 290; c += 11 + Math.floor(i.R() * 9)) if (c < 82 || (c > 202 && c < 244)) at('palm', c, { n: c }, -4.6 - i.R() * 1.5);
   if (breaking) { for (const [a, b] of [[111, 113], [203, 205], [241, 243]]) i.box(a, b, 0, 55, 0); for (const c of [30, 63, 128, 196, 232, 262]) i.smoke.push([c, 28, -5]); for (const c of [26, 44, 78, 109, 200, 246]) i.torches.push([c, S - 1, -1.8]); }
-  return i;
+  if (!breaking) i.beasts.push({ kind: 'sandcat', c0: 52, z: -1.1 }, { kind: 'sandcat', c0: 60, c1: 80 }, { kind: 'ibis', c0: 112, c1: 132, n: 3 }, { kind: 'pigeon', c0: 30, c1: 48, n: 4 }, { kind: 'ibis', c0: 190, c1: 202, n: 2 }); return i;
 }
 
 // ---------- Emberfell, capital of Cindral: turf halls and longships under a smoking mountain ----------
@@ -166,7 +168,7 @@ export function emberfell({ raised } = {}) {
   // the ring, and the longships
   at('fence', 261, { w: 11 }, -2.8); for (const c of [250, 261, 272]) i.torches.push([c, S - 7, -2.6]); H(243, 5, 4.4, {}, -4); H(284, 3, 5); at('ship', 298, { w: 9, head: true, stripe: '#c94f4f' }, -9, -3);
   const d = i.tier(240, 288, 2.2, -8.5, dark); i.row(d, 'ember', [[250, 5, 1], [262, 5.4, 1], [276, 5, 1]]); for (const c of [30, 96, 164, 212, 238]) i.torches.push([c, i.top[c] - 1, -1.7]);
-  i.green(16, 290, { every: 13, trees: ['kit:pine'], z: -4.8 }); return i;
+  i.green(16, 290, { every: 13, trees: ['kit:pine'], z: -4.8 }); i.beasts.push({ kind: 'goat', c0: 44, c1: 56, fur: '#a89a94', cross: .4 }, { kind: 'magpie', c0: 20, c1: 34, n: 2 }); return i;
 }
 
 // ---------- the Second Thoughts: a ship that sails on the clouds ----------
@@ -196,13 +198,13 @@ const vault = (i, S, wall) => { i.box(110, 131, S - 8, S - 1, wall); i.room(110,
 export function crowsrest() {
   const i = new Isle({ nation: 'vanguard', cols: 140, seed: 29, sky: 'dawn', earth: ['#6d6270', '#4a4458'] }), S = 30, at = (...a) => i.art(...a); i.mass(8, 131, () => S, 17); i.bridge(0, 7, S); i.pave(8, 131, B.path);
   at('rune', 18, { n: 0 }); at('rune', 30, { n: 2 }); at('gatehouse', 47, {}, -5); at('oldoak', 72, { bare: true }, -1.8); at('statue', 90); at('fence', 38, { w: 4 }, -2); for (const [a, b, r] of [[26, 31, S - 4], [34, 39, S - 8], [54, 60, S - 5], [63, 68, S - 9], [78, 84, S - 6]]) i.perch(a, b, r, a > 60 ? 'branch' : 'arch', { trunk: 72 });
-  vault(i, S, B.cobble); i.green(10, 96, { trees: ['tree', 'kit:pine'], every: 11, z: -5 }); return i;
+  vault(i, S, B.cobble); i.green(10, 96, { trees: ['tree', 'kit:pine'], every: 11, z: -5 }); i.beasts.push({ kind: 'magpie', c0: 40, c1: 60, n: 3 }, { kind: 'magpie', c0: 90, c1: 98, n: 1 }); return i;
 }
 /** Where the job boards' pigeons live. No bridge: the sky ship is the only way here. */
 export function pigeonrock() {
   const i = new Isle({ nation: 'vanguard', cols: 120, seed: 61, sky: 'dawn', earth: ['#8f8a78', '#5f5a66'] }), S = 30, at = (...a) => i.art(...a); i.mass(8, 111, (c) => (c > 70 && c < 84 ? S - 1 : S), 15); i.bridge(0, 7, S); i.pave(8, 111, B.path);
   at('house', 34, { nation: 'farm', n: 4, w: 5, floors: 2 }); at('lamp', 20, {}, -1.95); at('oldoak', 62, { bare: true }, -1.8); at('windmill', 92, {}, -2.3); at('kit', 44, { name: 'crate' }, -2); at('kit', 47, { name: 'barrel' }, -2.1); at('fence', 78, { w: 5 }, -3);
-  i.perch(42, 47, S - 4, 'awning', { a: '#c94f4f', b: '#fff1d8' }); i.perch(50, 55, S - 7, 'timber', { rail: true }); i.perch(57, 66, S - 10, 'branch', { trunk: 62 }); i.perch(70, 75, S - 6, 'timber', { rail: true }); i.perch(84, 89, S - 5, 'timber', { rail: true }); i.perch(92, 98, S - 9, 'timber', { wall: true, rail: true, z: -2 }); i.green(10, 108, { trees: ['tree'], every: 13, z: -5 }); return i;
+  i.perch(42, 47, S - 4, 'awning', { a: '#c94f4f', b: '#fff1d8' }); i.perch(50, 55, S - 7, 'timber', { rail: true }); i.perch(57, 66, S - 10, 'branch', { trunk: 62 }); i.perch(70, 75, S - 6, 'timber', { rail: true }); i.perch(84, 89, S - 5, 'timber', { rail: true }); i.perch(92, 98, S - 9, 'timber', { wall: true, rail: true, z: -2 }); i.green(10, 108, { trees: ['tree'], every: 13, z: -5 }); i.beasts.push({ kind: 'pigeon', c0: 14, c1: 60, n: 6 }, { kind: 'dove', c0: 64, c1: 86, n: 3 }); return i;
 }
 /**
  * The Lost Isle: small, steep, and further down than anything else. risen: its anchor has woken, and pulled what is left of Sunspire into the end of it.
@@ -247,5 +249,5 @@ export function lostisle({ risen = false, rebuilt = false } = {}) {
 export function halfpenny() {
   const i = new Isle({ nation: 'vanguard', cols: 140, seed: 53, sky: 'gloom', earth: ['#a07a4a', '#5f5452'] }), S = 30, at = (...a) => i.art(...a); i.mass(8, 131, (c) => (c > 40 && c < 62 ? S + 1 : S), 17); i.bridge(0, 7, S); i.pave(8, 131, B.path); i.lake(44, 58, S + 1);
   at('house', 24, { nation: 'farm', n: 2, w: 4.4, floors: 1 }); at('well', 68, {}, -2.2); at('oldoak', 88, { bare: true }, -1.8); at('kit', 33, { name: 'barrel' }, -2); at('kit', 36, { name: 'crate' }, -2.1); for (const [a, b, r] of [[46, 49, S - 4], [53, 56, S - 7], [62, 67, S - 10], [73, 79, S - 7], [84, 90, S - 11]]) i.perch(a, b, r, a > 80 ? 'branch' : 'arch', { trunk: 88 });
-  vault(i, S, B.brick); i.green(10, 98, { trees: ['tree'], every: 12, z: -5 }); return i;
+  vault(i, S, B.brick); i.green(10, 98, { trees: ['tree'], every: 12, z: -5 }); i.beasts.push({ kind: 'hen', c0: 18, c1: 30, n: 3 }, { kind: 'cat', c0: 40, z: -1 }); return i;
 }
