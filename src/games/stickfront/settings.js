@@ -6,11 +6,11 @@ import { btn, cards, crossBtn, h } from './ui.js';
 /** Actions, what they're called, and their usual keys (KeyboardEvent.code). */
 export const ACTIONS = {
   left: ['Walk left', ['KeyA', 'ArrowLeft']], right: ['Walk right', ['KeyD', 'ArrowRight']], jump: ['Jump', ['Space', 'KeyW', 'ArrowUp']], sprint: ['Sprint (hold while you walk)', ['ShiftLeft', 'ShiftRight']], slide: ['Slide down a rope', ['KeyS', 'ArrowDown']],
-  use: ['Talk, use, pick up', ['KeyE', 'KeyX']], bag: ['Bag', ['KeyB', 'KeyI']], map: ['World map', ['KeyM']], journal: ['Journal', ['KeyJ', 'Tab']],
-  hit: ['Attack (left mouse button does this too)', ['Enter']], one: ['Special 1', ['Digit1']], two: ['Special 2', ['Digit2']], three: ['Special 3', ['Digit3']], four: ['Special 4', ['Digit4']], guard: ['Block (right mouse button does this too)', ['KeyR']], quick: ['Use what is in your quick pocket', ['KeyF']], swap: ['Put something else in your quick pocket', ['KeyQ']],
+  use: ['Talk, use, pick up, and grab in a fight', ['KeyE', 'KeyX']], bag: ['Bag', ['KeyB', 'KeyI']], map: ['World map', ['KeyM']], journal: ['Journal', ['KeyJ', 'Tab']],
+  hit: ['Attack (left mouse button does this too)', ['Enter']], one: ['Special 1', ['Digit1']], two: ['Special 2', ['Digit2']], three: ['Special 3', ['Digit3']], four: ['Special 4', ['Digit4']], guard: ['Block (right mouse button does this too)', ['KeyR']], dodge: ['Dodge', ['KeyC']], quick: ['Use what is in your quick pocket', ['KeyF']], swap: ['Put something else in your quick pocket', ['KeyQ']],
   up: ['Quick battle: aim up', ['KeyR']], down: ['Quick battle: aim down', ['KeyF']], fire: ['Quick battle: fire', ['Enter', 'NumpadEnter']], end: ['Quick battle: end turn', ['KeyE', 'KeyT']],
 };
-const GROUPS = [['left', 'right', 'jump', 'sprint', 'slide', 'use', 'bag', 'map', 'journal', 'hit', 'one', 'two', 'three', 'four', 'guard', 'quick', 'swap'], ['left', 'right', 'jump', 'up', 'down', 'fire', 'end']]; // used at the same time, so keys can't clash inside one
+const GROUPS = [['left', 'right', 'jump', 'sprint', 'slide', 'use', 'bag', 'map', 'journal', 'hit', 'one', 'two', 'three', 'four', 'guard', 'dodge', 'quick', 'swap'], ['left', 'right', 'jump', 'up', 'down', 'fire', 'end']]; // used at the same time, so keys can't clash inside one
 const KEY = 'stickfront-settings', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const usual = () => ({ keys: Object.fromEntries(Object.entries(ACTIONS).map(([k, [, c]]) => [k, [...c]])), music: .7, effects: 1, air: .6, text: 'normal', words: 'type', shake: !still, charge: 'hold', walk: 'hold', move: 'keys', camera: 'normal', hints: true, hard: 'normal' });
 export const prefs = usual();

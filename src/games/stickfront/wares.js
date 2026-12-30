@@ -56,33 +56,38 @@ export const STATUS = {
 };
 // dmg: each hit. wait: seconds between hits. reach: in steps. fx: [status, chance, and how long, how much or how hard].
 // Damage a second is worth about the same inside a tier, so choosing is about how you like to fight. Slow ones hit harder, and strong effects cost damage.
-const w = (cls, from, name, how, about, dmg, wait, reach, fx, held, look, price) => ({ cls, from, name, how, about, dmg, wait, reach, fx, held, look, price });
+const w = (cls, from, name, how, about, dmg, wait, reach, fx, held, look, price, run) => ({ cls, from, name, how, about, dmg, wait, reach, fx, held, look, price, run });
 export const ARMS = {
   staff1: w('mage', 'start', 'Training staff', 'Captain Wren gives you it', 'It has teeth marks on it.', 14, .5, 9, null, 'staff', {}),
   kettle: w('mage', 'shop', 'Kettle staff', 'Highcrown smithy', 'Always a bit too hot.', 13, .5, 7, ['burn', 1, 3], 'staff', { gem: '#ff8a3c', wood: '#5a3b2a', head: 'orb' }, 60),
   reed: w('mage', 'shop', 'Frost reed', 'Sandspire bazaar', 'It snows, slightly, on your shoes.', 14, .46, 9, ['chill', .6, 1.4], 'staff', { gem: '#dff6ff', wood: '#7fa8b8', head: 'spike' }, 60),
   rootwood: w('mage', 'unlock', 'Rootwood staff', 'Rootholm’s medal', 'It is still growing. Don’t put it down too long.', 15, .44, 8, ['drain', 1, 3], 'staff', { gem: '#9ccf6a', wood: '#5a4632', head: 'leaf' }),
+  gamp: w('mage', 'shop', 'Somebody’s umbrella', 'Sandspire bazaar', 'It opens when it wants to.', 13, .43, 8, ['stun', .1, .8], 'staff', { gem: '#7a5fd0', wood: '#6b432a', head: 'brolly' }, 70),
   jar: w('mage', 'find', 'Lightning in a jar', 'The room with the lights off, on Everrise', 'Somebody has written DO NOT on the lid.', 11, .36, 8, ['shock', .4, .5], 'staff', { gem: '#c9a4ff', wood: '#6a7086', head: 'orb' }),
   sword1: w('warrior', 'start', 'Yard sword', 'Captain Wren gives you it', 'Blunt in a friendly way.', 15, .36, 4, null, 'sword', {}),
-  knife: w('warrior', 'shop', 'Bread knife', 'Highcrown smithy', 'Very quick, and very short.', 10, .22, 3, ['crit', .15, 2], 'sword', { size: .74, blade: '#e8ecf0', guard: '#8a5a34' }, 45),
+  knife: w('warrior', 'shop', 'Bread knife', 'Highcrown smithy', 'Very quick, and very short.', 10, .22, 3, ['crit', .15, 2], 'sword', { size: .74, blade: '#e8ecf0', guard: '#8a5a34' }, 45, 'quick'),
   harpoon: w('warrior', 'shop', 'Harpoon', 'Hettie’s stall, Rootholm', 'Nobody gets close enough to argue.', 18, .44, 6, ['pierce', 1, 1], 'spear', {}, 70),
+  oar: w('warrior', 'shop', 'Spare oar', 'Hettie’s stall, Rootholm', 'Nobody has asked what happened to the boat.', 23, .54, 6, ['push', 1, 250], 'spear', { head: 'oar' }, 60),
   axe: w('warrior', 'unlock', 'Torvald’s second axe', 'Emberfell’s medal', 'He says he has another one. He is lying.', 34, .68, 4, ['push', 1, 280], 'axe', { size: 1.12, blade: '#d7dee8' }),
   icicle: w('warrior', 'find', 'Icicle', 'Under the river, at Sandspire', 'It has never melted. You have checked.', 17, .4, 4, ['freeze', .12, 1.2], 'sword', { blade: '#bfeaff', guard: '#5a8ab0', shape: 'ice' }),
   bell1: w('priest', 'start', 'Hand bell', 'Captain Wren gives you it', 'Rings when people are rude.', 13, .44, 9, null, 'holy', {}),
   candle: w('priest', 'shop', 'Candle pole', 'Highcrown smithy', 'Lights three at once.', 13, .42, 8, ['burn', .5, 3], 'holy', { head: 'candle' }, 50),
   gong: w('priest', 'shop', 'Dinner gong', 'Runa’s trade hall, Emberfell', 'Everybody stops. It’s a habit.', 19, .6, 6, ['stun', .15, 1], 'holy', { head: 'gong' }, 65),
+  ladle: w('priest', 'shop', 'Soup ladle', 'Runa’s trade hall, Emberfell', 'Still has soup in it.', 11, .37, 7, ['mend', .25, 3], 'holy', { head: 'ladle' }, 60, 'quick'),
   sun: w('priest', 'unlock', 'Small sun', 'Sandspire’s medal', 'Warm on one side.', 15, .42, 9, ['mend', .2, 4], 'holy', { head: 'sun' }),
   lostbell: w('priest', 'find', 'The bell that missed a note', 'Behind the clock', 'You hear it a second before it rings.', 13, .36, 9, ['shock', .35, .5], 'holy', { metal: '#8fb8c8' }),
   bow1: w('hunter', 'start', 'Yard bow', 'Captain Wren gives you it', 'Pulls a little to the left. So do you.', 15, .5, 10, null, 'bow', {}),
   pigeon: w('hunter', 'shop', 'Pigeon bow', 'Highcrown smithy', 'Small, fast and annoying.', 8, .24, 8, null, 'bow', { size: .82, wood: '#9aa3b5' }, 50),
   bog: w('hunter', 'shop', 'Bog bow', 'Hettie’s stall, Rootholm', 'Hettie will not say what’s on the arrows.', 15, .48, 10, ['poison', .7, 6], 'bow', { wood: '#5a7a42', tip: '#8fcf4a' }, 65),
+  sling: w('hunter', 'shop', 'Slingshot', 'Highcrown smithy', 'Taken off a boy called Alfie. He has made another.', 9, .27, 8, ['stun', .06, .7], 'bow', { head: 'sling', wood: '#a9743f' }, 45),
   longview: w('hunter', 'unlock', 'Long view', 'Twenty jobs off the boards', 'You can see your house from here.', 26, .7, 12, ['pierce', 1, 1], 'bow', { size: 1.18, wood: '#3f6fd0', tip: '#f2c14e' }),
   crow: w('hunter', 'find', 'Crow’s wing', 'The Crow’s Rest vault', 'The arrows look back at you.', 15, .4, 10, ['crit', .2, 2], 'bow', { wood: '#2b2438', tip: '#c9a4ff', feather: 1 }),
   hammer1: w('paladin', 'start', 'Yard hammer', 'Captain Wren gives you it', 'Mostly used for tent pegs.', 20, .52, 4, null, 'hammer', {}),
-  pan: w('paladin', 'shop', 'Frying pan', 'Highcrown smithy', 'It makes exactly the noise you want it to.', 17, .4, 3, ['stun', .1, .8], 'hammer', { head: 'pan' }, 45),
+  pan: w('paladin', 'shop', 'Frying pan', 'Highcrown smithy', 'It makes exactly the noise you want it to.', 17, .4, 3, ['stun', .1, .8], 'hammer', { head: 'pan' }, 45, 'quick'),
   meat: w('paladin', 'shop', 'Meat hammer', 'Runa’s trade hall, Emberfell', 'For big arguments.', 30, .7, 4, ['push', 1, 260], 'hammer', { metal: '#8a5a34', band: '#aab6c6', size: 1.15 }, 70),
   mallet: w('paladin', 'unlock', 'Bridge mallet', 'Highcrown’s medal', 'It has put up forty bridges.', 27, .56, 4, ['mend', .15, 5], 'hammer', { metal: '#f2c14e', band: '#3f6fd0' }),
-  anchor: w('paladin', 'find', 'Small anchor', 'Under the great hall', 'It’s heavy, and then it isn’t.', 29, .62, 5, ['chill', .5, 1.6], 'hammer', { head: 'anchor' }),
+  anchor: w('paladin', 'find', 'Small anchor', 'Under the great hall', 'It’s heavy, and then it isn’t.', 29, .62, 5, ['chill', .5, 1.6], 'hammer', { head: 'anchor' }, undefined, 'wide'),
+  gate: w('paladin', 'shop', 'Half a gate', 'Runa’s trade hall, Emberfell', 'The other half is still on the farm.', 37, .86, 5, ['stun', .3, 1], 'hammer', { head: 'gate' }, 90, 'wide'),
 };
 export const perSecond = (q) => q.dmg / q.wait;
 /** Which one a class starts with. */
@@ -94,7 +99,7 @@ export const armoury = (s) => [basic(s.cls), ...(s.arms ?? []).filter((k) => Obj
 export const closet = (s) => [...Object.keys(FITS).filter((k) => FITS[k].from === 'start'), ...(s.fits ?? []).filter((k) => Object.hasOwn(FITS, k))];
 /** The way you fight, with this weapon in your hand. S: one of the attacks from brawl.js. The weapon you start with changes nothing. */
 export function wield(S, k) {
-  const A = ARMS[k], Z = A && ARMS[basic(A.cls)]; if (!A || A === Z) return S; const far = A.reach / Z.reach, out = { ...S, dmg: S.dmg * A.dmg / Z.dmg, wait: S.wait * A.wait / Z.wait, held: A.held, fx: A.fx, heft: A.dmg / Z.dmg, pace: A.wait / Z.wait };
+  const A = ARMS[k], Z = A && ARMS[basic(A.cls)]; if (!A || A === Z) return S; const far = A.reach / Z.reach, out = { ...S, dmg: S.dmg * A.dmg / Z.dmg, wait: S.wait * A.wait / Z.wait, held: A.held, fx: A.fx, run: A.run, heft: A.dmg / Z.dmg, pace: A.wait / Z.wait };
   if (S.reach) out.reach = S.reach * (1 + (far - 1) * .8); if (S.speed) out.life = (S.life ?? 1.5) * far; if (A.fx?.[0] === 'pierce') out.pierce = 1; if (A.fx?.[0] === 'push') out.push = Math.max(S.push ?? 0, A.fx[2]); return out;
 }
 /** What a weapon's effect is, and how often. */

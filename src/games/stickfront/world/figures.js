@@ -120,12 +120,12 @@ export class Figure {
       else if (pose === 'kneel') Object.assign(T, { hy: 11, ln: .1, hr: .16, fx: .5, gx: -.62, gr: .9, ax: .5, ay: .62 }); else if (pose === 'sit') Object.assign(T, { hy: 8, fx: 1.02, gx: .8, ax: .5, ay: .66, bx: .56, by: .62 }); else if (pose === 'hold') Object.assign(T, { ax: .62, ay: .3, bx: .66, by: .28, hr: .14 });
       if (o.edge) Object.assign(T, { ax: -.7, ay: -.2 + Math.sin(time * 13) * .5, bx: .76, by: -.2 + Math.cos(time * 12) * .5, ln: Math.sin(time * 9) * .16, fx: .1, gx: -.1, mouth: .9, brow: -.8 });
     }
-    if (o.up && !this.act) Object.assign(T, { shield: 1, bx: .84, by: .16 }); if ((loose || air) && !o.climb) this.land = 0; else this.land += dt;
+    if (o.lift && !this.act) Object.assign(T, { ax: .22, ay: -.94, bx: .3, by: -.92, wp: -.3, brow: .8, mouth: .5, sq: -.03 }); if (o.up && !this.act) Object.assign(T, { shield: 1, bx: .84, by: .16 }); if ((loose || air) && !o.climb) this.land = 0; else this.land += dt;
     // turn the arms to where they're aiming
     this.el = ease(this.el, pose === 'aim' || o.fired || this.act === 'shoot' ? o.el ?? 0 : 0, 24); if (Math.abs(this.el) > .02 && ['bow', 'gun', 'tube', 'staff', 'bell', 'bomb'].includes(held)) { const c = Math.cos(this.el), s = Math.sin(this.el); T = { ...T, ax: T.ax * c + T.ay * s, ay: T.ay * c - T.ax * s, bx: T.bx * c + T.by * s, by: T.by * c - T.bx * s, wp: T.wp - this.el, hr: T.hr - this.el * .3 }; }
     const k = 1 - Math.exp(-dt * rate), p = this.p; for (const q in REST) p[q] += (T[q] - p[q]) * k; p.arc = this.act ? T.arc : 0; p.draw = this.act === 'shoot' || wind ? T.draw : 0; if (T.lid > .9 && !this.act) p.lid = 1;
     this.spin = pose === 'lie' ? ease(this.spin, -1.5, 8) : loose ? clamp(this.spin + (o.push > 0 ? 1 : -1) * dt * 6, -1.5, 1.5) : pose === 'fall' ? this.spin - dt * 1.4 : ease(this.spin, 0, 11);
-    const A = this.act && this.act !== 'hurt' && this.act !== 'block' ? this.act : null; if (A === 'flip') this.spin = this.at > .46 ? 0 : -6.283 * clamp((this.at - .08) / .36); this.twirl = A === 'spin' && this.at > .14 && this.at < .56 ? Math.cos((this.at - .14) / .42 * 12.566) : null;
+    const A = this.act && this.act !== 'hurt' && this.act !== 'block' ? this.act : null; if (A === 'flip') this.spin = this.at > .46 ? 0 : -6.283 * clamp((this.at - .08) / .36); if (A === 'roll') this.spin = this.at > .32 ? 0 : 6.283 * clamp((this.at - .03) / .28); this.twirl = A === 'spin' && this.at > .14 && this.at < .56 ? Math.cos((this.at - .14) / .42 * 12.566) : null;
     this.wind = ease(this.wind, clamp(fast / 190), 6); this.lag = ease(this.lag, clamp(vy / 420, -1, 1) * (air ? 1 : 0), 9);
   }
 
