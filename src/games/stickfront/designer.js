@@ -1,7 +1,7 @@
 // Making your character: the designer, and then choosing what you're good at. The figure itself is drawn by adventure.js.
 import { CALLINGS, HARD, SKILLS, starts } from './brawl.js';
 import { GOODS, LOOKS } from './quest.js';
-import { btn, h } from './ui.js';
+import { btn, h, ink } from './ui.js';
 import { FITS, closet } from './wares.js';
 import { fitArt, glyph } from './icons.js';
 
@@ -31,7 +31,7 @@ export function designer({ look, name, hats = [], fits = [], touched, spin, done
   open(0); const bad = h('p.sf-bad', { role: 'alert' }), input = h('input.sf-code.name', { maxLength: 12, placeholder: 'Ash', 'aria-label': 'Your name', autocomplete: 'off', value: name, oninput() { bad.textContent = ''; } });
   const finish = () => { const no = done(input.value.trim().replace(/\s+/g, ' ')); if (no) { bad.textContent = no; input.focus(); } }; input.onkeydown = (e) => { if (e.key === 'Enter') finish(); };
   return h('.sf-maker', {}, h('.sf-makerleft', {}, tabs, box), h('.sf-makername', {}, h('label', {}, h('span', {}, back ? 'Your name' : 'Who are you?'), input), bad, back ? null : h('p.sf-makerfine', {}, "Make a name up. Don't use your real full name.")),
-    h('.sf-makerfoot', {}, btn('sf-round.wide', [glyph('dice'), h('span', {}, 'Change all')], () => { shuffle(look); open(page); touched(true); }), btn('sf-round', '◀', () => spin(-1), { 'aria-label': 'Turn left' }), btn('sf-round', '▶', () => spin(1), { 'aria-label': 'Turn right' }), btn('sf-play.done', 'Done', finish)));
+    h('.sf-makerfoot', {}, btn('sf-round.wide', [glyph('dice'), h('span', {}, 'Change all')], () => { shuffle(look); open(page); touched(true); }), btn('sf-round', ink('left'), () => spin(-1), { 'aria-label': 'Turn left' }), btn('sf-round', ink('right'), () => spin(1), { 'aria-label': 'Turn right' }), btn('sf-play.done', 'Done', finish)));
 }
 
 /** The second step. chosen(key) shows the figure holding it; done(key) is the final answer. */
@@ -39,10 +39,10 @@ export function designer({ look, name, hats = [], fits = [], touched, spin, done
 export function hardPicker({ now, back, done }) {
   const row = h('.sf-callings', { role: 'group', 'aria-label': 'How hard the fights are' });
   const paint = () => row.replaceChildren(...Object.entries(HARD).map(([k, q], i) => btn(`sf-calling${k === now ? '.on' : ''}`, [h('b', {}, q.name), h('em', {}, `${q.about}.`)], () => { now = k; paint(); row.children[i].focus({ preventScroll: true }); }, { 'aria-pressed': String(k === now) }))); paint();
-  return h('.sf-maker.class', {}, h('.sf-makerleft', {}, h('.sf-makerbox', {}, h('h2', {}, 'How hard should the fights be?'), row, h('p.sf-fine', {}, 'Nobody gets more health on a harder setting. They get quicker, ruder and better at it. You can change your mind at any time, in Settings or when you pause a fight.'))), h('.sf-makerfoot', {}, btn('sf-round.wide', ['◀', h('span', {}, 'Change my class')], back), btn('sf-play.done', 'Begin', () => done(now))));
+  return h('.sf-maker.class', {}, h('.sf-makerleft', {}, h('.sf-makerbox', {}, h('h2', {}, 'How hard should the fights be?'), row, h('p.sf-fine', {}, 'Nobody gets more health on a harder setting. They get quicker, ruder and better at it. You can change your mind at any time, in Settings or when you pause a fight.'))), h('.sf-makerfoot', {}, btn('sf-round.wide', [ink('left'), h('span', {}, 'Change my class')], back), btn('sf-play.done', 'Begin', () => done(now))));
 }
 export function classPicker({ name, cls, chosen, done, back }) {
   let now = cls ?? 'warrior'; const row = h('.sf-callings', { role: 'group', 'aria-label': 'What you are good at' });
   const paint = () => row.replaceChildren(...Object.entries(CALLINGS).map(([k, c], i) => btn(`sf-calling${k === now ? '.on' : ''}`, [h('b', {}, c.name), h('em', {}, c.about), h('span', {}, starts(k).map((q) => SKILLS[q].name).join(', '))], () => { now = k; paint(); row.children[i].focus({ preventScroll: true }); chosen(k); }, { 'aria-pressed': String(k === now) }))); paint(); chosen(now);
-  return h('.sf-maker.class', {}, h('.sf-makerleft', {}, h('.sf-makerbox', {}, h('h2', {}, `What are you good at, ${name}?`), h('p.sf-fine', {}, 'This is your class. You start with the attack, and earn the specials as you go. You can learn more, and swap them.'), row)), h('.sf-makerfoot', {}, btn('sf-round.wide', ['◀', h('span', {}, 'Change my look')], back), btn('sf-play.done', 'Next', () => done(now))));
+  return h('.sf-maker.class', {}, h('.sf-makerleft', {}, h('.sf-makerbox', {}, h('h2', {}, `What are you good at, ${name}?`), h('p.sf-fine', {}, 'This is your class. You start with the attack, and earn the specials as you go. You can learn more, and swap them.'), row)), h('.sf-makerfoot', {}, btn('sf-round.wide', [ink('left'), h('span', {}, 'Change my look')], back), btn('sf-play.done', 'Next', () => done(now))));
 }

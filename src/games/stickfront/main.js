@@ -7,14 +7,14 @@ import { playIntro } from './intro.js';
 import { connect, newCode, onlineReady } from './net.js';
 import { TIPS, WORLD, WORLD_NAME, fallen, rebuilt, tagline } from './quest.js';
 import { BattleView } from './render.js';
-import { action, hold, keyFor, prefs, settingsSheet, startSettings } from './settings.js';
+import { action, hold, keyFor, prefs, settingsWindow, startSettings } from './settings.js';
 import { CHEST, Sim, TICK } from './sim.js';
 import * as sound from './sound.js';
 import { CAST, CHOICE, INTRO, LIVES, MISSIONS, TITLE, ending, scenes } from './story.js';
-import { btn, h } from './ui.js';
+import { backBtn, btn, h, ink } from './ui.js';
 import { GOALS } from './goals.js';
 import { glyph } from './icons.js';
-import { madeWith } from './credits.js';
+import { credits } from './credits.js';
 import { looseLogo, looseParts } from './float.js';
 import { overview } from './world/chart.js';
 import { loadKit } from './world/paint.js';
@@ -23,7 +23,7 @@ import { Scene } from './world/scene.js';
 import { CALM, Stage } from './world/stage.js';
 
 const root = document.getElementById('stickfront');
-sound.setBase(root.dataset.assets); await loadKit(`${root.dataset.assets}kit.webp`); // the pictures are painted from this, so it has to be here first
+sound.setBase(root.dataset.assets); sound.touchy(root); await loadKit(`${root.dataset.assets}kit.webp`); // the pictures are painted from this, so it has to be here first
 
 // ---------- saved progress ----------
 const KEY = 'stickfront-story';
@@ -38,7 +38,10 @@ const gl = h('canvas.sf-gl', { 'aria-hidden': 'true' });
 const canvas = h('canvas.sf-canvas', { 'aria-label': 'Battlefield' }), view = h('.sf-screen'), tip = h('p'), fade = h('.sf-fade', { 'aria-hidden': 'true' }, h('b.sf-logo', {}, WORLD_NAME), tip);
 const top = h('.sf-top'), banner = h('.sf-banner', { 'aria-live': 'polite' }), overlay = h('.sf-overlay', { hidden: true }), hud = h('.sf-hud');
 const field = h('.sf-stage', { hidden: true }, canvas, top, banner, hud), talkBox = h('.sf-talk', { hidden: true, 'aria-live': 'polite' }), walkBox = h('.sf-walk', { hidden: true });
-root.replaceChildren(gl, field, walkBox, talkBox, view, overlay, fade);
+const turn = h('.sf-turn', { role: 'dialog', 'aria-label': 'Turn your phone' }, h('i'), h('h2', {}, 'Turn your phone sideways'), h('p', {}, `${WORLD_NAME} is wide. You see a lot more of it that way.`), btn('sf-small', 'Carry on like this', () => turn.classList.add('no')));
+root.replaceChildren(gl, field, walkBox, talkBox, view, overlay, fade, turn);
+/** On a phone: fill the screen and stay sideways, where the browser lets us. */
+const wide = () => { if (!matchMedia('(pointer: coarse)').matches || document.fullscreenElement) return; root.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); };
 let stage;
 try { stage = new Stage(gl); } catch (e) { root.replaceChildren(h('.sf-screen', {}, h('h1', {}, `${WORLD_NAME} needs 3D graphics`), h('p', {}, 'Your browser has WebGL turned off. Try turning on hardware acceleration, or use another browser.'))); throw e; }
 const battle = new BattleView(canvas, stage);
@@ -56,8 +59,6 @@ function through(fn, tips = false) { // tips: show the name and a hint while a b
   setTimeout(() => { if (id !== fading) return; fn(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => id === fading && fade.classList.remove('on'))), tips && !CALM ? 900 : 0); }, CALM ? 0 : 420);
 }
 
-const muteBtn = () => { const b = btn('sf-small', '', () => { sound.setMuted(!sound.isMuted()); label(); }); const label = () => { b.textContent = sound.isMuted() ? 'Sound: off' : 'Sound: on'; }; label(); return b; };
-
 const adventure = createAdventure({ stage, through, talkBox, view, overlay, walkBox, field, title, sync, result, restart: () => restart(),
   friends: (redraw) => friendsPage(redraw, () => through(() => { quit(); account(); }), () => setup('online')) });
 
@@ -68,28 +69,36 @@ let opened = false; // the opening plays once each time you load the page
 function title() {
   const go = () => {
     quit(); try { tag = tagline(adventure.save, tag || localStorage.getItem('cloudreach-tag')); localStorage.setItem('cloudreach-tag', tag); } catch { tag ||= tagline(adventure.save); } sound.music('story'); view.hidden = overlay.hidden = field.hidden = talkBox.hidden = true;
-    if (!opened && !CALM) { opened = true; Object.assign(stage.world(overview), { known: cleared(adventure.save), fallen: fallen(adventure.save), city: rebuilt(adventure.save) }); return playIntro(root, stage, { names: charted(adventure.save), city: rebuilt(adventure.save), fallen: fallen(adventure.save), land: () => { front({ ease: 1.1 }); home(); }, done: () => view.querySelector('.sf-join')?.focus({ preventScroll: true }) }); }
-    opened = true; front({ cut: true }); home();
+    if (!opened && !CALM) { opened = true; Object.assign(stage.world(overview), { known: cleared(adventure.save), fallen: fallen(adventure.save), city: rebuilt(adventure.save) }); return playIntro(root, stage, { names: charted(adventure.save), city: rebuilt(adventure.save), fallen: fallen(adventure.save), land: () => { front({ ease: 1.1 }); start(); }, done: () => view.querySelector('.sf-any')?.focus({ preventScroll: true }) }); }
+    front({ cut: true }); if (opened) return home(); opened = true; start();
   };
   match || scene || adventure.on || (stage.place && stage.place !== stage.chart) ? through(go) : go();
 }
+/** The very first thing you see once the world is there: its name, and nothing to decide yet. */
+function start() {
+  const on = () => { if (!view.classList.contains('start')) return; removeEventListener('keydown', key); wide(); sound.wake(); sound.play('open'); sound.music('story'); home(); view.querySelector('.sf-join').focus({ preventScroll: true }); };
+  const key = (e) => { if (e.target.closest?.('a, .sf-mark') || /^(Tab|Shift|Meta|Alt|Control)/.test(e.key) || root.querySelector('.sf-intro')) return; e.preventDefault(); on(); };
+  show('home start', h('a.sf-mark.cross', { href: away, title: 'Leave to the Arcade', 'aria-label': 'Leave to the Arcade' }, ink('cross')), h('h1.sf-lead', {}, looseLogo()), h('button.sf-any', { type: 'button' }, 'Press anywhere to continue'));
+  view.onclick = (e) => { if (view.classList.contains('start') && !e.target.closest('a')) on(); }; addEventListener('keydown', key);
+}
+const away = root.dataset.home ?? '/arcade/';
 function home() {
   const a = adventure.save, back = adventure.had && a.made;
   show('home', h('h1.sf-lead', {}, looseLogo()), h('p.sf-tag', {}, tag.toUpperCase()),
     h('.sf-enter', {}, btn('sf-join', back ? 'Return' : 'Join', join), hasServer() ? btn('sf-who2', me.on ? `Logged in as ${me.name}` : 'Log in', () => (me.on ? through(join) : account())) : null),
-    h('.sf-foot', {}, muteBtn(), btn('sf-small', 'Settings', () => show('sheet', ...settingsSheet(home, adventure.had && adventure.save.made ? restart : null))), btn('sf-small', 'Play offline', offline), btn('sf-small', 'Made with', () => show('sheet', ...madeWith(home))), h('a.sf-small', { href: root.dataset.home ?? '/arcade/' }, 'Back to Arcade')));
+    h('.sf-under', {}, btn('sf-plain', 'Settings', () => settingsWindow(root, { offline, home: away, restart: adventure.had && adventure.save.made ? restart : null }, () => view.querySelector('.sf-plain')?.focus({ preventScroll: true }))), btn('sf-plain', 'Credits', () => { show('credits', ...credits({ back: home, assets: root.dataset.assets, calm: CALM })); view.querySelector('.sf-credroll').focus({ preventScroll: true }); })));
 }
 const enter = () => through(() => adventure.enter(), true);
 /** Wipes the adventure and goes back to the front page, as if you'd never played. */
 const restart = () => through(() => { quit(); adventure.erase(); sync(adventure.save); sound.music('story'); front({ cut: true }); home(); sound.play('win'); const n = adventure.save.again; view.querySelector('.sf-tag').after(h('p.sf-wiped', { role: 'status' }, glyph('cup'), h('span', {}, h('b', {}, `Award: ${GOALS.again[0]}`), n > 1 ? `You have now forgotten everything ${n} times.` : 'You erased everything. Except this.'))); });
 function join() { if (hasServer() && !me.on && !adventure.had) account('signup'); else enter(); }
 function account(kind = 'login') { loginSheet(kind, { show, back: title, guest: enter, done(save) { const mine = adventure.save; if (save && (!adventure.had || !mine.made || (save.at ?? 0) >= mine.at)) adventure.save = mend(save); else if (adventure.had) sync(mine); enter(); } }); }
-wakeUp(onlineReady).then((save) => { if (save && (!adventure.had || (save.at ?? 0) > adventure.save.at) && !adventure.on) adventure.save = mend(save); if (!view.hidden && view.classList.contains('home')) home(); });
+wakeUp(onlineReady).then((save) => { if (save && (!adventure.had || (save.at ?? 0) > adventure.save.at) && !adventure.on) adventure.save = mend(save); if (!view.hidden && view.classList.contains('home') && !view.classList.contains('start')) home(); });
 
 /** The first version of the game: battles on one screen, no account and no server. */
 function offline() {
   const item = (name, about, fn) => btn('sf-choice', [h('b', {}, name), h('span', {}, about)], fn);
-  show('sheet', h('.sf-row', {}, btn('sf-small', 'Back', title)), h('h1', {}, 'Play offline'), h('.sf-choices.one', {}, item('Quick battle', 'Lead a nation against the computer', () => setup('solo')), item('Two players', 'Take turns on this device', () => setup('local')),
+  show('sheet', h('.sf-row', {}, backBtn(title)), h('h1', {}, 'Play offline'), h('.sf-choices.one', {}, item('Quick battle', 'Lead a nation against the computer', () => setup('solo')), item('Two players', 'Take turns on this device', () => setup('local')),
     item(TITLE, save.done ? `The first story, told in battles. ${Math.min(save.done, MISSIONS.length) - 1} of ${MISSIONS.length - 1} chapters finished` : `The first story, told in ${MISSIONS.length - 1} battles`, () => (save.seen ? chapters() : intro(true)))));
 }
 
@@ -126,7 +135,7 @@ function setup(mode) {
   const mapPick = choices('Map', Object.entries(MAPS).filter(([, m]) => !m.story), () => pick.map, (k) => { pick.map = k; }, (k, m) => [thumb(k), h('b', {}, m.name), h('span', {}, m.about)]);
   const sizePick = choices('Fighters each', [[3], [4], [5]], () => pick.size, (k) => { pick.size = k; }, (k) => h('b', {}, String(k)));
   sizePick.lastChild.classList.add('slim');
-  const kids = [h('.sf-row', {}, btn('sf-small', 'Back', offline)), h('h1', {}, { solo: 'Quick battle', local: 'Two players', online: 'Online' }[mode])];
+  const kids = [h('.sf-row', {}, backBtn(offline)), h('h1', {}, { solo: 'Quick battle', local: 'Two players', online: 'Online' }[mode])];
   if (mode === 'online') return online(kids, side, mapPick, sizePick);
   kids.push(side(0)); if (mode === 'local') kids.push(side(1));
   kids.push(mapPick, sizePick);
@@ -233,7 +242,7 @@ function chooseClass(done) {
 function chapters() {
   if (match || scene) return through(() => { quit(); chapters(); });
   sound.music('story'); sky('tide');
-  show('sheet broad', h('.sf-row', {}, btn('sf-small', 'Back', offline)), h('h1', {}, TITLE),
+  show('sheet broad', h('.sf-row', {}, backBtn(offline)), h('h1', {}, TITLE),
     h('.sf-chapters', {}, MISSIONS.map((m, i) => {
       const open = i <= save.done;
       return btn(`sf-choice.sf-chapter${i === save.done ? '.on' : ''}`, [open ? thumb(m.map) : h('.sf-locked', {}, 'Locked'), h('b', {}, open ? (m.prologue ? `Prologue: ${m.title}` : `${i}. ${m.title}`) : `Chapter ${i}`), h('span', {}, i < save.done ? 'Finished. Play again?' : open ? m.brief : 'Finish the chapter before it')], () => mission(i), { disabled: !open });
@@ -330,7 +339,7 @@ function buildHud() {
   const peace = match.goal?.type === 'peace';
   hud.replaceChildren(
     ui.rack = h('.sf-weapons'),
-    h('.sf-pads', {}, hold('walk', '◀', 'Walk left', 'left'), hold('walk', '▶', 'Walk right', 'right'), hold('jump', 'Jump', 'Jump', 'jump'), hold('fire', 'Fire', 'Fire', 'fire')),
+    h('.sf-pads', {}, hold('walk', ink('left'), 'Walk left', 'left'), hold('walk', ink('right'), 'Walk right', 'right'), hold('jump', 'Jump', 'Jump', 'jump'), hold('fire', 'Fire', 'Fire', 'fire')),
     h('.sf-row', {}, h('.sf-steps', {}, 'Steps left', h('.sf-meter', {}, ui.walk)), ui.bag = h('.sf-row'), ui.end = btn('sf-small', [peace ? 'Stand still' : 'End turn', h('kbd', {}, keyFor('end'))], () => { if (myTurn()) order({ c: 'skip' }); }), muteBtn(), btn('sf-small', 'Quit', () => (match?.mode === 'story' ? chapters() : title()))),
     h('p.sf-help', {}, h('kbd', {}, keyFor('left')), h('kbd', {}, keyFor('right')), ' walk  ', h('kbd', {}, keyFor('jump')), ' jump, hold to go higher  ', prefs.charge === 'tap' ? 'Mouse to aim, click to fire. Click twice for bombs and spells.  No mouse: ' : 'Mouse to aim, click to fire. Hold the click for bombs, rockets and some spells.  No mouse: ', h('kbd', {}, keyFor('up')), h('kbd', {}, keyFor('down')), ' aim, ', h('kbd', {}, keyFor('fire')), ' fire'));
   ui.kit = null;

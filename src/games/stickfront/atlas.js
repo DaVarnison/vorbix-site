@@ -1,6 +1,6 @@
 // The map in your journal: a page you drew yourself, taped in, that folds out a bit bigger than the book. And the card you get when you choose an island.
 import { glyph, itemArt } from './icons.js';
-import { btn, h } from './ui.js';
+import { backBtn, btn, h } from './ui.js';
 import { place as where, portrait, vignette } from './world/chart.js';
 import { picture } from './world/paint.js';
 
@@ -58,5 +58,5 @@ export function atlas({ places, here, city, spans = [], gone = [], hint, pick })
 export function islandCard({ place, unknown, about, hard, prize, won, label, note, go, close }) {
   return h('.sf-veil', { onclick: (e) => e.target === e.currentTarget && close() }, h(`.sf-card${unknown ? '.unknown' : ''}`, { role: 'dialog', 'aria-label': unknown ? 'Unknown island' : place.name }, h('.sf-poster', {}, place.state === 'lost' ? drawing(place.key, place) : portrait(place.key, .5, place.city)), h('.sf-cardside', {}, h('h2', {}, unknown ? '? ? ?' : place.name),
     !hard ? null : h('.sf-hard', {}, h('span', {}, 'Difficulty'), h('span.sf-pips', { role: 'img', 'aria-label': `${hard} out of 5` }, [1, 2, 3, 4, 5].map((n) => { const g = glyph('sword'); if (n <= hard) g.classList.add('on'); return g; }))), prize ? h(`.sf-prize${won ? '.won' : ''}`, {}, itemArt(prize), h('span', {}, won ? 'Its anchor is safe, and you have its seal' : 'It has a great anchor, and a seal to earn')) : null,
-    place.of ? h('.sf-hard', {}, h('span', {}, 'Story'), bar(place.done, place.of), h('span', {}, `${Math.round(place.done / place.of * 100)}%`)) : null, h('p.sf-torn', {}, about), note ? h('p.sf-fine', {}, note) : null, h('.sf-row', {}, btn('sf-small', 'Back', close), go ? btn('sf-play', label, go) : null))));
+    place.of ? h('.sf-hard', {}, h('span', {}, 'Story'), bar(place.done, place.of), h('span', {}, `${Math.round(place.done / place.of * 100)}%`)) : null, h('p.sf-torn', {}, about), note ? h('p.sf-fine', {}, note) : null, h('.sf-row', {}, backBtn(close), go ? btn('sf-play', label, go) : null))));
 }

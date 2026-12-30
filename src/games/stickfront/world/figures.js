@@ -63,7 +63,7 @@ const SHEET = new THREE.PlaneGeometry(1, 1), FINE = [.5, .75, 1, 1.5, 2, 3, 4, 6
 class Card {
   constructor(scene, n) {
     this.canvas = document.createElement('canvas'); this.g = this.canvas.getContext('2d'); this.scene = scene; this.n = n; this.fine = 0; this.want = 1.5; this.next = 0; this.shown = 2;
-    this.mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .02, depthWrite: false, side: THREE.DoubleSide }); this.mesh = new THREE.Mesh(SHEET, this.mat); this.mesh.renderOrder = 1; scene.add(this.mesh);
+    this.mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .02, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }); this.mesh = new THREE.Mesh(SHEET, this.mat); this.mesh.renderOrder = 1; scene.add(this.mesh);
     this.mesh.onBeforeRender = (gl, s, cam) => { gl.getDrawingBufferSize(SIZE); this.shown = 2; this.want = this.unit * cam.projectionMatrix.elements[5] * SIZE.y / 2 / Math.max(1, -P.copy(this.mesh.position).applyMatrix4(cam.matrixWorldInverse).z); }; // dots of screen for one step of the drawing
   }
   /** Gets the sheet ready: w by h drawing steps, unit: how big one is in the world. */

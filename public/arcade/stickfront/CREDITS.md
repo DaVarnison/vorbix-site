@@ -1,8 +1,11 @@
 # Cloudreach credits
 
-Players see these in the game under "Made with", which is `src/games/stickfront/credits.js`. Change both together.
+Players see these in the game under "Credits", which is `src/games/stickfront/credits.js`. Change both together.
 
-The story and ideas are human, from Vorbix Studios. AI helped write the code, draw the art and put the story into words.
+The story, the quests and the ideas are human, from Vorbix Studios, and so are the changes to the artwork. The parts of the game were built with
+AI: the code, the art, and putting the story into words. AI also filled some gaps in the story and puzzles, which people will slowly replace.
+
+`logos/` holds the Vorbix Studios and Varnison logos. They belong to their owners and are not free to reuse.
 
 The trailer (`public/arcade/trailer/`) uses Remember and Reign of Anarchy, edited for length. Its credit is on the game's page in the Arcade.
 
@@ -14,14 +17,31 @@ The trailer (`public/arcade/trailer/`) uses Remember and Reign of Anarchy, edite
 | `music/story.mp3` | Hidden Tears | Tanner Helland | CC BY 4.0 |
 | `music/bridge.mp3` | Remember | Tanner Helland | CC BY 4.0 |
 | `music/home.mp3` | Home | Tanner Helland | CC BY 4.0 |
+| `music/credits.mp3` | Familiar Roads | Tanner Helland | CC BY 4.0 |
+| `music/sail.mp3` | Wild Waters | Tanner Helland | CC BY 4.0 |
+| `music/crown.mp3` | Crossroads | Tanner Helland | CC BY 4.0 |
+| `music/roots.mp3` | The Forest Awakes | Tanner Helland | CC BY 4.0 |
+| `music/desert.mp3` | King of the Desert | Tanner Helland | CC BY 4.0 |
+| `music/north.mp3` | March of the Zargansk | Tanner Helland | CC BY 4.0 |
+| `music/lost.mp3` | Lost Islands | Tanner Helland | CC BY 4.0 |
+| `music/neon.mp3` | Syntheticity | Tanner Helland | CC BY 4.0 |
+| `music/sneak.mp3` | Surreptitious | Tanner Helland | CC BY 4.0 |
+| `music/penny.mp3` | Honky-Tonk Villain | Tanner Helland | CC BY 4.0 |
+| `music/deep.mp3` | Ominosity | Tanner Helland | CC BY 4.0 |
+| `music/battle4.mp3` | Assault on Mist Castle | Tanner Helland | CC BY 4.0 |
+| `music/battle5.mp3` | Now or Never | Tanner Helland | CC BY 4.0 |
+| `music/battle3.mp3` | Defiance | Tanner Helland | CC BY 4.0 |
+| `music/boss.mp3` | Retribution | Tanner Helland | CC BY 4.0 |
+| `music/boss2.mp3` | Dark Knight | Tanner Helland | CC BY 4.0 |
 
-All tracks were re-encoded at a lower bitrate. **The CC BY tracks need the visible
+All tracks were re-encoded at a lower bitrate, and most were shortened, with a fade at the end. **The CC BY tracks need the visible
 credit on the game page: keep it there for as long as they're used.**
 
 ## Sound effects
 All CC0 1.0, via the `game-sound-effects` package. Most are by
 [Kenney](https://kenney.nl) (Impact Sounds, Sci-fi Sounds, RPG Audio, Interface
-Sounds, Music Jingles). `rifle`, `shotgun`, `throw` and `splash` are by
+Sounds, Music Jingles). `rifle`, `shotgun`, `throw`, `splash`, `swing`, `cast`
+and everything in `air/` are by
 [OpenGameArt](https://opengameart.org) contributors.
 
 ## Movement
@@ -45,7 +65,7 @@ The world, islands, characters, buildings and airships are original and painted 
 
 ## Ideas
 
-Poptropica, Castle Crashers, Territory War, floating islands in films and cartoons, and Watabou's town generators gave us ideas about
+Poptropica, Castle Crashers, Territory War, floating islands in films and anime (Castle in the Sky, One Piece, Plunderer), and Watabou's town generators gave us ideas about
 structure and feel. None of their art, words or code is used, and none of them has anything to do with this game.
 
 ## Scenery

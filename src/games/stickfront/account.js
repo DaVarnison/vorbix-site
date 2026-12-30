@@ -1,7 +1,7 @@
 // Logging in, saving to the account, and friends. The server side is server/players.js.
 // Where there's no game server (GitHub Pages), everything still works as a guest, saved in this browser.
 import { WORLD } from './quest.js';
-import { btn, h } from './ui.js';
+import { backBtn, btn, h } from './ui.js';
 
 let up = null; // is there a server? Asked once.
 export const me = { on: false, name: '', email: false, friends: [], asks: [], sent: [], cards: [] };
@@ -28,7 +28,7 @@ export function loginSheet(kind, { show, back, done, guest }) {
     if (d.error) { bad.textContent = d.error; return; } if (kind === 'forgot') return go('reset'); if (kind === 'reset') { go('login'); return; } take(d); done(d.save); };
   const T = { login: ['Welcome back', 'Log in', [name, pw]], signup: ['Make an account', 'Create account', [name, pw, email]], forgot: ['Forgot your password?', 'Send me a code', [name]], reset: ['Choose a new password', 'Save new password', [name, code, pw]] }[kind], say = { signup: "Pick a username that isn't your real name. The email is only for getting back in if you forget your password. If you're under 13, leave it empty.", forgot: "If this account has an email address, we'll send a code to it.", reset: 'If the account has an email address, a code is on its way. It works for 30 minutes.' }[kind];
   const form = h('form.sf-form', { onsubmit: send, noValidate: true }, T[2], bad, h('button.sf-go', { type: 'submit' }, T[1]));
-  show('sheet', h('.sf-row', {}, btn('sf-small', 'Back', kind === 'login' || kind === 'signup' ? back : () => go('login'))), h('h1', {}, T[0]), say ? h('p.sf-fine', {}, say) : null, form,
+  show('sheet', h('.sf-row', {}, backBtn(kind === 'login' || kind === 'signup' ? back : () => go('login'))), h('h1', {}, T[0]), say ? h('p.sf-fine', {}, say) : null, form,
     h('.sf-row', {}, kind !== 'login' ? btn('sf-small', 'I have an account', () => go('login')) : btn('sf-small', 'Make an account', () => go('signup')), kind === 'login' ? btn('sf-small', 'Forgot password', () => go('forgot')) : null, btn('sf-small', 'Play as a guest', guest)), h('p.sf-fine', {}, 'Guests are saved in this browser only.')); name.input.focus({ preventScroll: true });
 }
 

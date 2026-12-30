@@ -1,27 +1,43 @@
-// The opening: your journal, open on a desk. A taped-in page folds out, and the map draws itself in crayon. A dot sets off along the roads and each island appears as it arrives.
-// Somebody scribbles out the one with the dark clouds round it, the places you've never been stay grey smudges, and the paper melts into the real sky.
+// The opening. Your journal lies closed on a desk while the people who made this say hello. The name shows up on the cover, the book opens, and a taped-in page folds out.
+// The map draws itself in crayon: first the places you know, then grey smudges behind the clouds. Then the paper melts into the real sky.
 import { along, at, doodles, drawing, roads, taped, wobble } from './atlas.js';
 import { WORLD_NAME } from './quest.js';
-import { h } from './ui.js';
+import { h, ink } from './ui.js';
 import { HIDDEN, CHART, place } from './world/chart.js';
 
-const FIRST = 1.25, DRAW = 1, GO = .72, DOTS = 13; // the page takes FIRST seconds to fold out. The dot waits DRAW seconds at each island while it's drawn, and takes GO to reach the next
-const sets = (i) => FIRST + DRAW + i * (GO + DRAW), smooth = (e) => e * e * (3 - 2 * e), unsmooth = (y) => .5 - Math.sin(Math.asin(1 - 2 * y) / 3);
+const OPENS = 4.6, FIRST = 1.25, DOTS = 13, SHOWS = 5, ENDS = SHOWS * 3; // seconds: when the cover turns, how long the page takes to fold out, how long each name is up, and when the world takes over
+const smooth = (e) => e * e * (3 - 2 * e), unsmooth = (y) => .5 - Math.sin(Math.asin(1 - 2 * y) / 3);
+
+/** The names of who made it, one after another. They're on the Credits page too. */
+export const makers = (assets) => [
+  h('figure.sf-maker1', {}, h('img', { src: `${assets}logos/vorbix.webp`, alt: 'Vorbix Studios' })),
+  h('figure.sf-maker1', {}, h('img.round', { src: `${assets}logos/varnison.webp`, alt: '' }), h('figcaption', {}, 'Varnison')),
+  h('figure.sf-maker1.words', {}, h('figcaption', {}, h('small', {}, 'with the help of'), 'Claude'), ink('swirl')),
+];
+
+/** The front of the journal. The name isn't on it until you're close enough. */
+const cover = () => h('.sf-tome', {}, h('.sf-tomepage'), h('.sf-cover', {}, h('i.sf-clasp'), h('i.sf-clasp'), h('i.sf-clasp'), h('i.sf-clasp'), h('b', {}, WORLD_NAME), ink('isle'), h('i.sf-strap')));
 
 /** Plays over the top of everything. names: what you call the places you've been, by key. land() is called as the paper starts to melt; done() at the end, or when it's skipped. */
 export function playIntro(root, stage, { land, done, names = {}, city = false, fallen: lost = false }) {
   const ROADS = city ? roads({ city, lost }) : [['highcrown', 'lostisle'], ...(lost ? [['lostisle', 'rootholm'], ['rootholm', 'emberfell']] : [['lostisle', 'sunspire'], ['sunspire', 'rootholm'], ['rootholm', 'emberfell']])]; // the road changes when the world does
+  const pace = Math.min(1, (ENDS - OPENS - FIRST - .5) / (1.8 + ROADS.length * 1.72)), DRAW = pace, GO = .72 * pace, sets = (i) => FIRST + DRAW + i * (GO + DRAW); // the dot waits DRAW seconds at each island while it's drawn, and takes GO to reach the next
   stage.shot([0, 230, 60], [0, 0, 1], { cut: true });
   const when = { highcrown: FIRST }; ROADS.forEach(([, b], i) => { when[b] ??= sets(i) + GO; }); let n = 0;
-  const spots = Object.keys(CHART).filter((k) => (!HIDDEN.includes(k) || k === 'lostisle' || names[k]) && !(lost && k === 'sunspire')).map((k) => {
-    const [x, y] = at(k, city), state = k === 'lostisle' && !city ? 'lost' : names[k] ? 'open' : 'unknown', t = when[k] ?? FIRST + 1.2 + n++ * .8; return h(`.sf-spot.${state}${place(k, city)[2] > 1 ? '.big' : ''}`, { style: `left:${x}%;top:${y}%;--t:${t}s` }, drawing(k, { state, city: city && k === 'lostisle' }), state === 'lost' ? null : h('b', {}, names[k] ?? '?'));
+  const all = Object.keys(CHART).filter((k) => (!HIDDEN.includes(k) || k === 'lostisle' || names[k]) && !(lost && k === 'sunspire')), dim = all.filter((k) => !names[k] && k !== 'lostisle').length, late = when.lostisle + DRAW * 1.4, gap = (ENDS - OPENS - 2 - late) / Math.max(1, dim);
+  const spots = all.map((k) => {
+    const [x, y] = at(k, city), state = k === 'lostisle' && !city ? 'lost' : names[k] ? 'open' : 'unknown', t = state === 'unknown' ? late + n++ * gap : when[k] ?? late; return h(`.sf-spot.${state}${place(k, city)[2] > 1 ? '.big' : ''}`, { style: `left:${x}%;top:${y}%;--t:${t.toFixed(2)}s` }, drawing(k, { state, city: city && k === 'lostisle' }), state === 'lost' ? null : h('b', {}, names[k] ?? '?'));
   });
   const trail = ROADS.flatMap(([a, b], i) => Array.from({ length: DOTS }, (_, j) => { const q = .16 + (j + .5) / DOTS * .68, [x, y] = along(a, b, q, city); return h('i.sf-step', { style: `left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;animation-delay:${(sets(i) + unsmooth(q) * GO).toFixed(2)}s` }); }));
-  const dot = h('i.sf-rove'), page = h('.sf-parch', {}, wobble(), doodles(), trail, spots, dot), leaf = taped(page, '.opening'), box = h('.sf-intro', { 'aria-hidden': 'true' }, h('.sf-desk', {}, h('i.sf-bookpage')), leaf, h('p.sf-logo', {}, WORLD_NAME), h('p.sf-skipnote', {}, 'Press any key to skip'));
-  const total = sets(ROADS.length - 1) + GO + DRAW * .8; root.append(box); let over = false;
-  const clock = dot.animate([{ opacity: 1 }, { opacity: 1 }], 1e6), secs = () => (clock.currentTime ?? 0) / 1000; // the same clock the drawing runs on, so a slow start holds up both
-  const go = () => { if (over) return; const T = secs(); if (T > total + 3.4) return finish(); if (T > total + .8 && !box.classList.contains('melt')) { box.classList.add('melt'); land(); }
-    const i = Math.max(0, Math.min(ROADS.length - 1, Math.floor((T - sets(0)) / (GO + DRAW)))), e = Math.max(0, Math.min(1, (T - sets(i)) / GO)), [x, y] = along(...ROADS[i], smooth(e), city); dot.style.left = `${x}%`; dot.style.top = `${y}%`; dot.style.visibility = T < FIRST ? 'hidden' : ''; const spare = leaf.offsetWidth - box.clientWidth; leaf.style.left = spare > 0 ? `${-Math.max(0, Math.min(spare, leaf.offsetWidth * x / 100 - box.clientWidth / 2))}px` : ''; requestAnimationFrame(go); }; requestAnimationFrame(go);
+  const dot = h('i.sf-rove'), page = h('.sf-parch', {}, wobble(), doodles(), trail, spots, dot), leaf = taped(page, '.opening'), tome = cover(), box = h('.sf-intro', { 'aria-hidden': 'true', style: `--shows:${SHOWS}s` }, h('.sf-desk'), tome, h('.sf-hello', {}, makers(root.dataset.assets)), h('p.sf-logo', {}, WORLD_NAME), h('p.sf-skipnote', {}, 'Press any key to skip'));
+  root.append(box); let over = false, out = null;
+  const tick = (el) => el.animate([{ opacity: 1 }, { opacity: 1 }], 1e6), clock = tick(box.lastChild), secs = (c) => (c?.currentTime ?? 0) / 1000; // the same clocks the drawings run on, so a slow start holds up both
+  const go = () => {
+    if (over) return; const now = secs(clock); if (now > ENDS + 2.6) return finish(); if (now > ENDS && !box.classList.contains('melt')) { box.classList.add('melt'); land(); }
+    if (now > OPENS && !out) { tome.classList.add('open'); if (now > OPENS + .55) { tome.after(leaf); out = tick(dot); } }
+    if (out) { const T = secs(out), i = Math.max(0, Math.min(ROADS.length - 1, Math.floor((T - sets(0)) / (GO + DRAW)))), e = Math.max(0, Math.min(1, (T - sets(i)) / GO)), [x, y] = along(...ROADS[i], smooth(e), city); dot.style.left = `${x}%`; dot.style.top = `${y}%`; dot.style.visibility = T < FIRST ? 'hidden' : ''; const spare = leaf.offsetWidth - box.clientWidth; leaf.style.left = spare > 0 ? `${-Math.max(0, Math.min(spare, leaf.offsetWidth * x / 100 - box.clientWidth / 2))}px` : ''; }
+    requestAnimationFrame(go);
+  }; requestAnimationFrame(go);
   const finish = () => { if (over) return; over = true; removeEventListener('keydown', skip, true); box.remove(); done(); };
   const skip = (e) => { if (e.type === 'keydown') { if (/^(Tab|Shift|Meta|Alt|Control)/.test(e.key)) return; e.preventDefault(); e.stopPropagation(); } if (!box.classList.contains('melt')) land(); finish(); };
   addEventListener('keydown', skip, true); box.onclick = skip;

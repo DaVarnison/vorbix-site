@@ -39,7 +39,8 @@ islands, with real-time fights. How to build another island is in
 - `account.js` and `server/players.js` — logging in, saving to an account, and friends.
 - `data.js` — weapons, spells, classes, nations and battle maps. `sim.js` is the rules, with no drawing:
   the browser and the online server both run it. `ai.js` is the computer opponent.
-- `story.js` — *The Broken Chain*, the first version's story, now under Play offline.
+- `story.js` — *The Broken Chain*, the first version's story, now under Settings, Play offline.
+- `intro.js` — the opening: the names of who made it, the journal and the map. `credits.js` — the Credits page. `sound.js` — music, effects and island sounds.
 - `designer.js`, `atlas.js`, `icons.js` — making your character, the travel map, and the symbols and item pictures.
 - `rooms.js` — the insides of buildings and Wick's letters, as data. `world/room.js` paints them.
 - `world/` — the world: painted scenery at several depths with 3D characters in front (Three.js). `paper.js` paints the
