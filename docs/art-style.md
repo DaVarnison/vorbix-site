@@ -70,6 +70,13 @@ A page out of the journal, with ribbons. Every choice is a picture of you with i
 
 A tree, growing out of the bottom of the page and leaning the way the wind goes. Bare wood is what you haven't learned; learned boughs go brown, get a lit edge and grow leaves. Squares are things you do, circles are always on, gold is the knack in the roots and the crown at the top. A dashed ring means you can have it now. All of it fits on one page at every size, so nothing on it has a label: the left page says what the picked one is. No two icons in a tree are the same.
 
+## Holding things
+
+- What's in the hand never crosses the face. `clear` in `world/folk.js` tips it forward, or back if the hand is behind the ear. A new kind of weapon needs its size in `REACH`, and an odd-shaped end needs one in `BIG`.
+- Behind a shield the weapon is drawn back. Staffs and bells are held out in front. On a rope it hangs on the back (`STOWED`).
+- A bow goes behind the chin, so the string never cuts across the face.
+- Passers-by walk in front of the house fronts (z above `NEAR`), or their words come from nobody.
+
 ## On the screen
 
 Every box, bar and button is one drawing from `frames.js`, cut in nine so it fits any size. Your goal hangs on a wooden sign with the brass arrow under it. Health and life energy are dark troughs with a brass end, a red cross and a blue curl. Menu is a leather satchel. Messages are cream card, story text is parchment, and gold is only ever the thing to press. The same three things are in all of them: warm sliver top left, violet bottom right, ink that's fatter at the bottom right.
