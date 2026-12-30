@@ -169,14 +169,15 @@ export class Sim {
     if (mx) u.face = mx;
     if (u.ground) { u.off = 0; u.hop = false; } else u.off += DT;
     if (u.twice && u.ground) u.stepped = false;
-    if (u.twice && jump && !this.held && !u.ground && !u.stepped && (u.hop || u.off >= 0.1)) { u.vy = -RULES.jump * .94 * (u.cls.jump ?? 1); u.stepped = u.hop = this.held = true; this.want = 0; this.events.push(['puff', u.x, u.y]); } // a second jump, off a puff of cloud. Only the player's character can
+    if (u.twice && jump && !this.held && !u.ground && !u.stepped && (u.hop || u.off >= 0.1)) { u.vy = 0; u.coil = .07; u.stepped = u.hop = this.held = true; u.rise = 0; this.want = 0; this.events.push(['puff', u.x, u.y]); } // a second jump: a cloud forms, you sink into it for a moment, and off you go. Only the player's character can
     if (jump && !this.held) this.want = 0.15; // a press just before landing still counts
     this.held = jump; this.want -= DT;
     if (this.want > 0 && !u.hop && u.off < 0.1) { // and so does one just after stepping off an edge
-      u.vy = -RULES.jump * (u.cls.jump ?? 1) * (wet ? 0.86 : 1); u.ground = false; u.hop = true; this.want = 0;
+      u.vy = -RULES.jump * (u.cls.jump ?? 1) * (wet ? 0.86 : 1); u.ground = false; u.hop = true; this.want = 0; u.rise = 0;
       this.events.push([wet ? 'wade' : 'jump', u.x, u.y]);
     }
-    if (u.hop && !jump && u.vy < -170) u.vy = -170; // let go early for a small hop
+    if (u.twice) { u.lift = !!u.high && jump && u.hop && u.vy < 0 && (u.rise += DT) < RULES.hang; if (!jump) u.rise = 9; } // your jump is always the same, until you learn to hold on to it
+    else if (u.hop && !jump && u.vy < -170) u.vy = -170; // let go early for a small hop
     if (!u.ground && this.walk <= 0 && mx) return; // out of steps mid-jump: glide on, or let go to drop
     const to = this.walk > 0 ? mx * RULES.speed * (this.roam ? 1.3 : 1) * (run ? RULES.sprint : 1) * (wet ? RULES.wade : 1) : 0, by = (to ? (u.ground ? 2800 : 1700) : 3800) * DT;
     u.vx += clamp(to - u.vx, -by, by);
@@ -186,7 +187,7 @@ export class Sim {
     if (u.rope) return;
     const dry = !u.ground && u.vy > 60 && this.pools.length && !this.wading(u);
     if (u.ground && !u.vx && u.vy >= 0 && this.solid(u.x - HALF, u.y, HALF * 2, 1, u.y)) { u.vy = 0; return; }
-    u.vy += this.g * DT;
+    if (u.coil > 0) { u.coil -= DT; u.vy = u.coil > 0 ? 0 : -RULES.jump * .94 * (u.cls.jump ?? 1); } else u.vy += this.g * DT * (u.lift ? .42 : 1);
     let nx = u.x + u.vx * DT;
     const wall = u.vx && (this.solid(nx - HALF, u.y - TALL, HALF * 2, TALL - 0.5, Infinity) || (u.vy >= 0 && !u.loose && this.land?.thin.size && this.solid(nx - HALF, u.y - 21, HALF * 2, 20.5))); // a ledge only counts if you nearly made it
     if (wall) {

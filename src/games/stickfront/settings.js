@@ -5,7 +5,7 @@ import { btn, cards, h } from './ui.js';
 
 /** Actions, what they're called, and their usual keys (KeyboardEvent.code). */
 export const ACTIONS = {
-  left: ['Walk left', ['KeyA', 'ArrowLeft']], right: ['Walk right', ['KeyD', 'ArrowRight']], jump: ['Jump (hold to go higher)', ['Space', 'KeyW', 'ArrowUp']], sprint: ['Sprint (hold while you walk)', ['ShiftLeft', 'ShiftRight']], slide: ['Slide down a rope', ['KeyS', 'ArrowDown']],
+  left: ['Walk left', ['KeyA', 'ArrowLeft']], right: ['Walk right', ['KeyD', 'ArrowRight']], jump: ['Jump', ['Space', 'KeyW', 'ArrowUp']], sprint: ['Sprint (hold while you walk)', ['ShiftLeft', 'ShiftRight']], slide: ['Slide down a rope', ['KeyS', 'ArrowDown']],
   use: ['Talk, use, pick up', ['KeyE', 'KeyX']], bag: ['Bag', ['KeyB', 'KeyI']], map: ['World map', ['KeyM']], journal: ['Journal', ['KeyJ', 'Tab']],
   hit: ['Attack (left mouse button does this too)', ['KeyF', 'Enter']], one: ['Special 1', ['Digit1']], two: ['Special 2', ['Digit2']], three: ['Special 3', ['Digit3']], four: ['Special 4', ['Digit4']], guard: ['Block (right mouse button does this too)', ['KeyR']], drink: ['Drink a health potion', ['KeyQ']], tonic: ['Drink a swift tonic', ['KeyC']],
   up: ['Quick battle: aim up', ['KeyR']], down: ['Quick battle: aim down', ['KeyF']], fire: ['Quick battle: fire', ['Enter', 'NumpadEnter']], end: ['Quick battle: end turn', ['KeyE', 'KeyT']],
