@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windloft catalogue</title>
+<meta name="claude:search" content="Every outfit, weapon, item, person, enemy, animal, skill, place, quest, reward and letter in Windloft, with pictures and what was added when.">
+<style>
+@font-face { font-family: 'Grenze Gotisch'; font-weight: 700; src: url('grenze-gotisch-latin-700-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 500; src: url('alegreya-sans-latin-500-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 700; src: url('alegreya-sans-latin-700-normal.woff2') format('woff2'); font-display: swap; }
+:root { color-scheme: light; --ink: #2b1a33; --soft: #64536b; --page: #f6e9cb; --card: #fffaec; --line: #d9c193; --plum: #54407f; --gold: #f2b632; --red: #a83420; }
+* { box-sizing: border-box; } html { scroll-padding-top: 130px; } body { margin: 0; background: var(--page); color: var(--ink); font: 500 17px/1.45 'Alegreya Sans', system-ui, sans-serif; }
+h1, h2, h3 { font-family: 'Grenze Gotisch', Georgia, serif; font-weight: 700; line-height: 1.1; margin: 0; text-wrap: balance; }
+button, input, select { font: inherit; color: inherit; } :focus-visible { outline: 3px solid var(--plum); outline-offset: 2px; }
+header { padding: 26px clamp(16px, 4vw, 44px) 14px; } header h1 { font-size: clamp(2.1rem, 6vw, 3.1rem); color: var(--plum); } header p { margin: 6px 0 0; max-width: 62ch; color: var(--soft); }
+.bar { position: sticky; top: 0; z-index: 3; background: var(--page); border-bottom: 2px solid var(--ink); } nav { display: flex; gap: 4px; overflow-x: auto; padding: 6px clamp(12px, 4vw, 40px) 0; scrollbar-width: thin; }
+nav a { flex: none; min-height: 44px; padding: 10px 14px 8px; border-radius: 12px 12px 0 0; color: var(--ink); text-decoration: none; font-weight: 700; } nav a span { font-weight: 500; color: var(--soft); font-variant-numeric: tabular-nums; } nav a:hover { background: #ecd9ac; } nav a[aria-current] { background: var(--plum); color: #fff; } nav a[aria-current] span { color: #e6dcf8; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px clamp(16px, 4vw, 44px) 4px; } .tools input[type=search] { flex: 1 1 220px; max-width: 380px; min-width: 0; } .tools :is(input[type=search], select) { min-height: 44px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); } .tools select { max-width: 100%; }
+.tools label.tick { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; } .tick input { width: 20px; height: 20px; accent-color: var(--plum); } .found { color: var(--soft); margin-left: auto; font-variant-numeric: tabular-nums; }
+main { padding: 6px clamp(16px, 4vw, 44px) 70px; } main h2 { font-size: 1.6rem; margin: 30px 0 2px; } main .when { margin: 0 0 12px; color: var(--soft); } .none { padding: 40px 0; color: var(--soft); }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(168px, 44%), 1fr)); margin-top: 14px; } .grid.wide { grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); }
+.thing { display: flex; flex-direction: column; min-width: 0; padding: 10px 12px 12px; text-align: left; border: 2px solid var(--ink); border-radius: 14px 12px 15px 11px; background: var(--card); cursor: pointer; transition: translate .15s; } .thing:hover { translate: 0 -3px; background: #fff; }
+.pic { display: block; width: 100%; max-width: 220px; aspect-ratio: 1; margin: 0 auto; background-repeat: no-repeat; } .icon { display: grid; place-items: center; width: 100%; max-width: 130px; aspect-ratio: 1; margin: 6px auto; border: 2px solid var(--ink); border-radius: 24%; } .icon svg { width: 58%; fill: #fff; stroke: var(--ink); stroke-width: 1.1; paint-order: stroke; }
+.thing b { font-size: 1.08rem; line-height: 1.2; overflow-wrap: anywhere; } .thing small { color: var(--soft); font-size: .92rem; line-height: 1.3; } .thing .about { margin-top: 4px; font-size: .95rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .new { color: var(--red) !important; font-weight: 700; }
+.more { display: block; min-height: 48px; margin: 24px auto 0; padding: 10px 24px; border: 2px solid var(--ink); border-radius: 12px; background: var(--gold); font-weight: 700; cursor: pointer; }
+dialog { width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: auto; border: 3px solid var(--ink); border-radius: 18px; background: var(--card); color: inherit; } dialog::backdrop { background: rgba(43, 26, 51, .62); }
+.sheet { position: relative; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 22px; padding: 26px; } .sheet.plain { grid-template-columns: minmax(0, 1fr); } .sheet h3 { font-size: 2rem; padding-right: 44px; } .sheet .words { margin: 8px 0 0; white-space: pre-line; } dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 16px 0 0; padding-top: 14px; border-top: 2px solid var(--line); } dt { color: var(--soft); } dd { margin: 0; overflow-wrap: anywhere; }
+.shut { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 2px solid var(--ink); border-radius: 50%; background: var(--gold); font-weight: 700; cursor: pointer; } .steps { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; } .steps button { min-height: 44px; padding: 8px 18px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; cursor: pointer; } .steps button:disabled { opacity: .4; cursor: default; }
+@media (max-width: 600px) { .sheet { grid-template-columns: minmax(0, 1fr); padding: 18px; gap: 12px; } .sheet .pic { max-width: 190px; } .found { margin-left: 0; width: 100%; } dl { grid-template-columns: minmax(0, 1fr); gap: 0; } dd { margin-bottom: 8px; } html { scroll-padding-top: 80px; } }
+@media (prefers-reduced-motion: reduce) { .thing { transition: none; } }
+</style>
+</head>
+<body>
+<header><h1>Windloft catalogue</h1><p id="intro">Everything in the game, drawn by the game itself. It gives the whole story away, so keep it to yourself.</p></header>
+<div class="bar"><nav id="tabs" aria-label="Kinds of thing"></nav></div>
+<div class="tools"><input type="search" id="find" placeholder="Search by name or words" aria-label="Search"><select id="group" aria-label="Show only"></select><label class="tick"><input type="checkbox" id="ahead">Not on the website yet</label><span class="found" id="found" role="status"></span></div>
+<main id="main"><p class="none">Opening the catalogue…</p></main>
+<dialog id="card" aria-labelledby="cardname"></dialog>
+<script type="module">
+const TABS = [['recent', 'Recently added'], ['all', 'All'], ['outfits', 'Outfits'], ['weapons', 'Weapons'], ['items', 'Items'], ['people', 'People'], ['enemies', 'Enemies'], ['animals', 'Animals'], ['skills', 'Skills'], ['places', 'Places'], ['quests', 'Quests'], ['rewards', 'Rewards'], ['letters', 'Letters']], ONE = { outfits: 'Outfit', weapons: 'Weapon', items: 'Item', people: 'Person', enemies: 'Enemy', animals: 'Animal', skills: 'Skill', places: 'Place', quests: 'Quest', rewards: 'Reward', letters: 'Letter' }, PAGE = 120;
+const $ = (q) => document.getElementById(q), el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null && k !== '')); return e; };
+let D, tab = 'recent', shown = [], limit = PAGE;
+const day = (iso) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+function pic(e) {
+  if (e.icon) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); p.setAttribute('d', e.icon); p.setAttribute('fill-rule', 'evenodd'); s.append(p); const box = el('span', { className: 'icon' }, s); box.style.background = /^#fff/i.test(e.color) ? '#8a7fb0' : e.color; box.ariaHidden = 'true'; return box; }
+  if (e.pic == null) return null; const n = Math.floor(e.pic / D.per), i = e.pic % D.per, x = i % D.cols, y = Math.floor(i / D.cols), rows = D.rows[n], b = el('span', { className: 'pic' }); b.ariaHidden = 'true'; b.style.backgroundImage = `url(pictures-${n}.webp)`; b.style.backgroundSize = `${D.cols * 100}% ${rows * 100}%`; b.style.backgroundPosition = `${x / (D.cols - 1) * 100}% ${rows > 1 ? y / (rows - 1) * 100 : 0}%`; return b;
+}
+const tile = (e) => { const b = el('button', { className: 'thing', type: 'button', onclick: () => { location.hash = `${tab}/${e.key}`; } }, pic(e), el('b', {}, e.name), el('small', {}, tab === 'recent' || tab === 'all' ? `${ONE[e.tab]}, ${e.group}` : e.group), !e.live ? el('small', { className: 'new' }, 'Not on the website yet') : null, e.about ? el('span', { className: 'about' }, e.about) : null); return b; };
+const grid = (l) => el('div', { className: `grid${l.every((e) => e.pic == null && !e.icon) ? ' wide' : ''}` }, ...l.map(tile));
+function pickGroups() { const g = $('group'), was = g.value, use = tab === 'recent' || tab === 'all' ? [] : [...new Set(D.list.filter((e) => e.tab === tab).map((e) => e.group))]; g.hidden = use.length < 2; g.replaceChildren(el('option', { value: '' }, 'Every kind'), ...use.map((v) => el('option', { value: v }, v))); g.value = use.includes(was) ? was : ''; }
+function draw() {
+  const words = $('find').value.trim().toLowerCase().split(/\s+/).filter(Boolean), g = $('group').hidden ? '' : $('group').value, ahead = $('ahead').checked;
+  shown = D.list.filter((e) => (tab === 'recent' ? e.up >= D.since : tab === 'all' || e.tab === tab) && (!g || e.group === g) && (!ahead || !e.live) && words.every((w) => e.hay.includes(w))); if (tab === 'recent') shown = shown.slice().sort((a, b) => b.up - a.up);
+  $('found').textContent = `${shown.length} ${shown.length === 1 ? 'thing' : 'things'}`; const some = shown.slice(0, limit), out = [];
+  if (tab === 'recent') { for (const n of [...new Set(some.map((e) => e.up))]) { const u = D.updates[n], l = some.filter((e) => e.up === n); out.push(el('h2', {}, day(u.date)), el('p', { className: 'when' }, u.name), grid(l)); } } else if (some.length) out.push(grid(some));
+  if (!some.length) out.push(el('p', { className: 'none' }, 'Nothing matches that. Try fewer words, or untick the box.')); if (shown.length > limit) out.push(el('button', { className: 'more', type: 'button', onclick: () => { limit += PAGE; draw(); } }, `Show ${Math.min(PAGE, shown.length - limit)} more`)); $('main').replaceChildren(...out);
+}
+function open(key) {
+  const d = $('card'), e = D.list.find((v) => v.key === key); if (!e) { if (d.open) d.close(); return; } const i = shown.indexOf(e), go = (n) => { location.replace(`#${tab}/${shown[n].key}`); }, p = pic(e), u = D.updates[e.up], facts = [...e.facts, ['Kind', `${ONE[e.tab]}, ${e.group}`], ['Added', u ? day(u.date) : ''], ['On the website', e.live ? 'Yes' : 'Not yet, only in the preview'], ['Name in the files', e.id]].filter(([, v]) => v);
+  d.replaceChildren(el('div', { className: `sheet${p ? '' : ' plain'}` }, p ? el('div', {}, p) : null, el('div', {}, el('h3', { id: 'cardname' }, e.name), e.about ? el('p', { className: 'words' }, e.about) : null, el('dl', {}, ...facts.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]))), el('div', { className: 'steps' }, el('button', { type: 'button', disabled: i <= 0, onclick: () => go(i - 1) }, 'Previous'), el('button', { type: 'button', disabled: i < 0 || i >= shown.length - 1, onclick: () => go(i + 1) }, 'Next')), el('button', { className: 'shut', type: 'button', ariaLabel: 'Close', onclick: () => d.close() }, '✕'))); if (!d.open) d.showModal(); d.scrollTop = 0;
+}
+function route() {
+  const [t, ...k] = decodeURIComponent(location.hash.slice(1)).split('/'), next = TABS.some(([n]) => n === t) ? t : 'recent', moved = next !== tab; tab = next; if (moved) { limit = PAGE; }
+  for (const a of $('tabs').children) if (a.dataset.tab === tab) { a.setAttribute('aria-current', 'page'); if (moved) a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else a.removeAttribute('aria-current'); if (moved || !shown.length) { pickGroups(); draw(); } if (moved && scrollY > 200) scrollTo(0, 0); open(k.join('/'));
+}
+$('card').addEventListener('close', () => { if (location.hash.includes('/')) history.replaceState(null, '', `#${tab}`); }); $('card').addEventListener('click', (e) => { if (e.target === $('card')) $('card').close(); }); addEventListener('keydown', (e) => { if ($('card').open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) $('card').querySelectorAll('.steps button')[e.key === 'ArrowLeft' ? 0 : 1].click(); });
+for (const id of ['find', 'group', 'ahead']) $(id).addEventListener('input', () => { limit = PAGE; draw(); });
+try {
+  D = await (await fetch('data.json')).json(); D.since = D.updates.map((u, i) => (u.n ? i : -1)).filter((i) => i > 0).slice(-6)[0]; for (const e of D.list) { e.key = `${e.tab}-${e.id}`; e.hay = `${e.name} ${e.about} ${e.group} ${ONE[e.tab]} ${e.id} ${e.facts.map((f) => f[1]).join(' ')}`.toLowerCase(); }
+  const n = (t) => (t === 'all' ? D.list.length : t === 'recent' ? D.list.filter((e) => e.up >= D.since).length : D.list.filter((e) => e.tab === t).length); $('tabs').append(...TABS.map(([k, name]) => { const a = el('a', { href: `#${k}` }, name, ' ', el('span', {}, n(k))); a.dataset.tab = k; return a; })); addEventListener('hashchange', route); pickGroups(); route();
+} catch (e) { $('main').replaceChildren(el('p', { className: 'none' }, 'The list could not be opened. Reload the page to try again.')); console.error(e); }
+</script>
+</body>
+</html>

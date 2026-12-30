@@ -1,0 +1,61 @@
+// Runs in a browser: reads the game's own lists and draws a picture of everything in them. build.mjs puts the result on a page.
+import { armArt, fitArt, glyph, itemArt, medalArt } from '../../src/games/stickfront/icons.js';
+import { ARMS, FITS, STATUS, chance } from '../../src/games/stickfront/wares.js';
+import { BONKS, GOODS, JOBS, MEDALS, PARTS_BAG, SHOPS, SIDE, TREASURES, WORLD } from '../../src/games/stickfront/quest.js';
+import { CALLINGS, FOES, PASSIVES, PATHS, SHARED, SKILLS } from '../../src/games/stickfront/brawl.js';
+import { GOALS } from '../../src/games/stickfront/goals.js';
+import { LETTERS, ROOMS } from '../../src/games/stickfront/rooms.js';
+import { FACTIONS } from '../../src/games/stickfront/data.js';
+import { beast } from '../../src/games/stickfront/world/beasts.js';
+import { picture } from '../../src/games/stickfront/world/paint.js';
+import { portrait } from '../../src/games/stickfront/world/chart.js';
+import { REST, person } from '../../src/games/stickfront/world/folk.js';
+import { WHO, folk, recipe } from '../../src/games/stickfront/world/wardrobe.js';
+
+const SIZE = 220, COLS = 10, ROWS = 8, THINGS = { staff: 'staff', holy: 'bell', sword: 'sword', axe: 'axe', spear: 'spear', hammer: 'hammer', rifle: 'gun', club: 'club', mace: 'mace' };
+const list = [], art = [], say = (v) => (typeof v === 'string' ? v : ''), cap = (s) => s[0].toUpperCase() + s.slice(1), place = (k) => WORLD[k]?.name ?? k;
+/** Cuts the empty edge off a picture and centres it in one square. */
+function fit(src, pad = 10) {
+  const g = src.getContext('2d'), { width: w, height: h } = src, d = g.getImageData(0, 0, w, h).data; let x0 = w, x1 = 0, y0 = h, y1 = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) { const q = (i - 3) / 4, x = q % w, y = (q - x) / w; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x1 < x0) return null; const c = document.createElement('canvas'), a = x1 - x0 + 1, b = y1 - y0 + 1, k = Math.min((SIZE - pad * 2) / a, (SIZE - pad * 2) / b, 2); c.width = c.height = SIZE; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(src, x0, y0, a, b, (SIZE - a * k) / 2, (SIZE - b * k) / 2, a * k, b * k); return c;
+}
+function put(tab, id, name, group, about, facts = [], draw, more = {}) {
+  let pic = null; try { const c = draw?.(); pic = c ? fit(c) : null; } catch (e) { console.log(`no picture for ${tab}/${id}: ${e.message}`); }
+  list.push({ tab, id, name, group, about: say(about), facts: facts.filter(([, v]) => v), ...(pic ? { pic: art.push(pic) - 1 } : {}), ...more });
+}
+const drawn = (f, n = 640) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.setTransform(n / 200, 0, 0, n / 200, n / 2, n * .72); f(g); return c; };
+const figure = (p, held = null) => drawn((g) => { const F = FACTIONS[p.nation] ?? FACTIONS.vanguard; person(g, { ...folk(recipe({ ...F, who: p.name, look: p.look, giant: p.giant, nation: p.nation ?? 'vanguard', hat: p.hat ?? 'helm', cape: p.cape, color: F.color, dark: F.dark }), p.name), tall: p.tall ?? 1, held }, { ...REST }, { t: .5, noShadow: true, plain: true }); });
+const coins = (n) => (n ? `${n} coins` : ''), soldAt = (k) => Object.values(SHOPS).filter((s) => s.goods.includes(k)).map((s) => s.name).join(', ');
+
+export function gather() {
+  const LOOK = { skin: '#f0b98d', hair: '#5a3420', cut: 'messy', head: 'pebble', trim: '#6b4630' };
+  for (const [k, f] of Object.entries(FITS)) put('outfits', k, f.name, { start: 'Yours from the start', shop: 'From shops' }[f.from] ?? 'Earned', f.about, [['How you get it', f.how], ['Price', coins(f.price ?? GOODS[k]?.price)], ['Sold at', soldAt(k)]], () => fitArt(k, LOOK));
+  for (const [k, a] of Object.entries(ARMS)) put('weapons', k, a.name, CALLINGS[a.cls]?.name ?? 'Anyone', a.about, [['How you get it', a.how], ['Damage', `${a.dmg}`], ['Time between hits', `${a.wait} s`], ['Damage a second', (a.dmg / a.wait).toFixed(1)], ['Reach', `${a.reach} steps`], ['Extra', a.fx ? `${chance(a.fx)}. ${STATUS[a.fx[0]]?.[1] ?? ''}` : ''], ['Price', coins(a.price)], ['Sold at', soldAt(k)]], () => armArt(k));
+  const at = {}; for (const [w, W] of Object.entries(WORLD)) for (const t of W.items ?? []) at[t.id] = W.name;
+  for (const [k, [name, about]] of Object.entries(PARTS_BAG)) put('items', k, name, 'Materials', about, [], () => itemArt(k));
+  for (const [k, v] of Object.entries(GOODS)) if (!ARMS[k] && !FITS[k]) put('items', k, v.name, { kit: 'Upgrades', bag: 'Potions', hat: 'Hats', cape: 'Hats' }[v.kind] ?? 'Shop things', v.about, [['Price', coins(v.price)], ['Sold at', soldAt(k)]], () => itemArt(k));
+  for (const [k, [name, about]] of Object.entries(TREASURES)) put('items', k, name, /^(jour|leaf|song|scrap|page|note|reply)/.test(k) ? 'Papers' : 'Story things', about, [['Found on', at[k]]], () => itemArt(k));
+  const folkSeen = {}; const inside = {}; for (const R of Object.values(ROOMS)) for (const [id] of R.people ?? []) (inside[id] ??= []).push(R.name);
+  for (const [w, W] of Object.entries(WORLD)) for (const p of W.people ?? []) { const q = folkSeen[p.name] ??= { p, isles: new Set(), says: new Set(), rooms: new Set(), shop: null }; q.isles.add(W.name); if (say(p.about)) q.says.add(p.about); for (const r of inside[p.id] ?? []) q.rooms.add(r); q.shop ??= SHOPS[p.shop]?.name; }
+  for (const [name, q] of Object.entries(folkSeen)) put('people', q.p.id, name, [...q.isles][0], [...q.says][0], [['Later in the story', [...q.says].slice(1).join('. ')], ['Where', [...q.isles].join(', ')], ['Inside', [...q.rooms].join(', ')], ['Runs', q.shop]], () => (q.p.id.includes('goat') ? drawn((g) => beast(g, 'goat')) : figure(q.p)));
+  for (const name of Object.keys(WHO)) if (!folkSeen[name] && !['Ash', 'Thud', 'Wren', 'King Osric', 'General Thorne', 'Queen Amunet'].includes(name)) put('people', name.toLowerCase(), name, 'Seen in scenes', 'Appears in the story, and is not standing on any street.', [], () => figure({ name, hat: 'none' }));
+  const foes = {}; for (const [w, W] of Object.entries(WORLD)) for (const F of Object.values(W.fights ?? {})) for (const mood of ['free', 'jail']) for (const [n, , hp, o = {}] of typeof F.foes === 'function' ? F.foes({ skeg: mood, won: {}, step: {}, got: {} }) : F.foes ?? []) foes[n] ??= { hp, o, W, F };
+  const KIND = { grunt: 'Fighter', shooter: 'Shooter', mage: 'Mage', shield: 'Shield', dasher: 'Runner', brute: 'Brute' };
+  for (const [n, { hp, o, W, F }] of Object.entries(foes)) { const kind = FOES[o.kind] ? o.kind : 'grunt', p = Object.values(WORLD).flatMap((v) => v.people).find((v) => v.name === n) ?? { name: n, nation: F.side, hat: 'hood' }; put('enemies', n.toLowerCase().replace(/\W+/g, '-'), n, o.boss ? 'Bosses' : KIND[kind], o.boss ?? p.about, [['Fights like a', KIND[kind]], ['Health', `${hp}`], ['Where', W.name], ['The fight', F.brief], ['Hits for', [...new Set(FOES[kind].moves.map((m) => m.dmg).filter(Boolean))].join(' or ')]], () => figure(p, THINGS[FOES[kind].held] ?? null)); }
+  for (const [k, name, where] of [['pigeon', 'Pigeon', 'Highcrown, Sandspire, Pigeon Rock'], ['dove', 'Dove', 'Highcrown, Pigeon Rock'], ['hen', 'Hen', 'Highcrown, Halfpenny Rock'], ['magpie', 'Magpie', "Rootholm, Emberfell, The Crow's Rest"], ['ibis', 'Ibis', 'Sandspire'], ['tick', 'Brass bird', 'Everrise'], ['cat', 'Cat', 'Highcrown, Halfpenny Rock'], ['sandcat', 'Sand cat', 'Sandspire'], ['goat', 'Goat', 'Highcrown, Emberfell'], ['toad', 'Toad', 'Rootholm'], ['frog', 'Frog', 'Rootholm']]) put('animals', k, name, 'Animals', '', [['Where', where]], () => drawn((g) => beast(g, k)));
+  put('animals', 'bellkite', 'Bell kite', 'In the air', 'Flies over the big islands on a string.', [], () => picture('bellkite', {}, 1).canvas);
+  const cls = {}; for (const [c, P] of Object.entries(PATHS)) for (const l of Object.values(P).flat()) for (const k of [l].flat()) (cls[k] ??= []).push(CALLINGS[c]?.name ?? c); for (const k of SHARED) cls[k] = ['Everyone'];
+  const skill = (kind) => ([k, v]) => put('skills', k, v.name, cls[k]?.length > 1 ? 'Shared' : cls[k]?.[0] ?? 'Only you', say(v.about), [['Kind', v.attack ? 'Basic attack' : kind], ['Damage', v.dmg ? `${v.dmg}` : ''], ['Wait', v.wait ? `${v.wait} s` : ''], ['Class', cls[k]?.join(', ')]], null, { icon: v.icon ? glyph(v.icon).firstChild.getAttribute('d') : '', color: v.color ?? '#6d63a8' });
+  Object.entries(SKILLS).forEach(skill('Special')); Object.entries(PASSIVES).forEach(skill('Always on'));
+  for (const [k, W] of Object.entries(WORLD)) put('places', k, W.name, 'Islands', W.about, [['People', `${W.people?.length ?? 0}`], ['Buildings you can go in', `${Object.values(ROOMS).filter((r) => r.isle === k).length}`]], () => portrait(k, .8));
+  for (const [k, R] of Object.entries(ROOMS)) put('places', k, R.name, place(R.isle), R.about, [['On', place(R.isle)], ['For sale', coins(R.buy)], ['Who is in', (R.people ?? []).map(([id]) => Object.values(WORLD).flatMap((w) => w.people).find((p) => p.id === id)?.name).filter(Boolean).join(', ')]]);
+  for (const [k, W] of Object.entries(WORLD)) (W.quest ?? []).forEach((q, n) => { if (say(q.goal)) put('quests', `${k}-${n}`, q.goal, 'Main story', '', [['Island', W.name], ['Step', `${n + 1}`], ['Hint', say(q.where)]]); });
+  for (const [k, S] of Object.entries(SIDE)) put('quests', k, S.name, 'Side quests', S.about, [['Island', place(S.isle)], ['Goal', S.goal]]);
+  for (const [k, J] of Object.entries(JOBS)) put('quests', k, J.name, 'Jobs', J.about, [['Island', place(J.isle)], ['Asked by', J.by], ['Pays', coins(J.pay)], ['Experience', `${J.xp ?? ''}`]]);
+  for (const [k, m] of Object.entries(MEDALS)) put('rewards', k, m.name, 'Medals', m.line, [['For finishing', place(k)]], () => medalArt(k));
+  for (const [k, [name, about]] of Object.entries(GOALS)) put('rewards', k, name, 'Awards', about);
+  for (const [k, l] of Object.entries(LETTERS)) put('letters', k, TREASURES[k]?.[0] ?? cap(k), /^jour/.test(k) ? 'Journal' : /^(leaf|song|scrap|page|note)/.test(k) ? 'Collected pages' : 'Letters', [l].flat(9).filter((v) => typeof v === 'string').join('\n'), [], TREASURES[k] ? () => itemArt(k) : null);
+  const sheets = []; for (let i = 0; i < art.length; i += COLS * ROWS) { const some = art.slice(i, i + COLS * ROWS), c = document.createElement('canvas'); c.width = COLS * SIZE; c.height = Math.ceil(some.length / COLS) * SIZE; const g = c.getContext('2d'); some.forEach((a, n) => g.drawImage(a, n % COLS * SIZE, Math.floor(n / COLS) * SIZE)); sheets.push(c.toDataURL('image/webp', .9)); }
+  return { list, sheets, cols: COLS, per: COLS * ROWS, rows: sheets.map((_, i) => Math.ceil(Math.min(COLS * ROWS, art.length - i * COLS * ROWS) / COLS)) };
+}
+globalThis.gather = async () => { await Promise.all(['700 20px "Grenze Gotisch"', '700 20px "Alegreya Sans"'].map((f) => document.fonts.load(f))); return gather(); };

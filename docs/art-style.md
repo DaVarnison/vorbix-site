@@ -81,7 +81,11 @@ The map isn't in Windcut, because *you* drew it. It's a scratchy pen that goes o
 
 ## The arrow
 
-The goal sits at the top of the main screen, and the arrow hangs under it on a brass swivel. It swings left, right, up or down, the short way round, and turns into a target when you're there and a question mark when you have to ask somebody. News appears under the arrow.
+The goal sits at the top of the main screen, and the arrow hangs under it on a brass swivel. It swings left, right, up or down, the short way round. The right level comes first: up out of the tunnels or down off the roofs, with a line saying which side the ladder is, and only then left or right. It turns into a target when you're there and a question mark when you have to ask somebody. News appears under the arrow.
+
+## Looking at everything
+
+`node scripts/catalogue/build.mjs <folder>` draws every outfit, weapon, item, person, enemy, animal, skill and place onto one page, with what was added when. It gives the story away, so the page is never put on the website.
 
 ## Planning a town
 
