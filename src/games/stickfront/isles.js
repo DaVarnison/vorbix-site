@@ -59,7 +59,7 @@ export class Isle {
   }
   /** A gap in a floor underground, with an iron grid over it to drop through and a ladder back up. r: the floor it's in, to: the floor below. way: false leaves the ladder out. */
   trap(c0, c1, r, to, ladder = true) {
-    const L = this.land, c = (c0 + c1) / 2; this.room(c0, c1, r + 1, to - 1, this.under); this.line(c0, c1, r, B.plank); for (let q = c0; q <= c1; q++) { L.thin.add(r * L.cols + q); this.perches.set(r * L.cols + q, { top: 'metal', z0: .5, z1: -1.7 }); }
+    const L = this.land, c = (c0 + c1) / 2; this.room(c0, c1, r + 1, to - 1, this.under); this.line(c0, c1, r, B.plank); for (let q = c0; q <= c1; q++) { L.thin.add(r * L.cols + q); this.perches.set(r * L.cols + q, this.top[c0] === r ? { top: 'metal', z0: .55, z1: -1.55, street: true } : { top: 'metal', z0: .5, z1: -1.7 }); }
     if (ladder) { L.ropes.push({ x: c * CELL + 10, y0: L.top(r), y1: L.top(to) - 5, out: true }); this.pics.push({ name: 'ladder', c, o: { h: (to - r) / 2 + .5, iron: true }, z: -1.6, up: 0, r: to }); } else (this.hatches ??= []).push({ x: c * CELL + 10, y: L.top(r) }); return this;
   }
   /** Everything under Highcrown's streets: a hall in the middle that you drop into, a gallery up on each side with its own way out, and fast water underneath all of it. The wheel says which way the water goes, and the water says where you go. */
@@ -78,7 +78,7 @@ export class Isle {
   }
   /** Everything under Sunspire: cellars full of jars, sand that runs downhill under the river and takes you with it, and the bellows at the bottom. The wind goes up one shaft or the other, and so do you. */
   cellars() {
-    const L = this.land, put = (name, c, r, o = {}, z = -1.72, up = 0, q = {}) => this.pics.push({ name, c, o, z, up, r, ...q }), blow = (c0, r) => ({ x0: c0 * CELL + 2, x1: (c0 + 3) * CELL - 2, y0: L.top(r) - 30, y1: L.top(50) + 2, dust: true });
+    const L = this.land, put = (name, c, r, o = {}, z = -1.72, up = 0, q = {}) => this.pics.push({ name, c, o, z, up, r, ...q }), blow = (c0, r) => ({ x0: c0 * CELL + 2, x1: (c0 + 3) * CELL - 2, y0: L.top(r) - 30, y1: L.top(50) + 2, dust: true, got: c0 > 135 ? 'windeast' : 'windwest' });
     this.box(34, 162, 50, 54, B.sandstone); this.hatch(41, 43, 36, 128, 8); // the long cellar, all the way under the river
     this.room(66, 92, 41, 44, this.under); this.line(65, 92, 45, B.sand); this.room(93, 158, 43, 49, this.under); this.room(93, 97, 41, 42, this.under); this.line(92, 123, 50, B.sand); this.line(124, 159, 50, B.sand_brick);
     this.trap(70, 72, 38, 45, false); this.trap(126, 128, 38, 50, false); this.trap(142, 144, 30, 50, false);
@@ -87,6 +87,20 @@ export class Isle {
     for (const east of [true, false]) put('windswitch', 135, 50, { east }, -1.6, 0, { east }); for (const c of [127, 143]) put('windgrate', c, 50, {}, -1.74, .3); put('bellows', 151, 50, {}, -1.7);
     put('sandfall', 67.4, 45, { h: 2 }, -1.5); put('sandfall', 93.8, 50, { h: 3.5, w: 1.2 }, -1.5); for (const c of [50, 62, 80]) put('jars', c, 38, {}, -1.7); for (const c of [94, 112]) put('jars', c, 38, {}, -1.7);
     for (const [c, r] of [[38, 35], [46, 35], [56, 35], [75, 35], [88, 35], [100, 35], [109, 35], [122, 35], [80, 42], [104, 46], [116, 46], [131, 46], [139, 46], [156, 46]]) this.torches.push([c, r, -1.6]); this.wheel.turn(true); return this;
+  }
+  /** The old workings under Emberfell: a cart that won't stop, a set of points, and the mountain's own chimney. Which way the track is set decides whether you come out on top of the crag or by the great hall. */
+  workings() {
+    const L = this.land, D = this.under, put = (name, c, r, o = {}, z = -1.72, up = 0, q = {}) => this.pics.push({ name, c, o, z, up, r, ...q }), run = (a, b, r, got) => ({ x0: a, x1: b, y0: L.top(r - 1), y1: L.top(r) + 2, v: 430, cart: true, got });
+    this.box(95, 184, 39, 53, B.stone); this.hatch(98, 100, 96, 137, 12); this.room(101, 113, 31, 32, D); // the landing, and the high road
+    this.room(100, 182, 41, 45, D); this.room(100, 112, 39, 40, D); this.hatch(177, 179, 174, 182, 16); this.line(99, 183, 46, B.cobble); // the low road
+    this.room(118, 121, 38, 40, D); for (let c = 118; c <= 121; c++) { L.thin.add(38 * L.cols + c); this.perches.set(38 * L.cols + c, {}); } // the flap in the track: only there when the points say so
+    this.trap(134, 136, 26, 38, false);
+    const first = run(112 * CELL, 118 * CELL + 14, 38), high = run(118 * CELL + 14, 134 * CELL + 12, 38), low = run(124 * CELL, 170 * CELL, 46, 'cartdown'), steam = { x0: 134 * CELL + 2, x1: 137 * CELL - 2, y0: L.top(8) - 30, y1: L.top(38) + 2, got: 'cartup' };
+    this.wheel = { c: 106, r: 35, id: 'points', label: 'Throw the points', done: ['The points clunk over', 'The track runs up to the chimney now.', 'The track drops to the low road now.'], sound: 'crate', turn: (up) => { for (let c = 118; c <= 121; c++) L.set(c, 38, up ? B.plank : 0); L.flows.splice(0, 9, ...(up ? [first, high, low] : [first, low])); L.lifts.splice(0, 9, ...(up ? [steam] : [])); for (const p of this.pics) if (p.east != null) p.hide = p.east !== up; } };
+    for (const up of [true, false]) { put('points', 106.4, 38, { up }, -1.6, 0, { east: up }); for (const c of [118.4, 120.6]) put('trackflap', c, 38, { open: !up }, -.32, -2, { east: up }); }
+    put('steamvent', 135, 26, { h: 8 }, -1.2, 0, { east: true }); put('steamvent', 135, 38, { h: 5.6 }, -1.6, 0, { east: true });
+    put('rails', 114.6, 38, { w: 3 }, -.35, -.05); put('rails', 127.6, 38, { w: 6 }, -.35, -.05); put('rails', 147, 46, { w: 23 }, -.35, -.05); for (const c of [115, 128]) put('pitprop', c, 38, { h: 2.5 }, -1.5); for (const c of [116, 130, 143, 156, 168]) put('pitprop', c, 46, { h: 2.5 }, -1.5); put('brickedup', 106, 46, {}, -1.7); put('cartbumper', 173, 46, {}, -1.4);
+    this.cart = { name: 'orecart', c: 110, o: {}, z: .3, up: 0, r: 38, x0: 110 * CELL + 10, y0: L.top(38) }; this.pics.push(this.cart); for (const [c, r] of [[103, 34], [112, 34], [124, 35], [132, 35], [101, 43], [111, 43], [136, 43], [150, 43], [162, 43], [181, 43]]) this.torches.push([c, r, -1.6]); return this;
   }
   /** A washing line you can bounce on, w units long, level with the top of row r. */
   wash(c, w, r, n = 0) { this.land.springs.push({ x0: c * CELL + 10 - w * 20, x1: c * CELL + 10 + w * 20, y: this.land.top(r) }); this.pics.push({ name: 'washing', c, o: { w, n }, z: -.2, up: -1.6, r }); }
@@ -197,20 +211,21 @@ export function sunspire({ breaking = false } = {}) {
 
 // ---------- Emberfell, capital of Cindral: turf halls and longships under a smoking mountain ----------
 export function emberfell({ raised } = {}) {
-  const i = new Isle({ nation: 'ember', cols: 304, seed: 83, sky: 'ember', earth: ['#6b5250', '#463b45'] }), S = 30, at = (...a) => i.art(...a), H = (c, n, w, o = {}, z) => at('house', c, { nation: 'ember', n, w, ...o }, z), dark = { wall: '#6a5d68', grass: '#8a9a4a' };
+  const i = new Isle({ nation: 'ember', cols: 304, seed: 83, sky: 'ember', under: WALLS.rock, earth: ['#6b5250', '#463b45'] }), S = 30, at = (...a) => i.art(...a), H = (c, n, w, o = {}, z) => at('house', c, { nation: 'ember', n, w, ...o }, z), dark = { wall: '#6a5d68', grass: '#8a9a4a' };
   i.mass(14, 292, (c) => (c < 88 ? S : c < 94 ? S - ((c - 86) >> 1) : c < 158 ? S - 4 : c < 164 ? S - ((165 - c) >> 1) : c < 232 ? S : c < 240 ? S - ((c - 230) >> 1) : S - 5), 18); i.bridge(0, 13, S); if (raised) i.bridge(293, 303, S - 5, true); i.pave(14, 292, B.gravel); i.pave(252, 271, B.sand);
-  at('volcano', 134, {}, -13, -1); i.smoke.push([134, 18, -13]); at('ship', 6, { w: 8, head: true, stripe: '#c94f4f' }, -8, -2.4);
-  // the lower village
-  H(27, 1, 5.4); H(43, 0, 4.4); H(60, 2, 5.4); H(76, 3, 6, { sign: 'KITCHEN' }); at('kit', 35, { name: 'barrel' }, -1.9); at('kit', 51, { name: 'cart' }, -2); at('kit', 68, { name: 'meat' }, -1.9); at('kit', 85, { name: 'cask' }, -1.9);
-  const a = i.tier(18, 86, 2.2, -8, { ...dark, stairs: [16] }); i.row(a, 'ember', [[26, 5, 1], 37, [51, 5.4, 1], 65, [77, 5, 1]]); for (const c of [32, 44, 58, 71]) a('kit', c, { name: 'pine', k: 1.7 });
-  // under the mountain: the trader, and stones older than anyone
-  H(107, 4, 5, { sign: 'TRADE' }); for (const [c, n] of [[118, 0], [127, 1], [156, 3]]) at('rune', c, { n }, -2.2); at('cavedoor', 150, {}, -2.1); at('kit', 100, { name: 'crate' }, -1.9);
-  // the great hall, with an empty yard in front of it
-  H(196, 1, 12, { floors: 3 }, -4.4); H(172, 2, 5); H(222, 0, 5.4); for (const c of [188, 204]) i.torches.push([c, S - 1, -1.8]);
-  const b = i.tier(166, 230, 2.2, -10.5, dark); i.row(b, 'ember', [[172, 5, 1], 181, 211, [222, 5, 1]]);
-  // the ring, and the longships
-  at('fence', 261, { w: 11 }, -2.8); for (const c of [250, 261, 272]) i.torches.push([c, S - 7, -2.6]); H(243, 5, 4.4, {}, -4); H(284, 3, 5); at('ship', 298, { w: 9, head: true, stripe: '#c94f4f' }, -9, -3);
-  const d = i.tier(240, 288, 2.2, -8.5, dark); i.row(d, 'ember', [[250, 5, 1], [262, 5.4, 1], [276, 5, 1]]); for (const c of [30, 96, 164, 212, 238]) i.torches.push([c, i.top[c] - 1, -1.7]);
+  at('firemountain', 135, {}, -14, -1); i.smoke.push([134, 14, -14]); at('longship', 1, {}, -8, -2.4); at('loggate', 19.6, {}, -1.7);
+  // the lower village. Doors: smokehouse 27, Eyvind's 43, Skeg's 60, the kitchen 76. The soup throws you back out
+  at('smokehouse', 29.7, {}, NEAR); i.stand(25, 34, S - 6); i.stand(26, 33, S - 14); i.land.ropes.push({ x: 34 * CELL + 4, y0: i.land.top(S - 14), y1: i.land.top(S) - 5 }); at('harphouse', 46, {}, NEAR); at('shuthouse', 60.2, {}, NEAR); i.wash(54, 3, S - 9, 1); i.wash(63, 2.6, S - 10, 3);
+  at('pothouse', 76, {}, NEAR); i.stand(69, 83, S - 11); i.land.springs.push({ x0: 71 * CELL, x1: 82 * CELL, y: i.land.top(S - 12) + 8 }); at('kit', 86.5, { name: 'cask' }, -1.9);
+  const a = i.tier(20, 88, 2.4, -8, { ...dark, stairs: [38] }); [[25, 4.4], [44, 4.2], [55, 4.6], [67, 4], [82, 4.4]].forEach(([c, w], n) => a('northhouse', c, { n: n + 1, w })); for (const c of [33, 50, 61, 75]) a('kit', c, { name: 'pine', k: 1.7 }); const e = i.tier(28, 80, 5, -13, { ...dark, wall: '#5d5260' }); [35, 47, 59, 72].forEach((c, n) => e('northhouse', c, { n: n * 2 + 3, w: 4.4 }));
+  // under the mountain: the trader (107), a crag with a chimney beside it, and Bonk's front step (150)
+  at('tradehall', 107.6, {}, NEAR); at('runestone', 118, { n: 0 }, -1.9); at('crag', 126, {}, -1.55); i.stand(122, 130, 8); i.stand(129, 132, 17); at('runestone', 157, { n: 3 }, -2.2); at('warmdoor', 150, {}, -2.1);
+  // the great hall (196), with an empty yard in front of it, and the turf house (222)
+  at('barrelhouse', 170, {}, NEAR); i.stand(165, 175, S - 10); at('greathall', 196, {}, -2.2); i.stand(180, 187, S - 8); i.stand(205, 212, S - 8); i.stand(187, 205, S - 12); i.stand(192, 200, S - 20); at('turfhouse', 222, {}, NEAR); i.stand(217, 227, S - 6); i.stand(219, 225, S - 8);
+  const b = i.tier(164, 230, 2.4, -10.5, dark); [[170, 4.4], [181, 4], [213, 4.2], [225, 4.4]].forEach(([c, w], n) => b('northhouse', c, { n: n + 6, w }));
+  // the ring, Torvald's (281), and the longships
+  at('shieldring', 261, { w: 11 }, -2.7); for (const c of [250, 272]) i.torches.push([c, S - 7, -2.4]); at('northhouse', 244, { n: 4, w: 4.4 }, -4); at('gianthouse', 283.7, {}, NEAR); i.stand(277, 290, S - 16); at('longship', 300, { sail: '#3a7f80' }, -9, -3);
+  const d = i.tier(240, 288, 2.4, -8.5, dark); [[251, 4.4], [262, 4.6], [272, 4]].forEach(([c, w], n) => d('northhouse', c, { n: n * 2 + 7, w })); for (const c of [96, 161, 212, 238]) i.torches.push([c, i.top[c] - 1, -1.7]); i.workings();
   i.green(16, 290, { every: 13, trees: ['kit:pine'], z: -4.8 }); i.beasts.push({ kind: 'goat', c0: 44, c1: 56, fur: '#a89a94', cross: .4 }, { kind: 'magpie', c0: 20, c1: 34, n: 2 }); return i;
 }
 

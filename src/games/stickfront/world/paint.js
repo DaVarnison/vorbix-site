@@ -2,6 +2,7 @@
 // Sizes are in world units (a person is about 1.3 tall). x runs right, y runs UP from the ground.
 import { beast } from './beasts.js';
 import { DRAINS } from './drains.js';
+import { NORTH } from './north.js';
 import { SANDS } from './sands.js';
 import { JUNGLE } from './jungle.js';
 import { FRONTS, LANDMARKS } from './landmarks.js';
@@ -467,7 +468,7 @@ clock() { // up: the gallery you can walk along is part of the tower, 9.5 up
     return A;
   },
 };
-for (const [k, f] of Object.entries({ ...LANDMARKS, ...JUNGLE, ...DRAINS, ...SANDS })) PICTURES[k] = (o) => f(Art, o);
+for (const [k, f] of Object.entries({ ...LANDMARKS, ...JUNGLE, ...DRAINS, ...SANDS, ...NORTH })) PICTURES[k] = (o) => f(Art, o);
 /** Draws a picture. k below 1 draws it coarser, for things far away. */
 const FINE = new Set(['kit', 'fence', 'hedge', 'lamp', 'palm', 'frond', 'washing', 'cargonet', 'ladder', 'rail']);
 const BARE = new Set(['buried', 'far', 'bank', 'spray', 'bunting', 'rope', 'crops', 'middle']); // no heavy line round these: haze, light, and things too thin for it

@@ -16,6 +16,7 @@ export const GOALS = {
   bonk: ['Right way round', "Put Bonk's drawings in order", (s) => !!s.got.bonk, (s) => [['bonk1', 'bonk2', 'bonk3', 'bonk4', 'bonk5'].filter((k) => s.own[k]).length, 5]],
   face: ['What was the joke?', 'Put the fifth ruler of Sunspire back together', (s) => !!s.got.face, (s) => [['face1', 'face2', 'face3', 'face4', 'face5'].filter((k) => s.own[k]).length, 5]],
   lesson: ['Who is that a drawing of?', 'Put the first page of the school book back together', (s) => !!s.got.lesson, (s) => [['scrap1', 'scrap2', 'scrap3', 'scrap4', 'scrap5'].filter((k) => s.own[k]).length, 5]],
+  cart: ['Off the rails', 'Ride the old cart under Emberfell up the chimney, and down the low road', (s) => !!(s.got.cartup && s.got.cartdown), (s) => [(s.got.cartup ? 1 : 0) + (s.got.cartdown ? 1 : 0), 2]],
   winds: ['Second wind', 'Let the bellows under Sunspire blow you up both shafts', (s) => !!(s.got.windeast && s.got.windwest), (s) => [(s.got.windeast ? 1 : 0) + (s.got.windwest ? 1 : 0), 2]],
   drain: ['Go with the flow', 'Let the water under Highcrown carry you both ways', (s) => !!(s.got.swepte && s.got.sweptw), (s) => [(s.got.swepte ? 1 : 0) + (s.got.sweptw ? 1 : 0), 2]],
   medal: ['It goes with the hat', 'Finish an island, and get the medal for it', (s) => Object.keys(s.medals ?? {}).length > 0],
