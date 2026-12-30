@@ -236,6 +236,7 @@ export const SKIES = {
   ember: { top: '#7a3f62', low: '#ffb27a', sun: '#ffe3ad', sunAt: [0, .22, -.97], light: '#ffcf9c', power: 2.4, shade: '#c48aa0', fill: 1.35, cloud: '#ffd9c0', under: '#a7627a', fog: '#f0a988' },
   doom:  { top: '#4a2140', low: '#ec7048', sun: '#ffd79a', sunAt: [0, .2, -.97], light: '#ffb98a', power: 2.3, shade: '#b0708c', fill: 1.3, cloud: '#f7b89a', under: '#7f4058', fog: '#d9805f' },
   night: { top: '#0f1440', low: '#5b4a9c', sun: '#ffe9f6', sunAt: [.4, .4, -.82], light: '#b9c4ff', power: 1.5, shade: '#6f78c8', fill: 1.5, cloud: '#8f8fd6', under: '#3b3a83', fog: '#4c4590', stars: 1 },
+  neon: { top: '#141842', low: '#7a63b8', sun: '#ffd9f2', sunAt: [-.35, .22, -.91], light: '#e2e4ff', power: 1.9, shade: '#8488cc', fill: 1.8, cloud: '#8f86cc', under: '#3f3a86', fog: '#5d529e', stars: 1 },
   gloom: { top: '#3c4a6e', low: '#a9b4c9', sun: '#e8ecf5', sunAt: [-.2, .3, -.93], light: '#dfe6f5', power: 1.6, shade: '#9aa8c8', fill: 1.5, cloud: '#c9d0df', under: '#6f7b99', fog: '#a3aec4' },
 };
 

@@ -293,3 +293,9 @@ test('the Made with page credits everything that needs it', async () => {
   assert.deepEqual(TUNES.map((t) => `${t[0]}.mp3`).sort(), readdirSync(new URL('music', dir)).sort()); for (const [k, name, by, href, licence] of TUNES) { const row = file.split('\n').find((l) => l.includes(`music/${k}.mp3`)); assert.ok(row.includes(name) && row.includes(by) && row.includes(licence.slice(0, 3)) && href, k); }
   const all = JSON.stringify(PARTS); for (const n of ['CraftPix', 'Kenney', 'OpenGameArt', 'mocap.cs.cmu.edu', 'NSF EIA-0196217', 'Bruce Hahne', 'Three.js', 'Astro', 'Grenze Gotisch', 'Alegreya Sans']) assert.ok(all.includes(n), n); assert.ok(!/water|Evermade|Lost Isle/i.test(all)); for (const [n] of counts()) assert.ok(n > 5);
 });
+
+test('every picture an island or a room asks for has been drawn', async () => {
+  const { readFileSync } = await import('node:fs'), read = (f) => readFileSync(new URL(`../src/games/stickfront/${f}`, import.meta.url), 'utf8'), paint = new Set([...read('world/paint.js').matchAll(/(?:^|[ ;}])(\w+)\([^()]*(?:\{[^}]*\})?[^()]*\) \{/gm)].map((m) => m[1])), room = read('world/room.js');
+  for (const [name, w, how] of cases) for (const p of w.build(how).pics) assert.ok(paint.has(p.name), `${name}: no picture called ${p.name}`);
+  for (const [k, R] of Object.entries(ROOMS)) for (const [name] of R.set) assert.ok(new RegExp(`[ {,]${name}: `).test(room), `${k}: no picture called ${name}`);
+});

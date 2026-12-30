@@ -16,7 +16,7 @@ const STYLE = {
   sun: { wall: '#e9c88f', panel: '#d2a062', floor: '#cfa069', beam: '#a06a34', frame: '#a8753f', trim: '#3f7fc4', band: 1 },
   cave: { wall: '#6f6877', panel: '#5a5462', floor: '#5f5862', beam: '#74502f', frame: '#3f3a48', trim: '#8a6238', stone: 1, rock: 1 },
   lab: { wall: '#77838e', panel: '#66727d', floor: '#59646e', beam: '#97a2ab', frame: '#313a44', trim: '#2fa39a', boards: 1 },
-  jet: { wall: '#cfeef0', panel: '#fff6ea', floor: '#e9dcc4', beam: '#f3f5f7', frame: '#2f8f94', trim: '#ff8f5a', boards: 1 },
+  jet: { wall: '#3d4a63', panel: '#2c3648', floor: '#4b5870', beam: '#5d6c88', frame: '#1f2838', trim: '#2ff0c8', boards: 1 },
   ember: { wall: '#80593a', panel: '#66452b', floor: '#6f5138', beam: '#4d3420', frame: '#3b2819', trim: '#c94f3a', logs: 1 },
 };
 const O = { dots: 0, line: .035 }, PAL = ['#c94f4f', '#3f7fc4', '#e3a53a', '#5b9a5a', '#7a5fa0', '#2fa39a'], pick = (A, l = PAL) => l[Math.floor(A.R() * l.length) % l.length];

@@ -22,6 +22,8 @@ export class Art {
     if (dots) { g.fillStyle = shade(color, -.18); for (let i = 0; i < w * h * dots * 2; i++) { g.beginPath(); g.ellipse(x0 + R() * w, y0 + R() * h, .02 + R() * .03, .018 + R() * .02, 0, 0, 7); g.fill(); } }
     inside?.(g, x0, y0, w, h); g.restore(); if (line) { this.path(pts); g.lineWidth = line; g.strokeStyle = INK; g.stroke(); }
   }
+  /** A line of light. */
+  neon(pts, color, w = .09, shut = false) { const g = this.g; g.save(); this.path(pts, shut); g.strokeStyle = color; g.globalAlpha = .28; g.lineWidth = w * 3.2; g.stroke(); g.globalAlpha = 1; g.lineWidth = w; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = w * .35; g.stroke(); g.restore(); }
   box(x, y, w, h, color, o) { this.part([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], color, o); }
   round(x, y, rx, ry, color, o = {}) { const pts = []; for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2; pts.push([x + Math.cos(a) * rx, y + Math.sin(a) * ry]); } this.part(pts, color, { lo: .3, hi: 0, ...o }); }
   beam(x0, y0, x1, y1, w = .14, color = '#7a5632') { const a = Math.atan2(y1 - y0, x1 - x0), n = [-Math.sin(a) * w / 2, Math.cos(a) * w / 2]; this.part([[x0 - n[0], y0 - n[1]], [x1 - n[0], y1 - n[1]], [x1 + n[0], y1 + n[1]], [x0 + n[0], y0 + n[1]]], color, { line: .035, lo: .3, hi: .2, dots: .8 }); }
@@ -221,13 +223,6 @@ export const PICTURES = {
     if (n === 1) { A.part([[1, 3.4], [w - .6, 3.4], [w - 1.6, 6.2], [2.4, 6.9]], '#dcae68', { inside: A.stones('#dcae68', .5, 1.1) }); } if (n === 2) { for (const [x, h] of [[1.6, 3.6], [3.4, 2.1], [5.3, 4]]) { A.box(x, 3.4, .7, h, s, { inside: A.stones(s, .4, .7) }); A.box(x - .15, 3.4 + h, 1, .3, '#3f7fc4', { dots: 0 }); } }
     A.part([[.2, 3.4], [w + .2, 3.5], [w - .5, 2], [w * .66, .9], [m, .1], [w * .3, 1.1], [.7, 2.1]], c, { inside: A.stones(c, .6, 1.2) }); A.box(.2, 3.2, w, .36, '#e8c78c', { dots: 1 }); return A;
   },
-  /** The rebuilt city: a round house on one leg. */
-  jethome({ c = '#ff8f5a', h = 5 }) {
-    const A = new Art(7, h + 5, 6, 72), g = A.g, m = 3.5; A.part([[m - 1, 0], [m + 1, 0], [m + .3, 1], [m + .34, h], [m - .34, h], [m - .3, 1]], '#f3f5f7', { dots: 0, lo: .28 }); A.box(m - .6, 0, 1.2, 1.9, '#8fd3ea', { dots: 0 }); A.beam(m, 0, m, 1.9, .06, '#f3f5f7');
-    A.round(m, h + 1.5, 2.1, 1.7, '#bdeefb', { dots: 0 }); for (const x of [-1.1, 0, 1.1]) A.beam(m + x * .9, h + 1.4, m + x * .5, h + 3, .07, '#f3f5f7'); g.fillStyle = 'rgba(255,255,255,.65)'; g.beginPath(); g.ellipse(m - 1, h + 2.2, .22, .55, .5, 0, 7); g.fill();
-    A.part([[.2, h + 1], [1, h + .3], [m - .8, h - .2], [m + .8, h - .2], [6, h + .3], [6.8, h + 1], [6, h + 1.45], [1, h + 1.45]], c, { dots: 0 }); for (let i = 0; i < 6; i++) A.round(1.25 + i * .9, h + .85, .22, .22, '#fff3b0', { dots: 0 });
-    A.beam(m, h + 3.1, m, h + 4.3, .09, '#f3f5f7'); A.round(m, h + 4.45, .24, .24, '#ffce4a', { dots: 0 }); return A;
-  },
   /** What is left of a laboratory. n: 0 a hall with its corner gone, 1 a broken dome, 2 a tower that snapped, 3 a glass tank. */
   labruin({ n = 0, lit = false }) {
     const wall = '#8b97a3', dk = '#3a4450', iron = '#5c6774', O = { dots: .3 }, eye = lit ? '#fff3b0' : '#46525f', win = (A, x, y, w = .8, h = .9) => { A.box(x, y, w, h, eye, { dots: 0 }); A.beam(x + .1, y + h, x + w * .6, y + h * .35, .04, '#aeb9c4'); A.beam(x + w * .6, y + h * .35, x + w, y + .1, .04, '#aeb9c4'); }, rods = (A, l) => { for (const [x, y, a, b] of l) A.beam(x, y, a, b, .09, '#7a5a4a'); }, rubble = (A, w) => { for (let x = .5; x < w - .3; x += .75) A.part([[x - .4, 0], [x + .45, 0], [x + .3, .3 + A.R() * .3], [x - .2, .42]], A.R() < .5 ? wall : iron, O); };
@@ -236,21 +231,43 @@ export const PICTURES = {
     if (n === 2) { const A = new Art(10, 11, 23, 56); rods(A, [[3.2, 7, 3, 8.2], [4.3, 7.4, 4.8, 8.4]]); A.part([[2, 0], [5.6, 0], [5.2, 6.4], [4.6, 7.4], [4, 6.6], [3.3, 7.3], [2.5, 6.7]], wall, O); for (const y of [1.6, 3.4, 5.2]) win(A, 3.4, y, .8, .8); A.box(2.2, 2.7, 3.2, .24, '#2fa39a', { dots: 0 }); A.part([[4.8, 6.9], [5.9, 7.7], [9.6, 3.4], [9.3, 1.9], [7.8, 2]], shade(wall, -.08), O); A.part([[6.3, 1.2], [9.7, 1.9], [9.5, 2.8], [7.6, 2.9]], iron, O); A.beam(8.8, 0, 8.6, 2.2, .16, iron); rubble(A, 10); return A; }
     const A = new Art(3.4, 5, 24, 72), g = A.g; A.box(.5, 0, 2.4, .8, iron, O); A.part([[.75, .8], [2.65, .8], [2.65, 3.2], [2.3, 2.8], [2, 3.7], [1.6, 3], [1.2, 3.9], [.75, 3.4]], '#9fc4cf', { dots: 0, lo: .2 }); g.fillStyle = lit ? 'rgba(143,240,255,.6)' : 'rgba(90,150,130,.5)'; g.fillRect(.8, .85, 1.8, 1); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(1, 1, .14, 1.9); A.beam(.65, .8, .65, 4.4, .12, iron); A.beam(2.75, .8, 2.75, 4.4, .12, iron); A.box(.5, 4.3, 2.4, .4, iron, O); return A;
   },
-  /** A tower with two saucers on it and a needle at the top. */
-  jettower({ c = '#2fa39a' }) {
-    const A = new Art(8, 17, 9, 64), m = 4; A.part([[m - 1.7, 0], [m + 1.7, 0], [m + .5, 4], [m + .42, 13], [m - .42, 13], [m - .5, 4]], '#f3f5f7', { dots: 0, lo: .28 }); for (const x of [-1, 1]) A.beam(m + x * 1.5, .2, m + x * .4, 6, .16, c); A.box(m - .7, 0, 1.4, 2.2, '#8fd3ea', { dots: 0 });
-    for (const [y, r] of [[6.4, 2.6], [11.4, 3.5]]) { A.round(m, y + .9, r * .62, .95, '#bdeefb', { dots: 0 }); A.part([[m - r, y + .55], [m - r * .7, y], [m + r * .7, y], [m + r, y + .55], [m + r * .7, y + .95], [m - r * .7, y + .95]], c, { dots: 0 }); for (let i = -3; i < 4; i++) A.round(m + i * r * .22, y + .48, .16, .16, '#fff3b0', { dots: 0 }); }
-    A.part([[m - .3, 13], [m + .3, 13], [m, 16.2]], '#ffce4a', { dots: 0 }); return A;
+  // ---- Everrise, rebuilt: dark metal, sharp corners, and light running through all of it
+  /** A house on one leg: a six-sided pod, with a lit window all the way round. */
+  jethome({ c = '#2ff0c8', h = 5 }) {
+    const A = new Art(7, h + 5, 6, 72), m = 3.5, D = { dots: 0, lo: .22 }, dk = '#2c3648', md = '#46546c';
+    A.part([[m - 1.3, 0], [m + 1.3, 0], [m + .95, .55], [m + .42, .8], [m + .42, h], [m - .42, h], [m - .42, .8], [m - .95, .55]], md, D); A.neon([[m - .2, .9], [m - .2, h - .1]], c); A.neon([[m + .2, .9], [m + .2, h - .1]], c); A.box(m - .62, 0, 1.24, 1.9, dk, D); A.neon([[m - .46, .05], [m - .46, 1.72], [m + .46, 1.72], [m + .46, .05]], c, .07);
+    A.part([[m - 1.5, h - .5], [m + 1.5, h - .5], [m + 3.1, h + .7], [m + 3.1, h + 1.9], [m + 1.9, h + 3], [m - 1.9, h + 3], [m - 3.1, h + 1.9], [m - 3.1, h + .7]], dk, D); A.part([[m - 1.35, h + 2.35], [m + 1.35, h + 2.35], [m + 1.7, h + 3.35], [m + .7, h + 3.6], [m - 1.7, h + 3.35]], md, D);
+    A.part([[m - 2.8, h + 1], [m + 2.8, h + 1], [m + 2.8, h + 1.75], [m + 2.2, h + 2.1], [m - 2.2, h + 2.1], [m - 2.8, h + 1.75]], '#9ff3ff', { dots: 0, lo: .3 }); for (const x of [-1.7, -.6, .6, 1.7]) A.beam(m + x, h + 1, m + x * .9, h + 2.1, .1, dk);
+    A.neon([[m - 2.9, h + .72], [m - 1.45, h - .25], [m + 1.45, h - .25], [m + 2.9, h + .72]], c, .1); A.beam(m + 1.1, h + 3.4, m + 1.1, h + 4.5, .08, md); A.round(m + 1.1, h + 4.55, .13, .13, c, { dots: 0, lo: 0 }); return A;
   },
-  /** A glass tube to walk through, on legs, well over everybody's heads. */
+  /** A tower of dark plates, with light down the seams and a ring round the top of it. */
+  jettower({ c = '#2ff0c8' }) {
+    const A = new Art(8, 17, 9, 64), m = 4, D = { dots: 0, lo: .1 }, dk = '#262f40', md = '#3b485e', g = A.g;
+    A.part([[m + .5, 0], [m + 2.9, 0], [m + 2.9, 8.8], [m + 2.1, 10], [m + .5, 10]], md, D); A.part([[m - 2.9, 0], [m - .4, 0], [m - .4, 7.2], [m - 2.2, 7.2], [m - 2.9, 6.3]], md, D); A.part([[m - 1.8, 0], [m + 1.7, 0], [m + 1.7, 12.6], [m + .9, 14.4], [m - .5, 14.4], [m - 1.8, 11.8]], dk, D);
+    for (let y = 2.6; y < 11.4; y += .72) for (let x = -1.35; x < 1.3; x += .56) if (A.R() < .62) { g.fillStyle = A.R() < .22 ? '#ffd9a0' : A.R() < .3 ? c : '#8fe6f7'; g.fillRect(m + x, y, .32, .3); } for (const [x, a, b] of [[2.3, 1.4, 8.2], [-2.3, 1.2, 5.8]]) for (let y = a; y < b; y += .8) { g.fillStyle = A.R() < .6 ? '#8fe6f7' : '#33415a'; g.fillRect(m + x - .3, y, .6, .22); }
+    A.neon([[m - 1.62, .3], [m - 1.62, 11.7], [m - .42, 14.1]], c); A.neon([[m + 1.52, .3], [m + 1.52, 12.5], [m + .82, 14.1]], c);
+    A.part([[m - 3.2, 11.9], [m + 3.2, 11.9], [m + 3.8, 12.5], [m + 3.2, 13], [m - 3.2, 13], [m - 3.8, 12.5]], md, D); A.neon([[m - 3.3, 12.45], [m + 3.3, 12.45]], c, .15); A.beam(m + .2, 14.4, m + .2, 16.4, .14, md); A.round(m + .2, 16.45, .16, .16, '#ff5f7a', { dots: 0, lo: 0 }); A.box(m - .75, 0, 1.5, 2.1, '#151c29', { dots: 0 }); A.neon([[m - .6, .05], [m - .6, 1.95], [m + .6, 1.95], [m + .6, .05]], c, .07); return A;
+  },
+  /** A bridge to walk through, between the towers, over everybody's heads. */
   jettube({ w = 14, h = 5.4 }) {
-    const A = new Art(w, h + 2.2, 4, 56); for (let x = 1.4; x < w; x += (w - 2.8) / 2) A.part([[x - .5, 0], [x + .5, 0], [x + .16, 1], [x + .16, h], [x - .16, h], [x - .16, 1]], '#f3f5f7', { dots: 0, lo: .28 }); A.box(.1, h, w - .2, 1.7, '#bdeefb', { dots: 0, lo: .12, inside: (g) => { g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(.2, h + 1.25, w - .4, .16); } });
-    for (let x = .1; x < w; x += (w - .5) / 6) A.box(x, h - .1, .3, 1.9, '#ff8f5a', { dots: 0 }); A.box(.1, h - .1, w - .2, .24, '#f3f5f7', { dots: 0 }); return A;
+    const A = new Art(w, h + 2.2, 4, 56), D = { dots: 0, lo: .2 }, dk = '#2c3648', md = '#46546c'; for (let x = 1.4; x < w; x += (w - 2.8) / 2) { A.part([[x - .6, 0], [x + .6, 0], [x + .22, 1], [x + .22, h], [x - .22, h], [x - .22, 1]], md, D); A.neon([[x, 1], [x, h - .1]], '#3fb8ff', .06); }
+    A.part([[.1, h], [w - .1, h], [w - .1, h + 1.4], [w - .6, h + 1.9], [.6, h + 1.9], [.1, h + 1.4]], dk, D); A.box(.5, h + .5, w - 1, .85, '#9ff3ff', { dots: 0, lo: .25 }); for (let x = 1.2; x < w - 1; x += 1.5) A.beam(x, h + .5, x + .5, h + 1.35, .12, dk); A.neon([[.4, h + .2], [w - .4, h + .2]], '#ff5fa8', .1); return A;
   },
   /** A car with no wheels. */
-  jetcar({ c = '#f0604d' }) {
-    const A = new Art(4.2, 2.2, 3, 72); A.round(2.1, 1.15, .95, .85, '#bdeefb', { dots: 0 }); A.round(2.15, 1.25, .28, .28, '#d99a6c', { dots: 0 }); A.part([[.2, 1.6], [.35, .8], [1, .4], [3.2, .35], [4, .75], [3.7, 1.05], [1.2, 1.1]], c, { dots: 0 }); A.beam(.6, .62, 3.5, .62, .08, '#fff3b0'); A.round(.35, .65, .16, .16, '#8ff0ff', { dots: 0 }); return A;
+  jetcar({ c = '#ff5fa8' }) {
+    const A = new Art(4.2, 2.2, 3, 72), D = { dots: 0, lo: .3 }; A.neon([[.7, .32], [3.3, .32]], c, .16); A.part([[.15, .85], [1.1, 1], [1.7, 1.65], [2.9, 1.65], [3.6, 1.1], [4.05, .95], [3.8, .5], [.6, .45]], '#3b485e', D); A.part([[1.35, 1.05], [1.85, 1.52], [2.75, 1.52], [3.1, 1.08]], '#9ff3ff', { dots: 0, lo: .2 }); A.round(2.2, 1.24, .16, .18, '#d99a6c', { dots: 0 }); A.neon([[.4, .8], [3.8, .8]], c, .06); A.round(.32, .78, .09, .09, '#fff6d0', { dots: 0, lo: 0, line: .02 }); return A;
   },
+  /** A sign nobody has worked out how to read, lit up. */
+  neonsign({ n = 0, c = '#ff5fa8' }) {
+    const A = new Art(2.6, 4.4, 30 + n, 72); A.beam(1.3, 0, 1.3, 1.6, .18, '#46546c'); A.box(.9, 0, .8, .25, '#46546c', { dots: 0 }); A.part([[.3, 1.5], [2, 1.5], [2.3, 1.8], [2.3, 4.1], [.6, 4.1], [.3, 3.8]], '#1b2331', { dots: 0 }); A.neon([[.48, 1.7], [1.92, 1.7], [2.12, 1.9], [2.12, 3.92], [.68, 3.92], [.48, 3.72]], c, .07, true);
+    if (n === 0) { A.neon([[.85, 2.5], [1.75, 2.5], [1.6, 2.1], [1, 2.1]], '#ffd24a', .08, true); for (const x of [1.05, 1.3, 1.55]) A.neon([[x, 2.75], [x + .1, 3], [x, 3.25]], '#ffd24a', .05); } else for (let i = 0; i < 3; i++) A.neon([[.85, 2.2 + i * .55], [i % 2 ? 1.3 : 1.7, 2.2 + i * .55], [i % 2 ? 1.75 : 1.7, 2.45 + i * .55]], ['#2ff0c8', '#ffd24a', '#8fe6f7'][i], .08); return A;
+  },
+  /** A bed of flowers, in a rim that glows. */
+  skybed({ w = 5, c = '#2ff0c8' }) {
+    const A = new Art(w + .6, 1.9, w, 72), D = { dots: 0, lo: .3 }; for (let x = .6; x < w + .1; x += .5) { const h = .85 + A.R() * .55; A.leaves(x, .72, .34, '#4f8f5c', 4); A.beam(x, .6, x + .05, h, .05, '#4f8f5c'); A.round(x + .05, h + .08, .15, .15, ['#ff9fd0', '#fff1d0', '#8fe6f7', '#ffd24a', '#c9a4ff'][Math.floor(A.R() * 5)], { dots: 0, line: .025 }); } A.part([[.3, 0], [w + .3, 0], [w + .5, .55], [.1, .55]], '#46546c', D); A.neon([[.3, .4], [w + .3, .4]], c, .07); return A;
+  },
+  /** The gate at each side of the square: two posts leaning in, and nothing joining them. */
+  skypost({ c = '#2ff0c8', flip }) { const A = new Art(2.6, 6.6, 5, 64), x = (q) => (flip ? 2.6 - q : q); A.part([[x(.3), 0], [x(1.5), 0], [x(1.35), 3.6], [x(2.3), 5.6], [x(1.8), 6.2], [x(.6), 4.1]], '#3b485e', { dots: 0, lo: .2 }); A.neon([[x(.8), .3], [x(.92), 3.8], [x(1.9), 5.7]], c, .1); return A; },
   ship({ w = 13, sail = '#fff6e2', head, stripe }) {
     const h = head ? 8 : 12, A = new Art(w + 3, h + 1.4, w, 72), x = 1.4, hull = '#8a5a34'; const mast = (c, H, W) => { A.beam(c, 1.5, c, H, .2); const s = (y, d, W) => A.part([[c - W, y], [c + W, y], [c + W * 1.12, y - d * .55], [c + W * .94, y - d], [c - W * .94, y - d], [c - W * .88, y - d * .5]], sail, { inside: (g) => { if (stripe) { g.fillStyle = stripe; for (let q = -W * 1.2; q < W * 1.2; q += W * .5) g.fillRect(c + q, y - d, W * .25, d); } } }); if (head) s(H - .4, 3.4, W); else { s(H - .5, H * .28, W * .8); s(H * .66, H * .34, W); } for (const y of head ? [H - .4] : [H - .5, H * .66]) A.beam(c - W, y, c + W, y, .12); A.part([[c, H], [c + 1, H + .3], [c, H + .6]], stripe ?? '#2fc4bc', { dots: 0 }); };
     if (head) mast(x + w / 2, h, w * .27); else { mast(x + w * .27, h * .84, w * .17); mast(x + w * .6, h, w * .2); }
