@@ -48,6 +48,20 @@ export const FITS = {
   crows: O('find', 'All the crows', 'The Crow’s Rest vault', { wear: 'coat', top: '#2b2438', trim: '#5b4bb5', legs: '#231c2c', boots: '#231c2c', pat: 'feather', patCol: '#40365a', cape: '#231c2c', hat: 'beak', hatCol: '#2b2438' }),
 };
 
+/**
+ * What each outfit does for you: [how it's made, what it changes]. The words are the ones PASSIVES uses in brawl.js.
+ * Free ones are worth one thing, shop ones two, and the ones you earn or find three. None of them is the best at everything.
+ */
+export const SPEC = {
+  doorstep: ['Light', { hp: 8 }], yard: ['Light', { dodge: .03 }], sleeves: ['Light', { rate: .97 }], frock: ['Light', { purse: 1.1 }], jumper: ['Padded', { take: .97 }], kitchen: ['Light', { rest: 3 }], captain: ['Light', { crit: .03 }], sleptin: ['Light', { force: 8 }], toobig: ['Padded', { hp: 8 }],
+  raincape: ['Light', { take: .97, force: 8 }], sunday: ['Light', { purse: 1.15, crit: .03 }], lamplighter: ['Light', { force: 8, crit: .03 }], waders: ['Padded', { take: .97, hp: 8 }], bees: ['Padded', { take: .94 }], stripes: ['Light', { purse: 1.1, dodge: .03 }], linen: ['Light', { rate: .97, force: 8 }], dunes: ['Light', { dodge: .03, rate: .97 }], longship: ['Padded', { hp: 16 }], clatter: ['Padded', { hp: 8, brace: .85 }], lights: ['Light', { rate: .95, force: 8 }], brolly: ['Light', { brace: .85, dodge: .04 }],
+  adventurer: ['Padded', { hp: 8, take: .97 }], bridgehand: ['Padded', { hp: 16, brace: .85 }], greenleaf: ['Light', { drink: 1, force: 16 }], lastoff: ['Plated', { take: .94, rest: 4 }], leaning: ['Light', { force: 24, crit: .03 }], goodguest: ['Plated', { take: .92, hp: 8 }], wayfarer: ['Padded', { purse: 1.2, hp: 8, dodge: .03 }], buttons: ['Light', { purse: 1.25, crit: .03 }], crumbs: ['Light', { dodge: .05, force: 8 }], norman: ['Plated', { take: .91 }],
+  keeper: ['Light', { dodge: .05, rate: .97 }], goatsuit: ['Padded', { hp: 16, dodge: .03 }], moth: ['Light', { dodge: .06, force: 8 }], oilskin: ['Padded', { take: .94, brace: .85 }], redsail: ['Light', { crit: .05, rate: .97 }], underroot: ['Light', { rest: 6, force: 8 }], goldleaf: ['Light', { force: 16, take: .97 }], lightsoff: ['Padded', { rate: .95, hp: 8 }], miner: ['Padded', { hp: 24 }], crows: ['Light', { crit: .06, dodge: .03 }],
+};
+/** The same thing in words, for a label: [what, how much, is it better than than]. */
+const MADE = { hp: ['Health', (n) => `+${n}`], force: ['Life energy', (n) => `+${n}`], take: ['Damage you take', (n) => `-${Math.round((1 - n) * 100)}%`, 1], rate: ['Attack speed', (n) => `+${Math.round((1 / n - 1) * 100)}%`, 1], crit: ['Double damage', (n) => `${Math.round(n * 100)}% of hits`], dodge: ['Misses you', (n) => `${Math.round(n * 100)}% of hits`], brace: ['Blocking costs', (n) => `-${Math.round((1 - n) * 100)}%`, 1], purse: ['Coins from fights', (n) => `+${Math.round((n - 1) * 100)}%`], rest: ['Health for each knockout', (n) => `+${n}`], drink: ['Life energy a hit', (n) => `+${n}`] };
+export const specOf = (k, than) => { const a = SPEC[k]?.[1] ?? {}, b = SPEC[than]?.[1] ?? {}; return Object.keys(MADE).filter((q) => q in a).map((q) => { const [name, show, less] = MADE[q], zero = ['hp', 'force', 'crit', 'dodge', 'rest', 'drink'].includes(q) ? 0 : 1; return [name, show(a[q]), than === k ? 0 : Math.sign(a[q] - (b[q] ?? zero)) * (less ? -1 : 1)]; }); };
+
 /** What a weapon can do to somebody besides hurt: [name, what happens, colour]. */
 export const STATUS = {
   burn: ['Burn', '4 damage a second', '#ff8a3c'], poison: ['Poison', '2 damage a second, for longer, and they hit softer', '#8fcf4a'], chill: ['Chill', 'Half speed', '#8fd8f5'], freeze: ['Freeze', "Can't move at all", '#bfeaff'],

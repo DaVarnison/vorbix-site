@@ -23,7 +23,7 @@
 import { DODGE, EXTRA, RUNS, THINGS, runOf } from './runs.js';
 import { B, BLOCKS, CELL } from './land.js';
 import { Sim, TICK, TALL, CHEST } from './sim.js';
-import { wield } from './wares.js';
+import { SPEC, wield } from './wares.js';
 
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 export const SKILLS = {
@@ -188,7 +188,7 @@ export const starts = (cls) => { const P = PATHS[cls] ?? PATHS.warrior; return [
 export const learnable = (cls) => { const P = PATHS[cls] ?? PATHS.warrior; return { attacks: P.attacks, skills: [...P.skills, ...SHARED], passives: [...P.passives, ...SHARED_PASSIVES], gift: GIFT.map((g) => g[0]).filter((k) => SKILLS[k]) }; };
 export const knows = (s, k) => starts(s.cls).includes(k) || (SKILLS[k]?.gift || PASSIVES[k]?.gift ? gifted(s).includes(k) : !!s.skills?.[k]);
 /** Everything your passives and the gift do, added up. */
-export function gifts(s) { const all = learnable(s.cls), out = { hp: 0, force: 0, crit: 0, dodge: 0, show: 0, static: 0, drink: 0, echo: 0, burn: 0, rest: 0, caught: 0, hold: 0, knack: s.cls ?? null }; for (const k of TIMES) out[k] = 1; for (const k of [...all.passives, ...GIFT.map((g) => g[0])]) if (PASSIVES[k] && knows(s, k)) for (const [q, n] of Object.entries(PASSIVES[k].fx)) out[q] = TIMES.includes(q) ? out[q] * n : (out[q] ?? 0) + n; return out; }
+export function gifts(s) { const all = learnable(s.cls), out = { hp: 0, force: 0, crit: 0, dodge: 0, show: 0, static: 0, drink: 0, echo: 0, burn: 0, rest: 0, caught: 0, hold: 0, knack: s.cls ?? null }, add = (fx) => { for (const [q, n] of Object.entries(fx)) out[q] = TIMES.includes(q) ? out[q] * n : (out[q] ?? 0) + n; }; for (const k of TIMES) out[k] = 1; for (const k of [...all.passives, ...GIFT.map((g) => g[0])]) if (PASSIVES[k] && knows(s, k)) add(PASSIVES[k].fx); add(SPEC[s.look?.outfit]?.[1] ?? {}); return out; }
 /** What has to be known before k: any one of these will do. */
 export const before = (cls, k) => { const T = TREES[cls] ?? TREES.warrior, [a, b, c, d] = T.attacks; if (k === b || k === c) return [a]; if (k === d) return [b, c]; if (k === T.mid) return [d]; for (const L of [T.left, T.right]) { const i = L.indexOf(k); if (i >= 0) return [[], [L[0]], [L[1]], [L[4]], [L[0]], [L[2], L[3]]][i]; } return []; };
 export const after = (cls, k) => before(cls, k)[0] ?? null;

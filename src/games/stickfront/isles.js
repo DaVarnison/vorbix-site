@@ -152,12 +152,11 @@ export class Isle {
 
 // ---------- Highcrown, capital of Aurel: farms, a wall, a market town, and a castle over all of it ----------
 /** proud: the Lost Isle is saved, and the city has decided it always believed in you. */
-/** fell: the little island next door has gone. */
-export function highcrown({ proud = false, fell = true } = {}) {
+export function highcrown({ proud = false } = {}) {
   const i = new Isle({ nation: 'aurel', cols: 360, seed: 23 }), S = 30, T = S - 5, at = (...a) => i.art(...a);
   i.mass(3, 336, (c) => (c < 5 ? S + 1 : c < 258 ? S : c < 268 ? S - Math.floor((c - 256) / 2) : T), 21); i.bridge(337, 359, T, true); i.pave(5, 78, B.path); i.pave(79, 336, B.cobble); i.pave(232, 256, B.sand);
   // outside the wall: the long house, right on the edge, with the school and the post up the lane
-  if (!fell) at('frond', -9, { sheds: true }, -3.4, -2); at('house', 16, { nation: 'farm', n: 1, w: 5.4, floors: 2 }, NEAR); at('fence', 8, { w: 3 }, -1.6); at('kit', 22.5, { name: 'veg', k: 1.1 }, -1.4); at('tree', 5.5, { n: 1, s: .9 }, -3); at('dovecote', 75, {}, NEAR);
+  at('house', 16, { nation: 'farm', n: 1, w: 5.4, floors: 2 }, NEAR); at('fence', 8, { w: 3 }, -1.6); at('kit', 22.5, { name: 'veg', k: 1.1 }, -1.4); at('tree', 5.5, { n: 1, s: .9 }, -3); at('dovecote', 75, {}, NEAR);
   at('house', 34, { nation: 'farm', n: 2, w: 4.4, floors: 1 }, NEAR); at('school', 62, {}, NEAR); at('fence', 26, { w: 3.6 }, -1.6); at('crops', 48, { w: 8 }, -3); at('scarecrow', 48, {}, -2.7); at('kit', 41, { name: 'wagon' }, -1.4); at('kit', 55, { name: 'hay' }, -1.4);
   const out = i.tier(20, 78, 1.5, -8, { wall: '#9c8a6a' }); out('windmill', 28, { nation: 'farm' }); out('crops', 42, { w: 9 }); out('house', 57, { nation: 'farm', n: 4, w: 4, floors: 1 }); out('tree', 68, { n: 1 }); out('tree', 51, { n: 0 });
   at('gatehouse', 86, {}, -1.8); i.torches.push([82, S - 7, -1.6], [90, S - 7, -1.6]);

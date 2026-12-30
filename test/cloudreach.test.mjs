@@ -9,7 +9,7 @@ import { EDGE, LETTERS, ROOMS, roomLand, spotIn } from '../src/games/stickfront/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { footing } from '../src/games/stickfront/land.js';
-import { ALSO, BIRTHDAY, CALLED, called, DIARY, EDGES, FOLK, GOODS, GOSSIP, REMARKS, JOBS, LORE, PARTS, PARTS_BAG, PRACTICE, RANKS, SHOPS, STANDING, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, adrift, fallen, favour, nameOf, rank, renown, standing, woken, written } from '../src/games/stickfront/quest.js';
+import { ALSO, BIRTHDAY, CALLED, called, DIARY, EDGES, FOLK, GOODS, GOSSIP, REMARKS, JOBS, HANDIN, MASTERS, LORE, PARTS, PARTS_BAG, PRACTICE, RANKS, SHOPS, STANDING, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, adrift, fallen, favour, nameOf, rank, renown, standing, woken, written } from '../src/games/stickfront/quest.js';
 import { battle, seeded } from './battle.mjs';
 import { GOALS, award } from '../src/games/stickfront/goals.js';
 import { HEARTS, perish, strength } from '../src/games/stickfront/lives.js';
@@ -127,7 +127,7 @@ test('every class has something to hold', () => { for (const c of Object.values(
 test('practice can be finished, and the kite needs the second jump', () => {
   const land = PRACTICE.build().land, go = (twice) => explore(land, mid(PRACTICE.start), footing(land, { c: PRACTICE.start }), [mid(9), mid(99)], twice), a = go(true), b = go(false), spot = (o) => [mid(o.c), footing(land, o) + 20];
   for (const i of PRACTICE.items) assert.ok(near(a.touched, ...spot(i), 28, 48), i.id); assert.ok(!near(b.touched, ...spot(PRACTICE.items[1]), 28, 48), 'one jump is enough'); assert.ok(near(b.touched, ...spot(PRACTICE.items[0]), 28, 48));
-  for (const p of PRACTICE.people) assert.ok(near(a.touched, mid(p.c), footing(land, { c: p.c }), 48, 56), p.id); assert.deepEqual(a.stuck, []); assert.ok(near(b.touched, mid(40), 200, 30, 20), 'the log is too tall');
+  for (const p of PRACTICE.people) for (const c of typeof p.c === 'function' ? [0, 7].map((practice) => p.c({ step: { practice } })) : [p.c]) assert.ok(near(a.touched, mid(c), footing(land, { c }), 48, 56), p.id); assert.deepEqual(a.stuck, []); assert.ok(near(b.touched, mid(40), 200, 30, 20), 'the log is too tall');
 });
 test('capitals open one voyage at a time, and small islands have to be walked to first', async () => {
   const { fresh, heard, passage, reached } = await game(), s = fresh(), W = WORLD; s.seen.highcrown = 1;
@@ -188,12 +188,13 @@ test('every job on the boards can be done, and a broken one is dropped', async (
     const list = Object.entries(JOBS).filter(([, J]) => J.isle === isle); if (!list.length) continue; const w = WORLD[isle], land = w.build({ lit: true, raised: true }).land, { touched } = explore(land, mid(w.start), footing(land, { c: w.start }), [10, land.w - 10]);
     for (const [k, J] of list) {
       assert.equal([J.fetch, J.to, J.fight].filter(Boolean).length, 1, k); assert.ok(J.pay > 0 && J.xp > 0 && J.about && J.by, k); if (J.ok) assert.ok(!J.ok(fresh()), k);
-      for (const c of J.fetch ?? []) if (!near(touched, mid(c), footing(land, { c }) + 20, 28, 48)) bad.push(`${k}: ${c}`);
+      for (const c of J.fetch ?? []) { const q = c.c ? c : { c }; if (!near(touched, mid(q.c), footing(land, q) + 20, 28, 48)) bad.push(`${k}: ${JSON.stringify(c)}`); } if (J.fetch) { const x = J.fetch.map((c) => c.c ?? c); assert.ok(Math.max(...x) - Math.min(...x) > 180, `${k}: all in one place`); }
+      assert.equal(HANDIN[k]?.length, 2, k); assert.ok(MASTERS[isle] && w.people.some((q) => q.id === MASTERS[isle]), k);
       if (J.to) { const p = w.people.find((q) => q.id === J.to); assert.ok(p && p.from == null && p.to == null, k); speakers(J.talk); if (!indoors.has(J.to) && typeof p.c !== 'number') bad.push(k); }
       if (J.fight && !near(touched, mid(J.fight.near), footing(land, { c: J.fight.near, r: J.fight.r }), 40, 60)) bad.push(`${k}: fight`);
     }
   }
-  assert.deepEqual(bad, []); const s = (job) => mend({ ...fresh(), job }).job; assert.equal(s({ id: 'constructor' }), null); assert.equal(s('x'), null); assert.deepEqual(s({ id: 'apples', got: [1, 'x', 99], on: false }), { id: 'apples', got: [1], on: false }); assert.deepEqual(mend({ ...fresh(), jobs: { apples: 2, nope: 1, mine: 'x' } }).jobs, { apples: 2 });
+  assert.deepEqual(bad, []); const s = (job) => mend({ ...fresh(), job }).job; assert.equal(s({ id: 'constructor' }), null); assert.equal(s('x'), null); assert.deepEqual(s({ id: 'apples', got: [1, 'x', 99], on: false }), { id: 'apples', got: [1], on: false }); assert.equal(s({ id: 'apples', got: [0, 1, 2, 3, 4] }).done, 1); assert.deepEqual(mend({ ...fresh(), jobs: { apples: 2, nope: 1, mine: 'x' } }).jobs, { apples: 2 });
 });
 const bout = (o = {}, cls = 'hunter', foes = [{ name: 'B', hp: 300, kind: 'grunt', at: 247 }]) => {
   const land = WORLD.highcrown.build({}).land, y = footing(land, { c: 245 }), sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'A', x: mid(245), y }] }, { faction: 'tide', fighters: [] }] });
@@ -279,9 +280,9 @@ test('ranks and standing come from jobs, and the right rank opens an island', as
   assert.ok(Object.values(WORLD).filter((w) => w.lead).every((w) => RANKS[w.lead] && (w.left.map || w.right.map)), 'a way back'); s.jobs = { mine: 1 }; assert.equal(renown(s), 2, 'a fight is worth two'); assert.equal(favour(s, 'rootholm'), 2); assert.equal(favour(s, 'sunspire'), 0); s.step.rootholm = 7; assert.equal(STANDING[standing(s, 'rootholm')][0], 'Welcome'); assert.equal(mend({ ...fresh(), rank: -3 }).rank, 0);
 });
 test('scenes only use people and moves that exist, and Highcrown starts out knowing you', async () => {
-  const { fresh } = await game(), s = fresh(), moves = new Set(['wait', 'see', 'near', 'up', 'ease', 'cut', 'enter', 'go', 'leave', 'face', 'pose', 'tint', 'snow', 'dark', 'hide', 'alone', 'prop', 'play', 'tune', 'jolt', 'stay']), ids = new Set(Object.values(WORLD).flatMap((w) => w.people.flatMap((p) => [p.id, p.name]))); let n = 0;
+  const { fresh } = await game(), s = fresh(), moves = new Set(['wait', 'see', 'near', 'up', 'ease', 'cut', 'enter', 'go', 'leave', 'face', 'pose', 'tint', 'snow', 'dark', 'hide', 'alone', 'prop', 'bird', 'play', 'tune', 'jolt', 'stay']), ids = new Set(Object.values(WORLD).flatMap((w) => w.people.flatMap((p) => [p.id, p.name]))); let n = 0;
   const check = (l) => { for (const d of l) { if (Array.isArray(d) || typeof d === 'string') continue; n++; for (const k in d) assert.ok(moves.has(k), k); for (const [who] of [...d.enter ?? [], ...d.go ?? []]) assert.ok(who === 'me' || cast.has(who), who); for (const who of [...Object.keys(d.face ?? {}), ...Object.keys(d.pose ?? {}), ...(typeof d.see === 'string' ? [d.see] : [])]) assert.ok(who === 'me' || ids.has(who), who); assert.ok((d.wait ?? 0) < 6, 'nobody wants to wait that long'); } };
-  const a = { s, along: () => 9, step: 1, event: (k, f) => f(), say: (l) => check(l), give() {}, next() {}, fight() {}, map() {}, learn() {} }; check(BIRTHDAY.night); check(BIRTHDAY.morning);
+  const a = { s, along: () => 9, step: 1, event: (k, f) => f(), say: (l) => check(l), give() {}, next() {}, fight() {}, map() {}, learn() {} }; for (const k of ['night', 'dawn', 'morning']) check(BIRTHDAY[k]); for (const k of ['special', 'bout', 'kite']) check(PRACTICE.lessons[k]);
   for (const q of WORLD.highcrown.quest.slice(0, 7)) { check(typeof q.talk === 'function' ? q.talk(a) : q.talk ?? []); check(typeof q.after === 'function' ? q.after(a) : q.after ?? []); q.then?.(a); } check(ROOMS.guardhall.first(a)); assert.ok(n > 40);
   assert.equal(STANDING[standing(s, 'highcrown')][0], 'Known here'); assert.equal(STANDING[standing(s, 'rootholm')][0], 'Stranger'); assert.equal(Object.keys(PRACTICE.lessons).length, 9);
 });
@@ -379,6 +380,19 @@ test('every outfit and weapon can be got, and does what it says', async () => {
   for (const q of Object.values(FITS)) for (const k of ['wear', 'top', 'trim']) assert.ok(q[k] && COVERS.includes(k));
   const s = mend({ v: 1, cls: 'mage', arms: ['reed', 'knife', 'nope', 'reed', 5], arm: 'knife', fits: ['norman', '__proto__'], look: { outfit: 'constructor' } }); assert.deepEqual(s.arms, ['reed', 'knife']); assert.equal(armed(s), 'staff1', 'not a mage thing'); s.arm = 'reed'; assert.equal(armed(s), 'reed'); assert.deepEqual(armoury(s), ['staff1', 'reed']); assert.equal(closet(s).length, 10); assert.equal(s.look.outfit, null);
   assert.deepEqual(earn(s, ['rootholm'], { jobs: 20 }).sort(), ['greenleaf', 'longview', 'rootwood', 'wayfarer']); assert.deepEqual(earn(s, ['rootholm'], { jobs: 21 }), []);
+});
+test('every outfit does something for you, and says so', async () => {
+  const { FITS, SPEC, specOf } = await import('../src/games/stickfront/wares.js'), { gifts } = await import('../src/games/stickfront/brawl.js'); assert.deepEqual(Object.keys(SPEC).sort(), Object.keys(FITS).sort());
+  const bare = gifts({ cls: 'mage', look: {} }); for (const k of Object.keys(FITS)) { const g = gifts({ cls: 'mage', look: { outfit: k } }), n = Object.keys(SPEC[k][1]).length; assert.equal(specOf(k).length, n, k); assert.ok(specOf(k).every(([, , d]) => d === 1), k); assert.equal(Object.keys(g).filter((q) => g[q] !== bare[q]).length, n, k); }
+  assert.ok(specOf('norman', 'norman').every(([, , d]) => d === 0));
+});
+test('no two things in the game share a name by accident', async () => {
+  // it happened twice: the coin counter took the name of what finishes a job, and one number took the name of what the map asks
+  const { readFileSync } = await import('node:fs'), src = readFileSync(new URL('../src/games/stickfront/adventure.js', import.meta.url), 'utf8'), names = [...src.matchAll(/^  (?:async )?function (\w+)/gm)].map((m) => m[1]); assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
+  const top = [...src.matchAll(/^(?:export )?(?:const|function) (\w+)/gm)].map((m) => m[1]), inner = [...src.matchAll(/^  (?:const|let|function) (.*)$/gm)].flatMap((m) => [...m[1].split('=>')[0].matchAll(/(?:^|, )(\w+)(?= = |\(|$)/g)].map((q) => q[1])); assert.deepEqual(inner.filter((n) => top.includes(n)), []);
+});
+test('a step that happens at the job board leaves the board alone', () => {
+  for (const w of Object.values(WORLD)) for (const q of w.quest) if (q.at && !q.talk) assert.ok(q.wait, `${q.goal}: nothing to say, and no other way on`);
 });
 test('people notice every outfit, and the harder ones are earned', () => {
   assert.deepEqual(Object.keys(REMARKS).sort(), Object.keys(FITS).sort()); for (const l of Object.values(REMARKS)) assert.ok(l.length && l.every((q) => q.length < 90));
