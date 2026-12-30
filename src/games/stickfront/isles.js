@@ -102,6 +102,19 @@ export class Isle {
     put('rails', 114.6, 38, { w: 3 }, -.35, -.05); put('rails', 127.6, 38, { w: 6 }, -.35, -.05); put('rails', 147, 46, { w: 23 }, -.35, -.05); for (const c of [115, 128]) put('pitprop', c, 38, { h: 2.5 }, -1.5); for (const c of [116, 130, 143, 156, 168]) put('pitprop', c, 46, { h: 2.5 }, -1.5); put('brickedup', 106, 46, {}, -1.7); put('cartbumper', 173, 46, {}, -1.4);
     this.cart = { name: 'orecart', c: 110, o: {}, z: .3, up: 0, r: 38, x0: 110 * CELL + 10, y0: L.top(38) }; this.pics.push(this.cart); for (const [c, r] of [[103, 34], [112, 34], [124, 35], [132, 35], [101, 43], [111, 43], [136, 43], [150, 43], [162, 43], [181, 43]]) this.torches.push([c, r, -1.6]); return this;
   }
+  /** Everything under the fifth island: down the well, along the big pipes, and past the thing that breathes. going: the pipes blow, one way or the other, and take you with them. */
+  lungs(going) {
+    const L = this.land, D = this.under, s = going ? 2 : 0, put = (name, c, r, o = {}, z = -1.72, up = 0, q = {}) => this.pics.push({ name, c, o, z, up, r, ...q });
+    this.box(38, 192, 40, 54, B.stone); this.hatch(45, 47, 40, 60, 8); this.trap(56, 58, 38, 50); // the well
+    this.room(52, 188, 45, 49, D); this.room(118, 140, 40, 44, D); this.line(51, 189, 50, B.cobble); this.hatch(153, 155, 130, 156, 7); this.trap(147, 149, 29, 50); // the pipes, the big room, and the old store
+    for (const [c, w] of [[91, 25], [159, 17]]) put('glasspipe', c + .5, 50, { w, s }, .5, 0); put('lungs', 129, 50, { s }, -1.7); put('farhorn', 42.6, 38, {}, -1.7, .4); put('tallness', 121.4, 50, {}, -1.7); put('kit', 134.6, 29, { name: 'crate' }, -1.6); put('kit', 137, 29, { name: 'barrel' }, -1.6);
+    for (const [c, r] of [[50, 35], [54, 47], [120, 42], [138, 42], [134, 26], [144, 26], [186, 47]]) this.torches.push([c, r, -1.6]); if (!going) return this;
+    this.trap(63, 65, 27, 50, false); this.trap(184, 186, 30, 50, false); for (const c of [64, 185]) put('windgrate', c, 50, {}, -1.74, .3);
+    const pipe = (a, b, v) => ({ x0: a * CELL, x1: b * CELL, y0: L.top(45), y1: L.top(50) + 2, v: v * 430, tint: '#8ff0ff', glide: true }), blow = (c0, r, got) => ({ x0: c0 * CELL + 2, x1: (c0 + 3) * CELL - 2, y0: L.top(r) - 30, y1: L.top(50) + 2, got });
+    const way = { true: [[pipe(67, 116, 1), pipe(142, 185, 1)], blow(184, 9, 'windeast')], false: [[pipe(66, 116, -1), pipe(142, 183, -1)], blow(63, 7, 'windwest')] };
+    this.wheel = { c: 136, r: 47, id: 'lungs', label: 'Push the long arm', done: ['It breathes the other way', 'The pipes blow to the square now.', 'The pipes blow to the oak now.'], sound: 'lower', turn: (east) => { L.flows.splice(0, 9, ...way[east][0]); L.lifts.splice(0, 9, way[east][1]); for (const p of this.pics) if (p.east != null) p.hide = p.east !== east; } };
+    for (const east of [true, false]) put('breatharm', 136, 50, { east }, -1.5, 0, { east }); this.wheel.turn(true); return this;
+  }
   /** A washing line you can bounce on, w units long, level with the top of row r. */
   wash(c, w, r, n = 0) { this.land.springs.push({ x0: c * CELL + 10 - w * 20, x1: c * CELL + 10 + w * 20, y: this.land.top(r) }); this.pics.push({ name: 'washing', c, o: { w, n }, z: -.2, up: -1.6, r }); }
   /** A cargo net, slung between two posts. It throws you back up, like a washing line does. */
@@ -269,40 +282,40 @@ export function pigeonrock() {
  * rebuilt: a few weeks later, once eleven hundred people have moved in and somebody has found the drawings.
  */
 export function lostisle({ risen = false, rebuilt = false } = {}) {
-  const i = new Isle({ nation: 'aurel', cols: 302, seed: 97, sky: rebuilt ? 'neon' : risen ? 'dawn' : 'gloom', earth: ['#7c7f6a', '#4f5566'] }), S = 30, at = (...a) => i.art(...a), jet = ['#ff5fa8', '#2ff0c8', '#ffd24a', '#9a86ff', '#3fb8ff'];
+  const i = new Isle({ nation: 'aurel', cols: 302, seed: 97, sky: rebuilt ? 'neon' : risen ? 'dawn' : 'gloom', earth: rebuilt ? ['#46507c', '#2a2f55'] : ['#7c7f6a', '#4f5566'] }), S = 30, at = (...a) => i.art(...a), jet = ['#ff5fa8', '#2ff0c8', '#ffd24a', '#9a86ff', '#3fb8ff'], s = rebuilt ? 2 : risen ? 1 : 0; i.hand = rebuilt ? 'bright' : 'worn'; // two islands, drawn by two different people
   // three steps up from the landing to the high meadow, and down again to the garden and the stone
   i.mass(8, risen ? 290 : 224, (c) => (c < 50 ? S : c < 56 ? S - ((c - 48) >> 1) : c < 118 ? S - 3 : c < 128 ? S - 3 - ((c - 116) >> 1) : c < 166 ? S - 8 : c < 182 ? S - 8 + ((c - 164) >> 1) : S), 17); i.pave(8, 224, B.path); i.pave(...(rebuilt ? [186, 238] : [204, 220]), B.cobble);
-  at('house', 30, { nation: 'farm', n: 5, w: 5.4, floors: 2 }); at('fence', 20, { w: 5 }, -2.8); at('kit', 38, { name: 'bucket' }, -1.9); at('kit', 41, { name: 'barrel' }, -2); at('well', 46, {}, -2.2); at('shrine', 14, {}, -2.4);
+  // the towers are the same towers, broken or whole. n and column never change
+  const up = i.tier(12, 116, 2.4, -8, { wall: rebuilt ? '#4a5670' : '#7f8878', grass: rebuilt ? '#5d6b86' : undefined, stairs: [58] }), towers = [[24, 1], [54, 3], [70, 0], [86, 2], [103, 4]]; for (const [c, n] of towers) up('spire', c, { n, s });
+  const far = i.tier(30, 112, 5, -14, { wall: rebuilt ? '#3d4766' : '#747c78', grass: rebuilt ? '#505d7c' : undefined }); for (const [c, n] of [[38, 4], [62, 2], [78, 1], [95, 3], [109, 0]]) far('spire', c, { n, s, c: jet[(n + 2) % 5] });
+  at('skygate', 14, { s }, -2.6); at('endhouse', 28.8, { s }, NEAR); i.stand(24, 35, S - 6); at('kit', 39, { name: 'barrel' }, -2); at('well', 46, {}, -2);
   // the great oak: in at the roots, or up the outside, with somebody's lookout in the top
-  at('oldoak', 72, { bare: true }, -1.7); for (const [a, b, r] of [[64, 67, S - 7], [74, 78, S - 9], [66, 70, S - 12], [74, 78, S - 15], [66, 70, S - 18], [58, 63, S - 21], [66, 70, S - 23]]) i.perch(a, b, r, 'branch', { trunk: 72 });
-  // somebody's street, all shut up
-  at('house', 90, { nation: 'aurel', n: 3, w: 4.6, floors: 2 }); at('house', 101, { nation: 'veyra', n: 1, w: 4.4, floors: 1 }); at('house', 111, { nation: 'sun', n: 2, w: 4.6, floors: 2 }); at('lamp', 84, { lit: risen }, -1.95); at('lamp', 106, { lit: risen }, -1.95); at('bench', 96, {}, -2);
-  const up = i.tier(60, 116, 2.4, -8, { wall: '#7f8878', stairs: [14] });
-  if (rebuilt) { up('jethome', 66, { c: jet[0], h: 4 }); up('jettower', 80, { c: jet[1] }); up('jethome', 94, { c: jet[3], h: 5 }); up('jethome', 109, { c: jet[2], h: 3.6 }); }
-  else { up('labruin', 64, { n: 2, lit: risen }); up('labruin', 82, { n: 1, lit: risen }); up('labruin', 98, { n: 0, lit: risen }); up('labruin', 111, { n: 2, lit: risen }); }
-  // it was all laboratories once. People have patched up what they could, and the rest is as it fell
-  at('labruin', 160, { n: 0, lit: risen }, -3); for (const [c, n] of rebuilt ? [[131, 3]] : [[22, 1], [50, 0], [121, 2], [177, 1], [199, 0]]) at('labruin', c, { n, lit: risen }, n === 3 ? -2.4 : -5.6); for (const c of [57, 126, 173]) at('labruin', c, { n: 3, lit: risen }, -2.5);
-  // the watch tower on the high meadow, with a stair of broken floors, and the old store dug out underneath it
-  at('gatehouse', 142, {}, -2.2); i.perch(132, 136, S - 12); i.perch(139, 144, S - 15, 'stone'); i.perch(148, 152, S - 18, 'timber', { rail: true }); i.perch(140, 145, S - 21, 'timber', { h: .7, z: -2 }); i.perch(131, 136, S - 24, 'timber', { rail: true }); i.perch(139, 145, S - 27, 'timber', { h: 3, rail: true });
-  i.room(130, 156, S - 5, S - 2); i.room(148, 156, S - 8, S - 6); i.box(153, 154, S - 4, S - 2, B.stone); i.box(155, 156, S - 6, S - 2, B.stone); for (const c of [134, 146]) i.torches.push([c, S - 4, -1.7]);
+  at('oldoak', 72, { bare: true }, -1.7); at('kit', 72, { name: 'door1', k: 1.1 }, -1.6); for (const [a, b, r] of [[60, 67, S - 7], [74, 78, S - 9], [66, 70, S - 12], [74, 78, S - 15], [66, 70, S - 18], [58, 63, S - 21], [66, 70, S - 23]]) i.perch(a, b, r, 'branch', { trunk: 72 });
+  // somebody's street, all shut up: the boat, the tank, and the three floors
+  at('boathouse', 89.6, { s }, -1.8); i.stand(84, 96, S - 14); at('tankhouse', 101.5, { s }, -1.55); at('threehouse', 111.6, { s }, -1.7); at('lamp', 81, { lit: risen }, -1.95); at('lamp', 106.4, { lit: risen }, -1.95);
+  // the high meadow: the watch, with a stair of broken floors, and the room with the lights off
+  if (!rebuilt) at('labruin', 126, { n: 3, lit: risen }, -3); at('watchtower', 137.8, { s }, -2.2); i.perch(132, 136, S - 12); i.perch(139, 144, S - 15, 'stone'); i.perch(148, 152, S - 18, 'timber', { rail: true }); i.perch(140, 145, S - 21, 'timber', { h: .7, z: -2 }); i.perch(131, 136, S - 24, 'timber', { rail: true }); i.perch(139, 145, S - 27, 'timber', { h: 3, rail: true });
+  at('darklab', 160.6, { s }, -2.4); at('spire', 151, { n: 1, s }, -7); at('spire', 168, { n: 3, s }, -8); at('spire', 124, { n: 0, s }, -7); at('rune', 122, { n: 1 }, -2.4);
   // the garden, very tidy, and the anchor stone at the end of it. Nobody goes near it
-  at('rune', 122, { n: 1 }, -2.4); if (rebuilt) { // the square. Everything else on the island is built round it
-    at('skypost', 190, { c: jet[1] }, -2.9); at('skypost', 234, { c: jet[1], flip: true }, -2.9); for (const c of [196, 228]) { at('skybed', c, { w: 4.6, c: jet[1] }, -3.7); at('hedge', c, { w: 5 }, -4.4); } for (const c of [195, 203, 221, 229]) at('bench', c, {}, -2.4); for (const c of [191, 199, 225, 233]) at('lamp', c, {}, -1.95); at('fountain', 184, {}, -4.2); at('fountain', 240, {}, -4.6);
-  } else { for (const c of [188, 194, 200]) at('hedge', c, { w: 2.2 }, -2.3); at('crops', 192, { w: 7 }, -3.6); at('fountain', 183, {}, -3.6); }
+  at('sitwall', 173, {}, -1.9); at('glasshouse', rebuilt ? 176 : 191, { s }, rebuilt ? -5.4 : -3.8); at('spire', 187, { n: 4, s }, rebuilt ? -5.4 : -7.5);
+  if (rebuilt) { // the square. Everything else on the island is built round it
+    at('skypost', 192, { c: jet[1] }, -2.9); at('skypost', 234, { c: jet[1], flip: true }, -2.9); for (const c of [198, 228]) { at('skybed', c, { w: 4.6, c: jet[1] }, -3.7); at('hedge', c, { w: 5 }, -4.4); } for (const c of [196, 203, 221, 229]) at('bench', c, {}, -2.4); for (const c of [194, 200, 225, 233]) at('lamp', c, {}, -1.95); at('fountain', 240, {}, -4.6);
+  } else for (const c of [185, 197, 201]) at('hedge', c, { w: 2.2 }, -2.3);
   at('bigstone', 212, { h: 11, out: !risen }, -2.6);
   if (risen) { // what came up out of the cloud, and sat down
-    i.pave(225, 290, B.sand); i.pave(228, 288, B.sand_block); if (!rebuilt) at('chunk', 226, { n: 2 }, -2.8, -3); for (const c of [20, 42, 86, 98, 124, 160, 190, 204, 220, 236, 258, 280]) i.torches.push([c, i.top[c] - 1, -1.8]); at('stall', 80, { a: '#2fa39a', b: '#fff1d0', k: 1 }, -1.95); at('bench', 38, {}, -2);
-    at('pyramid', 250, { w: rebuilt ? 17 : 15, cap: rebuilt }, -9); for (const c of rebuilt ? [248, 263, 287] : [230, 246, 262, 286]) at('palm', c, { n: c % 3 }, -3.4);
+    i.pave(225, 290, B.sand); i.pave(228, 288, B.sand_block); if (!rebuilt) at('chunk', 226, { n: 2 }, -2.8, -3); for (const c of [20, 42, 98, 124, 160, 204, 220, 236, 258, 280]) i.torches.push([c, i.top[c] - 1, -1.8]); at('stall', 79.5, { a: '#2fa39a', b: '#fff1d0', k: 1 }, -1.95);
+    at('sunhill', 250, { s }, -9); for (const c of rebuilt ? [263, 287] : [230, 246, 262, 286]) at('palm', c, { n: c % 3 }, -3.4);
     if (rebuilt) { i.perch(238, 242, S - 4, 'awning', { a: '#ff5fa8', b: '#3b485e' }); i.perch(246, 250, S - 8, 'catwalk', { a: jet[1], rail: true }); i.perch(254, 258, S - 12, 'catwalk', { a: jet[0], wall: true, rail: true, z: -2.2 }); i.perch(262, 267, S - 8, 'catwalk', { a: jet[4], rail: true }); i.ladder(252, S - 9, S); }
     else for (const [a, b, r] of [[238, 242, S - 4], [246, 250, S - 8], [254, 258, S - 12], [262, 267, S - 8]]) i.perch(a, b, r, 'arch', { a: '#d9ae6c' });
   }
   if (risen && !rebuilt) { at('obelisk', 238, {}, -2.6); at('chunk', 264, { n: 1 }, -3, -3); at('statue', 276, {}, -2.6); at('chunk', 284, { n: 0 }, -3, -3); }
   if (rebuilt) {
-    at('stall', 240, { a: '#3b485e', b: '#ff5fa8', k: 2 }, -1.95); at('jethome', 246, { c: jet[1], h: 5.4 }, -2.9); at('neonsign', 267, { n: 0, c: jet[0] }, -2); at('neonsign', 236, { n: 1, c: jet[3] }, -2.2); at('neonsign', 78, { n: 1, c: jet[4] }, -2.2); at('jethome', 256, { c: jet[0] }, -2.3); at('jethome', 274, { c: jet[3], h: 3.8 }, -2.3); at('jettube', 265, { w: 13, h: 7 }, -3.6); at('obelisk', 284, {}, -2.6);
-    const b = i.tier(226, 290, 2.6, -9.5, { wall: '#4a5670', grass: '#5d6b86' }); b('jettower', 238, { c: jet[4] }); b('jettower', 270, { c: jet[0] }); b('jethome', 282, { c: jet[2], h: 6 }); at('jettower', 178, { c: jet[3] }, -6.5); at('jethome', 120, { c: jet[0], h: 4.4 }, -5.5); at('jettower', 163, { c: jet[4] }, -7); at('jethome', 172, { c: jet[2], h: 6.4 }, -5.2);
+    at('stall', 240, { a: '#3b485e', b: '#ff5fa8', k: 2 }, -1.95); at('leghouse', 246, { n: 1, c: jet[1], h: 5.4 }, -2.9); at('leghouse', 256, { n: 2, c: jet[0] }, -2.3); at('tramdiner', 273.5, {}, NEAR); i.stand(267, 280, S - 8); at('obelisk', 285, {}, -2.6); at('skyway', 262, { w: 15, h: 8.4 }, -5.4); at('skyway', 178, { w: 15, h: 9, c: jet[0] }, -6.4);
+    const b = i.tier(226, 290, 2.6, -10.5, { wall: '#4a5670', grass: '#5d6b86' }); b('spire', 236, { n: 2, s }); b('spire', 266, { n: 0, s }); b('spire', 281, { n: 1, s, c: jet[4] });
     for (const [c, h, z, k, f] of [[92, 9.5, -4, 0, 12], [160, 12, -5, 3, 16], [236, 9.8, -3.2, 2, 11], [262, 12.6, -4.4, 1, 14], [276, 8, -5, 4, 9]]) at('jetcar', c, { c: jet[k], fly: f }, z, h);
+    i.perch(188, 192, 9, 'catwalk', { a: jet[1], rail: true, wall: true }); i.perch(180, 183, 14, 'catwalk', { a: jet[0], rail: true, wall: true });
   }
-  i.green(10, 180, { every: rebuilt ? 11 : 29, trees: ['tree', 'kit:pine'], z: rebuilt ? -5 : -4.6 }); return i;
+  i.lungs(rebuilt); i.green(40, 180, { every: rebuilt ? 23 : 29, trees: ['tree', 'kit:pine'], z: -5 }); return i;
 }
 export function halfpenny() {
   const i = new Isle({ nation: 'vanguard', cols: 140, seed: 53, sky: 'gloom', earth: ['#a07a4a', '#5f5452'] }), S = 30, at = (...a) => i.art(...a); i.mass(8, 131, (c) => (c > 40 && c < 62 ? S + 1 : S), 17); i.bridge(0, 7, S); i.pave(8, 131, B.path); i.lake(44, 58, S + 1);

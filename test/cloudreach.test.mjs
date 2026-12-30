@@ -301,7 +301,7 @@ test('the Made with page credits everything that needs it', async () => {
 });
 
 test('every picture an island or a room asks for has been drawn', async () => {
-  const { readFileSync } = await import('node:fs'), read = (f) => readFileSync(new URL(`../src/games/stickfront/${f}`, import.meta.url), 'utf8'), paint = new Set([...`${read('world/paint.js')}\n${read('world/landmarks.js')}\n${read('world/jungle.js')}\n${read('world/drains.js')}\n${read('world/sands.js')}\n${read('world/north.js')}`.matchAll(/(?:^|[ ;}])(\w+)\([^()]*(?:\{[^}]*\})?[^()]*\) \{/gm)].map((m) => m[1])), room = read('world/room.js');
+  const { readFileSync } = await import('node:fs'), read = (f) => readFileSync(new URL(`../src/games/stickfront/${f}`, import.meta.url), 'utf8'), paint = new Set([...`${read('world/paint.js')}\n${read('world/landmarks.js')}\n${read('world/jungle.js')}\n${read('world/drains.js')}\n${read('world/sands.js')}\n${read('world/north.js')}\n${read('world/ever.js')}`.matchAll(/(?:^|[ ;}])(\w+)\([^()]*(?:\{[^}]*\})?[^()]*\) \{/gm)].map((m) => m[1])), room = read('world/room.js');
   for (const [name, w, how] of cases) for (const p of w.build(how).pics) assert.ok(paint.has(p.name), `${name}: no picture called ${p.name}`);
   for (const [k, R] of Object.entries(ROOMS)) for (const [name] of R.set) assert.ok(new RegExp(`[ {,]${name}: `).test(room), `${k}: no picture called ${name}`);
 });

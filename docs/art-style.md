@@ -25,6 +25,17 @@ It started with our characters (the Windfolk) and what we learned from how flat,
 | Sunspire | sand and gold | painted bands of blue, red, green | flat roofs you live on |
 | Emberfell | dark timber | turf and straw | low, warm, smoky |
 
+## Drawn twice
+
+One island gets two styles, because it is two different places at two different times. The buildings stay in the same spots, so you can recognise them, but everything on the island changes hands: ground, trees, houses, props, tunnels and the insides of rooms. It must never be just a change of colour.
+
+| Hand | Line | Colour | Texture |
+| --- | --- | --- | --- |
+| `worn` | charcoal, gone over twice, wobbly | thin washes that miss the edges, all faded towards grey | hatching on the dark side, scribbled leaves, broken tops |
+| `bright` | ruler-sharp navy with a thin lit line inside it | two flat tones, dark metal, strips of light | seams and panels, six-sided leaves, light running through the rock |
+
+An island picks its hand with `isle.hand`. People, animals and your own things stay in ordinary Windcut in both.
+
 ## Lettering
 
 Signs and titles are Grenze Gotisch, cream on plum, in ordinary capitals and small letters. Everything you read at length is Alegreya Sans. The journal map is handwriting.
@@ -39,7 +50,7 @@ The map isn't in Windcut, because *you* drew it. It's a scratchy pen that goes o
 | --- | --- |
 | `world/paint.js` | The tools (`part`, `cone`, `slope`, `curl`, `leaves`, `contour`) and ordinary buildings |
 | `world/pieces.js` | Doors, windows, plants, barrels, and the pictures on signs |
-| `world/landmarks.js` | Buildings there's only one of |
+| `world/landmarks.js`, `jungle.js`, `sands.js`, `north.js`, `ever.js` | Buildings there's only one of, island by island |
 | `world/paper.js` | The ground |
 | `world/sketch.js` | The islands on the journal map |
 

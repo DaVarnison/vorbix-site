@@ -2,6 +2,7 @@
 // Sizes are in world units (a person is about 1.3 tall). x runs right, y runs UP from the ground.
 import { beast } from './beasts.js';
 import { DRAINS } from './drains.js';
+import { EVER } from './ever.js';
 import { NORTH } from './north.js';
 import { SANDS } from './sands.js';
 import { JUNGLE } from './jungle.js';
@@ -11,6 +12,11 @@ import AT from './piece-sizes.json' with { type: 'json' };
 
 export const DOT = 96, INK = '#2b1a33'; // pixels in one world unit, and the outline colour
 let fine = 1; // how much detail to draw with
+/** Whose hand it's drawn in. Nearly everything is Windcut (null). The Lost Isle has two of its own: 'worn', charcoal and thin old washes, and 'bright', drawn with a ruler and edged with light. */
+let hand = null; const COAL = '#35313d', PAPER = '#d9d6d0', NAVY = '#141a38', KEEP = new Set(['#ffc46a', '#ffce4a', '#ff5fa8', '#2ff0c8', '#ffd24a', '#9a86ff', '#3fb8ff', '#ffe2a6', '#ffb45a']);
+export const inHand = (h, f) => { const was = hand; hand = h; try { return f(); } finally { hand = was; } };
+/** An old wash: most of the colour has gone, but anything lit keeps all of it. */
+export const faded = (c, k = 1) => { if (KEEP.has(c) || !/^#[\da-f]{6}$/i.test(c)) return c; const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), l = v[0] * .3 + v[1] * .59 + v[2] * .11; return `#${v.map((q, i) => Math.round((q + (l - q) * .58 * k) * (1 - .16 * k) + [212, 210, 214][i] * .16 * k).toString(16).padStart(2, '0')).join('')}`; };
 const rand = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed & 0xffffff) / 0x1000000; };
 export const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = (v) => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)))); return `#${((f(n >> 16) << 16) | (f(n >> 8 & 255) << 8) | f(n & 255)).toString(16).padStart(6, '0')}`; };
 const SHADOW = 'rgba(66, 34, 118, .3)', LIGHT = 'rgba(255, 244, 206, .42)'; // shade is always violet and light is always warm, whatever they fall on
@@ -29,16 +35,28 @@ export class Art {
   }
   /** A filled shape. Light comes from the top left, so there's a warm edge there and a violet one opposite. The outline is thicker on the dark side. dots: how many nicks the wind has made in it. */
   part(pts, color, { line = .045, lo = .18, hi = .07, dots = .5, inside } = {}) {
-    const g = this.g, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = x1 - x0, h = y1 - y0, R = this.R, d = Math.min(.24, Math.max(.02, Math.min(w, h) * (.1 + lo * .35)));
+    if (hand) return this[hand](pts, color, { line, lo, inside }); const g = this.g, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = x1 - x0, h = y1 - y0, R = this.R, d = Math.min(.24, Math.max(.02, Math.min(w, h) * (.1 + lo * .35)));
     g.save(); this.cut(pts); g.fillStyle = color; g.fill(); g.clip(); inside?.(g, x0, y0, w, h);
     if (dots) { g.fillStyle = shade(color, -.16); for (let i = Math.min(12, w * h * dots * .5 * (R() + .5)) | 0; i > 0; i--) { const x = x0 + R() * w, y = y0 + R() * h, l = .07 + R() * .14; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l * .6, y + l * .34, x + l, y + l * .1); g.quadraticCurveTo(x + l * .5, y + l * .12, x, y); g.fill(); } }
     if (lo) { this.cut(pts); this.cut(pts, -d, d * .8, true); g.fillStyle = SHADOW; g.fill('evenodd'); } if (hi) { this.cut(pts); this.cut(pts, d * .34, -d * .34, true); g.fillStyle = LIGHT; g.fill('evenodd'); }
     g.restore(); if (line) { g.strokeStyle = INK; g.lineWidth = line * .72; this.cut(pts); g.stroke(); this.cut(pts, line * .26, -line * .26); g.stroke(); }
   }
+  /** A shape in charcoal: the wash misses the edges, the shade is scratched on, and every line has been gone over twice. */
+  worn(pts, color, { line = .045, lo = .18, inside } = {}) {
+    const g = this.g, R = this.R, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = x1 - x0, h = y1 - y0, small = Math.min(w, h), c = faded(color), off = Math.min(.07, small * .07); g.save(); this.cut(pts); g.fillStyle = KEEP.has(color) ? c : mix(c, PAPER, .62); g.fill(); g.clip(); this.cut(pts, off, -off * .8); g.fillStyle = c; g.fill(); inside?.(g, x0, y0, w, h);
+    if (small > .5) for (let i = Math.min(7, w * h * .3) | 0; i >= 0; i--) { g.fillStyle = i % 2 ? 'rgba(236, 234, 230, .16)' : 'rgba(53, 49, 61, .07)'; g.beginPath(); g.ellipse(x0 + R() * w, y0 + R() * h, small * (.12 + R() * .2), small * (.08 + R() * .12), R() * 3, 0, 7); g.fill(); } // damp
+    if (lo && small > .16) { const d = Math.min(small * .42, .9), step = .1 + Math.min(.05, small * .02); this.cut(pts); this.cut(pts, -d, d * .5, true); g.clip('evenodd'); g.strokeStyle = COAL; g.lineWidth = .026; g.globalAlpha = .62; for (let q = x0 - h; q < x1 + .1; q += step * (.8 + R() * .5)) { g.beginPath(); g.moveTo(q + R() * .06, y0 - .05); g.lineTo(q + h + R() * .1, y1 + .05); g.stroke(); } }
+    g.restore(); if (line) { g.strokeStyle = COAL; const n = pts.length, over = Math.min(.09, small * .12); for (let t = 0; t < 2; t++) for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < .02) continue; const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], e = n > 14 ? 0 : over * R(), j = () => (R() - .5) * Math.min(.05, small * .06); g.lineWidth = line * (.34 + R() * .42); g.beginPath(); g.moveTo(a[0] - u[0] * e + j(), a[1] - u[1] * e + j()); g.quadraticCurveTo((a[0] + b[0]) / 2 + j() * 1.6, (a[1] + b[1]) / 2 + j() * 1.6, b[0] + u[0] * e + j(), b[1] + u[1] * e + j()); g.stroke(); } }
+  }
+  /** A shape with a ruler: two flat tones with a hard edge between them, and a thin line of its own colour, lit. */
+  bright(pts, color, { line = .045, lo = .18, inside } = {}) {
+    const g = this.g, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = x1 - x0, h = y1 - y0; g.save(); this.path(pts); g.fillStyle = color; g.fill(); g.clip(); inside?.(g, x0, y0, w, h); if (lo) { g.fillStyle = 'rgba(16, 18, 66, .3)'; g.beginPath(); g.moveTo(x0 + w * .62, y0 - .1); g.lineTo(x1 + .1, y0 - .1); g.lineTo(x1 + .1, y1 + .1); g.lineTo(x0 + w * .62 + Math.min(w * .3, h * .22), y1 + .1); g.fill(); if (Math.min(w, h) > .5) { g.fillStyle = 'rgba(190, 240, 255, .2)'; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w * .34, y1); g.lineTo(x0, y1 - Math.min(h, w * .8) * .6); g.fill(); } } g.restore();
+    if (line) { g.save(); g.lineJoin = 'miter'; this.path(pts); g.strokeStyle = NAVY; g.lineWidth = line * 1.5; g.stroke(); g.clip(); this.path(pts); g.strokeStyle = shade(color, .42); g.lineWidth = line * 1.7; g.stroke(); g.restore(); }
+  }
   /** A line of light. */
   neon(pts, color, w = .09, shut = false) { const g = this.g; g.save(); this.path(pts, shut); g.strokeStyle = color; g.globalAlpha = .28; g.lineWidth = w * 3.2; g.stroke(); g.globalAlpha = 1; g.lineWidth = w; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = w * .35; g.stroke(); g.restore(); }
   /** A line with some body to it, smoothed through its points. edge: how much ink shows round it. */
-  stroke(pts, color, w = .06, edge = .03) { const g = this.g, go = () => { g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length - 1; i++) { const p = pts[i], q = pts[i + 1], last = i === pts.length - 2; g.quadraticCurveTo(...p, ...(last ? q : [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2])); } if (pts.length === 2) g.lineTo(...pts[1]); }; if (edge) { go(); g.strokeStyle = INK; g.lineWidth = w + edge * 2; g.stroke(); } go(); g.strokeStyle = color; g.lineWidth = w; g.stroke(); }
+  stroke(pts, color, w = .06, edge = .03) { const g = this.g, go = () => { g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length - 1; i++) { const p = pts[i], q = pts[i + 1], last = i === pts.length - 2; g.quadraticCurveTo(...p, ...(last ? q : [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2])); } if (pts.length === 2) g.lineTo(...pts[1]); }; const thin = hand === 'worn'; if (hand) { color = thin ? faded(color) : color; if (thin) edge *= .7; } if (edge) { go(); g.strokeStyle = thin ? COAL : hand ? NAVY : INK; g.lineWidth = w + edge * 2; g.stroke(); } go(); g.strokeStyle = color; g.lineWidth = w; g.stroke(); }
   /** Our mark: a curl of wind. It ends hinges, roofs, leaves and signs. s: which way it turns. */
   curl(x, y, r, s = 1, color = '#ffce4a', w = .06, edge = .025) { const p = []; for (let i = 0; i <= 14; i++) { const q = i / 14, a = -Math.PI / 2 + q * 5.4, k = r * (1 - q * .72); p.push([x + s * (Math.cos(a) * k), y + r + Math.sin(a) * k]); } this.stroke(p, color, w, edge); }
   box(x, y, w, h, color, o) { this.part([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], color, o); }
@@ -55,18 +73,21 @@ export class Art {
   /** Lettering, as if cut out and stuck on. */
   text(s, x, y, size, color = '#fff3d2') { const g = this.g; if (s.length > 2 && s === s.toUpperCase()) s = s.toLowerCase().replace(/(^|[ -])[a-z]/g, (c) => c.toUpperCase()); g.save(); g.translate(x, y); g.scale(1, -1); g.font = `700 ${size * 1.25}px "Grenze Gotisch", "Alegreya Sans", serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = size * .22; g.strokeStyle = INK; g.strokeText(s, size * .03, size * .05); g.fillStyle = color; g.fillText(s, 0, 0); g.restore(); }
   /** The dark line round the whole of a thing. It's what lifts it off whatever is behind. */
-  contour(k = .042) { const c = this.canvas, o = document.createElement('canvas'), n = 12, r = k * this.dot; o.width = c.width; o.height = c.height; const g = o.getContext('2d'); for (let i = 0; i < n; i++) { const a = i / n * 6.283; g.drawImage(c, Math.cos(a) * r + r * .3, Math.sin(a) * r + r * .3); } g.globalCompositeOperation = 'source-in'; g.fillStyle = INK; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; g.drawImage(c, 0, 0); this.canvas = o; return this; }
+  contour(k = .042) { if (hand === 'worn') k *= .42; const c = this.canvas, o = document.createElement('canvas'), n = 12, r = k * this.dot; o.width = c.width; o.height = c.height; const g = o.getContext('2d'); for (let i = 0; i < n; i++) { const a = i / n * 6.283; g.drawImage(c, Math.cos(a) * r + r * .3, Math.sin(a) * r + r * .3); } g.globalCompositeOperation = 'source-in'; g.fillStyle = hand === 'worn' ? COAL : hand ? NAVY : INK; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; g.drawImage(c, 0, 0); this.canvas = o; return this; }
 
   // ---- pieces ----
+  /** Panels: straight lines, evenly spaced. */
+  ruled(color, row, col) { return (g, x0, y0, w, h) => { g.lineWidth = .03; g.strokeStyle = shade(color, -.3); g.beginPath(); for (let y = y0 + row; y < y0 + h - .05; y += row) { g.moveTo(x0, y); g.lineTo(x0 + w, y); } if (col) for (let x = x0 + col; x < x0 + w - .05; x += col) { g.moveTo(x, y0); g.lineTo(x, y0 + h); } g.stroke(); }; }
   /** Roof tiles. Only some are drawn; the eye fills in the rest. */
   tiles(color, row = .24, len = .42) {
+    if (hand === 'bright') return this.ruled(color, .5); if (hand) color = faded(color);
     return (g, x0, y0, w, h) => { const R = this.R, dark = shade(color, -.34); row *= 1.25; let n = 0; for (let y = y0; y < y0 + h + row; y += row, n++) {
       g.lineWidth = .03; g.strokeStyle = dark; for (let x = x0 - R() * .5; x < x0 + w;) { const l = .5 + R() * 1.3; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - .035, x + l, y); g.stroke(); x += l + .1 + R() * .5; }
       for (let x = x0 + (n % 2) * len / 2 - len; x < x0 + w; x += len) { const v = R(); if (v > .36) continue; g.beginPath(); g.moveTo(x, y + row); g.lineTo(x, y + row * .42); g.quadraticCurveTo(x, y, x + len / 2, y - .015); g.quadraticCurveTo(x + len, y, x + len, y + row * .42); g.lineTo(x + len, y + row); g.fillStyle = v < .1 ? shade(color, .2) : v < .2 ? shade(color, -.16) : color; g.fill(); g.stroke(); } } };
   }
   /** Stonework: a few good stones showing through, never the whole wall. */
-  stones(color, row = .3, len = .6) { return (g, x0, y0, w, h) => { const R = this.R; let n = 0; for (let y = y0; y < y0 + h; y += row, n++) for (let x = x0 - (n % 2) * len / 2; x < x0 + w; x += len) { const v = R(); if (v > .32) continue; const l = len * (.72 + R() * .5), t = row * (.8 + R() * .1), r = Math.min(l, t) * .42; g.fillStyle = shade(color, v < .16 ? .2 : -.1); g.beginPath(); g.roundRect(x + .03, y + .03 + R() * .03, l - .06, t - .05, [r, r * .6, r, r * .7]); g.fill(); g.lineWidth = .024; g.strokeStyle = shade(color, -.34); g.stroke(); } }; }
-  boards(color, row = .2) { return (g, x0, y0, w, h) => { const R = this.R; g.lineWidth = .026; g.strokeStyle = shade(color, -.3); for (let y = y0 + row; y < y0 + h - .02; y += row) for (let x = x0 - R() * w * .3; x < x0 + w;) { const l = w * (.3 + R() * .5); g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + .008); g.stroke(); x += l + .08 + R() * .12; } }; }
+  stones(color, row = .3, len = .6) { if (hand === 'bright') return this.ruled(color, .9, 1.7); if (hand) color = faded(color); return (g, x0, y0, w, h) => { const R = this.R; let n = 0; for (let y = y0; y < y0 + h; y += row, n++) for (let x = x0 - (n % 2) * len / 2; x < x0 + w; x += len) { const v = R(); if (v > .32) continue; const l = len * (.72 + R() * .5), t = row * (.8 + R() * .1), r = Math.min(l, t) * .42; g.fillStyle = shade(color, v < .16 ? .2 : -.1); g.beginPath(); g.roundRect(x + .03, y + .03 + R() * .03, l - .06, t - .05, [r, r * .6, r, r * .7]); g.fill(); g.lineWidth = .024; g.strokeStyle = shade(color, -.34); g.stroke(); } }; }
+  boards(color, row = .2) { if (hand === 'bright') return this.ruled(color, .45); return (g, x0, y0, w, h) => { const R = this.R; g.lineWidth = .026; g.strokeStyle = shade(color, -.3); for (let y = y0 + row; y < y0 + h - .02; y += row) for (let x = x0 - R() * w * .3; x < x0 + w;) { const l = w * (.3 + R() * .5); g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + .008); g.stroke(); x += l + .08 + R() * .12; } }; }
   /** A roof seen from the end: two slopes that swoop up to a point, the gable wall between them, and a curl of wind on top. */
   gable(x, y, w, h, roof, wall, over = .28, beam) {
     const c = x + w / 2, W = w / 2 + over, m = h / (w / 2), ey = y - over * m * .72, top = y + h + .06, t = Math.min(.34, .16 + w * .04), rise = (q) => ey + (top - ey) * (q * .74 + q * q * .26), side = (s, a, b, d) => { const p = []; for (let i = 0; i <= 8; i++) { const q = a + (b - a) * i / 8; p.push([c + s * W * (1 - q), rise(q) + d]); } return p; }, q0 = over / W;
@@ -95,6 +116,8 @@ export class Art {
   dim(color, k = 1) { return shade(color, -.14 * k); }
   /** A clump of leaves: one cut shape, combed over by the wind, with a curl or two in it. */
   leaves(x, y, r, color, n = 7) {
+    if (hand === 'worn') { const R = this.R, g = this.g, p = [], c = faded(color, 1.1); for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283, q = r * (.86 + R() * .26); p.push([x + Math.cos(a) * q, y + Math.sin(a) * q * .86]); } g.fillStyle = mix(c, PAPER, .5); this.path(p); g.fill(); g.save(); g.clip(); g.fillStyle = c; g.beginPath(); g.ellipse(x + r * .08, y - r * .1, r * .92, r * .8, 0, 0, 7); g.fill(); g.restore(); g.strokeStyle = COAL; const N = Math.round(20 + r * 22), jag = .09 / Math.max(1, r * 1.3), loop = (X, Y, q, n, a0) => { g.beginPath(); for (let i = 0; i <= n; i++) { const a = i / n * 6.283 + a0, k = q + r * (Math.sin(i * 2.4) * jag + (R() - .5) * jag * .6); g.lineTo(X + Math.cos(a) * k, Y + Math.sin(a) * k * .86); } g.stroke(); }; g.lineWidth = Math.min(.05, Math.max(.02, r * .035)); loop(x, y, r * .98, N, 0); loop(x, y, r * .92, N, 1); if (r < 1) loop(x + r * .2, y - r * .22, r * .5, 22, 2); else for (let i = 0; i < 9 * r; i++) loop(x + (R() - .35) * r * 1.1, y - (R() - .3) * r * .9, .2 + R() * .22, 13, R() * 6); return; }
+    if (hand === 'bright') { const p = [], g = this.g; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + .52; p.push([x + Math.cos(a) * r * 1.04, y + Math.sin(a) * r * .94]); } this.bright(p, mix(color, '#2fd0a8', .45), { lo: .2 }); g.fillStyle = 'rgba(190, 255, 225, .3)'; this.path([p[1], p[2], [x, y]]); g.fill(); return; }
     const R = this.R, g = this.g, m = Math.max(6, n + 1), pts = []; for (let i = 0; i < m; i++) { const a = i / m * 6.283 + .3, q = r * (.92 + R() * .16); pts.push([x + Math.cos(a) * q + Math.max(0, Math.sin(a)) * r * .12, y + Math.sin(a) * q * .84]); } const go = (d, e, k = 1) => { g.beginPath(); for (let i = 0; i <= m; i++) { const p = pts[i % m], o = pts[(i + m - 1) % m], f = ([X, Y]) => [x + (X - x) * k + d, y + (Y - y) * k + e]; if (!i) g.moveTo(...f(p)); else { const c = [(p[0] + o[0]) / 2, (p[1] + o[1]) / 2], u = [c[0] - x, c[1] - y]; g.quadraticCurveTo(...f([c[0] + u[0] * .62 + r * .05, c[1] + u[1] * .62]), ...f(p)); } } g.closePath(); };
     g.save(); g.lineWidth = .09; g.strokeStyle = INK; go(0, 0); g.stroke(); g.fillStyle = color; g.fill(); g.clip(); g.fillStyle = SHADOW; g.fillRect(x - r * 2, y - r * 2, r * 4, r * 4); g.fillStyle = color; go(-r * .16, r * .2); g.fill(); g.fillStyle = shade(color, .2); go(-r * .34, r * .42, .72); g.fill(); g.restore();
     const dark = shade(color, -.3), wd = Math.max(.024, r * .036); for (const [a, b, k, s] of r > .55 ? [[.24, -.42, .15, 1], [-.5, -.3, .12, -1], [-.12, .22, .16, 1]] : [[.08, -.2, .16, 1]]) this.curl(x + a * r, y + b * r, k * r, s, dark, wd, 0); if (r > .55) for (let i = 0; i < 5; i++) { const X = x + (R() - .6) * r, Y = y + (R() * 1.1 - .4) * r; g.fillStyle = shade(color, .42); g.beginPath(); g.ellipse(X, Y, r * .1, r * .04, .5, 0, 7); g.fill(); }
@@ -468,8 +491,8 @@ clock() { // up: the gallery you can walk along is part of the tower, 9.5 up
     return A;
   },
 };
-for (const [k, f] of Object.entries({ ...LANDMARKS, ...JUNGLE, ...DRAINS, ...SANDS, ...NORTH })) PICTURES[k] = (o) => f(Art, o);
+for (const [k, f] of Object.entries({ ...LANDMARKS, ...JUNGLE, ...DRAINS, ...SANDS, ...NORTH, ...EVER })) PICTURES[k] = (o) => f(Art, o);
 /** Draws a picture. k below 1 draws it coarser, for things far away. */
 const FINE = new Set(['kit', 'fence', 'hedge', 'lamp', 'palm', 'frond', 'washing', 'cargonet', 'ladder', 'rail']);
 const BARE = new Set(['buried', 'far', 'bank', 'spray', 'bunting', 'rope', 'crops', 'middle']); // no heavy line round these: haze, light, and things too thin for it
-export function picture(name, o = {}, k = 1) { fine = k; try { const A = PICTURES[name](o); return BARE.has(name) || /^(jet|sky|neon)/.test(name) ? A : A.contour(FINE.has(name) ? .02 : .042); } finally { fine = 1; } }
+export function picture(name, o = {}, k = 1, who = null) { const was = hand; hand = who; fine = k; try { const A = PICTURES[name](o); return BARE.has(name) || /^(jet|sky|neon)/.test(name) ? A : A.contour(FINE.has(name) ? .02 : .042); } finally { fine = 1; hand = was; } }

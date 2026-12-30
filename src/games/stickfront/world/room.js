@@ -4,7 +4,7 @@ import { CELL } from '../land.js';
 import { EDGE, FLOOR, LOFT, R_TALL, roomLand } from '../rooms.js';
 import { Batch } from './figures.js';
 import { dispose, lights } from './kit.js';
-import { Art, DOT, INK, PICTURES as PAINT, shade } from './paint.js';
+import { Art, DOT, INK, PICTURES as PAINT, inHand, shade } from './paint.js';
 import { X, Y } from './places.js';
 
 const BACK = -1.7, FRONT = .6;
@@ -131,7 +131,8 @@ function paintBack(R, S, H, touch) {
 }
 const tex = (c) => Object.assign(new THREE.CanvasTexture(c), { colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
 
-export function roomPlace(R) {
+export const roomPlace = (R, hand = null) => inHand(hand, () => buildRoom(R));
+function buildRoom(R) {
   const S = STYLE[R.style], H = R_TALL(R), land = roomLand(R), scene = new THREE.Scene(), sun = lights(scene, 'day', { span: 16, at: [X((EDGE + R.w) * CELL), 14, 0] }), batch = new Batch(scene, 2200), touch = matchMedia('(hover: none)').matches, x0 = X(EDGE * CELL), x1 = x0 + R.w, y0 = Y(land.top(FLOOR)), y1 = y0 + H;
   scene.fog = null; scene.background = new THREE.Color(shade(S.frame, -.45)); batch.lined = true; sun.intensity *= .9;
   const flat = (canvas, w, h, x, y, z, o = {}) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex(canvas), ...o })); m.position.set(x, y, z); scene.add(m); return m; };
