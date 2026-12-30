@@ -76,7 +76,7 @@ export class Isle {
     for (const [c, r, w, up] of [[136, 37, 9, 1.7], [152, 37, 9, 1.7], [186, 37, 12, 1.7], [160, 51, 14, 1.75], [181, 44, 8, 1.75]]) put('culvert', c, r, { w }, -1.78, up); put('drip', 139, 37, {}, -1.74, .1); put('drip', 192.5, 37, {}, -1.74, .1);
     put('hammock', 151.6, 37, {}, -1.6); put('ducks', 208.7, 37, {}, -1.4); for (const [c, r] of [[161, 41], [170.4, 41], [152, 41], [181, 41], [137, 34], [148, 34], [155, 34], [183, 34], [193, 34], [203, 34], [146, 47], [168, 47], [189, 47]]) this.torches.push([c, r, -1.6]); this.wheel.turn(true); return this;
   }
-  /** Everything under Sunspire: cellars full of jars, sand that runs downhill under the river and takes you with it, and the bellows at the bottom. The wind goes up one shaft or the other, and so do you. */
+  /** Everything under Sandspire: cellars full of jars, sand that runs downhill under the river and takes you with it, and the bellows at the bottom. The wind goes up one shaft or the other, and so do you. */
   cellars() {
     const L = this.land, put = (name, c, r, o = {}, z = -1.72, up = 0, q = {}) => this.pics.push({ name, c, o, z, up, r, ...q }), blow = (c0, r) => ({ x0: c0 * CELL + 2, x1: (c0 + 3) * CELL - 2, y0: L.top(r) - 30, y1: L.top(50) + 2, dust: true, got: c0 > 135 ? 'windeast' : 'windwest' });
     this.box(34, 162, 50, 54, B.sandstone); this.hatch(41, 43, 36, 128, 8); // the long cellar, all the way under the river
@@ -213,7 +213,7 @@ export function rootholm({ lit = false, fed = false } = {}) {
   i.green(16, 64, { trees: ['palm', 'kit:fern'], every: 14, z: -3.4 }); i.green(72, 104, { every: 12, trees: ['palm'], z: -5 }); i.green(162, 172, { trees: ['palm'], every: 8 }); i.green(240, 314, { trees: ['palm', 'kit:fern'], every: 9, z: -3.4 }); return i;
 }
 
-// ---------- Sunspire, capital of Solhaven: a river, a bazaar, and a pyramid you can go inside ----------
+// ---------- Sandspire, capital of Solhaven: a river, a bazaar, and a pyramid you can go inside ----------
 /** breaking: the crystal has gone. The sky turns, and the ground starts to come apart. */
 export function sunspire({ breaking = false } = {}) {
   const i = new Isle({ nation: 'sun', cols: 302, seed: 67, sky: breaking ? 'doom' : 'dawn', field: 'sand', under: WALLS.tomb, earth: ['#cf9a56', '#94683e'], pools: [[86 * CELL, 200, 22 * CELL]] }), S = 30, K = 40, Q = 48, at = (...a) => i.art(...a), mud = { wall: '#cf9f60', grass: '#e6c078' };
@@ -246,7 +246,7 @@ export function emberfell({ raised } = {}) {
   at('smokehouse', 29.7, {}, NEAR); i.stand(25, 34, S - 6); i.stand(26, 33, S - 14); i.land.ropes.push({ x: 34 * CELL + 4, y0: i.land.top(S - 14), y1: i.land.top(S) - 5 }); at('harphouse', 46, {}, NEAR); at('shuthouse', 60.2, {}, NEAR); i.wash(54, 3, S - 9, 1); i.wash(63, 2.6, S - 10, 3);
   at('pothouse', 76, {}, NEAR); i.stand(69, 83, S - 11); i.land.springs.push({ x0: 71 * CELL, x1: 82 * CELL, y: i.land.top(S - 12) + 8 }); at('kit', 86.5, { name: 'cask' }, -1.9);
   const a = i.tier(20, 88, 2.4, -8, { ...dark, stairs: [38] }); [[25, 4.4], [44, 4.2], [55, 4.6], [67, 4], [82, 4.4]].forEach(([c, w], n) => a('northhouse', c, { n: n + 1, w })); for (const c of [33, 50, 61, 75]) a('kit', c, { name: 'pine', k: 1.7 }); const e = i.tier(28, 80, 5, -13, { ...dark, wall: '#5d5260' }); [35, 47, 59, 72].forEach((c, n) => e('northhouse', c, { n: n * 2 + 3, w: 4.4 }));
-  // under the mountain: the trader (107), a crag with a chimney beside it, and Bonk's front step (150)
+  // under the mountain: the trader (107), a crag with a chimney beside it, and Thud's front step (150)
   at('tradehall', 107.6, {}, NEAR); at('runestone', 118, { n: 0 }, -1.9); at('crag', 126, {}, -1.55); i.stand(122, 130, 8); i.stand(129, 132, 17); at('runestone', 157, { n: 3 }, -2.2); at('warmdoor', 150, {}, -2.1);
   // the great hall (196), with an empty yard in front of it, and the turf house (222)
   at('barrelhouse', 170, {}, NEAR); i.stand(165, 175, S - 10); at('greathall', 196, {}, -2.2); i.stand(180, 187, S - 8); i.stand(205, 212, S - 8); i.stand(187, 205, S - 12); i.stand(192, 200, S - 20); at('turfhouse', 222, {}, NEAR); i.stand(217, 227, S - 6); i.stand(219, 225, S - 8);
@@ -312,7 +312,7 @@ export function glass() {
   i.hatch(46, 48, 44, 70, 8); i.hatch(66, 68, 44, 70, 8); for (const c of [52, 63]) i.torches.push([c, S + 5, -1.6]); return i;
 }
 /**
- * The Lost Isle: small, steep, and further down than anything else. risen: its anchor has woken, and pulled what is left of Sunspire into the end of it.
+ * The Lost Isle: small, steep, and further down than anything else. risen: its anchor has woken, and pulled what is left of Sandspire into the end of it.
  * rebuilt: a few weeks later, once eleven hundred people have moved in and somebody has found the drawings.
  */
 export function lostisle({ risen = false, rebuilt = false } = {}) {

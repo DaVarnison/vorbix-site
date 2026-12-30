@@ -14,7 +14,7 @@ const CCBY = 'CC BY 4.0', TANNER = ['Tanner Helland', 'https://github.com/tanner
 export const TUNES = [
   ['story', 'Hidden Tears', ...TANNER, CCBY, 'The front page, and the quieter moments'], ['credits', 'Familiar Roads', ...TANNER, CCBY, 'Here. It plays while the credits roll'], ['home', 'Home', ...TANNER, CCBY, 'Indoors, and other quiet places'],
   ['bridge', 'Remember', ...TANNER, CCBY, 'The big moments of the story'], ['sail', 'Wild Waters', ...TANNER, CCBY, 'Sailing'], ['crown', 'Crossroads', ...TANNER, CCBY, 'Highcrown'],
-  ['roots', 'The Forest Awakes', ...TANNER, CCBY, 'Rootholm'], ['desert', 'King of the Desert', ...TANNER, CCBY, 'Sunspire'], ['north', 'March of the Zargansk', ...TANNER, CCBY, 'Emberfell'],
+  ['roots', 'The Forest Awakes', ...TANNER, CCBY, 'Rootholm'], ['desert', 'King of the Desert', ...TANNER, CCBY, 'Sandspire'], ['north', 'March of the Zargansk', ...TANNER, CCBY, 'Emberfell'],
   ['lost', 'Lost Islands', ...TANNER, CCBY, 'The Lost Isle'], ['neon', 'Syntheticity', ...TANNER, CCBY, 'Somewhere you have to find'], ['sneak', 'Surreptitious', ...TANNER, CCBY, 'Small islands, and creeping about'],
   ['penny', 'Honky-Tonk Villain', ...TANNER, CCBY, 'A very small shop'], ['deep', 'Ominosity', ...TANNER, CCBY, 'When the ground shakes'], ['battle', 'Battle Theme A', 'cynicmusic', 'https://opengameart.org/content/battle-theme-a', 'CC0', 'Fights'],
   ['battle4', 'Assault on Mist Castle', ...TANNER, CCBY, 'Fights'], ['battle5', 'Now or Never', ...TANNER, CCBY, 'Fights'], ['battle2', 'Reign of Anarchy', ...TANNER, CCBY, 'The bigger fights'],

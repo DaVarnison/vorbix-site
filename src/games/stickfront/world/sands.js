@@ -1,4 +1,4 @@
-// Sunspire's buildings: mud brick that's been leaned on by the sun for a thousand years, with bright paint on every edge that would hold it.
+// Sandspire's buildings: mud brick that's been leaned on by the sun for a thousand years, with bright paint on every edge that would hold it.
 // x goes right, y goes up from the ground, 1 is one unit in the world.
 const GOLD = '#ffce4a', MUD = ['#e6bf84', '#dcb074', '#efd3a2', '#e3b98e'], BLUE = '#3f7fc4', RED = '#c4583f', TEAL = '#2fa39a', CREAM = '#fff1d0', WOOD = '#a06a34', DARK = '#41301f';
 /** A wall that leans in as it goes up. */

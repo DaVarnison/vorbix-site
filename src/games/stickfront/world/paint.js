@@ -283,7 +283,7 @@ clock() { // up: the gallery you can walk along is part of the tower, 9.5 up
   target() { const A = new Art(2, 2.4, 2); A.beam(.4, 0, 1, 1.6, .1); A.beam(1.6, 0, 1, 1.6, .1); for (const [r, c] of [[.8, '#f6ead0'], [.55, '#c94f4f'], [.3, '#f6ead0'], [.12, '#c94f4f']]) A.round(1, 1.4, r, r, c, { dots: 0, lo: 0 }); return A; },
   /** A tall ship, seen from the side. head: a longship with a dragon on the front. */
   /** The little boat off the Lost Isle: one sail, and a brass engine with eleven teeth. */
-  /** A lump of Sunspire, still with its road on. n picks what is left standing. */
+  /** A lump of Sandspire, still with its road on. n picks what is left standing. */
   rope({ h = 6 }) {
     const A = new Art(.7, h, 3, 72), g = A.g, c = '#d9b878'; A.beam(.35, .3, .35, h, .15, c); g.strokeStyle = shade(c, -.34); g.lineWidth = .035; for (let y = .4; y < h; y += .17) { g.beginPath(); g.moveTo(.29, y); g.lineTo(.41, y + .09); g.stroke(); }
     for (let y = 1.7; y < h - .5; y += 1.9) A.round(.35, y, .13, .1, c, { dots: 0 }); A.round(.35, .34, .19, .15, c, { dots: 0 }); A.part([[.28, .24], [.42, .24], [.52, .02], [.18, .02]], c, { dots: 0 }); return A;

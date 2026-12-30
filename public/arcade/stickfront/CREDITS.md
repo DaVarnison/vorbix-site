@@ -1,4 +1,4 @@
-# Cloudreach credits
+# Windloft credits
 
 Players see these in the game under "Credits", which is `src/games/stickfront/credits.js`. Change both together.
 

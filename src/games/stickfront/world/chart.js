@@ -1,4 +1,4 @@
-// Every island of Cloudreach as one small painting. The front page, the opening, the travel map and the island cards all use them.
+// Every island of Windloft as one small painting. The front page, the opening, the travel map and the island cards all use them.
 import { settle, shove } from '../float.js';
 import * as THREE from 'three';
 import { Batch } from './figures.js';

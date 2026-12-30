@@ -67,7 +67,7 @@ let tag = ''; // the line under the title. It changes each time you come back to
 let opened = false; // the opening plays once each time you load the page
 function title() {
   const go = () => {
-    quit(); try { tag = tagline(adventure.save, tag || localStorage.getItem('cloudreach-tag')); localStorage.setItem('cloudreach-tag', tag); } catch { tag ||= tagline(adventure.save); } sound.music('story'); view.hidden = overlay.hidden = field.hidden = talkBox.hidden = true;
+    quit(); try { tag = tagline(adventure.save, tag || localStorage.getItem('windloft-tag')); localStorage.setItem('windloft-tag', tag); } catch { tag ||= tagline(adventure.save); } sound.music('story'); view.hidden = overlay.hidden = field.hidden = talkBox.hidden = true;
     if (!opened && !CALM) { opened = true; Object.assign(stage.world(overview), { known: cleared(adventure.save), fallen: fallen(adventure.save), city: rebuilt(adventure.save) }); return playIntro(root, stage, { names: charted(adventure.save), city: rebuilt(adventure.save), fallen: fallen(adventure.save), land: () => { front({ ease: 1.1 }); start(); }, done: () => view.querySelector('.sf-any')?.focus({ preventScroll: true }) }); }
     front({ cut: true }); if (opened) return home(); opened = true; start();
   };
@@ -427,4 +427,4 @@ function frame(ms) {
 title();
 requestAnimationFrame(frame);
 document.fonts?.load('700 16px "Alegreya Sans"');
-if (import.meta.env?.DEV || root.dataset.test != null) globalThis.cloudreach = { adventure, stage, get match() { return match; } };
+if (import.meta.env?.DEV || root.dataset.test != null) globalThis.windloft = { adventure, stage, get match() { return match; } };

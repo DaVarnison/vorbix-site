@@ -7,7 +7,7 @@ import { sketch } from './world/sketch.js';
 
 const N = 'http://www.w3.org/2000/svg';
 export const at = (k, city) => { const [x, z] = where(k, city); return [(x + 128) / 248 * 100, (z + 78) / 150 * 100]; };
-/** The roads you draw, in the order the opening draws them. lost: Sunspire is gone. city: two islands have become one. */
+/** The roads you draw, in the order the opening draws them. lost: Sandspire is gone. city: two islands have become one. */
 export const roads = ({ lost, city } = {}) => (city ? [['highcrown', 'rootholm'], ['rootholm', 'lostisle'], ['lostisle', 'emberfell'], ['emberfell', 'highcrown']] : lost ? [['highcrown', 'rootholm'], ['rootholm', 'emberfell'], ['emberfell', 'highcrown']] : [['highcrown', 'rootholm'], ['rootholm', 'sunspire'], ['sunspire', 'emberfell'], ['emberfell', 'highcrown']]);
 /** A point part of the way along a road, on the page, in percent. */
 export const along = (a, b, q, city) => { const [x0, y0] = at(a, city), [x1, y1] = at(b, city), p = 1 - q; return [x0 * p * p + (x0 + x1) * p * q + x1 * q * q, y0 * p * p + (y0 + y1 - 10) * p * q + y1 * q * q]; };

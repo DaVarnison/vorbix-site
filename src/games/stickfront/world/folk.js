@@ -1,4 +1,4 @@
-// The people of Cloudreach: one skeleton and a box of parts that swap, all drawn with paths. Everybody faces right; y goes down; the ground is y = 0.
+// The people of Windloft: one skeleton and a box of parts that swap, all drawn with paths. Everybody faces right; y goes down; the ground is y = 0.
 // figures.js decides how somebody moves, wardrobe.js decides what they look like, and this draws them.
 export const INK = '#241a2e', TAU = Math.PI * 2;
 const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (k) => k * k * (3 - 2 * k), snap = (k) => 1 - (1 - k) ** 3;

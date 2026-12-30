@@ -1,6 +1,6 @@
 # Windcut
 
-Windcut is Cloudreach's own art style. Everything looks as if somebody cut it out of coloured paper, inked it by hand, and left it out in the wind.
+Windcut is Windloft's own art style. Everything looks as if somebody cut it out of coloured paper, inked it by hand, and left it out in the wind.
 
 It started with our characters (the Windfolk) and what we learned from how flat, layered adventure games such as Poptropica stack their scenery. None of the art is theirs. Every line is drawn by the code in `src/games/stickfront/world/`.
 
@@ -22,7 +22,7 @@ It started with our characters (the Windfolk) and what we learned from how flat,
 | --- | --- | --- | --- |
 | Highcrown | cream, blush, butter, pale slate | violet, slate, plum, teal | crooked and proud |
 | Rootholm | bark and woven leaf | living leaf | grown, not built |
-| Sunspire | sand and gold | painted bands of blue, red, green | flat roofs you live on |
+| Sandspire | sand and gold | painted bands of blue, red, green | flat roofs you live on |
 | Emberfell | dark timber | turf and straw | low, warm, smoky |
 
 ## Drawn twice

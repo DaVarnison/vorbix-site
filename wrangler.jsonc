@@ -1,5 +1,5 @@
 {
-  // Serves the built site, the arcade's online rooms and Cloudreach accounts from one Cloudflare Worker.
+  // Serves the built site, the arcade's online rooms and Windloft accounts from one Cloudflare Worker.
   // Password reset emails also need an email binding called EMAIL and a MAIL_FROM variable. Until then, that button says so.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "vorbix-site",

@@ -1,4 +1,4 @@
-// The animals of Cloudreach, drawn the way folk.js draws people: big heads, thick ink, round shapes, and something soft for the wind to catch.
+// The animals of Windloft, drawn the way folk.js draws people: big heads, thick ink, round shapes, and something soft for the wind to catch.
 // Everything faces right; y goes down; the ground is y = 0; one step is the same size as a person's.
 import { INK, TAU, blob, both, dark, ell, joint, light, limb, poly } from './folk.js';
 import { STEP } from './figures.js';

@@ -1,4 +1,4 @@
-/* Cloudreach: a full-screen 3D world with the menus, story and battle HUD laid over it. */
+/* Windloft: a full-screen 3D world with the menus, story and battle HUD laid over it. */
 body:has(#stickfront) { overflow: hidden; background: #a9cdee; }
 body:has(#stickfront) > :is(nav, footer) { display: none; }
 #stickfront {
@@ -238,7 +238,7 @@ body:has(#stickfront) > :is(nav, footer) { display: none; }
 @media (max-height: 480px) and (orientation: landscape) { .sf-enter { padding: 8px 0; margin: auto 0; } .sf-toast { top: 60px; } .sf-walklow .sf-pads { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .sf-fade, .sf-item::before, .sf-meter i { transition: none; } }
 
-/* ---------- Cloudreach: storybook look. Ink outlines, bright paper, big round buttons ---------- */
+/* ---------- Windloft: storybook look. Ink outlines, bright paper, big round buttons ---------- */
 #stickfront { --out: #2b2136; --leaf: #58b947; --leaf-dark: #2f7a2a; --sky: #3f9fdc; }
 .sf-fade { display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 20px; background: linear-gradient(#7fbdec, #eaf6fd 70%); color: var(--out); } .sf-fade > * { visibility: hidden; } .sf-fade.tips > * { visibility: visible; }
 #stickfront .sf-fade .sf-logo { font: 700 clamp(3rem, 9vw, 6rem)/1 'Grenze Gotisch', serif; color: #fff; text-shadow: 0 4px 0 var(--royal), 0 7px 14px rgba(42, 30, 112, .4); } .sf-fade p { max-width: 26em; font-size: 1.2rem; font-weight: 700; }

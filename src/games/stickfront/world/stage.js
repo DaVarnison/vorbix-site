@@ -27,7 +27,7 @@ export class Stage {
   }
   sky() { this.home ??= theSky(); return this.go(this.home); }
 
-  /** All of Cloudreach from above. make() builds it the first time. */
+  /** All of Windloft from above. make() builds it the first time. */
   world(make) { this.chart ??= make(); return this.go(this.chart); }
   /** Where a point in the world is on the screen, in pixels, or null if it's behind the camera. */
   spot(v) { const q = v.clone().project(this.cam); return q.z > 1 ? null : [(q.x + 1) / 2 * this.w, (1 - q.y) / 2 * this.h]; }

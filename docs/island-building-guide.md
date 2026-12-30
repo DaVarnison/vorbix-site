@@ -1,6 +1,6 @@
 # Building an island
 
-How to build a Cloudreach island that plays the way Poptropica's did, with real fights in it. It covers the map, the people, the story, the quests and the fights. The world itself is in the story guide, which is kept private.
+How to build a Windloft island that plays the way Poptropica's did, with real fights in it. It covers the map, the people, the story, the quests and the fights. The world itself is in the story guide, which is kept private.
 
 Everything here is about how those islands were put together. We use none of Poptropica's art, words or code.
 
@@ -106,7 +106,7 @@ Each island also moves the big story by **one step**, and leaves **one question*
 | Item and lock | Bring the thing to the place | The cold lantern and the dark hold |
 | Order | Read or overhear an order, then do it | The bells in the net loft |
 | Pass as somebody | Wear or say the right thing | The Queen's mask and the Doorman |
-| Use the room | A wheel, a crane, water, a rope | The three levers at Sunspire |
+| Use the room | A wheel, a crane, water, a rope | The three levers at Sandspire |
 | Pieces | Find them all over the island | The first page, the Anchor Song |
 | Getting there | The climb is the puzzle | The mast, the lighthouse |
 | Quick | Do it before it shuts | Brass eyes, Kitty's race |
@@ -135,10 +135,10 @@ All in the game, in `TRICKS` in `brawl.js`. A hint comes up if you haven't notic
 | --- | --- |
 | **Silas** (not on an island yet) | He calls the cold down on you. Stand close to him, and it catches him too |
 | **Grubb** (Rootholm) | Coins fall out when you hit him, and he has to stop and pick them up |
-| **The Doorman** (Sunspire) | Stone in front, cracked behind, and slow to turn round |
+| **The Doorman** (Sandspire) | Stone in front, cracked behind, and slow to turn round |
 | **Torvald** (Emberfell) | Miss you with the axe and it sticks in the ground. That's your turn |
 | **The Gardener** (the Lost Isle) | Block it, and it stops to look at the little wheel round your neck. It's got one too |
-| **Bonk** (Emberfell) | One, two, three, and then he sits down for a rest |
+| **Thud** (Emberfell) | One, two, three, and then he sits down for a rest |
 
 ## Finishing
 
@@ -171,7 +171,7 @@ Before calling an island done:
 | --- | --- | --- |
 | Highcrown | Three levels, the song | Its ending |
 | Rootholm | Four pieces: a climb, a toad, a dark cave and a fight | Nothing urgent |
-| Sunspire | Three chains in any order, the mask, the big loss | Nothing urgent |
+| Sandspire | Three chains in any order, the mask, the big loss | Nothing urgent |
 | The Lost Isle | Biggest change of any island | More to carry and use |
 | Emberfell | Three chains in any order, winning by talking, two bosses with tricks | Nothing urgent |
 

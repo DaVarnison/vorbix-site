@@ -60,7 +60,7 @@ export async function accounts(request, env, url) {
   if (what === 'login') { if (typeof q.password !== 'string' || q.password.length > 128) return no('That username and password do not match.', 401); const r = await at(q.name).login(q.password); if (r.error) return no(r.error, 401); const { token, ...me } = r; return json(me, 200, cookie(`${q.name}.${token}`, 90 * 86400, secure)); }
   if (what === 'forgot') { // always the same answer, so nobody can use this to find out who has an account
     if (!env.EMAIL || !env.MAIL_FROM) return no("Password emails aren't set up yet.", 503);
-    const m = await at(q.name).forgot(); if (m) try { await env.EMAIL.send({ from: env.MAIL_FROM, to: m.to, subject: 'Your Cloudreach reset code', text: `Hello ${m.name},\n\nYour code is ${m.code}. It works for 30 minutes.\n\nIf you didn't ask for this, you can ignore it.` }); } catch (e) { console.error('reset email failed', e?.code ?? e?.name); }
+    const m = await at(q.name).forgot(); if (m) try { await env.EMAIL.send({ from: env.MAIL_FROM, to: m.to, subject: 'Your Windloft reset code', text: `Hello ${m.name},\n\nYour code is ${m.code}. It works for 30 minutes.\n\nIf you didn't ask for this, you can ignore it.` }); } catch (e) { console.error('reset email failed', e?.code ?? e?.name); }
     return json({ ok: true });
   }
   if (what === 'reset') { const bad = badPassword(q.password); if (bad) return no(bad); return (await at(q.name).reset(String(q.code ?? ''), q.password)) ? json({ ok: true }) : no('That code is wrong or too old.'); }
