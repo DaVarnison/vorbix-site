@@ -1,7 +1,7 @@
 // Menus, controls and game flow. The rules are in sim.js and the drawing is in render.js.
 import { Computer, LEVELS } from './ai.js';
 import { friendsPage, hasServer, loginSheet, me, sync, wakeUp } from './account.js';
-import { createAdventure, mend } from './adventure.js';
+import { charted, cleared, createAdventure, mend } from './adventure.js';
 import { ARMS, CLASSES, FACTIONS, MAPS, SPELLS, WEAPONS } from './data.js';
 import { playIntro } from './intro.js';
 import { connect, newCode, onlineReady } from './net.js';
@@ -61,20 +61,20 @@ const muteBtn = () => { const b = btn('sf-small', '', () => { sound.setMuted(!so
 const adventure = createAdventure({ stage, through, talkBox, view, overlay, walkBox, field, title, sync, result, restart: () => restart(),
   friends: (redraw) => friendsPage(redraw, () => through(() => { quit(); account(); }), () => setup('online')) });
 
-/** The camera for the front page: over the world, with the menu's side kept clear. */
-const front = (o) => { const tall = stage.w / stage.h < 1; Object.assign(stage.world(overview), { fallen: fallen(adventure.save), city: rebuilt(adventure.save) }); stage.shot(tall ? [0, 185, 205] : [-36, 112, 140], tall ? [0, 0, 22] : [-41, 0, 4], { ease: .9, drift: .1, ...o }); };
+/** The camera for the front page: over the world, with Highcrown in the middle under the title. */
+const front = (o) => { const tall = stage.w / stage.h < 1; Object.assign(stage.world(overview), { known: cleared(adventure.save), fallen: fallen(adventure.save), city: rebuilt(adventure.save) }); stage.shot(tall ? [-24, 170, 170] : [-24, 116, 124], tall ? [-24, 0, -14] : [-24, 0, -43], { ease: .9, drift: .1, ...o }); };
 let opened = false; // the opening plays once each time you load the page
 function title() {
   const go = () => {
     quit(); sound.music('story'); view.hidden = overlay.hidden = field.hidden = talkBox.hidden = true;
-    if (!opened && !CALM) { opened = true; Object.assign(stage.world(overview), { fallen: fallen(adventure.save), city: rebuilt(adventure.save) }); return playIntro(root, stage, { city: rebuilt(adventure.save), fallen: fallen(adventure.save), land: () => { front({ ease: 1.1 }); home(); }, done: () => view.querySelector('.sf-join')?.focus({ preventScroll: true }) }); }
+    if (!opened && !CALM) { opened = true; Object.assign(stage.world(overview), { known: cleared(adventure.save), fallen: fallen(adventure.save), city: rebuilt(adventure.save) }); return playIntro(root, stage, { names: charted(adventure.save), city: rebuilt(adventure.save), fallen: fallen(adventure.save), land: () => { front({ ease: 1.1 }); home(); }, done: () => view.querySelector('.sf-join')?.focus({ preventScroll: true }) }); }
     opened = true; front({ cut: true }); home();
   };
   match || scene || adventure.on || (stage.place && stage.place !== stage.chart) ? through(go) : go();
 }
 function home() {
   const a = adventure.save, back = adventure.had && a.made;
-  show('home', h('h1.sf-lead', {}, h('span', {}, back ? `Welcome back, ${a.name}, to the world of` : 'Join the world of'), looseLogo()), h('p.sf-tag', {}, 'THE GROUND IS FALLING!'),
+  show('home', h('h1.sf-lead', {}, looseLogo()), h('p.sf-tag', {}, 'THE GROUND IS FALLING!'),
     h('.sf-enter', {}, btn('sf-join', back ? 'Return' : 'Join', join), hasServer() ? btn('sf-who2', me.on ? `Logged in as ${me.name}` : 'Log in', () => (me.on ? through(join) : account())) : null),
     h('.sf-foot', {}, muteBtn(), btn('sf-small', 'Settings', () => show('sheet', ...settingsSheet(home, adventure.had && adventure.save.made ? restart : null))), btn('sf-small', 'Play offline', offline), btn('sf-small', 'Made with', () => show('sheet', ...madeWith(home))), h('a.sf-small', { href: root.dataset.home ?? '/arcade/' }, 'Back to Arcade')));
 }

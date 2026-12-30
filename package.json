@@ -19,6 +19,7 @@
     "@astrojs/sitemap": "^3.7.7",
     "@fontsource/alegreya-sans": "^6.0.1",
     "@fontsource/grenze-gotisch": "^6.0.1",
+    "@fontsource/patrick-hand": "^6.0.1",
     "astro": "^7.4.14",
     "three": "^0.188.0"
   },

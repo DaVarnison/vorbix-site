@@ -59,6 +59,11 @@ export const MAIN = ['highcrown', 'rootholm', 'sunspire', 'emberfell'];
 /** Can you go there yet? Capitals open one at a time, as the King sends you. Hidden islands need enough brass eyes. */
 export const reached = (s, k) => (k === 'lostisle' ? fallen(s) : k === 'sunspire' && fallen(s) ? false : WORLD[k].lead ? s.step.highcrown >= 3 && rank(s) >= WORLD[k].lead : WORLD[k].hidden ? woken(s) >= WORLD[k].hidden : k === 'highcrown' ? true : !!s.seen[k] || s.step.highcrown >= { rootholm: 7, sunspire: 8, emberfell: 10 }[k]);
 /** Has anybody told you about it? Until then the map only shows a question mark. */
+const FAR = { thistledown: ['Thistledown', 'fallen'], frostlight: ['Frostlight Isle', 'light'], glass: ['The Glass Desert', 'glass'], cogwater: ['Cogwater', 'cogwater'], stair: ['The Listening Stair', 'stair'] };
+/** Everywhere you've been, could go, or have at least been told about. */
+export const cleared = (s) => [...Object.keys(WORLD).filter((k) => k === 'highcrown' || heard(s, k) || reached(s, k)), ...Object.keys(FAR).filter((k) => s.notes.includes(FAR[k][1]))];
+/** The places you could go to today, and what you call them. */
+export const charted = (s) => Object.fromEntries(Object.keys(WORLD).filter((k) => k === 'highcrown' || (s.step.practice >= 8 && reached(s, k) && heard(s, k))).map((k) => [k, nameOf(s, k)]));
 export const heard = (s, k) => k === 'highcrown' || !!s.seen[k] || !!s.seen[`heard-${k}`] || (WORLD[k].lead || WORLD[k].lost ? reached(s, k) : !WORLD[k].hidden && (reached(s, k) || s.step.highcrown > 5));
 /** Why you can't travel to it from here, or how you'd go: 'sea' or 'sky'. */
 export const passage = (s, k, port) => (adrift(s) ? 'No ship can get down here.' : !reached(s, k) ? 'Progress to unlock.' : MAIN.includes(k) ? (port ? 'sea' : 'Ships leave from the capitals, and any inn can call you one.') : !s.seen[k] && !WORLD[k].lead ? `You have to walk there the first time. The bridge is at the far end of ${WORLD[WORLD[k].by].name}.` : port ? 'sky' : 'The sky ship picks up from the capitals, and from any inn.');
@@ -82,7 +87,7 @@ export function createAdventure(ui) {
     get s() { return s; }, get step() { return step(); }, get quarters() { return quarters(s); }, has: (k) => !!s.own[k],
     give(k) { s.own[k] = 1; sound.play('pickup'); toast(`You got: ${TREASURES[k][0]}`); if (k === 'coin4') note('ticks'); store(); }, take(k) { delete s.own[k]; store(); }, stock(k, n) { s.bag[k] = (s.bag[k] ?? 0) + n; toast(`+${n} ${GOODS[k].name}`); store(); },
     next() { s.step[s.isle]++; s.xp += 12; s.pulled = []; const q = quest(); if (q?.end) sound.play('win'); store(); a.done(); hud(); }, done() { if (mode === 'talk') { mode = 'walk'; hush(); walkBox.hidden = false; } focus = null; },
-    say, ask, map: () => through(openMap),
+    say, ask, map: () => openMap(),
     learn(k) { if (s.skills[k]) return; s.skills[k] = 1; sound.play('win'); store(); toast(`New skill: ${SKILLS[k].name}`, 'Put it on a button in your journal, under Skills.'); },
     create: (done) => design(done), box: toybox, jobs: jobBoard, rest, wardrobe: () => design(null, true), fight, race: startRace, finale, event, letter: (k) => letter(k), note: (k) => note(k),
     /** Step outside, look at something happen, and carry on. */
@@ -158,7 +163,7 @@ export function createAdventure(ui) {
     sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: s.name, cls: s.cls, x, y }] }, { faction: 'tide', fighters: [] }] }); hero = sim.units[0]; hero.twice = true; bout = null; calm(); from = [x, y]; safe = [x, y]; acc = 0; keys.clear(); mode = 'walk'; shotAt = null;
     const cam = camera(); stage.shot(cam[0], cam[1], { cut: true });
   }
-  function leavePlace() { if (inside) { s.x = inside.x; inside = null; } else if (drill != null || W?.start === 30) s.x = null; else if (hero && W && !trip && mode !== 'map') s.x = hero.x; drill = null; bits = []; actors = []; moving = []; eyes = []; glow = slab = crack = puppet = grab = eye = null; combat.clear(); said = null; bubble.hidden = prompt.hidden = true; raising = trying = null; }
+  function leavePlace() { if (inside) { s.x = inside.x; inside = null; } else if (drill != null || W?.start === 30) s.x = null; else if (hero && W && !trip) s.x = hero.x; drill = null; bits = []; actors = []; moving = []; eyes = []; glow = slab = crack = puppet = grab = eye = null; combat.clear(); said = null; bubble.hidden = prompt.hidden = true; raising = trying = null; }
   function enter() { on = true; view.hidden = field.hidden = overlay.hidden = true; hush(); walkBox.hidden = false; buildHud(); if (!s.made) born(); else if (s.step.practice < 8) practise(); else { load(s.isle, s.x); morning(); } }
   function quit() { gloom.hidden = true; if (!on) return; if (s.made) leavePlace(); store(); on = false; walkBox.hidden = true; hush(); mode = 'walk'; keys.clear(); }
 
@@ -265,7 +270,7 @@ export function createAdventure(ui) {
   const panel = (cls, ...kids) => { sheet(...kids); view.className = `sf-screen sheet ${cls}`; };
   /** Puts materials in your bag, and says so. */
   const loot = (o) => Object.entries(o).map(([k, n]) => { s.parts[k] += n; return `+${n} ${PARTS_BAG[k][0].toLowerCase()}`; }).join(', ');
-  const close = () => { trying = inHand = null; view.hidden = true; walkBox.hidden = false; mode = 'walk'; hud(); };
+  const close = () => { trying = inHand = null; view.parentElement.querySelectorAll('.sf-veil, .sf-end').forEach((e) => e.remove()); view.hidden = true; walkBox.hidden = false; mode = 'walk'; hud(); };
   const KINDS = [['all', 'All', 'all'], ['bag', 'Potions', 'potion'], ['kit', 'Gear', 'sword'], ['arm', 'Weapons', 'sword'], ['hat', 'Clothes', 'hat']], TRY = (g, k) => (g.kind === 'fit' ? { outfit: k, hat: 'own' } : g.kind === 'hat' ? { hat: k } : g.kind === 'cape' ? { cape: true } : null);
   /** A shelf of things on the left, and you on the right, wearing whatever you've picked up. */
   function shop(p) {
@@ -293,6 +298,10 @@ export function createAdventure(ui) {
   /** The journal: a small book you hold open next to you. It opens at your quests. */
   function journal(t = 'Quests') {
     if (t === 'Map') return tryMap(); tab = t; const page = { Quests: questTab, You: youTab, Skills: skillsTab, Notebook: notesTab, Awards: awardTab, Social: () => ui.friends(() => tab === 'Social' && !view.hidden && journal('Social')), Settings: () => settingsSheet(close, ui.restart).slice(2) }[t]();
+    book(t, page);
+  }
+  /** The book itself, open at one of its tabs. */
+  function book(t, page) {
     panel('journal', h('.sf-row.sf-head', {}, h('h1', {}, `${s.name}'s journal`), btn('sf-small', 'Close', close)), h('.sf-tabs', { role: 'tablist' }, Object.entries(TABS).map(([k, g]) => btn(`sf-tab${k === t ? '.on' : ''}`, [glyph(g), h('span', {}, k)], () => journal(k), { role: 'tab', 'aria-selected': String(k === t) }))), h('.sf-page', { role: 'tabpanel' }, page));
     view.querySelector('.sf-tab.on').focus({ preventScroll: true });
   }
@@ -363,25 +372,26 @@ export function createAdventure(ui) {
       h('p.sf-fine', {}, 'To change the rest of your look, find a wardrobe: at a tailor, at a smithy, or in a room of your own.'));
   }
 
-  const FAR = { thistledown: ['Thistledown', 'fallen'], frostlight: ['Frostlight Isle', 'light'], glass: ['The Glass Desert', 'glass'], cogwater: ['Cogwater', 'cogwater'], stair: ['The Listening Stair', 'stair'] };
   /** Can you call a ship from where you're standing? */
   const port = () => (adrift(s) || quaking() ? false : s.isle === 'lostisle' ? !inside : inside ? !!(ROOMS[inside.key].inn || ROOMS[inside.key].buy || inside.key === 'lodge') || (MAIN.includes(s.isle) && s.step.highcrown >= 7) : !!WORLD[s.isle].lead || MAIN.includes(s.isle) && (s.isle !== 'highcrown' || s.step.highcrown >= 7));
   function openMap() {
-    const dock = port(); leavePlace(); mode = 'map'; store(); walkBox.hidden = true; hush(); sound.music('story');
-    const places = [...Object.entries(WORLD).filter(([k, w]) => (k === 'sunspire' ? !rebuilt(s) : w.lost || !(w.hidden || w.lead) || reached(s, k))).map(([key, w]) => { const of = w.quest.findIndex((q) => q.end), ok = reached(s, key), told = heard(s, key), n = of < 0 ? w.quest.length : of; const lost = key === 'sunspire' && fallen(s); if (w.lost && !ok && key !== s.isle) return { key, name: '?', state: 'unknown', note: 'Scratched out', mid: true }; return { key, mid: !!w.lost, city: key === 'lostisle' && s.step.lostisle >= 5, name: nameOf(s, key), hub: key === 'highcrown' && told, done: Math.min(s.step[key], n), of: told && ok ? n : 0, state: lost ? 'gone' : key === s.isle ? 'here' : !told ? 'unknown' : ok ? 'open' : 'shut', note: lost ? 'Fallen' : key === s.isle ? 'You are here' : !told ? (w.hidden && ok ? 'Something is there' : 'Ask around') : ok ? (s.step[key] >= n ? 'Finished' : 'Open') : 'Progress to unlock' }; }), ...Object.entries(FAR).map(([key, [name, k]]) => ({ key, name, state: s.notes.includes(k) ? 'heard' : 'unknown', note: s.notes.includes(k) ? 'Not open yet' : 'Ask around' }))];
-    const back = () => through(() => { view.hidden = true; walkBox.hidden = false; load(s.isle, s.x); }); let gone = false;
-    const map = atlas({ places, here: s.isle, gone: fallen(s) ? ['sunspire'] : [], spans: Object.entries(WORLD).filter(([k, w]) => w.hidden && reached(s, k)).map(([k, w]) => [w.by, k]), pick(p) {
-      if (gone) return; const w = WORLD[p.key], unknown = p.state === 'unknown', way = p.state === 'open' ? passage(s, p.key, dock) : null, go = way === 'sea' || way === 'sky'; sound.play('page'); const from = document.activeElement, shut = () => { card.remove(); from?.focus?.({ preventScroll: true }); };
-      const card = islandCard({ place: p, unknown, about: unknown ? (w?.lost ? 'The middle of the map. Somebody has scratched it out with a knife. Somebody did it on every map there is.' : w?.hidden ? 'There is something out there that no map has. Somebody on the nearest island might know what it is called.' : 'You have not heard about this place. Somebody out there has.') : p.state === 'gone' ? 'It was a river, a bazaar and a pyramid. Eleven hundred people lived there, and every one of them got off.' + (s.step.lostisle >= 5 ? ' They live on Everrise now, and so does the pyramid.' : '') : p.name !== w?.name && w ? 'You do not know what this place is called. It is not on this map. You had to draw it on yourself.' : w ? w.about : RUMOURS.find((q) => q[0] === p.name)[1], hard: unknown ? 0 : w ? w.level ?? 1 : p.key === 'evermade' ? 5 : 4, prize: unknown || p.state === 'gone' ? null : w?.quarter, won: !!s.own[w?.quarter], close: shut,
+    const dock = port(), city = rebuilt(s); tab = 'Map'; store(); sound.play('page');
+    const places = [...Object.entries(WORLD).filter(([k, w]) => (k === 'sunspire' ? !rebuilt(s) : w.lost || !(w.hidden || w.lead) || reached(s, k))).map(([key, w]) => { const of = w.quest.findIndex((q) => q.end), ok = reached(s, key), told = heard(s, key), n = of < 0 ? w.quest.length : of; const lost = key === 'sunspire' && fallen(s); if (w.lost && !ok && key !== s.isle) return { key, name: '?', state: 'lost', note: 'who did this?' }; return { key, city: key === 'lostisle' && city, name: nameOf(s, key), hub: key === 'highcrown' && told, done: Math.min(s.step[key], n), of: told && ok ? n : 0, state: lost ? 'gone' : key === s.isle ? 'here' : !told ? 'unknown' : ok ? 'open' : 'shut', note: lost ? 'Fallen' : key === s.isle ? 'You are here' : !told ? (w.hidden && ok ? 'Something is there' : 'Ask around') : ok ? (s.step[key] >= n ? 'Finished' : 'Open') : 'Progress to unlock' }; }), ...Object.entries(FAR).map(([key, [name, k]]) => ({ key, name, state: s.notes.includes(k) ? 'heard' : 'unknown', note: s.notes.includes(k) ? 'Not open yet' : 'Ask around' }))];
+    let gone = false;
+    const map = atlas({ places, here: s.isle, city,
+      hint: adrift(s) ? 'No ship can get down here, and nothing has ever got out.' : quaking() ? 'Not now! Get everybody off first.' : s.own.coin4 ? 'The coins are all pointing at Everrise, and down.' : dock ? 'Choose an island to travel to' : 'You can look, but ships only pick up from a capital or an inn',
+      gone: fallen(s) ? ['sunspire'] : [], spans: Object.entries(WORLD).filter(([k, w]) => w.hidden && reached(s, k)).map(([k, w]) => [w.by, k]), pick(p) {
+      if (gone) return; const w = WORLD[p.key], unknown = ['unknown', 'lost'].includes(p.state), way = p.state === 'open' ? passage(s, p.key, dock) : null, go = way === 'sea' || way === 'sky'; sound.play('page'); const from = document.activeElement, shut = () => { card.remove(); from?.focus?.({ preventScroll: true }); };
+      const card = islandCard({ place: p, unknown, about: unknown ? (w?.lost ? 'You copied this off the big map at school, scribble and all. It is like that on every map there is. On a clear day you can still see it from the castle: dark cloud, and the tops of some roofs.' : w?.hidden ? 'There is something out there that no map has. Somebody on the nearest island might know what it is called.' : 'You have not heard about this place. Somebody out there has.') : p.state === 'gone' ? 'It was a river, a bazaar and a pyramid. Eleven hundred people lived there, and every one of them got off.' + (s.step.lostisle >= 5 ? ' They live on Everrise now, and so does the pyramid.' : '') : p.name !== w?.name && w ? 'You do not know what this place is called. It is not on this map. You had to draw it on yourself.' : w ? w.about : RUMOURS.find((q) => q[0] === p.name)[1], hard: unknown ? 0 : w ? w.level ?? 1 : p.key === 'evermade' ? 5 : 4, prize: unknown || p.state === 'gone' ? null : w?.quarter, won: !!s.own[w?.quarter], close: shut,
         label: p.state === 'here' ? 'Keep playing' : way === 'sky' ? 'Take the sky ship' : 'Set sail', note: p.state === 'gone' ? 'There is only cloud there now.' : p.state === 'shut' ? 'Progress to unlock.' : p.state === 'open' && !go ? way : p.state === 'open' && w.level > s.lvl ? `Best at level ${w.level}. You are level ${s.lvl}.` : '',
-        go: p.state === 'here' ? () => { shut(); back(); } : go ? () => { shut(); gone = true; sound.play('turn'); map.go(p.key, () => mode === 'map' && (way === 'sea' ? sail(p.key) : fly(p.key)), way === 'sky'); } : null });
-      view.append(card); card.querySelector('.sf-row button:last-child').focus({ preventScroll: true });
+        go: p.state === 'here' ? () => { shut(); close(); } : go ? () => { shut(); gone = true; sound.play('turn'); map.go(p.key, () => mode === 'sheet' && (way === 'sea' ? sail(p.key) : fly(p.key)), way === 'sky'); } : null });
+      view.parentElement.append(card); card.querySelector('.sf-row button:last-child').focus({ preventScroll: true });
     } });
-    view.hidden = false; view.className = 'sf-screen atlas'; view.replaceChildren(map.el, h('.sf-row.sf-head', {}, btn('sf-small', 'Back to the island', back), h('h1', {}, WORLD_NAME)), h('p.sf-mapinfo', { 'aria-live': 'polite' }, adrift(s) ? 'No ship can get down here, and nothing has ever got out.' : quaking() ? 'Not now! Get everybody off first.' : s.own.coin4 ? 'The coins are all pointing at Everrise, and down.' : dock ? 'Choose an island to travel to' : 'You can look, but ships only pick up from a capital or an inn'));
+    book('Map', map.el); view.classList.add('mapped');
   }
   /** The small sky ship that hops between places you have already walked to. */
   const fly = (to) => through(() => { view.hidden = true; walkBox.hidden = false; s.x = null; load(to); buildHud(); toast('The sky ship puts you down', WORLD[to].name); }, true);
-  function finale() { through(() => { openMap(); view.append(h('.sf-result.sf-end', {}, h('h2', {}, 'End of the first part'), h('p', {}, `Four seals, four cold coins, and a bell ringing underneath the very middle of the map. ${WORLD_NAME} has a bigger secret than falling islands, and now it knows your name.`), h('p.sf-fine', {}, 'You can keep exploring, and there is plenty left to find.'), h('.sf-row', {}, btn('sf-go', 'Keep exploring', (e) => e.target.closest('.sf-end').remove())))); sound.play('win'); }); }
+  function finale() { through(() => { openMap(); view.parentElement.append(h('.sf-result.sf-end', {}, h('h2', {}, 'End of the first part'), h('p', {}, `Four seals, four cold coins, and a bell ringing underneath the very middle of the map. ${WORLD_NAME} has a bigger secret than falling islands, and now it knows your name.`), h('p.sf-fine', {}, 'You can keep exploring, and there is plenty left to find.'), h('.sf-row', {}, btn('sf-go', 'Keep exploring', (e) => e.target.closest('.sf-end').remove())))); sound.play('win'); }); }
 
   // ---------- being made ----------
   /** The very start: you drop out of the sky onto a tiny island, decide who you are, then what you're good at. */
@@ -468,7 +478,7 @@ export function createAdventure(ui) {
   function litEye(e) {
     const E = W.eyes; if (e.dummy) { if (now < (e.sore ?? 0)) return; e.sore = now + .22; e.n = (e.n ?? 0) + 1; sound.play('hurt'); stage.jolt = Math.max(stage.jolt, .08); burst(e.x, e.y, '#ffe08a', 14); return toast(e.n % 10 ? `Hit ${e.n}` : `${e.n} hits`, e.n % 10 ? '' : 'The straw man has had enough. You can keep going.'); } e.lit = true; sound.play('spark'); burst(e.x, e.y, '#8ff0ff', 16); if (e.straw) { e.done = true; return learned('hit'); } if (e.wake != null) { e.done = true; return W.wake.then(a); }
     const all = eyes.filter((q) => q.wake == null); if (E.order && all.some((q) => !q.lit && E.order.indexOf(q.name) < E.order.indexOf(e.name))) { for (const q of all) q.lit = false; sound.play('lower'); return toast('They all go dark', E.hint); }
-    if (all.every((q) => q.lit)) { for (const q of all) q.done = true; s.got[`${s.isle}eyes`] = 1; s.extra++; s.coins += 25; s.xp += 20; sound.play('win'); stage.jolt = .5; if (E.gate) { const [c0, c1, r0, r1] = E.gate, land = isle.land; for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { land.cells[r * land.cols + c] = 0; burst(mid(c), land.top(r) + 10, '#c9a66a', 7); } place.redraw([c0, c1]); } const dust = loot({ dust: 2 }); store(); hud(); toast(E.open, `+1 skill point, +25 coins, ${dust}`); const found = Object.values(WORLD).find((w) => w.hidden === woken(s) && !W.hidden); if (found) setTimeout(() => { if (!on || mode === 'map') return; toast('A bridge has woken up', `Somewhere past the far end of ${WORLD[found.by].name}. Nobody has put it on a map.`); sound.play('page'); }, 4600); }
+    if (all.every((q) => q.lit)) { for (const q of all) q.done = true; s.got[`${s.isle}eyes`] = 1; s.extra++; s.coins += 25; s.xp += 20; sound.play('win'); stage.jolt = .5; if (E.gate) { const [c0, c1, r0, r1] = E.gate, land = isle.land; for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { land.cells[r * land.cols + c] = 0; burst(mid(c), land.top(r) + 10, '#c9a66a', 7); } place.redraw([c0, c1]); } const dust = loot({ dust: 2 }); store(); hud(); toast(E.open, `+1 skill point, +25 coins, ${dust}`); const found = Object.values(WORLD).find((w) => w.hidden === woken(s) && !W.hidden); if (found) setTimeout(() => { if (!on) return; toast('A bridge has woken up', `Somewhere past the far end of ${WORLD[found.by].name}. Nobody has put it on a map.`); sound.play('page'); }, 4600); }
     else { if (E.secs && !all.some((q) => q !== e && q.lit)) E.until = now + E.secs; toast(`${all.filter((q) => q.lit).length} of ${all.length}`, E.secs ? 'Quick, before they shut again!' : ''); }
   }
   const waking = () => !inside && W.wake && step() === W.wake.step && !!s.got.put;
@@ -579,7 +589,7 @@ export function createAdventure(ui) {
     const pad = (cls, text, label, k) => h(`button.sf-pad.${cls}`, { type: 'button', 'aria-label': label, oncontextmenu: (e) => e.preventDefault(), onpointerdown(e) { e.preventDefault(); try { this.setPointerCapture(e.pointerId); } catch {} sound.wake(); if (k === 'use') { if (focus) use(focus); } else { if (cls === 'walk') { if (tapped.k === k && now - tapped.t < .32) keys.add('sprint'); else keys.delete('sprint'); tapped = { k, t: now }; } hold(keys, k, true); } }, onpointerup: () => { hold(keys, k, false); if (cls === 'walk' && prefs.walk !== 'tap') keys.delete('sprint'); }, onpointercancel: () => { hold(keys, k, false); if (cls === 'walk') keys.delete('sprint'); } }, text);
     padRow.replaceChildren(pad('walk', '◀', 'Walk left', 'left'), pad('walk', '▶', 'Walk right', 'right'), pad('jump', 'Jump', 'Jump', 'jump'), pad('fire', 'Use', 'Talk or use', 'use'));
   }
-  function tryMap() { if (trip) return toast('You are already sailing'); if (drill != null) return toast('Not yet', 'You are fifteen. You are not allowed out of the gate.'); through(openMap); }
+  function tryMap() { if (trip) return toast('You are already sailing'); if (drill != null) return toast('Not yet', 'You are fifteen. You are not allowed out of the gate.'); openMap(); }
   /** What the current goal is, and where. */
   function aim() {
     if (drill != null) return { text: lessonText() ?? '', x: mid([27, 34, 42, 50, PRACTICE.straw, PRACTICE.straw, PRACTICE.straw, PRACTICE.tree][drill] ?? 27), y: hero.y };
@@ -729,8 +739,8 @@ export function createAdventure(ui) {
   function cloudlets(b) { clouds = clouds.filter((c) => now - c.born < .8); for (const c of clouds) { const q = (now - c.born) / .8, r = (.3 + q * .25) * (1 - q * q); for (const [dx, dy, k] of [[-.42, 0, .8], [0, .06, 1.1], [.42, 0, .8], [-.2, .16, .7], [.22, .17, .7]]) b.ball([X(c.x) + dx * (1 + q * .7), Y(c.y) - .08 + dy - q * .25, 0], r * k, '#ffffff', r * k * .7); } }
 
   function frame(t, dt) {
-    now = t; if (!on) return; if (mode === 'map') return;
-    if (mode === 'pause') acc = 0; else if (stopped > 0) stopped -= dt; else acc += Math.min(dt, .25); while (acc >= TICK && mode !== 'map') { acc -= TICK; tick(); } if (mode === 'map' || !place) return; if (trip) { voyage(dt); if (!trip) return; }
+    now = t; if (!on) return;
+    if (mode === 'pause') acc = 0; else if (stopped > 0) stopped -= dt; else acc += Math.min(dt, .25); while (acc >= TICK) { acc -= TICK; tick(); } if (!place) return; if (trip) { voyage(dt); if (!trip) return; }
     const k = Math.min(1, acc / TICK), x = from[0] + (hero.x - from[0]) * k, y = from[1] + (hero.y - from[1]) * k, L = isle.land; place.focus = eye ?? X(x);
     const v = Math.abs(hero.vx) / 40, moving2 = hero.ground && Math.abs(hero.vx) > 12, talking = mode === 'talk' && said && said !== 'me' ? who(said) : null, dir = talking && Math.abs(talking.px - x) < 400 ? Math.sign(talking.px - x) || 1 : hero.face, side = dir > 0 ? -.45 : .45 - Math.PI, want = mode === 'create' ? -Math.PI / 2 + .2 + turned + Math.sin(now * .5) * .12 : mode === 'sheet' ? -Math.PI / 2 + .5 + Math.sin(now * .5) * .25 : side; face.yaw += (want - face.yaw) * Math.min(1, dt * 13);
     if (moving2 && (face.step += v * dt) > .95) { face.step = 0; sound.play(trip || (s.isle !== 'rootholm' && s.isle !== 'emberfell') ? 'step-hard' : 'step-grass'); }
@@ -754,8 +764,8 @@ export function createAdventure(ui) {
   const SLOT = { guard: 'block', hit: 'attack', one: 'one', two: 'two', three: 'three', four: 'four' };
   addEventListener('keydown', (e) => {
     if (!on || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input')) return; const k = action(e.code, false);
-    if (e.code === 'Escape') { e.preventDefault(); if (mode === 'fight') return pause(); if (mode === 'pause') return resume(); if (mode === 'talk') talk.skip?.(); else if (mode === 'map') (view.querySelector('.sf-veil .sf-small') ?? view.querySelector('.sf-head .sf-small'))?.click(); else if (mode === 'sheet') close(); else if (mode === 'walk') journal(); return; }
-    if (mode === 'sheet' && (k === 'journal' || k === 'bag') && !e.repeat) { e.preventDefault(); return close(); }
+    if (e.code === 'Escape') { e.preventDefault(); if (mode === 'fight') return pause(); if (mode === 'pause') return resume(); if (mode === 'talk') talk.skip?.(); else if (mode === 'sheet') { const card = view.parentElement.querySelector('.sf-veil .sf-small'); card ? card.click() : close(); } else if (mode === 'walk') journal(); return; }
+    if (mode === 'sheet' && (k === 'journal' || k === 'bag' || (k === 'map' && tab === 'Map')) && !e.repeat) { e.preventDefault(); return close(); }
     if (mode === 'talk') { if ((k === 'use' || e.code === 'Space' || e.code === 'Enter') && talk.next && !e.repeat) { e.preventDefault(); talk.next(); } return; }
     if ((mode !== 'walk' && mode !== 'fight') || !k || (e.code === 'Enter' && e.target.closest?.('button'))) return; e.preventDefault(); if (e.repeat) return; sound.wake(); const slot = SLOT[k]; if (slot) return combat.press(slot); if (k === 'drink' || k === 'tonic') return drink(k === 'drink' ? 'health' : 'swift'); if (mode === 'fight') { if (['left', 'right', 'jump', 'sprint', 'slide'].includes(k)) hold(keys, k, true); return; } if (k === 'use') { if (focus) use(focus); } else if (k === 'bag') bag(); else if (k === 'journal') journal(); else if (k === 'map') tryMap(); else hold(keys, k, true);
   });

@@ -17,7 +17,8 @@ export const TUNES = [
 export const PARTS = [
   ['Pictures', 'The islands, people, ships and buildings are drawn by the game itself while you play, from shapes and rules. These helped.', [
     ['CraftPix', 'made the doors, windows, fences, bushes and market things painted into the towns, from the Medieval Field Work and Bush packs. Their boss characters also gave us the idea for big heads and short legs. Ours are our own.', 'https://craftpix.net'],
-    ['Grenze Gotisch', 'by Omnibus-Type is the fancy lettering (SIL Open Font License).', 'https://github.com/Omnibus-Type/Grenze-Gotisch'], ['Alegreya Sans', 'by Juan Pablo del Peral is the lettering you read (SIL Open Font License).', 'https://github.com/huertatipografica/Alegreya-Sans']]],
+    ['Grenze Gotisch', 'by Omnibus-Type is the fancy lettering (SIL Open Font License).', 'https://github.com/Omnibus-Type/Grenze-Gotisch'], ['Alegreya Sans', 'by Juan Pablo del Peral is the lettering you read (SIL Open Font License).', 'https://github.com/huertatipografica/Alegreya-Sans'],
+    ['Patrick Hand', 'by Patrick Wagesreiter is your handwriting, on the map (SIL Open Font License).', 'https://fonts.google.com/specimen/Patrick+Hand']]],
   ['Sounds', 'Every sound effect is CC0, which means it was given away for anybody to use.', [
     ['Kenney', 'made most of them: thumps, clicks, coins, footsteps and little tunes for winning and losing.', 'https://kenney.nl'], ['OpenGameArt', 'is where people shared the shots, the throw and the splash.', 'https://opengameart.org']]],
   ['Movement', 'When somebody runs, jumps or throws, a real person did it first.', [

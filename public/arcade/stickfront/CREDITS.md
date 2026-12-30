@@ -38,7 +38,8 @@ They are cut down and packed into `src/games/stickfront/world/motion.js`.
 - [Three.js](https://threejs.org), MIT licence.
 - [Grenze Gotisch](https://github.com/Omnibus-Type/Grenze-Gotisch) by Omnibus-Type and
   [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) by Juan Pablo del Peral
-  (Huerta Tipográfica), SIL Open Font License 1.1.
+  (Huerta Tipográfica), and [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand)
+  by Patrick Wagesreiter, SIL Open Font License 1.1.
 
 The world, islands, characters, buildings and airships are original and painted or built in code.
 
