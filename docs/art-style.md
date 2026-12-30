@@ -36,6 +36,8 @@ One island gets two styles, because it is two different places at two different 
 
 An island picks its hand with `isle.hand`. People, animals and your own things stay in ordinary Windcut in both.
 
+The two hands can meet on one island. After the rebuild, everything on the street is `bright` and the rock below is not: the paint stops a few rows down, and one picture can ask for its own hand (`{ hand: 'worn' }`).
+
 ## Lettering
 
 Signs and titles are Grenze Gotisch, cream on plum, in ordinary capitals and small letters. Everything you read at length is Alegreya Sans. The journal map is handwriting.

@@ -3,6 +3,7 @@
 import { beast } from './beasts.js';
 import { DRAINS } from './drains.js';
 import { EVER } from './ever.js';
+import { SMALL } from './small.js';
 import { NORTH } from './north.js';
 import { SANDS } from './sands.js';
 import { JUNGLE } from './jungle.js';
@@ -491,7 +492,7 @@ clock() { // up: the gallery you can walk along is part of the tower, 9.5 up
     return A;
   },
 };
-for (const [k, f] of Object.entries({ ...LANDMARKS, ...JUNGLE, ...DRAINS, ...SANDS, ...NORTH, ...EVER })) PICTURES[k] = (o) => f(Art, o);
+for (const [k, f] of Object.entries({ ...LANDMARKS, ...JUNGLE, ...DRAINS, ...SANDS, ...NORTH, ...EVER, ...SMALL })) PICTURES[k] = (o) => f(Art, o);
 /** Draws a picture. k below 1 draws it coarser, for things far away. */
 const FINE = new Set(['kit', 'fence', 'hedge', 'lamp', 'palm', 'frond', 'washing', 'cargonet', 'ladder', 'rail']);
 const BARE = new Set(['buried', 'far', 'bank', 'spray', 'bunting', 'rope', 'crops', 'middle']); // no heavy line round these: haze, light, and things too thin for it
