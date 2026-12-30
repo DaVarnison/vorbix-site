@@ -50,6 +50,8 @@ export class Isle {
   wash(c, w, r, n = 0) { this.land.springs.push({ x0: c * CELL + 10 - w * 20, x1: c * CELL + 10 + w * 20, y: this.land.top(r) }); this.pics.push({ name: 'washing', c, o: { w, n }, z: -.2, up: -1.6, r }); }
   /** A cargo net, slung between two posts. It throws you back up, like a washing line does. */
   net(c, w, r) { this.land.springs.push({ x0: c * CELL + 10 - w * 20, x1: c * CELL + 10 + w * 20, y: this.land.top(r) }); this.pics.push({ name: 'cargonet', c, o: { w }, z: -.2, up: -1, r }); }
+  /** A toadstool with its top at row r. It throws you back up, like a washing line does. */
+  cap(c, r, n = 0) { const g = this.top[c] ?? 30; this.land.springs.push({ x0: c * CELL - 26, x1: c * CELL + 46, y: this.land.top(r) }); this.pics.push({ name: 'bouncecap', c, o: { h: (g - r) / 2 + .3, n }, z: -.2, up: -.1, r: g }); }
   /** A bridge over open sky. */
   bridge(c0, c1, r, stone) {
     this.line(c0, c1, r, stone ? B.block : B.plank); const w = (c1 - c0 + 1) / 2, c = (c0 + c1) / 2;
@@ -64,43 +66,15 @@ export class Isle {
   row(put, nation, cs) { cs.forEach((q, i) => { const [c, w, floors] = Array.isArray(q) ? q : [q]; put('house', c, { nation, n: (c * 7 + i) % 11, w: w ?? 4 + (c % 3) * .5, floors: floors ?? 1 + ((c + i) % 2) }); }); }
 }
 
-// ---------- Mirrormere: one lake, one bridge, and a village of six roofs ----------
-/** fell: the corner of the field has dropped off. raised: the castle has sent its bridge. */
-export function mirrormere({ fell = false, raised = false } = {}) {
-  const i = new Isle({ cols: 311, seed: 11, pools: [[76 * CELL, 200, 31 * CELL]] }), S = 30, K = 41, at = (...a) => i.art(...a);
-  const hill = (c) => (c < 100 ? S : c < 104 ? S - (c - 99) * 2 : c < 126 ? S - 9 - Math.round(Math.sin((c - 104) / 21 * Math.PI) * 2) : c < 132 ? S - 9 + Math.round((c - 125) * 1.3) : S - 1);
-  i.mass(3, 180, (c) => (c < 8 ? S - 1 : hill(c - K)), 19); i.mass(193, 287, (c) => (c > 274 ? S - 2 : S), 17); i.pave(8, 72, B.path); i.pave(108, 139, B.path); i.pave(193, 287, B.path);
-  i.lake(76, 106, S); i.line(80, 88, S - 1, B.plank); at('rail', 84, { w: 4.5 }, -1.3, .5);
-  // the hill, and the old mine under it
-  for (const [a, b, r0, r1] of [[100, 107, 24, 29], [105, 114, 25, 31], [112, 122, 27, 34], [120, 128, 25, 31], [126, 135, 25, 28]]) i.room(a + K, b + K, r0, r1);
-  for (const [a, b, r] of [[110, 111, 31], [108, 109, 30], [119, 119, 34], [120, 121, 32], [122, 123, 31], [125, 126, 30], [127, 129, 29]]) i.line(a + K, b + K, r, B.stone); i.line(115 + K, 117 + K, 30, B.dark_plank); for (const c of [103, 109, 116, 124, 131]) i.torches.push([c + K, 26, -1.7]);
-  // Moss's hut on top of the hill, with a lookout built up the pines behind it, and the miners' door down below
-  at('cabin', 155, {}, -2); for (const [a, b, r] of [[160, 163, S - 15], [165, 168, S - 19], [160, 163, S - 23]]) i.perch(a, b, r, 'timber', { rail: r < S - 16 }); i.pics.push({ name: 'kit', c: 145, o: { name: 'door1' }, z: -1.5, up: 0, r: S });
-  // the big oak you can climb, by the shrine, and what the children built in it
-  at('oldoak', 167 + K, { bare: true }, -1.7); for (const [a, b, r] of [[161, 164, 27], [169, 173, 25], [162, 166, 22], [168, 172, 19], [161, 165, 16], [156, 160, 13]]) i.perch(a + K, b + K, r, 'branch', { trunk: 167 + K }); i.pics.push({ name: 'treehouse', c: 199, o: {}, z: -1.4, up: 0, r: 13 });
-  // the village: homes set well apart along one lane, a well in the middle, the shop by the water
-  at('house', 17, { nation: 'farm', n: 1, w: 4.6, floors: 1 }); at('house', 30, { nation: 'farm', n: 2, w: 4.4, floors: 2 }); at('fence', 23.5, { w: 3 }, -2.1); at('well', 43, {}, -2.2); at('kit', 38, { name: 'veg', k: 1.1 }, -2); at('kit', 47, { name: 'cart', k: 1.1 }, -2.1); at('bigmill', 53, {}, -2.2); at('house', 65, { nation: 'farm', n: 0, w: 5, floors: 2, sign: "HOB'S", a: '#c94f4f' }); at('kit', 72.6, { name: 'crate' }, -1.9);
-  const up = i.tier(4, 74, 1.5, -7.5, { stairs: [19.5], wall: '#9c8a6a' }); up('house', 13, { nation: 'farm', n: 3, w: 3.6, floors: 1 }); i.row(up, 'farm', [[27, 4, 1]]); up('crops', 39, { w: 7 }); up('tree', 62, { n: 1 }); up('tree', 69, { n: 2 }); up('scarecrow', 44); // the mill, with a stair of landings up the outside
-  for (const [a, b, r] of [[46, 49, S - 5], [56, 60, S - 8], [46, 49, S - 12], [56, 60, S - 15], [50, 55, S - 19]]) i.perch(a, b, r, 'timber', { wall: true, rail: true, z: -2 }); up('tree', 7, { n: 0 });
-  // the boat hut, on legs in the lake
-  i.line(91, 100, S - 1, B.plank); at('cabin', 96, {}, -1.7, .5); i.perch(93, 99, S - 9, 'timber', { h: .4, z: -1.6 }); i.perch(101, 104, S - 5, 'timber', { h: 3.4 });
-  // orchard and wheat, on the far side of the lake, and Lena's pigeon loft
-  at('dovecote', 109, {}, -2.1); at('tree', 118, { n: 1, s: 1.75 }, -1.6); at('tree', 126, { n: 0, s: 1.3 }, -1.7); at('tree', 113, { n: 2, s: .9 }, -4);
-  for (const r of [S - 5, S - 13]) i.perch(117, 119, r, 'timber', { wall: true, z: -1 }); i.perch(123, 124, S - 9, 'branch', { trunk: 126 }); i.perch(111, 112, S - 16, 'stone', { z: -1.8 }); i.perch(107, 108, S - 19, 'timber', { h: 1 }); at('fence', 134, { w: 4 }, -2); at('kit', 130, { name: 'hay' }, -2.2);
-  i.notch = [111, 135, -4.4]; if (!fell) i.pics.push({ name: 'plot', c: 123, o: { w: 11 }, z: -5.2, up: -6.1, r: S, falls: true });
-  // the anchor shrine and the old gate
-  at('shrine', 192 + K, {}, -2.1); i.torches.push([187 + K, S - 6, -1.8], [197 + K, S - 6, -1.8]); i.bridge(181, 192, S - 1); at('gatehouse', 281, {}, -2.6);
-  if (raised) { i.bridge(288, 310, S - 2, true); for (const c of [24, 46, 74, 110, 136, 196, 244, 262]) i.torches.push([c, S - 1, -1.8]); at('stall', 249, { a: '#6d63a8', b: '#fff1d0', k: 1 }, -1.95); at('lamp', 25.5, {}, -1.95); at('lamp', 58.8, {}, -1.95); at('bench', 38, {}, -2); at('bench', 243, {}, -2); } i.line(0, 2, S - 1, B.plank);
-  i.green(8, 60, { every: 13, z: -5 }); i.green(145, 180, { trees: ['tree', 'kit:pine', 'kit:pine'], every: 5, z: -2.6 }); i.green(194, 272, { trees: ['tree', 'tree', 'kit:pine'], every: 9, z: -4 }); return i;
-}
-
 // ---------- Highcrown, capital of Aurel: farms, a wall, a market town, and a castle over all of it ----------
 /** proud: the Lost Isle is saved, and the city has decided it always believed in you. */
-export function highcrown({ proud = false } = {}) {
+/** fell: the little island next door has gone. */
+export function highcrown({ proud = false, fell = true } = {}) {
   const i = new Isle({ nation: 'aurel', cols: 360, seed: 23 }), S = 30, T = S - 5, at = (...a) => i.art(...a);
-  i.mass(18, 336, (c) => (c < 258 ? S : c < 268 ? S - Math.floor((c - 256) / 2) : T), 21); i.bridge(0, 17, S, true); i.bridge(337, 359, T, true); i.pave(18, 78, B.path); i.pave(79, 336, B.cobble); i.pave(232, 256, B.sand);
-  // outside the wall: fields, with a cottage here and there
-  at('house', 34, { nation: 'farm', n: 2, w: 4.4, floors: 1 }); at('house', 62, { nation: 'farm', n: 1, w: 4.4, floors: 1 }); at('fence', 25, { w: 5 }, -2); at('crops', 48, { w: 8 }, -3); at('scarecrow', 48, {}, -2.7); at('kit', 41, { name: 'wagon' }, -2); at('kit', 71, { name: 'hay' }, -2);
+  i.mass(3, 336, (c) => (c < 5 ? S + 1 : c < 258 ? S : c < 268 ? S - Math.floor((c - 256) / 2) : T), 21); i.bridge(337, 359, T, true); i.pave(5, 78, B.path); i.pave(79, 336, B.cobble); i.pave(232, 256, B.sand);
+  // outside the wall: the long house, right on the edge, with the school and the post up the lane
+  if (!fell) at('frond', -9, { sheds: true }, -3.4, -2); at('house', 16, { nation: 'farm', n: 1, w: 5.4, floors: 2 }); at('fence', 8.5, { w: 3 }, -2.1); at('kit', 21.5, { name: 'veg', k: 1.1 }, -2); at('tree', 5.5, { n: 1, s: .9 }, -3); at('dovecote', 75, {}, -2.1);
+  at('house', 34, { nation: 'farm', n: 2, w: 4.4, floors: 1 }); at('house', 62, { nation: 'farm', n: 4, w: 5, floors: 1, sign: 'SCHOOL', a: '#5b8fe6' }); at('fence', 26, { w: 4 }, -2); at('crops', 48, { w: 8 }, -3); at('scarecrow', 48, {}, -2.7); at('kit', 41, { name: 'wagon' }, -2); at('kit', 55, { name: 'hay' }, -2);
   const out = i.tier(20, 78, 1.5, -8, { wall: '#9c8a6a' }); out('windmill', 28, { nation: 'farm' }); out('crops', 42, { w: 9 }); out('house', 57, { nation: 'farm', n: 4, w: 4, floors: 1 }); out('tree', 68, { n: 1 }); out('tree', 51, { n: 0 });
   at('gatehouse', 86, {}, -2.5); i.torches.push([82, S - 7, -2.2], [90, S - 7, -2.2]);
   // the high street: tight rows, one shop to a corner, lanes between them
@@ -123,24 +97,30 @@ export function highcrown({ proud = false } = {}) {
   i.green(20, 78, { every: 14 }); i.green(262, 336, { every: 10, trees: ['tree', 'kit:pine'], z: -8, small: false }); return i;
 }
 
-// ---------- Liberty Quay, capital of Veyra: painted boards, a green on the hill, and a harbour ----------
-/** lit: the lamps are back. */
-export function libertyQuay({ raised, lit } = {}) {
-  const i = new Isle({ nation: 'veyra', cols: 320, seed: 41, pools: [[252 * CELL, 200, 40 * CELL]] }), S = 30, at = (...a) => i.art(...a), V = (c, n, w, o = {}, z) => at('house', c, { nation: 'veyra', n, w, floors: 2, ...o }, z), brick = { wall: '#a8705c' };
-  i.mass(14, 308, (c) => (c < 114 ? S : c < 118 ? S - (c - 113) : c < 214 ? S - 4 : c < 218 ? S - (218 - c) : S), 19); i.bridge(0, 13, S); if (raised) i.bridge(309, 319, S, true); i.pave(14, 246, B.cobble); i.pave(14, 34, B.path);
-  i.lake(252, 291, S); for (const [a, b] of [[254, 262], [268, 276], [282, 289]]) { i.line(a, b, S - 1, B.plank); at('rail', (a + b) / 2, { w: (b - a + 1) / 2 }, -1.3, .5); } at('ship', 287, { w: 9, sail: '#bfe9ea' }, -11, -.6);
-  // the Second Thoughts, tied up at the docks: a deck, two yards, and a very long way up to the crow's nest
-  i.pics.push({ name: 'tallship', c: 270, o: {}, z: -1.15, up: -.7, r: S }); i.rope(265, S - 10, S - 1); i.rope(274, S - 26, S - 8); for (const [a, b, r] of [[255, 263, S - 8], [267, 284, S - 8], [267, 272, S - 16], [276, 281, S - 18], [276, 280, S - 25]]) { i.line(a, b, r, B.dark_plank); const w = (b - a + 1) / 2, [name, up] = r === S - 8 ? ['wale', -.6] : r === S - 25 ? ['basket', -.7] : ['spar', -1.1]; i.pics.push({ name, c: (a + b) / 2, o: { w }, z: 1.02, up, r }); } i.net(288, 1.7, S - 6);
-  // the lower town
-  V(24, 0, 4.4, { floors: 1 }); at('fence', 33, { w: 4 }, -2); V(46, 5, 4.8); V(60, 3, 4.4, { sign: 'BAKER', a: '#e3a53a' }); V(75, 2, 5.4, { sign: 'SCHOOL', a: '#5b8fe6' }); V(89, 1, 4.4, { floors: 1 }); V(101, 9, 4.6); at('kit', 53, { name: 'barrel' }, -1.9); at('kit', 82, { name: 'cart' }, -2);
-  // the green at the top of the hill, with the meeting house alone on it
-  at('meeting', 160, {}, -4.6); at('stall', 131, { a: '#2fc4bc', k: 1 }, -2.2); V(140, 4, 4.4); V(122.5, 6, 3.8); V(184, 7, 4.6); V(196, 8, 4.6); at('stall', 206, { a: '#c94f4f', k: 0 }, -2.2);
-  for (const c of [40, 67, 95, 127, 148, 172, 190, 211, 230]) at('lamp', c, { lit: lit || ![67, 95, 148, 230].includes(c) }, -1.95); if (lit) for (const [c, w] of [[54, 11], [82, 10], [131, 11], [196, 12], [231, 10]]) i.pics.push({ name: 'bunting', c, o: { w }, z: -1.8, up: 4, r: i.top[c] }); for (const c of [152, 168]) at('hedge', c, { w: 2.4 }, -2.4);
-  // down to the docks
-  V(224, 3, 4.6, { sign: 'NETS', a: '#7fb8c4' }); V(238, 1, 5.4, { sign: 'ROPE & SAIL', a: '#5b8fe6' }); for (const [c, n] of [[231, 'barrel'], [246, 'crate'], [248.4, 'cask']]) at('kit', c, { name: n }, -1.9); at('lighthouse', 303, {}, -3); V(295, 0, 3.4, { floors: 1 }, -3.4);
-  const a = i.tier(20, 112, 2.4, -8, { stairs: [9, 34], ...brick }); i.row(a, 'veyra', [[27, 4, 1], [36, 4.4, 2], 52, 66, [82, 4.4, 2], 93, [106, 4, 1]]); a('windmill', 59, {}); a('tree', 44, { n: 1, s: .8 }); a('tree', 74, { n: 0, s: .8 }); a('tree', 99, { n: 2, s: .8 });
-  const b = i.tier(119, 212, 2.4, -10, brick); i.row(b, 'veyra', [[125, 4.4, 2], 135, 144, [179, 4.2, 2], 189, 208]); b('windmill', 199, {}); b('tree', 173, { n: 1, s: .8 }); const d = i.tier(32, 250, 5, -15.5, brick); i.row(d, 'veyra', [40, 51, 63, 74, 86, 97, 109, 121, 133, 187, 199, 211, 223, 235]);
-  i.green(16, 40, { every: 12 }); i.green(292, 308, { every: 6, trees: ['tree', 'kit:pine'], z: -5 }); return i;
+// ---------- Rootholm, capital of Veyra: a jungle, and a tree that grew through an anchor ----------
+/** fed: the toad has had her fruit. lit: the tree is awake. It has light in its roots, and a road grown out to next door. */
+export function rootholm({ lit = false, fed = false } = {}) {
+  const i = new Isle({ nation: 'veyra', cols: 332, seed: 47, sky: 'mist', earth: ['#6a4f3a', '#4a4540'], pools: [[118 * CELL, 200, 38 * CELL]] }), S = 30, M = S - 5, H = S - 4, at = (...a) => i.art(...a), hang = (name, c, r, o = {}, z = -1.3, up = 0) => i.pics.push({ name, c, o, z, up, r });
+  i.mass(14, 316, (c) => (c < 66 ? S : c < 70 ? S - (c - 65) : c < 107 ? H : c < 110 ? H + (c - 106) : c < 173 ? S : c < 178 ? S - (c - 172) : c < 234 ? M : c < 239 ? M + (c - 233) : S), 20); i.bridge(0, 13, S); i.pave(14, 66, B.path); i.pave(70, 106, B.path); i.pave(178, 233, B.mossy); i.pave(240, 268, B.path); i.flies = lit ? 80 : 34;
+  // the landing: a jetty, a board, a stall under a leaf
+  at('ship', 7, { w: 10, sail: '#bfe9ea' }, -7, -1.4); at('stall', 31, { a: '#2fc4bc', k: 1 }, -2); at('leafhut', 42, { n: 1, sign: 'JUNO' }); at('leafhut', 56, { n: 2, w: 5, sign: 'KITCHEN' }); at('kit', 49, { name: 'barrel' }, -1.9); at('kit', 26, { name: 'crate' }, -1.9); at('jungletree', 36, { n: 1, h: 15 }, -4.6); at('jungletree', 62, { n: 2, h: 13 }, -5);
+  // the village: half of it on the ground, and the better half up the trees
+  at('jungletree', 78, { n: 0, h: 16 }, -1.75); at('jungletree', 98, { n: 1, h: 15 }, -1.75); at('leafhut', 88, { n: 0, w: 6, sign: 'EVERYBODY', a: '#2f7a72' }, -2.4);
+  for (const [a, b, r, t] of [[71, 75, H - 4, 78], [81, 85, H - 8, 78], [71, 75, H - 12, 78], [81, 85, H - 16, 78], [101, 105, H - 4, 98], [91, 95, H - 8, 98], [101, 105, H - 12, 98], [91, 95, H - 15, 98]]) i.perch(a, b, r, 'branch', { trunk: t }); i.perch(86, 90, H - 16, 'timber', { h: .4, rail: true });
+  hang('podhut', 73, H - 12, { n: 0 }); hang('podhut', 83, H - 8, { n: 1 }); hang('podhut', 103, H - 12, { n: 2 }); hang('podhut', 93, H - 8, { n: 3 });
+  // the bog, with roots to cross it by
+  i.lake(118, 156, S); for (const [a, b] of [[121, 126], [130, 134], [138, 143], [147, 153]]) i.perch(a, b, S - 1, 'branch'); at('jungletree', 114, { n: 2, h: 14 }, -3.6); at('jungletree', 160, { n: 0, h: 15 }, -4.4); at('leafhut', 167, { n: 5, w: 4.4, sign: 'MOSS' });
+  i.cap(136, S - 7, 1); i.perch(140, 145, S - 11, 'branch'); i.perch(128, 132, S - 13, 'branch'); for (const [c, n] of [[116, 0], [158, 1], [171, 2]]) at('glowcap', c, { n }, -1.8);
+  at('bigtoad', 163.4, { fed }, -1.7);
+  // the tree
+  at('rootanchor', 205.5, { lit }, -2.7, -.1); for (const [a, b, r] of [[194, 200, M - 3], [210, 216, M - 6], [194, 200, M - 9], [210, 215, M - 12], [195, 200, M - 15], [210, 216, M - 17], [200, 210, M - 20]]) i.perch(a, b, r, 'branch', { trunk: 205 }); i.perch(223, 227, M - 15, 'branch'); i.perch(231, 234, M - 18, 'branch'); hang('podhut', 204, M - 20, { n: 2, l: .4 }); hang('roothole', 184, M, {}, -1.7);
+  for (const c of [180, 189, 222, 230]) at('glowcap', c, { n: c, c: lit ? '#9affe6' : '#5fc9b4' }, -1.85);
+  // the far side, where people go when they would rather not be asked
+  at('leafhut', 245, { n: 3, a: '#8a6aa8' }); at('jungletree', 254, { n: 1, h: 16 }, -1.75); for (const [a, b, r] of [[247, 251, S - 4], [257, 261, S - 8], [247, 251, S - 12]]) i.perch(a, b, r, 'branch', { trunk: 254 }); i.cap(265, S - 6, 0); at('jungletree', 272, { n: 2, h: 14 }, -4.8); hang('roothole', 292, S, {}, -1.7); at('kit', 284, { name: 'crate' }, -1.9); at('kit', 299, { name: 'barrel' }, -1.9); at('jungletree', 306, { n: 0, h: 15 }, -4.4); i.torches.push([288, S - 4, -1.6], [296, S - 4, -1.6]);
+  at('frond', 338, {}, -3.4, lit ? -4 : -7); if (lit) { i.bridge(317, 331, S); for (const c of [52, 74, 112, 164, 240, 280, 310]) at('lamp', c, {}, -1.95); }
+  // and behind all of it, more of it
+  for (let c = 20, n = 0; c < 314; c += 13 + (n * 5) % 7, n++) at('jungletree', c, { n, h: 15 + n % 3 * 2, far: true }, -9 - (n % 3) * 3, -.5); for (let c = 26, n = 0; c < 312; c += 17, n++) if (Math.abs(c - 205) > 30) at('jungletree', c, { n: n + 1, h: 13 + n % 2 * 2 }, -6.2, -.2);
+  i.green(16, 64, { trees: ['palm', 'kit:fern'], every: 14, z: -3.4 }); i.green(72, 104, { every: 12, trees: ['palm'], z: -5 }); i.green(162, 172, { trees: ['palm'], every: 8 }); i.green(240, 314, { trees: ['palm', 'kit:fern'], every: 9, z: -3.4 }); return i;
 }
 
 // ---------- Sunspire, capital of Solhaven: a river, a bazaar, and a pyramid you can go inside ----------
@@ -196,9 +176,9 @@ export function skyship() {
 // ---------- a very small island, where you're made before the story starts ----------
 /** The field behind the long house, the year before. A log to jump, a straw man, and a kite in a tree you can't reach in one jump. */
 export function practice() {
-  const i = new Isle({ cols: 110, seed: 19 }), S = 30, at = (...a) => i.art(...a); i.mass(8, 100, () => S, 17); i.pave(12, 70, B.path); i.box(33, 34, S - 2, S - 1, B.log);
-  at('house', 16, { nation: 'farm', n: 1, w: 5, floors: 2 }); at('fence', 26, { w: 5 }, -2.2); at('crops', 40, { w: 6 }, -3.4); at('scarecrow', 56, {}, -1.2); at('kit', 45, { name: 'crate' }, -1.9); at('kit', 62, { name: 'hay' }, -2.1); at('tree', 76, { n: 1, s: 1.15 }, -2.3); at('ship', 88, { w: 9, stripe: '#6d63a8' }, -16, 8);
-  const t = i.tier(10, 60, 1.5, -8, { wall: '#9c8a6a' }); t('windmill', 30, { nation: 'farm' }); t('tree', 47, { n: 2 }); i.green(20, 98, { every: 12, z: -5 }); return i;
+  const i = new Isle({ nation: 'aurel', cols: 110, seed: 19 }), S = 30, at = (...a) => i.art(...a); i.mass(8, 100, () => S, 17); i.pave(8, 30, B.cobble); i.pave(31, 72, B.sand); i.box(33, 34, S - 2, S - 1, B.log);
+  at('house', 16, { nation: 'aurel', n: 9, w: 6, floors: 2, sign: 'TRAINING', a: '#c94f4f' }); at('lamp', 23, {}, -1.95); at('fence', 30, { w: 4 }, -2.4); for (const c of [40, 46]) at('target', c, {}, -3); at('scarecrow', 56, {}, -1.2); at('kit', 51, { name: 'crate' }, -1.9); at('kit', 62, { name: 'hay' }, -2.1); at('fence', 66, { w: 5 }, -3.2); at('tree', 76, { n: 1, s: 1.15 }, -2.3);
+  const t = i.tier(10, 72, 2.4, -8, {}); i.row(t, 'aurel', [22, 31, [40, 4.4, 2], 49, 58, 66]); at('castle', 88, {}, -22, 1); at('wall', 52, { w: 34, h: 2.4 }, -6.4); i.green(74, 98, { every: 12, z: -5 }); return i;
 }
 export function perch() {
   const i = new Isle({ cols: 60, seed: 5 }), S = 30; i.mass(22, 38, (c) => (c < 24 || c > 36 ? S + 1 : S), 9);

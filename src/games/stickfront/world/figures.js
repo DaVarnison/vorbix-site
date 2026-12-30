@@ -8,6 +8,7 @@ import { sample, secs, stride } from './motion.js';
 import { shade } from './paint.js';
 import { recipe } from './wardrobe.js';
 
+const BLADES = ['sword', 'axe', 'spear', 'hammer'], WANDS = ['staff', 'holy'];
 const PX = .025; // one battlefield unit
 const UP = new THREE.Vector3(0, 1, 0), D = new THREE.Vector3(), P = new THREE.Vector3(), S = new THREE.Vector3(), Q = new THREE.Quaternion(), M = new THREE.Matrix4(), C = new THREE.Color(), E = new THREE.Euler(), V = new THREE.Vector3();
 
@@ -87,7 +88,7 @@ export class Figure {
     if (o.fired && !this.fired && (weapon === 'kick' || weapon === 'grenade')) this.act = weapon === 'kick' && !this.r?.arms ? ['kick', .34] : ['throw', .5];
     this.fired = o.fired;
     if (o.hit && !this.hit && !loose) { this.act = ['land', .1]; this.jerk = .5; } this.hit = o.hit; this.jerk = (this.jerk ?? 0) * Math.exp(-dt * 7);
-    if (weapon === 'staff' && o.fired && !this.cast) this.act = ['throw', .55]; this.cast = weapon === 'staff' && o.fired;
+    const wand = WANDS.includes(weapon), blade = BLADES.includes(weapon); if (wand && o.fired && !this.cast) this.act = ['throw', .55]; this.cast = wand && o.fired; if (blade && o.fired && !this.cut) this.act = ['throw', .42]; this.cut = blade && o.fired;
     if (air || loose) this.land = 0; else this.land += dt;
     let rate = 15; const loop = (name) => sample(name, time / secs(name), T);
     if (this.act) { sample(this.act[0], this.act[1], T); this.act[1] += dt / secs(this.act[0]); rate = 26; if (this.act[1] >= 1) this.act = null; }
@@ -108,7 +109,7 @@ export class Figure {
     this.spin = pose === 'lie' ? ease(this.spin, 1.5, 7) : loose ? clamp(this.spin + (o.push > 0 ? -1 : 1) * dt * 6, -1.45, 1.45) : pose === 'fall' ? this.spin + dt * 1.1 : ease(this.spin, 0, 9);
     if (this.jerk > .02 && !loose) this.spin += this.jerk * dt * 5; if (o.edge && !air) this.spin += Math.sin(time * 9) * dt * 1.6 - dt * .5; // reeling from a hit, or wobbling on an edge
     this.low = ease(this.low, !air && pose !== 'fall' ? 1 : .2, 12);
-    this.el = ease(this.el, pose === 'guard' ? 1.35 : pose === 'aim' || o.fired ? o.el ?? 0 : weapon === 'staff' ? 1.25 : -.62, 24); this.flow = ease(this.flow, clamp(fast / 100) + (air ? .3 : 0), 6);
+    this.el = ease(this.el, pose === 'guard' ? 1.35 : pose === 'aim' || o.fired ? o.el ?? 0 : wand ? 1.25 : -.62, 24); this.flow = ease(this.flow, clamp(fast / 100) + (air ? .3 : 0), 6);
     // arms leave the recording when they have something to hold
     const want = [null, null], t = time;
     if (this.act || loose || pose === 'fall' || pose === 'lie' || o.calm || pose === 'cheer') { /* the recording moves them */ }
@@ -118,7 +119,7 @@ export class Figure {
     else if (pose === 'point') want[1] = (n) => [n[0] + 15, n[1] + 1, -3];
     else if (pose === 'guard' || o.up) { const j = o.hit ? -3 : 0; want[0] = (n) => [n[0] + 10 + j, n[1] + 3, 3.4]; want[1] = (n) => [n[0] + 12 + j, n[1] - 4, -2.4]; } // both arms up in front
     else if (pose === 'hold') { want[0] = (n) => [n[0] + 10, n[1] - 3, 2.6]; want[1] = (n) => [n[0] + 10, n[1] - 3, -2.6]; }
-    else if (weapon === 'staff' || this.r?.arms) want[1] = (n) => pose === 'aim' || o.fired ? [n[0] + 9 + Math.cos(this.el) * 3, n[1] - 5 + Math.sin(this.el) * 3, -4] : [n[0] + 5, n[1] - 8, -13];
+    else if (wand || blade || this.r?.arms) want[1] = (n) => pose === 'aim' || o.fired ? [n[0] + 9 + Math.cos(this.el) * 3, n[1] - 5 + Math.sin(this.el) * 3, -4] : [n[0] + 5, n[1] - 8, -13];
     else if (armed && weapon !== 'grenade') { const [c, s] = [Math.cos(this.el), Math.sin(this.el)], at = (n, d, up, side) => [n[0] + 1 + c * d - s * up, n[1] - (weapon === 'rocket' ? 1 : 3) + s * d + c * up, side], kick = o.fired ? 3 : 0; want[1] = (n) => at(n, 6 - kick, -2, -2.2); want[0] = (n) => at(n, 13 - kick, -1.4, .6); }
     for (const i of [0, 1]) { this.arms[i] = ease(this.arms[i], want[i] ? 1 : 0, 14); if (want[i]) this.want ??= []; if (want[i]) this.want[i] = want[i]; }
   }
@@ -166,11 +167,12 @@ export class Figure {
 
     if (pose === 'sit') rod([-1, 0, 0], [-1, h - 3, 0], 6.5, '#8d6a4b'); // something to sit on
     if (o.door) this.door(b, W, k, yaw, o.up || pose === 'guard' ? hands[1] : null, at(-9, 5));
-    else if (o.up && !R.arms) this.buckler(b, W, k, hands[1], 1.5); else if (pose === 'guard' && !R.arms && !['staff', 'rifle', 'shotgun', 'rocket'].includes(weapon)) this.buckler(b, W, k, hands[1]);
+    else if (o.up && !R.arms) this.buckler(b, W, k, hands[1], 1.5); else if (pose === 'guard' && !R.arms && !['staff', 'holy', 'rifle', 'shotgun', 'rocket', 'bow', 'sword', 'axe', 'spear'].includes(weapon)) this.buckler(b, W, k, weapon === 'hammer' ? hands[0] : hands[1], weapon === 'hammer' ? 1.5 : 1);
     if (pose === 'hold') b.box(W([hands[0][0] + 1.5, hands[0][1] + 3, 0]), 12 * k, 14 * k, .03, '#fff4d2', yaw + Math.PI / 2, .3);
     if (R.arms) { if (pose !== 'lie') this.heavy(b, W, k, R.arms, hands[1]); }
     else if (weapon === 'grenade' && !this.act && !o.fired) { const g = hands[1]; ball([g[0], g[1] + 5, g[2]], 4.6, '#3f6fb5'); b.spark(W([g[0], g[1] + 9.6, g[2]]), 1.8 * k, '#9ff4ff'); }
-    else if (weapon && weapon !== 'kick' && weapon !== 'grenade' && !this.act && pose !== 'lie' && !o.loose) weapon === 'staff' ? this.staff(b, W, k, hands[1], rod, o) : this.gun(b, W, k, weapon, pose === 'guard' ? [hands[1][0] + 2, hands[1][1] - 7, 0] : neck, o.fired, rod);
+    else if (BLADES.includes(weapon)) { if (pose !== 'lie' && !o.loose) this.heavy(b, W, k, weapon, hands[1]); if (weapon === 'hammer' && pose !== 'guard' && !o.up && pose !== 'lie') { const q = hands[0]; b.rod(W([q[0] - 1, q[1], q[2] + 2]), W([q[0] + .6, q[1], q[2] + 3.6]), 6 * k, '#c4ccdc'); b.rod(W([q[0] - .4, q[1], q[2] + 3]), W([q[0] + 1, q[1], q[2] + 4.4]), 4.4 * k, R.team); b.ball(W([q[0] + 1, q[1], q[2] + 4.6]), 1.8 * k, '#ffce4a'); } }
+    else if (weapon && weapon !== 'kick' && weapon !== 'grenade' && !this.act && pose !== 'lie' && !o.loose) weapon === 'bow' ? this.bow(b, W, k, pose === 'guard' ? [hands[1][0] + 2, hands[1][1] - 7, 0] : neck, o, rod) : WANDS.includes(weapon) ? this.staff(b, W, k, hands[1], rod, o) : this.gun(b, W, k, weapon, pose === 'guard' ? [hands[1][0] + 2, hands[1][1] - 7, 0] : neck, o.fired, rod);
 
     // the head keeps level and looks where the body faces
     const tilt = Math.atan2(p[HEAD], p[HEAD + 1]) * .4 - (pose === 'aim' ? this.el * .25 : 0), ct = Math.cos(tilt), st = Math.sin(tilt), H = (a, u, l = 0) => [head[0] + a * ct + u * st, head[1] + u * ct - a * st, head[2] + l], wave = Math.sin(time * 7) * 1.6;
@@ -184,7 +186,7 @@ export class Figure {
     if (R.medal || R.neck === 'medal') { ball(chestAt(6.4, R.neck === 'medal' ? 0 : 3), 1.7, '#ffce4a'); rod(chestAt(7.6, R.neck === 'medal' ? 0 : 3), chestAt(9.8, R.neck === 'medal' ? 0 : 3), .8, '#d8493f'); }
     if (R.cape) b.taper(W(at(-5.6, 11)), W([back[0] - 5 - trail * 11 + wave * .8, Math.max(1.6, back[1] - 18 + trail * 7), back[2] + wave * .5]), side, 11 * k, 2 * k, R.team);
     else if (R.neck === 'scarf') { form('rods', at(0, 10.2), at(0, 12.4), side, 6.6, 6, R.team); let q = back; for (let i = 1; i <= 3; i++) { const r = [q[0] - 2.4 - trail * 2.6, q[1] - 3 + trail * 2.6 + Math.sin(time * 9 - i * 1.3) * (.4 + trail), q[2] + Math.sin(time * 5 - i) * .5]; rod(q, r, 2 - i * .3, R.team); q = r; } }
-    if (weapon && weapon !== 'staff' && !R.arms && !R.cape) { rod(at(-7.6, 2, 3), at(-7.6, 11, -3), 2.2, '#8d6a4b'); for (const e of [-1, 1]) cone(at(-7.8 + e, 11, -3 + e), at(-8.2 + e, 15, -4 + e), 1.1, '#8ff0ff'); } // quiver
+    if (weapon && ![...WANDS, ...BLADES].includes(weapon) && !R.arms && !R.cape) { rod(at(-7.6, 2, 3), at(-7.6, 11, -3), 2.2, '#8d6a4b'); for (const e of [-1, 1]) cone(at(-7.8 + e, 11, -3 + e), at(-8.2 + e, 15, -4 + e), 1.1, '#8ff0ff'); } // quiver
     b.lined = false;
   }
 
@@ -278,6 +280,9 @@ export class Figure {
   }
   heavy(b, W, k, kind, hand) {
     const f = this.fore, swing = this.act ? 1 : 0, d = [f[0] * swing + 2.6 * (1 - swing), f[1] * swing + 6.4 * (1 - swing), f[2] * swing * .6 - 3.4 * (1 - swing)], n = Math.hypot(...d) || 1, u = d.map((v) => v / n), at = (l, fwd = 0, side = 0) => [hand[0] + u[0] * l + u[1] * fwd, hand[1] + u[1] * l - u[0] * fwd, hand[2] + u[2] * l + side], rod = (p, q, r, c) => b.rod(W(p), W(q), r * k, c), cone = (p, q, r, c) => b.cone(W(p), W(q), r * k, c);
+    if (kind === 'sword') { rod(at(-5), at(2), 1.1, '#6b4630'); b.ball(W(at(-6)), 1.7 * k, '#ffce4a'); rod(at(3, -4.4), at(3, 4.4), 1.1, '#d9a441'); const a = W(at(3.5)), z = W(at(25)), s = W(at(17, 1)), t = W(at(17)); b.taper(a, z, [s[0] - t[0], s[1] - t[1], s[2] - t[2]], 4.4 * k, 1.2 * k, '#dfe6f2'); rod(at(5), at(20), .5, '#ffffff'); return; }
+    if (kind === 'spear') { rod(at(-16), at(25), 1, '#8d5f3b'); cone(at(24), at(34), 2.4, '#dfe6f2'); for (const q of [21, 23]) rod(at(q, -1.2), at(q, 1.2), 1.4, '#d8493f'); return; }
+    if (kind === 'hammer') { rod(at(-6), at(17), 1.4, '#6b4630'); rod(at(18, -6), at(18, 6.5), 4.4, '#8b95a8'); for (const q of [-6.4, 6.4]) rod(at(18, q), at(18, q + Math.sign(q)), 5, '#ffce4a'); b.spark(W(at(18, 0, 0)), 2.4 * k, '#ffe89a'); return; }
     if (kind === 'axe') { rod(at(-7), at(22), 1.5, '#8d5f3b'); const a = W(at(16, 1)), z = W(at(16, 11)), s = W(at(17)), t = W(at(16)); b.taper(a, z, [s[0] - t[0], s[1] - t[1], s[2] - t[2]], 9 * k, 1.5 * k, '#c4ccdc'); cone(at(16, -1), at(16, -7), 2.2, '#8b95a8'); }
     else if (kind === 'mace') { rod(at(-7), at(15), 1.4, '#8b95a8'); b.ball(W(at(19)), 6 * k, '#6d788e'); for (let i = 0; i < 12; i++) { const y = 1 - (i + .5) / 6, r = Math.sqrt(1 - y * y), q = i * 2.4; cone(at(19 + y * 5, Math.cos(q) * r * 5, Math.sin(q) * r * 5), at(19 + y * 9, Math.cos(q) * r * 9, Math.sin(q) * r * 9), 1.5, '#c4ccdc'); } }
     else { cone(at(24), at(-14), 5.4, '#7d5230'); b.ball(W(at(24)), 5.4 * k, '#8d5f3b'); for (let i = 0; i < 7; i++) { const q = i * 2.4, l = 12 + i * 2; cone(at(l, Math.cos(q) * 3.6, Math.sin(q) * 3.6), at(l + .5, Math.cos(q) * 8, Math.sin(q) * 8), 1.2, '#efe2c4'); } }
@@ -286,9 +291,15 @@ export class Figure {
   /** A mage's staff: the crystal points where the spell will go. */
   staff(b, W, k, hand, rod, o) {
     const c = Math.cos(this.el), n = Math.sin(this.el), at = (d, up = 0) => [hand[0] + c * d - n * up, hand[1] + n * d + c * up, hand[2]], big = 2.2 + (o.charge ?? 0) * 2.6 + Math.sin(o.time * 5) * .25;
-    rod(at(-13), at(15), .95, '#8d5f3b'); for (const s of [-1, 1]) rod(at(14), at(19, s * 3), .7, '#ffce4a'); b.spark(W(at(19.5)), big * k, '#8ff0ff'); b.spark(W(at(19.5)), big * .55 * k, '#ffffff');
+    rod(at(-13), at(15), .95, '#8d5f3b'); const holy = o.weapon === 'holy'; if (holy) for (let i = 0; i < 9; i++) { const q = i * .698, r = (i + 1) * .698; rod(at(19.5 + Math.cos(q) * 4.6, Math.sin(q) * 4.6), at(19.5 + Math.cos(r) * 4.6, Math.sin(r) * 4.6), .8, '#ffce4a'); } else for (const s of [-1, 1]) rod(at(14), at(19, s * 3), .7, '#ffce4a'); b.spark(W(at(19.5)), big * k, holy ? '#ffe89a' : '#8ff0ff'); b.spark(W(at(19.5)), big * .55 * k, '#ffffff');
   }
 
+  /** A longbow: held out in front, and the other hand draws the string. */
+  bow(b, W, k, neck, o, rod) {
+    const C = Math.cos(this.el), S = Math.sin(this.el), at = (d, up = 0) => [neck[0] + 1 + C * d - S * up, neck[1] - 3 + S * d + C * up, -.8], pts = [-15, -10.5, -5, 0, 5, 10.5, 15].map((u) => at(14 - (u / 15) ** 2 * 6, u)), nock = at(o.fired ? 8 : o.pose === 'aim' ? 1.5 : 7.4, 0);
+    for (let i = 1; i < 7; i++) rod(pts[i - 1], pts[i], i === 3 || i === 4 ? 1.3 : .95, i === 3 || i === 4 ? '#6b4630' : '#b98a4c'); rod(pts[0], nock, .3, '#fff4d2'); rod(pts[6], nock, .3, '#fff4d2');
+    if (!o.fired && o.pose === 'aim') { rod(nock, at(19), .5, '#fff4d2'); b.spark(W(at(20)), 1.5 * k, '#8ff0ff'); }
+  }
   gun(b, W, k, weapon, neck, fired, rod) {
     const C = Math.cos(this.el), S = Math.sin(this.el), big = weapon === 'rocket', back = fired ? -3 : 0, at = (d, up = 0, side = 0) => [neck[0] + 1 + C * (d + back) - S * up, neck[1] - (big ? 1 : 3) + S * (d + back) + C * up, side - .8];
     if (big) { rod(at(-9, 3), at(21, 3), 3.2, '#8c7b6b'); rod(at(18, 3), at(22, 3), 4.1, '#d8dcec'); rod(at(-10, 3), at(-7, 3), 4.1, '#d8dcec'); b.spark(W(at(8, 6.8)), 1.8 * k, '#8ff0ff'); return; }

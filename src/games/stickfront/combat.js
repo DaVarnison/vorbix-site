@@ -7,7 +7,7 @@ import { btn, h } from './ui.js';
 import { Figure } from './world/figures.js';
 import { X, Y } from './world/places.js';
 
-const NOISE = { rifle: 'rifle', shotgun: 'shotgun', grenade: 'throw', rocket: 'rocket', staff: 'spark', kick: 'throw' };
+const NOISE = { rifle: 'rifle', shotgun: 'shotgun', grenade: 'throw', rocket: 'rocket', staff: 'spark', holy: 'spark', kick: 'throw', bow: 'rifle', sword: 'throw', axe: 'kick', spear: 'throw', hammer: 'kick' };
 /** w: { stage, press(slot), release(), drink(k), pause(), bits() }. Everything else is asked for each frame. */
 export function createCombat(w) {
   const { stage } = w, meters = h('.sf-vitals', { hidden: true }), bars = h('.sf-foes'), tally = h('.sf-combo', { hidden: true }, h('b'), h('span')), acts = h('.sf-acts'), charge = h('i'); let B = null, slots = {}, bag = {}, foes = new Map(), looks = {}, last = {};

@@ -5,14 +5,14 @@ import { ROUTES, at, along } from './atlas.js';
 import { h } from './ui.js';
 import { CHART, HIDDEN, portrait } from './world/chart.js';
 
-const NAMES = { highcrown: 'Highcrown', quay: 'Liberty Quay', sunspire: 'Sunspire', emberfell: 'Emberfell', mirrormere: 'Mirrormere', lostisle: 'Everrise' }, FIRST = .2, DRAW = 1, GO = .72, DOTS = 13; // the dot waits DRAW seconds at each island while it's drawn, and takes GO to reach the next
+const NAMES = { highcrown: 'Highcrown', rootholm: 'Rootholm', sunspire: 'Sunspire', emberfell: 'Emberfell', lostisle: 'Everrise' }, FIRST = .2, DRAW = 1, GO = .72, DOTS = 13; // the dot waits DRAW seconds at each island while it's drawn, and takes GO to reach the next
 const sets = (i) => FIRST + DRAW + i * (GO + DRAW), smooth = (e) => e * e * (3 - 2 * e), unsmooth = (y) => .5 - Math.sin(Math.asin(1 - 2 * y) / 3);
 
 /** Plays over the top of everything. land() is called as the paper starts to melt; done() at the end, or when it's skipped. */
 export function playIntro(root, stage, { land, done, city = false, fallen = false }) {
-  const ROADS = fallen ? [['mirrormere', 'highcrown'], ['highcrown', 'quay'], ...(city ? [['quay', 'lostisle'], ['lostisle', 'emberfell']] : [['quay', 'emberfell']]), ['emberfell', 'highcrown']] : ROUTES; // the road changes when the world does
+  const ROADS = fallen ? [['highcrown', 'rootholm'], ...(city ? [['rootholm', 'lostisle'], ['lostisle', 'emberfell']] : [['rootholm', 'emberfell']]), ['emberfell', 'highcrown']] : ROUTES; // the road changes when the world does
   stage.shot([0, 230, 60], [0, 0, 1], { cut: true });
-  const when = { mirrormere: FIRST }; ROADS.forEach(([, b], i) => { when[b] ??= sets(i) + GO; }); let n = 0;
+  const when = { highcrown: FIRST }; ROADS.forEach(([, b], i) => { when[b] ??= sets(i) + GO; }); let n = 0;
   const spots = Object.keys(CHART).filter((k) => k !== 'middle' && (!HIDDEN.includes(k) || (city && k === 'lostisle')) && !(fallen && k === 'sunspire')).map((k) => { const mine = city && k === 'lostisle'; const [x, y] = at(k), big = CHART[k][2] > 1, t = when[k] ?? 1.6 + n++ * 1.3; return h(`.sf-spot${big ? '.big' : ''}${mine ? '.city' : ''}`, { style: `left:${x}%;top:${y}%;--t:${t}s` }, portrait(k, .3, mine), NAMES[k] ? h('b', {}, NAMES[k]) : null); });
   const trail = ROADS.flatMap(([a, b], i) => Array.from({ length: DOTS }, (_, j) => { const q = .16 + (j + .5) / DOTS * .68, [x, y] = along(a, b, q); return h('i.sf-step', { style: `left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;animation-delay:${(sets(i) + unsmooth(q) * GO).toFixed(2)}s` }); }));
   const [ex, ez] = at('middle'), N = 'http://www.w3.org/2000/svg', svg = document.createElementNS(N, 'svg'), cut = document.createElementNS(N, 'path'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); let d = `M${ex - 6} ${ez - 7}`; for (let i = 0; i < 15; i++) d += `L${ex + (i % 2 ? -6 + i * .15 : 6 - i * .12)} ${ez - 6 + i * 1.05}`; cut.setAttribute('d', d); cut.setAttribute('pathLength', 1); svg.append(cut);

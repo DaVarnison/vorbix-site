@@ -22,83 +22,103 @@ import { Sim, TICK, TALL, CHEST } from './sim.js';
 
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 export const SKILLS = {
-  // what the attack button does
-  longbow:   { name: 'Longbow', about: 'One straight, hard shot', icon: 'bow', attack: 1, held: 'rifle', do: 'bolt', dmg: 15, wait: .5, speed: 640, color: '#8ff0ff' },
-  quickbow:  { name: 'Quick bow', about: 'Lots of little shots', icon: 'bow', attack: 1, held: 'rifle', do: 'bolt', dmg: 8, wait: .24, speed: 600, color: '#c9f7ff' },
-  scatter:   { name: 'Scatterbow', about: 'Five short bolts at once. Get close', icon: 'fan', attack: 1, held: 'shotgun', do: 'bolt', n: 5, spread: .3, dmg: 5, wait: .65, speed: 560, life: .34, color: '#ffe08a' },
-  footwork:  { name: 'Footwork', about: 'Quick kicks, no bow', icon: 'kick', attack: 1, held: 'kick', do: 'swing', dmg: 13, wait: .34, reach: 58, push: 120, color: '#ffffff' },
-  bombs:     { name: 'Storm bombs', about: 'Thrown in an arc. Catches a crowd', icon: 'bomb', attack: 1, held: 'grenade', do: 'bolt', dmg: 20, wait: .8, speed: 430, drop: 700, splash: 62, push: 160, color: '#9ff4ff' },
-  airstrike: { name: 'Air strike', about: 'Hold to charge it, let go to send a blade of air', icon: 'air', attack: 1, held: 'kick', do: 'bolt', hold: .9, dmg: 11, wait: .42, speed: 480, life: .75, pierce: 1, push: 200, shape: 'air', color: '#dff6ff' },
-  rocket:    { name: 'Skyrocket', about: 'Slow, loud and enormous', icon: 'bomb', attack: 1, held: 'rocket', do: 'bolt', dmg: 32, wait: 1.15, speed: 420, splash: 70, push: 240, color: '#ffb347' },
+  // ---------- what the attack button does ----------
+  // mage
   fire:      { name: 'Firebolt', about: 'Skystone, asked to be warm', icon: 'fire', attack: 1, held: 'staff', do: 'bolt', dmg: 14, wait: .5, speed: 500, splash: 30, color: '#ff9a3c' },
   frostbolt: { name: 'Frostbolt', about: 'Softer, but it slows people down', icon: 'ice', attack: 1, held: 'staff', do: 'bolt', dmg: 11, wait: .5, speed: 520, slow: 1.4, color: '#a8e8ff' },
-  longshot:  { name: 'Needle bow', about: 'Thin, fast, and goes through everyone', icon: 'bow', attack: 1, held: 'rifle', do: 'bolt', dmg: 11, wait: .52, speed: 780, pierce: 1, color: '#ffffff' },
-  twin:      { name: 'Twin bow', about: 'Two arrows, side by side', icon: 'fan', attack: 1, held: 'rifle', do: 'bolt', n: 2, spread: .1, dmg: 9, wait: .5, speed: 620, color: '#b9ffd2' },
-  knives:    { name: 'Pocket knives', about: 'Three at a time. You have a lot of pockets', icon: 'fan', attack: 1, held: 'grenade', do: 'bolt', n: 3, spread: .2, dmg: 6, wait: .42, speed: 640, life: .5, color: '#e6ecf5' },
-  returner:  { name: 'Come-back', about: 'Goes out, comes back, hits both ways', icon: 'air', attack: 1, held: 'grenade', do: 'bolt', dmg: 10, wait: .75, speed: 520, life: 1.1, pierce: 1, turns: 1, shape: 'air', color: '#ffd27a' },
-  whip:      { name: 'Spark whip', about: 'Longer than an arm, and louder', icon: 'bolt', attack: 1, held: 'kick', do: 'swing', dmg: 12, wait: .4, reach: 104, push: 90, color: '#9ff4ff' },
-  skipper:   { name: 'Skipping spark', about: 'Jumps on to the next one, twice', icon: 'bolt', attack: 1, held: 'grenade', do: 'bolt', dmg: 10, wait: .5, speed: 540, hops: 2, color: '#c9f7ff' },
-  maul:      { name: 'Haymaker', about: 'Slow. Nobody asks for a second one', icon: 'kick', attack: 1, held: 'kick', do: 'swing', dmg: 25, wait: .72, reach: 66, push: 280, color: '#ffffff' },
-  boulder:   { name: 'Bit of island', about: 'You throw it. It lands', icon: 'bomb', attack: 1, held: 'grenade', do: 'bolt', dmg: 24, wait: .95, speed: 440, drop: 700, splash: 58, push: 260, color: '#c9b8a0' },
   seeker:    { name: 'Finding star', about: 'Turns to look for people', icon: 'star', attack: 1, held: 'staff', do: 'bolt', dmg: 10, wait: .46, speed: 400, life: 1.6, seek: 5, color: '#e0b8ff' },
   breath:    { name: "Dragon's cough", about: 'Short, hot, and it keeps burning', icon: 'fire', attack: 1, held: 'staff', do: 'bolt', n: 4, spread: .4, dmg: 4, wait: .4, speed: 460, life: .32, burn: 3, color: '#ff7a3c' },
-  // the special buttons
-  rain:      { name: 'Arrow rain', about: 'Four of them get a cloudburst', icon: 'bow', do: 'strike', n: 4, dmg: 20, wait: 10, r: 42, far: 460, color: '#8ff0ff' },
-  hunter:    { name: "Hunter's mark", about: 'The nearest one takes half as much again, for 8 seconds', icon: 'eyes', do: 'mark', wait: 11, secs: 8 },
-  quicken:   { name: 'Quicksilver', about: 'Everything rests faster for 6 seconds', icon: 'wing', do: 'haste', wait: 16, secs: 6 },
-  upsy:      { name: 'Upsy-daisy', about: 'Everyone near you goes up', icon: 'kick', do: 'nova', dmg: 14, wait: 7, r: 88, push: 30, lift: 460 },
-  skyfall:   { name: 'Skyfall', about: 'Six bolts, wherever they are', icon: 'bolt', do: 'strike', n: 6, dmg: 24, wait: 13, r: 44, far: 560 },
-  cyclone:   { name: 'Cyclone', about: 'Pulls them in, then up', icon: 'air', do: 'nova', dmg: 14, wait: 9, r: 180, push: -150, lift: 400 },
-  fault:     { name: 'Fault line', about: 'The ground throws three of them', icon: 'slam', do: 'strike', n: 3, dmg: 24, wait: 9, r: 50, far: 360, lift: 440, color: '#d9b48a' },
-  thorns:    { name: 'Hedgehog', about: 'Half damage for 6 seconds, and it hurts to hit you', icon: 'shield', do: 'guard', wait: 14, secs: 6, take: .5, spikes: 12 },
-  ringfire:  { name: 'Ring of fire', about: 'All round you, and it keeps burning', icon: 'fire', do: 'nova', dmg: 16, wait: 8, r: 118, push: 200, burn: 5, color: '#ff9a3c' },
-  clock:     { name: 'Slow clock', about: 'Everybody else has a very long 5 seconds', icon: 'ice', do: 'slow', wait: 14, secs: 5 },
-  // the gift. You can't buy these, and nobody can tell you what they are
-  cloudburst: { name: 'Cloudburst', about: 'The air under everybody forgets to be air', icon: 'air', gift: 1, do: 'nova', dmg: 26, wait: 10, r: 150, push: 60, lift: 500, color: '#ffffff' },
-  oldlight:   { name: 'Old light', about: 'It comes down as if it knew the way', icon: 'star', gift: 1, do: 'strike', n: 9, dmg: 36, wait: 15, r: 56, far: 620, color: '#ffe89a' },
-  unmoored:   { name: 'Unmoored', about: 'For 7 seconds, nothing is holding you down', icon: 'wing', gift: 1, do: 'free', wait: 24, secs: 7, take: .4 },
-  heavy:   { name: 'Heavy bolt', about: 'Goes through everyone in the way', icon: 'bow', do: 'bolt', dmg: 34, wait: 6, speed: 760, pierce: 1, push: 260, color: '#ffffff' },
-  leap:    { name: 'Spring back', about: 'Hop away, and nothing can touch you', icon: 'wing', do: 'dash', back: 1, wait: 5, go: 420, safe: .5 },
-  volley:  { name: 'Volley', about: 'Six bolts in a fan', icon: 'fan', do: 'bolt', n: 6, spread: .5, dmg: 11, wait: 8, speed: 600, color: '#8ff0ff' },
-  snare:   { name: 'Cold snare', about: 'Freezes the first one it hits', icon: 'ice', do: 'bolt', dmg: 8, wait: 9, speed: 560, freeze: 2.6, color: '#a8e8ff' },
-  dash:    { name: 'Dash', about: 'Straight through them', icon: 'wing', do: 'dash', wait: 4, go: 560, safe: .35, dmg: 16 },
-  spin:    { name: 'Whirl', about: 'Kicks everyone near you', icon: 'kick', do: 'nova', dmg: 20, wait: 6, r: 74, push: 300 },
-  ghost:   { name: 'Now you see me', about: 'Nothing can touch you for 2 seconds', icon: 'wing', do: 'guard', wait: 13, secs: 2, take: 0 },
-  storm9:  { name: 'Everything at once', about: 'Nine bolts, everywhere', icon: 'fan', do: 'bolt', n: 9, spread: 1.1, dmg: 9, wait: 10, speed: 560, life: .5, color: '#ffe08a' },
-  thunder: { name: 'Thunder', about: 'Falls on whoever is nearest', icon: 'bolt', do: 'strike', dmg: 28, wait: 6, r: 40, far: 420 },
-  gale:    { name: 'Gale', about: 'Blows everybody away', icon: 'air', do: 'nova', dmg: 7, wait: 7, r: 140, push: 460 },
-  chain:   { name: 'Chain lightning', about: 'Three of them get it', icon: 'bolt', do: 'strike', n: 3, dmg: 20, wait: 9, r: 34, far: 480 },
-  hail:    { name: 'Hail', about: 'Three bombs, one throw', icon: 'bomb', do: 'bolt', n: 3, spread: .5, dmg: 17, wait: 9, speed: 430, drop: 700, splash: 58, push: 140, color: '#9ff4ff' },
-  pound:   { name: 'Ground pound', about: 'Shakes the floor on both sides', icon: 'slam', do: 'nova', dmg: 26, wait: 7, r: 104, push: 280 },
-  stand:   { name: 'Stand firm', about: 'Take a quarter of the damage for 4 seconds', icon: 'shield', do: 'guard', wait: 12, secs: 4, take: .25 },
-  bull:    { name: 'Bull rush', about: 'Shoulder first', icon: 'wing', do: 'dash', wait: 6, go: 520, safe: .4, dmg: 26, push: 340 },
-  barrage: { name: 'Barrage', about: 'Three rockets', icon: 'bomb', do: 'bolt', n: 3, spread: .24, dmg: 22, wait: 12, speed: 420, splash: 60, push: 220, color: '#ffb347' },
+  // warrior
+  longsword: { name: 'Longsword', about: 'Quick, sharp, and longer than it looks', icon: 'sword', attack: 1, held: 'sword', do: 'swing', dmg: 15, wait: .36, reach: 74, push: 110, color: '#ffffff' },
+  greataxe:  { name: 'Great axe', about: 'Slow. Nobody asks for a second one', icon: 'sword', attack: 1, held: 'axe', do: 'swing', dmg: 26, wait: .7, reach: 74, push: 280, color: '#ffffff' },
+  spear:     { name: 'Spear', about: 'Hits them before they can hit you', icon: 'sword', attack: 1, held: 'spear', do: 'swing', dmg: 13, wait: .44, reach: 112, push: 130, color: '#ffffff' },
+  airstrike: { name: 'Air strike', about: 'Hold to charge it, let go to send a blade of air', icon: 'air', attack: 1, held: 'sword', do: 'bolt', hold: .9, dmg: 11, wait: .42, speed: 480, life: .75, pierce: 1, push: 200, shape: 'air', color: '#dff6ff' },
+  // priest
+  holybolt:  { name: 'Small light', about: 'A bit of morning, thrown quite hard', icon: 'star', attack: 1, held: 'holy', do: 'bolt', dmg: 13, wait: .44, speed: 560, color: '#ffe89a' },
+  halo:      { name: 'Halo', about: 'Goes out, comes back, hits both ways', icon: 'air', attack: 1, held: 'holy', do: 'bolt', dmg: 10, wait: .7, speed: 520, life: 1.1, pierce: 1, turns: 1, shape: 'air', color: '#ffe89a' },
+  smite:     { name: 'Smite', about: 'A thin beam that goes through everyone', icon: 'bolt', attack: 1, held: 'holy', do: 'bolt', dmg: 12, wait: .52, speed: 780, pierce: 1, color: '#fff6d0' },
+  candles:   { name: 'Three candles', about: 'They hop from one person to the next', icon: 'fire', attack: 1, held: 'holy', do: 'bolt', n: 3, spread: .22, dmg: 5, wait: .5, speed: 520, hops: 1, color: '#ffd27a' },
+  // hunter
+  longbow:   { name: 'Longbow', about: 'One straight, hard shot', icon: 'bow', attack: 1, held: 'bow', do: 'bolt', dmg: 15, wait: .5, speed: 640, color: '#8ff0ff' },
+  quickbow:  { name: 'Quick bow', about: 'Lots of little arrows', icon: 'bow', attack: 1, held: 'bow', do: 'bolt', dmg: 8, wait: .24, speed: 600, color: '#c9f7ff' },
+  twin:      { name: 'Twin bow', about: 'Two arrows, side by side', icon: 'fan', attack: 1, held: 'bow', do: 'bolt', n: 2, spread: .1, dmg: 9, wait: .5, speed: 620, color: '#b9ffd2' },
+  longshot:  { name: 'Needle bow', about: 'Thin, fast, and goes through everyone', icon: 'bow', attack: 1, held: 'bow', do: 'bolt', dmg: 11, wait: .52, speed: 780, pierce: 1, color: '#ffffff' },
+  // paladin
+  warhammer: { name: 'Warhammer', about: 'Heavy, holy, and not at all subtle', icon: 'slam', attack: 1, held: 'hammer', do: 'swing', dmg: 20, wait: .52, reach: 72, push: 220, color: '#ffe89a' },
+  sunblade:  { name: 'Sunblade', about: 'What it touches keeps glowing, and not in a nice way', icon: 'sword', attack: 1, held: 'sword', do: 'swing', dmg: 13, wait: .4, reach: 72, push: 100, burn: 3, color: '#ffe89a' },
+  shieldhurl: { name: 'Thrown shield', about: 'It comes back. It always comes back', icon: 'shield', attack: 1, held: 'hammer', do: 'bolt', dmg: 12, wait: .75, speed: 500, life: 1, pierce: 1, turns: 1, shape: 'air', push: 120, color: '#ffe89a' },
+  verdict:   { name: 'Long hammer', about: 'Hold to charge it, let go to send the blow across the room', icon: 'slam', attack: 1, held: 'hammer', do: 'bolt', hold: .9, dmg: 13, wait: .5, speed: 440, life: .7, pierce: 1, push: 240, shape: 'air', color: '#ffe89a' },
+  // ---------- the special buttons ----------
+  // mage
   frost:   { name: 'Freeze', about: 'Holds one of them still', icon: 'ice', do: 'bolt', dmg: 10, wait: 7, speed: 520, splash: 40, freeze: 2.4, color: '#a8e8ff' },
   blink:   { name: 'Blink', about: 'Be over there instead', icon: 'wing', do: 'dash', wait: 5, go: 720, safe: .4, blink: 1 },
   meteor:  { name: 'Falling star', about: 'Big. Hot. From above', icon: 'fire', do: 'strike', dmg: 40, wait: 11, r: 90, far: 420, color: '#ff9a3c' },
   mendme:  { name: 'Mend', about: '40 health back', icon: 'heart', do: 'mend', wait: 16, hp: 40 },
+  ringfire: { name: 'Ring of fire', about: 'All round you, and it keeps burning', icon: 'fire', do: 'nova', dmg: 16, wait: 8, r: 118, push: 200, burn: 5, color: '#ff9a3c' },
+  clock:   { name: 'Slow clock', about: 'Everybody else has a very long 5 seconds', icon: 'ice', do: 'slow', wait: 14, secs: 5 },
+  // warrior
+  bull:    { name: 'Charge', about: 'Shoulder first', icon: 'wing', do: 'dash', wait: 6, go: 520, safe: .4, dmg: 26, push: 340 },
+  whirl:   { name: 'Whirlwind', about: 'All the way round, with the sword out', icon: 'sword', do: 'nova', dmg: 24, wait: 6, r: 92, push: 300 },
+  cleave:  { name: 'Rising cut', about: 'Everyone near you goes up', icon: 'sword', do: 'nova', dmg: 16, wait: 7, r: 92, push: 30, lift: 460 },
+  warcry:  { name: 'War cry', about: 'Everything rests faster for 6 seconds', icon: 'star', do: 'haste', wait: 16, secs: 6 },
+  fault:   { name: 'Fault line', about: 'The ground throws three of them', icon: 'slam', do: 'strike', n: 3, dmg: 24, wait: 9, r: 50, far: 360, lift: 440, color: '#d9b48a' },
+  laststand: { name: 'Last stand', about: 'Take a quarter of the damage for 4 seconds', icon: 'shield', do: 'guard', wait: 12, secs: 4, take: .25 },
+  // priest
+  prayer:  { name: 'Prayer', about: '45 health back', icon: 'heart', do: 'mend', wait: 14, hp: 45 },
+  lightfall: { name: 'Lightfall', about: 'A pillar of light, on whoever is nearest', icon: 'star', do: 'strike', dmg: 30, wait: 6, r: 46, far: 440, color: '#ffe89a' },
+  sanctuary: { name: 'Sanctuary', about: 'Nothing can touch you for 2 seconds', icon: 'shield', do: 'guard', wait: 13, secs: 2, take: 0 },
+  shooaway: { name: 'Go in peace', about: 'Everybody near you goes. Quite fast', icon: 'air', do: 'nova', dmg: 8, wait: 7, r: 140, push: 460, color: '#ffe89a' },
+  hymn:    { name: 'Slow hymn', about: 'Everybody else has a very long 5 seconds', icon: 'book', do: 'slow', wait: 14, secs: 5 },
+  dawn:    { name: 'Dawn', about: 'Six pillars of light, wherever they are', icon: 'star', do: 'strike', n: 6, dmg: 24, wait: 13, r: 46, far: 560, color: '#ffe89a' },
+  // hunter
+  heavy:   { name: 'Heavy arrow', about: 'Goes through everyone in the way', icon: 'bow', do: 'bolt', dmg: 34, wait: 6, speed: 760, pierce: 1, push: 260, color: '#ffffff' },
+  leap:    { name: 'Spring back', about: 'Hop away, and nothing can touch you', icon: 'wing', do: 'dash', back: 1, wait: 5, go: 420, safe: .5 },
+  volley:  { name: 'Volley', about: 'Six arrows in a fan', icon: 'fan', do: 'bolt', n: 6, spread: .5, dmg: 11, wait: 8, speed: 600, color: '#8ff0ff' },
+  snare:   { name: 'Cold snare', about: 'Freezes the first one it hits', icon: 'ice', do: 'bolt', dmg: 8, wait: 9, speed: 560, freeze: 2.6, color: '#a8e8ff' },
+  rain:    { name: 'Arrow rain', about: 'Four of them get a cloudburst', icon: 'bow', do: 'strike', n: 4, dmg: 20, wait: 10, r: 42, far: 460, color: '#8ff0ff' },
+  hunter:  { name: "Hunter's mark", about: 'The nearest one takes half as much again, for 8 seconds', icon: 'eyes', do: 'mark', wait: 11, secs: 8 },
+  // paladin
+  judgement: { name: 'Judgement', about: 'A hammer made of light. It lands on somebody', icon: 'slam', do: 'strike', dmg: 32, wait: 7, r: 54, far: 380, color: '#ffe89a' },
+  stand:   { name: 'Stand firm', about: 'Take a quarter of the damage for 5 seconds', icon: 'shield', do: 'guard', wait: 13, secs: 5, take: .25 },
+  holyground: { name: 'Holy ground', about: 'The floor glows, and nobody else likes it', icon: 'star', do: 'nova', dmg: 20, wait: 8, r: 118, push: 180, burn: 4, color: '#ffe89a' },
+  hands:   { name: 'Lay on hands', about: '38 health back', icon: 'heart', do: 'mend', wait: 16, hp: 38 },
+  shieldrush: { name: 'Shield rush', about: 'Straight through them, shield first', icon: 'shield', do: 'dash', wait: 6, go: 520, safe: .45, dmg: 24, push: 300 },
+  thorns:  { name: 'Shining armour', about: 'Half damage for 6 seconds, and it hurts to hit you', icon: 'shield', do: 'guard', wait: 14, secs: 6, take: .5, spikes: 12 },
+  // anybody
   slam:    { name: 'Cloud slam', about: 'Come down hard, wherever you are. Better from high up', icon: 'slam', do: 'slam', wait: 6, dmg: 24, r: 92, push: 300 },
   wind:    { name: 'Second wind', about: '30 health back', icon: 'heart', do: 'mend', wait: 18, hp: 30 },
+  // the gift. You can't buy these, and nobody can tell you what they are
+  cloudburst: { name: 'Cloudburst', about: 'The air under everybody forgets to be air', icon: 'air', gift: 1, do: 'nova', dmg: 26, wait: 10, r: 150, push: 60, lift: 500, color: '#ffffff' },
+  oldlight:   { name: 'Old light', about: 'It comes down as if it knew the way', icon: 'star', gift: 1, do: 'strike', n: 9, dmg: 36, wait: 15, r: 56, far: 620, color: '#ffe89a' },
+  unmoored:   { name: 'Unmoored', about: 'For 7 seconds, nothing is holding you down', icon: 'wing', gift: 1, do: 'free', wait: 24, secs: 7, take: .4 },
+};
+/** The five callings you choose from. held: what you carry. sparks: the colour of the puff when you pick one. */
+export const CALLINGS = {
+  mage:    { name: 'Mage',    held: 'staff',  sparks: '#8ff0ff', about: 'Asks the skystone nicely. Fire, frost, and being somewhere else.' },
+  warrior: { name: 'Warrior', held: 'sword',  sparks: '#ff8a6a', about: 'Gets close and stays there. Quick blade, loud voice.' },
+  priest:  { name: 'Priest',  held: 'holy',   sparks: '#ffe89a', about: 'Light from far away, and the best at staying on their feet.' },
+  hunter:  { name: 'Hunter',  held: 'bow',    sparks: '#9be8a0', about: 'Patient. Sees a long way, and is never where you left them.' },
+  paladin: { name: 'Paladin', held: 'hammer', sparks: '#ffce4a', about: 'Hammer, shield and a promise. Very hard to knock over.' },
 };
 /** What each class starts with, then what it can learn. The first attack and first two skills are free. */
 export const PATHS = {
-  ranger:  { attacks: ['longbow', 'quickbow', 'twin', 'longshot'], skills: ['heavy', 'leap', 'volley', 'snare', 'rain', 'hunter'], passives: ['eagle', 'steady', 'quiver'] },
-  runner:  { attacks: ['scatter', 'footwork', 'knives', 'returner'], skills: ['dash', 'spin', 'ghost', 'storm9', 'quicken', 'upsy'], passives: ['light', 'showoff', 'pockets'] },
-  storm:   { attacks: ['bombs', 'airstrike', 'whip', 'skipper'], skills: ['thunder', 'gale', 'chain', 'hail', 'skyfall', 'cyclone'], passives: ['static', 'updraft', 'lungs'] },
-  breaker: { attacks: ['airstrike', 'rocket', 'maul', 'boulder'], skills: ['pound', 'stand', 'bull', 'barrage', 'fault', 'thorns'], passives: ['thick', 'rooted', 'wrecker'] },
   mage:    { attacks: ['fire', 'frostbolt', 'seeker', 'breath'], skills: ['frost', 'blink', 'meteor', 'mendme', 'ringfire', 'clock'], passives: ['well', 'echo', 'cinders'] },
+  warrior: { attacks: ['longsword', 'greataxe', 'spear', 'airstrike'], skills: ['bull', 'warcry', 'whirl', 'fault', 'cleave', 'laststand'], passives: ['thick', 'wrecker', 'showoff'] },
+  priest:  { attacks: ['holybolt', 'halo', 'smite', 'candles'], skills: ['lightfall', 'prayer', 'shooaway', 'sanctuary', 'dawn', 'hymn'], passives: ['grace', 'kindness', 'choir'] },
+  hunter:  { attacks: ['longbow', 'quickbow', 'twin', 'longshot'], skills: ['heavy', 'leap', 'volley', 'snare', 'rain', 'hunter'], passives: ['eagle', 'steady', 'quiver'] },
+  paladin: { attacks: ['warhammer', 'sunblade', 'shieldhurl', 'verdict'], skills: ['judgement', 'stand', 'holyground', 'hands', 'shieldrush', 'thorns'], passives: ['rooted', 'oath', 'updraft'] },
 };
 /** Always on, once you've learned them. fx: numbers are added, except the ones in TIMES, which are multiplied. */
 export const PASSIVES = {
   eagle:   { name: 'Eagle eye', about: '1 hit in 8 does double', icon: 'eyes', fx: { crit: .125 } },
   steady:  { name: 'Steady hands', about: '25% more damage to anyone far away', icon: 'bow', fx: { far: 1.25 } },
   quiver:  { name: 'Deep quiver', about: 'Attacks come 15% faster', icon: 'fan', fx: { rate: .85 } },
-  light:   { name: 'Light feet', about: '1 hit in 7 misses you', icon: 'wing', fx: { dodge: .14 } },
   showoff: { name: 'Show-off', about: '2% more damage for every hit in a row, up to 30%', icon: 'cup', fx: { show: .02 } },
-  pockets: { name: 'Quick pockets', about: 'People you knock out drop twice the coins', icon: 'bag', fx: { purse: 2 } },
-  static:  { name: 'Static', about: 'Every 5th hit jumps to somebody else', icon: 'bolt', fx: { static: 10 } },
   updraft: { name: 'Updraft', about: '35% more damage to anyone in the air', icon: 'air', fx: { air: 1.35 } },
-  lungs:   { name: 'Storm lungs', about: 'Each hit gives you 3 more life force', icon: 'star', fx: { drink: 3 } },
+  grace:   { name: 'Grace', about: 'Each hit gives you 3 more life force', icon: 'star', fx: { drink: 3 } },
+  kindness: { name: 'Kindness', about: '1 hit in 7 misses you. People feel bad about it', icon: 'wing', fx: { dodge: .14 } },
+  choir:   { name: 'Choir', about: 'Every 5th hit jumps to somebody else', icon: 'book', fx: { static: 10 } },
+  oath:    { name: 'Oath', about: 'Knocking somebody out gives you 12 health back', icon: 'heart', fx: { rest: 12 } },
   thick:   { name: 'Thick skin', about: '30 more health', icon: 'heart', fx: { hp: 30 } },
   rooted:  { name: 'Rooted', about: '15% less damage, and nobody pushes you far', icon: 'shield', fx: { take: .85, still: .4 } },
   wrecker: { name: 'Wrecker', about: '30% more damage up close', icon: 'kick', fx: { close: 1.3 } },
@@ -117,9 +137,9 @@ const TIMES = ['far', 'rate', 'purse', 'air', 'take', 'still', 'close', 'brace',
 /** The gift: nobody sells it and nobody can teach it. It wakes up as the story goes. [key, when, what the journal says until then] */
 export const GIFT = [
   ['skystep', () => true, ''],
-  ['cushion', (s) => (s.step?.mirrormere ?? 0) >= 10, 'Something is asleep, a long way under Mirrormere'],
+  ['cushion', (s) => (s.step?.rootholm ?? 0) >= 6, 'Something is asleep, under a tree a long way from here'],
   ['cloudburst', (s) => (s.step?.highcrown ?? 0) >= 5, 'A King knows something about this'],
-  ['someone', (s) => (s.step?.highcrown ?? 0) >= 7, 'One more anchor'],
+  ['someone', (s) => (s.step?.highcrown ?? 0) >= 8, 'One more anchor'],
   ['oldlight', (s) => (s.step?.highcrown ?? 0) >= 9, 'Two more anchors'],
   ['unmoored', (s) => (s.step?.highcrown ?? 0) >= 11, 'Three more anchors'],
   ['later', () => false, 'Not on this chart'],
@@ -130,16 +150,16 @@ export const gifted = (s) => GIFT.filter((g) => g[1](s)).map((g) => g[0]);
 export const GUARD = { ward: { drain: 5, toll: .9 }, brace: { drain: 8, toll: .35 } };
 /** Anybody can learn these. The first one can't be bought: the King's captain teaches it to you. */
 export const SHARED = ['slam', 'wind'], SHARED_PASSIVES = ['tough', 'breather', 'strongarm'], TAUGHT = ['slam'];
-export const starts = (cls) => { const P = PATHS[cls] ?? PATHS.ranger; return [P.attacks[0], P.skills[0], P.skills[1]]; };
-export const learnable = (cls) => { const P = PATHS[cls] ?? PATHS.ranger; return { attacks: P.attacks, skills: [...P.skills, ...SHARED], passives: [...P.passives, ...SHARED_PASSIVES], gift: GIFT.map((g) => g[0]).filter((k) => SKILLS[k]) }; };
+export const starts = (cls) => { const P = PATHS[cls] ?? PATHS.warrior; return [P.attacks[0], P.skills[0], P.skills[1]]; };
+export const learnable = (cls) => { const P = PATHS[cls] ?? PATHS.warrior; return { attacks: P.attacks, skills: [...P.skills, ...SHARED], passives: [...P.passives, ...SHARED_PASSIVES], gift: GIFT.map((g) => g[0]).filter((k) => SKILLS[k]) }; };
 export const knows = (s, k) => starts(s.cls).includes(k) || (SKILLS[k]?.gift || PASSIVES[k]?.gift ? gifted(s).includes(k) : !!s.skills?.[k]);
 /** Everything your passives and the gift do, added up. */
 export function gifts(s) { const all = learnable(s.cls), out = { hp: 0, force: 0, crit: 0, dodge: 0, show: 0, static: 0, drink: 0, echo: 0, burn: 0, rest: 0, caught: 0 }; for (const k of TIMES) out[k] = 1; for (const k of [...all.passives, ...GIFT.map((g) => g[0])]) if (PASSIVES[k] && knows(s, k)) for (const [q, n] of Object.entries(PASSIVES[k].fx)) out[q] = TIMES.includes(q) ? out[q] * n : out[q] + n; return out; }
 /** The order you learn things in: the first ones are free, and each one opens the one below it. */
-export const BRANCHES = { ranger: ['Arrows', 'Distance'], runner: ['Speed', 'Chaos'], storm: ['Lightning', 'Weather'], breaker: ['Weight', 'Stone'], mage: ['Fire and ice', 'Somewhere else'] };
-export const after = (cls, k) => { const P = PATHS[cls] ?? PATHS.ranger, i = P.skills.indexOf(k), j = P.attacks.indexOf(k), n = P.passives.indexOf(k); return i > 1 ? P.skills[i - 2] : j > 1 ? P.attacks[j - 1] : n > 0 ? P.passives[n - 1] : null; };
+export const BRANCHES = { mage: ['Fire and ice', 'Somewhere else'], warrior: ['Blade', 'Fury'], priest: ['Light', 'Mercy'], hunter: ['Arrows', 'Distance'], paladin: ['Judgement', 'Shelter'] };
+export const after = (cls, k) => { const P = PATHS[cls] ?? PATHS.warrior, i = P.skills.indexOf(k), j = P.attacks.indexOf(k), n = P.passives.indexOf(k); return i > 1 ? P.skills[i - 2] : j > 1 ? P.attacks[j - 1] : n > 0 ? P.passives[n - 1] : null; };
 /** The four special buttons, and what opens each one. */
-export const SPECIALS = { one: ['Dex shows you your first', (s) => (s.step?.mirrormere ?? 0) >= 5], two: ['Reach level 3', (s) => s.lvl >= 3], three: ['Earn 5 achievements', (s) => Object.keys(s.awards ?? {}).length >= 5], four: ['Reach level 6', (s) => s.lvl >= 6] };
+export const SPECIALS = { one: ['Captain Wren shows you your first', (s) => (s.step?.practice ?? 0) >= 6], two: ['Reach level 3', (s) => s.lvl >= 3], three: ['Earn 5 achievements', (s) => Object.keys(s.awards ?? {}).length >= 5], four: ['Reach level 6', (s) => s.lvl >= 6] };
 export const SLOTS = Object.keys(SPECIALS), opened = (s) => SLOTS.filter((k) => SPECIALS[k][1](s));
 /** Life force. Specials spend it, and landing a hit gives some back. Attacks are free. */
 export const cost = (S) => (S.attack ? 0 : Math.round(12 + S.wait * 1.5));
@@ -169,15 +189,15 @@ const LEVEL = { easy: { rest: 1.15, dmg: 1 }, normal: { rest: .85, dmg: 1.2 } },
 /**
  * How hard the player wants it. It never gives anybody more health: it changes how much warning you get and how often they come.
  *   wind: how long they show a move first. rest: how long they wait after it. turns, far: how many may go for you at once, up close and from a distance.
- *   gap: seconds between one starting on you and the next. flank: they get behind you. brace: how often somebody you've thrown lands with their guard up. mend: how much Pip heals.
+ *   gap: seconds between one starting on you and the next. flank: they get behind you. brace: how often somebody you've thrown lands with their guard up. mend: how much a friend who heals gives back.
  */
 export const HARD = {
   easy:   { name: 'Easy', about: 'They warn you for longer, wait their turn, and hit softer', wind: 1.35, rest: 1.35, dmg: .7, turns: 1, far: 1, gap: .7, flank: 0, brace: 0, mend: 1.3 },
   normal: { name: 'Normal', about: 'They take turns and get behind you. Block, and pick your moment', wind: 1, rest: .9, dmg: 1.2, turns: 2, far: 1, gap: .35, flank: .5, brace: .25, mend: 1 },
-  hard:   { name: 'Hard', about: 'Quick, rude, and all at once. They guard, and Pip heals you less', wind: .8, rest: .65, dmg: 1.65, turns: 3, far: 2, gap: .15, flank: 1.2, brace: .5, mend: .7 },
+  hard:   { name: 'Hard', about: 'Quick, rude, and all at once. And they guard', wind: .8, rest: .65, dmg: 1.65, turns: 3, far: 2, gap: .15, flank: 1.2, brace: .5, mend: .7 },
 };
 /**
- * The people who come with you. They get stronger as you do, but slower than you do, so the fight is always yours.
+ * People who can fight beside you, for the day somebody does: nobody goes with you now. They get stronger as you do, but slower than you do, so the fight is always yours.
  *   tank: stands in front, shouts, and takes what was coming to you. healer: stands behind, patches you up first, and gets the others back on their feet.
  */
 export const ROLES = {
@@ -196,7 +216,7 @@ export class Brawl {
   constructor({ land, hero, water = 999, hp = 100, force = 100, lives = 1, power = 1, quick = 1, loads, foes = [], friends = [], bounds = [0, land.w], level = 'normal', hard = 'normal', rng = Math.random, gifts: G = {}, prizes = false }) {
     Object.assign(this, { land, water, bounds, power, quick, loads, rng, t: 0, shots: [], marks: [], events: [], over: null, level: LEVEL[level] ?? LEVEL.normal, turn: 0, dealt: { you: 0, pals: 0 }, charge: null, swift: 0, combo: 0, best: 0, comboT: 0, chain: 0, chainT: 0, loot: [], later: [], prizes });
     this.base = this.level; this.toughen(hard); this.g = { crit: 0, dodge: 0, show: 0, static: 0, drink: 0, echo: 0, burn: 0, rest: 0, caught: 0, ...Object.fromEntries(TIMES.map((k) => [k, 1])), ...G };
-    this.me = { you: true, lives, rise: 0, side: 0, u: hero, hp, maxHp: hp, force, maxForce: force, cool: { attack: 0, one: 0, two: 0, three: 0, four: 0 }, wait: { attack: 1, one: 1, two: 1, three: 1, four: 1 }, safe: 0, guard: 0, take: 1, slow: 0, frozen: 0, firedAt: -9, hitAt: -9, el: 0, held: SKILLS[loads.attack].held, ward: SKILLS[loads.attack].held === 'staff' ? 'ward' : 'brace' };
+    this.me = { you: true, lives, rise: 0, side: 0, u: hero, hp, maxHp: hp, force, maxForce: force, cool: { attack: 0, one: 0, two: 0, three: 0, four: 0 }, wait: { attack: 1, one: 1, two: 1, three: 1, four: 1 }, safe: 0, guard: 0, take: 1, slow: 0, frozen: 0, firedAt: -9, hitAt: -9, el: 0, held: SKILLS[loads.attack].held, ward: SKILLS[loads.attack].held === 'staff' || SKILLS[loads.attack].held === 'holy' ? 'ward' : 'brace' };
     const body = (f, side) => { const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: f.name, x: f.x, y: f.y }] }, { faction: 'tide', fighters: [] }] }), u = sim.units[0]; u.face = side ? -1 : 1; return { sim, u, side, name: f.name, home: [f.x, f.y], safe: 0, guard: 0, take: 1, slow: 0, frozen: 0, firedAt: -9, hitAt: -9, el: 0, rest: .5 + this.rng() * .8, act: null, stuck: 0, cools: [] }; };
     this.foes = foes.map((f) => { const kind = FOES[f.kind] ? f.kind : 'grunt', m = Math.round(f.hp * TOUGH * (f.boss ? 1.8 : 1) * (1 + .12 * friends.length)); return { ...body(f, 1), kind, F: FOES[kind], hp: m, maxHp: m, held: FOES[kind].held, big: FOES[kind].big ?? 1, trick: f.trick, purse: 0, moves: 0, boss: f.boss, wave: f.wave ?? 0 }; }); this.cast = this.foes; this.later = this.foes.filter((f) => f.wave); this.foes = this.foes.filter((f) => !f.wave);
     this.friends = friends.map((f) => { const R = ROLES[f.role]?.(f.lvl ?? 1) ?? { hp: 90, F: { walk: .62, keep: 40, moves: [{ do: 'swing', far: 54, wind: .3, dmg: 6, rest: 1.1, reach: 62, push: 90 }] } }; return { ...body(f, 0), kind: 'friend', role: f.role, ...R, maxHp: R.hp, held: 'kick', big: 1, wait: 2 }; });
@@ -373,7 +393,7 @@ export class Brawl {
     const side = f.role ? -q.u.face : Math.sign(u.x - q.u.x) || 1, at = [70, 40, 100, -60].map((d) => clamp(q.u.x + side * d, ...this.bounds)).find((x) => { const g = this.land.floorAt(x, q.u.y - 40); return g != null && Math.abs(g - q.u.y) < 50; }) ?? q.u.x; let y = q.u.y; for (let i = 0; i < 6 && !blocked(this.land, at, y - 70); i++) y -= 20;
     f.lone = 0; u.x = at; u.y = y; u.vx = u.vy = 0; u.ground = false; f.at = null; f.rest = Math.max(f.rest, .7); this.events.push(['join', f]);
   }
-  /** Pip and Tobin. They do the same thing every time, so you can count on it. */
+  /** A friend. They do the same thing every time, so you can count on it. */
   ally(f, q, dt) {
     const { u, F } = f, m = this.me, ready = f.rest <= 0 && u.ground, begin = (move, who) => { f.act = { move, t: 0, x: who.u.x, y: who.u.y, q: who }; u.face = Math.sign(who.u.x - u.x) || u.face; this.events.push(['wind', f, move]); return 0; }, walk = (x, slack) => { const d = x - u.x; if (Math.abs(d) < slack) return 0; return u.face = Math.sign(d); }, near = (v) => Math.abs(v.u.x - u.x); f.wait -= dt;
     if (f.role === 'healer') {
@@ -382,7 +402,7 @@ export class Brawl {
       if (down && m.hp > m.maxHp * .4) { if (near(down) < 40) down.back -= dt * 1.5; return walk(down.u.x, 26); } // sooner, with somebody helping
       if (ready && near(q) < F.moves[0].far && near(q) > 60) return begin(F.moves[0], q); const side = Math.sign((this.nearest(m) ?? q).u.x - m.u.x) || 1, go = walk(clamp(m.u.x - side * F.keep, ...this.bounds), 22); if (!go) u.face = Math.sign(q.u.x - u.x) || 1; return go;
     }
-    // somebody is about to hit Tobin: up goes the door
+    // somebody is about to hit them: up goes the shield
     if (this.foes.some((v) => v.hp > 0 && (v.rush || (v.act?.q === f && v.act.t > v.act.move.wind * .4)) && near(v) < 130)) { const v = this.nearest(f); f.guard = Math.max(f.guard, .25); f.take = .4; u.face = Math.sign(v.u.x - u.x) || 1; return 0; }
     const after = this.up(1).filter((v) => this.target(v) !== f && near(v) < 230); if (ready && f.wait <= 0 && after.length) { f.wait = 9; return begin(SHOUT, after[0]); }
     const v = this.nearest(m) ?? q, d = near(v), M = F.moves[0]; if (ready && d < M.far && Math.abs(v.u.y - u.y) < 50) return begin(M, v); const go = walk(v.u.x, F.keep); if (!go) u.face = Math.sign(v.u.x - u.x) || 1; return go;

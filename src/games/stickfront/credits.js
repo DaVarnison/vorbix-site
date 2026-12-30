@@ -10,7 +10,7 @@ import { btn, h } from './ui.js';
 const CCBY = 'CC BY 4.0', TANNER = ['Tanner Helland', 'https://github.com/tannerhelland/free-music'];
 /** [file, name, who, where it's from, licence, where you hear it] */
 export const TUNES = [
-  ['story', 'Hidden Tears', ...TANNER, CCBY, 'The front page, and the quieter moments'], ['home', 'Home', ...TANNER, CCBY, 'Mirrormere, and other quiet places'], ['bridge', 'Remember', ...TANNER, CCBY, 'Sailing, Liberty Quay and Emberfell'],
+  ['story', 'Hidden Tears', ...TANNER, CCBY, 'The front page, and the quieter moments'], ['home', 'Home', ...TANNER, CCBY, 'The long house, and other quiet places'], ['bridge', 'Remember', ...TANNER, CCBY, 'Sailing, Rootholm and Emberfell'],
   ['battle', 'Battle Theme A', 'cynicmusic', 'https://opengameart.org/content/battle-theme-a', 'CC0', 'Fights'], ['battle2', 'Reign of Anarchy', ...TANNER, CCBY, 'The bigger fights'],
 ];
 /** [heading, a line about it, [[name, what it did, link]]] */
@@ -31,7 +31,7 @@ export const PARTS = [
     ['Watabou', 'makes free town generators. We looked at how their towns grow around a gate and a market before planning ours.', 'https://watabou.github.io']]],
   ['What we learned about fights', 'People who make games write down what works. These ideas shaped ours.', [
     ['Taking turns', 'Only a few enemies go for you at once, and the rest wait.', 'https://www.strayspark.studio/blog/attack-token-system-ue5-group-combat-that-feels-fair'], ['Fair warning', 'Every attack shows itself first, so getting hit is something you could have stopped.', 'https://gamedeveloper.com/design/enemy-attacks-and-telegraphing'],
-    ['Good company', 'Friends should help you and never win it for you. That is Pip and Tobin.', 'https://gamedeveloper.com/design/why-friendly-ai-cheat-in-ghost-recon-wildlands'], ['Harder, not longer', `${Object.values(HARD).map((q) => q.name).join(', ').replace(/, (?=[^,]*$)/, ' and ')} change how enemies behave, and never how much health they have.`, 'https://aztez.com/blog/2011/01/24/difficulty-in-beat-em-ups/']]],
+    ['Harder, not longer', `${Object.values(HARD).map((q) => q.name).join(', ').replace(/, (?=[^,]*$)/, ' and ')} change how enemies behave, and never how much health they have.`, 'https://aztez.com/blog/2011/01/24/difficulty-in-beat-em-ups/']]],
 ];
 /** Counted from the game, so it's never out of date. */
 export const counts = () => { const W = Object.values(WORLD); return [[W.length, 'islands to walk around'], [new Set(W.flatMap((w) => w.people.map((p) => p.name))).size, 'people with something to say'], [Object.keys(ROOMS).length, 'places to go inside'], [W.reduce((n, w) => n + Object.keys(w.fights).length, 0) + Object.values(JOBS).filter((j) => j.fight).length, 'fights'], [Object.keys(SKILLS).length, 'attacks and skills'], [Object.keys(GOALS).length, 'awards']]; };

@@ -133,8 +133,8 @@ All in the game, in `TRICKS` in `brawl.js`. A hint comes up if you haven't notic
 
 | Boss | The trick |
 | --- | --- |
-| **Silas** (Liberty Quay) | He calls the cold down on you. Stand close to him, and it catches him too |
-| **Grubb** (Liberty Quay) | Coins fall out when you hit him, and he has to stop and pick them up |
+| **Silas** (not on an island yet) | He calls the cold down on you. Stand close to him, and it catches him too |
+| **Grubb** (Rootholm) | Coins fall out when you hit him, and he has to stop and pick them up |
 | **The Doorman** (Sunspire) | Stone in front, cracked behind, and slow to turn round |
 | **Torvald** (Emberfell) | Miss you with the axe and it sticks in the ground. That's your turn |
 | **The Gardener** (the Lost Isle) | Block it, and it stops to look at the little wheel round your neck. It's got one too |
@@ -169,9 +169,8 @@ Before calling an island done:
 
 | Island | Good | Still needs |
 | --- | --- | --- |
-| Mirrormere | Climbing, the measuring book, the goat | Nothing urgent |
 | Highcrown | Three levels, the song | Its ending |
-| Liberty Quay | Item chain, three clues in any order, the lamps | Nothing urgent |
+| Rootholm | Four pieces: a climb, a toad, a dark cave and a fight | Nothing urgent |
 | Sunspire | Three chains in any order, the mask, the big loss | Nothing urgent |
 | The Lost Isle | Biggest change of any island | More to carry and use |
 | Emberfell | Three chains in any order, winning by talking, two bosses with tricks | Nothing urgent |

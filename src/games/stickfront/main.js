@@ -62,7 +62,7 @@ const adventure = createAdventure({ stage, through, talkBox, view, overlay, walk
   friends: (redraw) => friendsPage(redraw, () => through(() => { quit(); account(); }), () => setup('online')) });
 
 /** The camera for the front page: over the world, with the menu's side kept clear. */
-const front = (o) => { const tall = stage.w / stage.h < 1; Object.assign(stage.world(overview), { bridge: adventure.save.step.mirrormere >= 10, fallen: fallen(adventure.save), city: rebuilt(adventure.save) }); stage.shot(tall ? [0, 185, 205] : [-36, 112, 140], tall ? [0, 0, 22] : [-41, 0, 4], { ease: .9, drift: .1, ...o }); };
+const front = (o) => { const tall = stage.w / stage.h < 1; Object.assign(stage.world(overview), { fallen: fallen(adventure.save), city: rebuilt(adventure.save) }); stage.shot(tall ? [0, 185, 205] : [-36, 112, 140], tall ? [0, 0, 22] : [-41, 0, 4], { ease: .9, drift: .1, ...o }); };
 let opened = false; // the opening plays once each time you load the page
 function title() {
   const go = () => {

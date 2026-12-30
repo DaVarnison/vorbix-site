@@ -2,12 +2,11 @@
 import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { HARD } from '../src/games/stickfront/brawl.js';
-import { CLASSES } from '../src/games/stickfront/data.js';
+import { CALLINGS, HARD } from '../src/games/stickfront/brawl.js';
 import { JOBS, WORLD } from '../src/games/stickfront/quest.js';
 import { battle } from './battle.mjs';
 
-const list = [...Object.entries(WORLD).flatMap(([k, w]) => Object.entries(w.fights).map(([f, F]) => [`${k} ${f}`, w, F, k === 'mirrormere' ? 100 : 130])), ...Object.entries(JOBS).filter(([, J]) => J.fight).map(([k, J]) => [`job ${k}`, WORLD[J.isle], J.fight, 130])], kinds = Object.keys(CLASSES);
+const list = [...Object.entries(WORLD).flatMap(([k, w]) => Object.entries(w.fights).map(([f, F]) => [`${k} ${f}`, w, F, f === 'yard' ? 100 : 130])), ...Object.entries(JOBS).filter(([, J]) => J.fight).map(([k, J]) => [`job ${k}`, WORLD[J.isle], J.fight, 130])], kinds = Object.keys(CALLINGS);
 if (process.send) process.on('message', ({ hard, i, n, skill }) => { const [, w, F, hp] = list[i]; process.send(kinds.map((cls) => { const t = Array.from({ length: n }, (_, q) => battle(w, F, cls, { seed: q + 1, hp, hard, guard: true, skill })), mean = (g) => t.reduce((m, q) => m + g(q), 0) / n; return [mean((q) => +(q.over === 0)), mean((q) => q.secs), mean((q) => q.dealt.you / (q.dealt.you + q.dealt.pals || 1)), t.some((q) => q.over === null), mean((q) => Math.max(0, q.hp) / hp)]; })); });
 else {
   const [only, n = 10, skill = .5] = process.argv.slice(2), jobs = Object.keys(HARD).filter((k) => !only || only === 'all' || k === only).flatMap((hard) => list.map((_, i) => ({ hard, i, n: Number(n), skill: Number(skill) }))), out = new Map(), me = fileURLToPath(import.meta.url); let next = 0;

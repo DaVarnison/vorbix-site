@@ -93,12 +93,12 @@ function paintWall(isle, c0, c1) {
 }
 
 const tex = (canvas, o = {}) => Object.assign(new THREE.CanvasTexture(canvas), { colorSpace: THREE.SRGBColorSpace, anisotropy: 4, ...o });
-const TINT = { day: '#ffffff', dawn: '#fff0dc', ember: '#ffe6d8', doom: '#ffd3bf', frost: '#f2f8ff', night: '#a9a6d8', neon: '#e4dcf6', gloom: '#cfd6e6' }, FAR = { day: ['#8fb9e0', '#a9cbe8'], dawn: ['#c79cb4', '#dab3b8'], ember: ['#a8606a', '#bd7a78'], doom: ['#7d3f52', '#96525c'], frost: ['#9dbbdc', '#b5cde6'], night: ['#3a3778', '#4a4490'], neon: ['#393a80', '#4d4992'], gloom: ['#7c89a6', '#939fb8'] };
+const TINT = { day: '#ffffff', dawn: '#fff0dc', ember: '#ffe6d8', doom: '#ffd3bf', frost: '#f2f8ff', night: '#a9a6d8', neon: '#e4dcf6', gloom: '#cfd6e6', mist: '#e2f2de' }, FAR = { day: ['#8fb9e0', '#a9cbe8'], dawn: ['#c79cb4', '#dab3b8'], ember: ['#a8606a', '#bd7a78'], doom: ['#7d3f52', '#96525c'], frost: ['#9dbbdc', '#b5cde6'], night: ['#3a3778', '#4a4490'], neon: ['#393a80', '#4d4992'], gloom: ['#7c89a6', '#939fb8'], mist: ['#6fa593', '#8dbda8'] };
 
 /** A whole walkable island, ready for the stage. Also works as the place a battle happens in. */
 export function paperPlace(isle) {
   isle.pics.sort((p, q) => (q.cell != null) - (p.cell != null)); // what you can stand on is painted first
-  const key = isle.sky, s = SKIES[key], scene = new THREE.Scene(), dome = sky(key), land = isle.land, wide = land.w / 40, mid = X(land.w / 2), sun = lights(scene, key, { span: 24, at: [0, 0, 0] }), from = sun.position.clone(), batch = new Batch(scene, 2600), tint = new THREE.Color(TINT[key]); scene.add(dome); scene.fog.near = 26; scene.fog.far = 230; batch.lined = true;
+  const key = isle.sky, s = SKIES[key], scene = new THREE.Scene(), dome = sky(key), land = isle.land, wide = land.w / 40, mid = X(land.w / 2), sun = lights(scene, key, { span: 24, at: [0, 0, 0] }), from = sun.position.clone(), batch = new Batch(scene, 2600), tint = new THREE.Color(TINT[key]); scene.add(dome); scene.fog.near = key === 'mist' ? 23 : 26; scene.fog.far = key === 'mist' ? 95 : 230; batch.lined = true;
   const xc = (c) => X(c * CELL), yr = (r) => Y(land.y0 + r * CELL), soft = isle.drift ? (b) => HULL.has(b) : (b) => SOFT.has(b), get = (c, r) => land.get(c, r), tops = {}, strips = [], cut = (map, o = {}) => new THREE.MeshBasicMaterial({ map, color: tint, alphaTest: .45, side: THREE.DoubleSide, ...o });
   const floorOf = (kind) => (tops[kind] ??= new THREE.MeshLambertMaterial({ map: topPicture(kind), side: THREE.DoubleSide })), ends = [], inside = []; isle.top.forEach((t, c) => { if (t != null && isle.top[c - 1] == null) ends.push(c); if (t != null && isle.top[c + 1] == null) inside.push(c + 1); });
   /** How far back the ground goes behind a column edge: less at the ends of an island, and none where a piece has come off. */
@@ -159,6 +159,7 @@ export function paperPlace(isle) {
       const at = Math.round(f / 2) * 2, high = cam.position.y > 24 ? 9 : cam.position.y - 6; sun.position.set(from.x + at, from.y + high, from.z); sun.target.position.set(at, high, 0); sun.target.updateMatrixWorld(); // shadows follow you, in steps so they don't crawl
       ships.forEach((m, j) => { const q = (t * .006 + j * .4) % 1; m.position.set(mid + (j ? .5 - q : q - .5) * (wide + 60), 25 + j * 5 + Math.sin(t * .6 + j) * .4, -34 - j * 14); });
       for (const [c, r, z] of isle.torches) { const x = xc(c) + .25, y = yr(r + 1); if (Math.abs(x - f) > 24) continue; batch.rod([x, y - .15, z], [x, y + .32, z], .05, '#7d5230'); for (let q = 0; q < 3; q++) { const e = (t * 1.6 + q / 3 + c) % 1; batch.spark([x + Math.sin(t * 7 + q * 2) * .03, y + .38 + e * .34, z + .06], .13 * (1 - e * .8), e < .4 ? '#ffe89a' : '#ff9a3c'); } }
+      for (let j = 0; j < (isle.flies ?? 0); j++) { const x = f + ((j * 7.31 + Math.sin(t * .21 + j) * 1.6 - f) % 40 + 60) % 40 - 20, y = yr(30) + .8 + (j * 2.37) % 11 + Math.sin(t * .7 + j * 1.9) * .7, on = Math.max(0, Math.sin(t * 1.3 + j * 2.4)); batch.spark([x, y, -2.4 + (j * 1.7) % 3], .03 + on * .075, j % 5 ? '#e9ff9a' : '#8ffff0'); } // fireflies, in the jungle
       for (const [c, up, z] of isle.smoke) { const x = xc(c); if (Math.abs(x - f) < 60) for (let q = 0; q < 7; q++) { const e = (t * .05 + q / 7) % 1; batch.ball([x + e * 7 + Math.sin(q * 3) * .6, yr(30) + up + 3 + e * 13, z - .3], .7 + e * 2, mix('#7a6570', s.fog, e)); } }
     },
     /** On a ship: the world slides past instead. */
