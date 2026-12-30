@@ -318,3 +318,11 @@ test('a weapon changes the attack, and leaves its mark', () => {
   one('kettle', 'mage', (b) => b.foes[0].burn > 0); one('reed', 'mage', (b) => b.foes[0].slow > 0); one('bog', 'hunter', (b) => b.foes[0].poison > 0); one('icicle', 'warrior', (b) => b.foes.some((f) => f.frozen > 0)); one('gong', 'priest', (b) => b.foes.some((f) => f.dizzy > 0)); one('jar', 'mage', (b) => b.foes[1].hp < b.foes[1].maxHp);
   const { b } = bout({ arm: 'icicle' }, 'warrior', [{ name: 'B', hp: 300, kind: 'brute', boss: 1, at: 247 }]), q = b.foes[0]; b.proc(q, ['freeze', 1, 1.2], 5); assert.equal(q.frozen, .6); q.frozen = 0; b.proc(q, ['freeze', 1, 1.2], 5); assert.equal(q.frozen, 0, 'a boss cannot be kept frozen');
 });
+
+test('the line under the title only jokes about parts you have played, and changes', async () => {
+  const { TAGLINES, tagline } = await import('../src/games/stickfront/quest.js'), at = (step, medals = {}) => ({ made: true, got: {}, medals, step });
+  assert.equal(tagline({ ...at({}), made: false }), 'The ground is falling!');
+  const seen = (s) => new Set(Array.from({ length: 1500 }, () => tagline(s))), first = seen(at({ practice: 0, highcrown: 0 })), all = seen(at({ practice: 8, highcrown: 12, rootholm: 9, sunspire: 8, lostisle: 9, emberfell: 9 }, { emberfell: 1 }));
+  assert.deepEqual([...first].sort(), [...TAGLINES[0][1]].sort()); assert.equal(all.size, TAGLINES.flatMap((t) => t[1]).length);
+  for (let i = 0; i < 200; i++) assert.notEqual(tagline(at({ highcrown: 0 }), 'Mind the edge!'), 'Mind the edge!');
+});

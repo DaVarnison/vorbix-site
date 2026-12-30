@@ -75,6 +75,21 @@ const shop = (id, who, c, key, greet, o = {}) => ({ id, name: who, c, shop: key,
 
 /** Sunspire is gone. It happens at the end of its own story, and nothing brings it back. */
 export const fallen = (s) => (s.step?.sunspire ?? 0) >= 7;
+/** The line under the title. [when it can turn up, the lines]. You only get ones about things you've already played. */
+export const TAGLINES = [
+  [() => true, ['The ground is falling!', 'Mind the edge!', 'Do not feed the goat!', 'It is a long way down!', 'Now with more sky!', 'Please hold the railing!']],
+  [(s) => s.step.practice >= 8, ['Jump off something!', 'Not in front of anybody!']],
+  [(s) => s.step.highcrown >= 2, ['Happy birthday! Carry this!', 'Nobody has heard of you yet!']],
+  [(s) => lit(s), ['The tree says hello!', 'The Doorstep Kid returns!', 'Knock, and the tree wakes up!']],
+  [(s) => fallen(s), ['The ground HAS fallen!', 'Everybody got off!']],
+  [(s) => rebuilt(s), ['The ground is getting up again!', 'The ground is rising!', 'Your name is not Norman!']],
+  [(s) => !!s.medals.emberfell, ['Stay for the soup!', 'Torvald would like another go!']],
+  [(s) => s.step.highcrown >= 12, ['Four seals and one hole!', 'Something is ringing!', 'The ground has questions!']],
+];
+/** Picks one. Half the time it's from the newest part you've reached, and it's never the same line twice running. A new player always starts with the first. */
+export const tagline = (s, last, R = Math.random) => {
+  if (!s.made) return TAGLINES[0][1][0]; const open = TAGLINES.filter(([when]) => when(s)).map(([, l]) => l), from = open.length > 1 && R() < .5 ? open.at(-1) : open.flat(), left = from.filter((l) => l !== last); return left[Math.floor(R() * left.length)];
+};
 /** What people call you, once they've started talking. [when, the name, what they say it with]. The last one that's true counts. */
 export const CALLED = [
   [(s) => s.step.highcrown >= 2, 'The one from the long house', 'Nobody else has heard of you yet'],
