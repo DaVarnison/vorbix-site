@@ -161,7 +161,7 @@ export const ROOMS = {
   // ---------- Emberfell ----------
   emberhome: { isle: 'emberfell', c: 222, name: 'The turf house', about: 'The roof needs mowing.', w: 16, style: 'ember', door: 8, seed: 83, buy: 200,
     set: [['bed', 2, { c: '#c94f4f' }], ['wardrobe', 5.4], ['mirror', 10.4], ['fire', 13], ['fur', 8], ['shields', 12.6, { y: 3.4 }], ['lamp', 3.8]], look: [['wd-e', 5.4, (a) => a.wardrobe(), { label: 'Open the wardrobe' }], ['eh1', 13, ['The fire was lit when you got here. The neighbours did that. They will not admit it.']]], coins: [] },
-  kitchen: { isle: 'emberfell', c: 76, name: "Bera's kitchen", about: 'Do not touch the big pot. Do not ask about the big pot.', w: 17, style: 'ember', door: 8.4, seed: 59,
+  berakitchen: { isle: 'emberfell', c: 76, name: "Bera's kitchen", about: 'Do not touch the big pot. Do not ask about the big pot.', w: 17, style: 'ember', door: 8.4, seed: 59,
     set: [['fire', 3, { big: 1 }], ['cauldron', 5.6], ['herbs', 6, {}], ['table', 12, { w: 3, on: 'bread' }], ['shelf', 11, { of: 'mugs', y: 2.6 }], ['shelf', 13.4, { of: 'pots', y: 2.6 }], ['kit', 15.4, { name: 'cask' }], ['kit', 16.3, { name: 'barrel' }], ['kit', .9, { name: 'onions' }], ['fish', 13, { y: 4.3 }], ['lamp', 12]],
     look: [['ki1', 5.6, ['Stew. It says a word.', "You'd rather not know which word."]], ['ki2', 12, ['The seating plan for the feast. Torvald is next to everybody.', 'One chair at the end is marked KEEP. It has been marked KEEP for sixteen years.']]], coins: [[15.8, 1], [1, 0]] },
   trade: { isle: 'emberfell', c: 107, name: "Runa's trade hall", about: 'Swaps, mostly. Some of them fair.', w: 17, style: 'ember', door: 4, seed: 61, people: [['ember', 11.6]],
