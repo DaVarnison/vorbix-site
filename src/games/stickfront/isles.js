@@ -222,7 +222,9 @@ export function lostisle({ risen = false, rebuilt = false } = {}) {
   at('house', 90, { nation: 'aurel', n: 3, w: 4.6, floors: 2 }); at('house', 101, { nation: 'veyra', n: 1, w: 4.4, floors: 1 }); at('house', 111, { nation: 'sun', n: 2, w: 4.6, floors: 2 }); at('lamp', 84, { lit: risen }, -1.95); at('lamp', 106, { lit: risen }, -1.95); at('bench', 96, {}, -2);
   const up = i.tier(60, 116, 2.4, -8, { wall: '#7f8878', stairs: [14] });
   if (rebuilt) { up('jethome', 66, { c: jet[0], h: 4 }); up('jettower', 80, { c: jet[1] }); up('jethome', 94, { c: jet[3], h: 5 }); up('jethome', 109, { c: jet[2], h: 3.6 }); }
-  else { up('house', 66, { nation: 'ember', n: 2, w: 4.6, floors: 1 }); up('house', 80, { nation: 'farm', n: 1, w: 4.4, floors: 1 }); up('house', 94, { nation: 'veyra', n: 4, w: 4.4, floors: 2 }); up('tree', 104, { n: 2, s: .9 }); up('house', 110, { nation: 'aurel', n: 6, w: 4, floors: 1 }); }
+  else { up('labruin', 64, { n: 2, lit: risen }); up('labruin', 82, { n: 1, lit: risen }); up('labruin', 98, { n: 0, lit: risen }); up('labruin', 111, { n: 2, lit: risen }); }
+  // it was all laboratories once. People have patched up what they could, and the rest is as it fell
+  at('labruin', 160, { n: 0, lit: risen }, -3); for (const [c, n] of rebuilt ? [[131, 3]] : [[22, 1], [50, 0], [121, 2], [177, 1], [199, 0]]) at('labruin', c, { n, lit: risen }, n === 3 ? -2.4 : -5.6); for (const c of [57, 126, 173]) at('labruin', c, { n: 3, lit: risen }, -2.5);
   // the watch tower on the high meadow, with a stair of broken floors, and the old store dug out underneath it
   at('gatehouse', 142, {}, -3); for (const [a, b, r] of [[132, 136, S - 12], [139, 144, S - 15], [148, 152, S - 18], [140, 145, S - 21], [131, 136, S - 24], [139, 145, S - 27]]) i.line(a, b, r, B.dark_plank);
   i.room(130, 156, S - 5, S - 2); i.room(148, 156, S - 8, S - 6); i.box(153, 154, S - 4, S - 2, B.stone); i.box(155, 156, S - 6, S - 2, B.stone); for (const c of [134, 146]) i.torches.push([c, S - 4, -1.7]);
@@ -239,7 +241,7 @@ export function lostisle({ risen = false, rebuilt = false } = {}) {
     const b = i.tier(226, 290, 2.6, -9.5, { wall: '#d8c39a', grass: '#e6c078' }); b('jettower', 236, { c: jet[4] }); b('jettower', 270, { c: jet[0] }); b('jethome', 282, { c: jet[2], h: 6 }); for (const c of [120, 184]) at('jethome', c, { c: jet[c % 5], h: 4.4 }, -5.5);
     for (const [c, h, z, k, f] of [[92, 9.5, -4, 0, 12], [160, 12, -5, 3, 16], [236, 9.8, -3.2, 2, 11], [262, 12.6, -4.4, 1, 14], [276, 8, -5, 4, 9]]) at('jetcar', c, { c: ['#f0604d', '#2fc4bc', '#eeb33f', '#ef8fbd', '#5b8fe6'][k], fly: f }, z, h);
   }
-  i.green(10, 180, { every: 11, trees: ['tree', 'kit:pine'], z: -5 }); return i;
+  i.green(10, 180, { every: rebuilt ? 11 : 29, trees: ['tree', 'kit:pine'], z: rebuilt ? -5 : -4.6 }); return i;
 }
 export function halfpenny() {
   const i = new Isle({ nation: 'vanguard', cols: 140, seed: 53, sky: 'gloom', earth: ['#a07a4a', '#5f5452'] }), S = 30, at = (...a) => i.art(...a); i.mass(8, 131, (c) => (c > 40 && c < 62 ? S + 1 : S), 17); i.bridge(0, 7, S); i.pave(8, 131, B.path); i.lake(44, 58, S + 1);

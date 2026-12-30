@@ -5,7 +5,7 @@ import { ROUTES, at, along } from './atlas.js';
 import { h } from './ui.js';
 import { CHART, HIDDEN, portrait } from './world/chart.js';
 
-const NAMES = { highcrown: 'Highcrown', quay: 'Liberty Quay', sunspire: 'Sunspire', emberfell: 'Emberfell', mirrormere: 'Mirrormere', lostisle: 'The Lost Isle' }, FIRST = .2, DRAW = 1, GO = .72, DOTS = 13; // the dot waits DRAW seconds at each island while it's drawn, and takes GO to reach the next
+const NAMES = { highcrown: 'Highcrown', quay: 'Liberty Quay', sunspire: 'Sunspire', emberfell: 'Emberfell', mirrormere: 'Mirrormere', lostisle: 'Everrise' }, FIRST = .2, DRAW = 1, GO = .72, DOTS = 13; // the dot waits DRAW seconds at each island while it's drawn, and takes GO to reach the next
 const sets = (i) => FIRST + DRAW + i * (GO + DRAW), smooth = (e) => e * e * (3 - 2 * e), unsmooth = (y) => .5 - Math.sin(Math.asin(1 - 2 * y) / 3);
 
 /** Plays over the top of everything. land() is called as the paper starts to melt; done() at the end, or when it's skipped. */
