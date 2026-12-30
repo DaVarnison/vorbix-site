@@ -4,7 +4,7 @@ Players see these in the game under "Made with", which is `src/games/stickfront/
 
 The story and ideas are human, from Vorbix Studios. AI helped write the code, draw the art and put the story into words.
 
-The trailer (`public/arcade/trailer/`) uses Remember and Reign of Anarchy, edited for length. Its credit is on the Arcade page.
+The trailer (`public/arcade/trailer/`) uses Remember and Reign of Anarchy, edited for length. Its credit is on the game's page in the Arcade.
 
 ## Music
 | File | Track | By | Licence |
@@ -53,5 +53,5 @@ structure and feel. None of their art, words or code is used, and none of them h
 `kit.webp` holds the doors, windows, fences, bushes and market things painted into the towns. They come from two free
 packs by [CraftPix](https://craftpix.net): *Free Medieval Field Work 2D Tileset for Platformer* and *Free Bush Assets Pixel
 Art Pack*, used under the [CraftPix licence](https://craftpix.net/file-licenses/). The packs themselves must not be shared,
-so only this packed sheet is kept here. The characters are drawn in code, in a style inspired by CraftPix's boss pack;
-none of its pictures are in the game.
+so only this packed sheet is kept here. The characters (Windfolk) are our own design, drawn in code. CraftPix's boss
+pack gave us the first idea for big heads; none of its pictures are in the game.

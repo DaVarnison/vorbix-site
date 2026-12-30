@@ -1,0 +1,34 @@
+---
+// The page about one game: trailer, what it is, pictures, and the way in. What it says is in src/site.ts.
+import Base from '../layouts/Base.astro';
+import type { games } from '../site';
+
+interface Props { game: (typeof games)[number] }
+const { game: g } = Astro.props;
+---
+<Base title={g.name} description={g.meta}>
+  <div class="w">
+    <header class="page-head rv">
+      <a class="kick back" href="/arcade/">← All games</a>
+      <h1>{g.name}</h1>
+      <ul class="tags">{g.tags.map((t) => <li>{t}</li>)}</ul>
+      <div class="btns left"><a class="btn p" href={g.play}>Play {g.name}</a></div>
+    </header>
+    <section class="rv spotlight" aria-label={`About ${g.name}`}>
+      <div class="spot-top">
+        <figure>
+          <video controls preload="none" playsinline width="1280" height="720" poster={g.trailer.poster} aria-label={`${g.name} trailer`}><source src={g.trailer.src} type="video/mp4"></video>
+          <figcaption set:html={g.trailer.note} />
+        </figure>
+        <div class="spot-words">
+          {g.story.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+      <div class="panel spot-made spot-growing"><h2>{g.growing.title}</h2><p>{g.growing.about}</p><ul>{g.growing.latest.map((t) => <li>{t}</li>)}</ul></div>
+      <ul class="spot-facts">{g.facts.map(([a, b]) => <li><h2>{a}</h2><p>{b}</p></li>)}</ul>
+      <ul class="shots">{g.shots.map(([src, alt]) => <li><img src={src} alt={alt} width="1280" height="720" loading="lazy"></li>)}</ul>
+      <div class="panel spot-made"><h2>Human ideas, built with AI</h2><p>{g.made}</p></div>
+      <div class="btns spot-again"><a class="btn p" href={g.play}>Play {g.name}</a><a class="btn" href="/arcade/">Back to all games</a></div>
+    </section>
+  </div>
+</Base>

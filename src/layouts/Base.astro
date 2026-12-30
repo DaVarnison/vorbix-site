@@ -66,7 +66,7 @@ const ld = {
   <a class="brand" href="/" aria-label="Vorbix Studios — home"><img src="/images/vorbix-emblem-96.webp" alt="" width="36" height="36"></a>
   <div class="lnks">
     {links.map((l) => (
-      <a href={l.href} aria-current={isHere(l.href) ? 'page' : undefined}>{l.label}{l.more && <span class="more">{l.more}</span>}</a>
+      <a href={l.href} aria-current={isHere(l.href) ? 'page' : l.href !== '/' && here.startsWith(l.href) ? 'true' : undefined}>{l.label}{l.more && <span class="more">{l.more}</span>}</a>
     ))}
   </div>
 </div></nav>

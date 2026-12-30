@@ -6,6 +6,7 @@ import { JOBS, WORLD, WORLD_NAME } from './quest.js';
 import { ROOMS } from './rooms.js';
 import * as sound from './sound.js';
 import { btn, h } from './ui.js';
+import { ARMS, FITS } from './wares.js';
 
 const CCBY = 'CC BY 4.0', TANNER = ['Tanner Helland', 'https://github.com/tannerhelland/free-music'];
 /** [file, name, who, where it's from, licence, where you hear it] */
@@ -16,7 +17,9 @@ export const TUNES = [
 /** [heading, a line about it, [[name, what it did, link]]] */
 export const PARTS = [
   ['Pictures', 'The islands, people, ships and buildings are drawn by the game itself while you play, from shapes and rules. These helped.', [
-    ['CraftPix', 'made the doors, windows, fences, bushes and market things painted into the towns, from the Medieval Field Work and Bush packs. Their boss characters also gave us the idea for big heads and short legs. Ours are our own.', 'https://craftpix.net'],
+    ['Windfolk', 'is what we call the way our people look: round, warm, and a bit blown about. We designed them ourselves. One body fits every face, haircut and outfit, and their mouths follow the words.', null],
+    ['Your map', 'is a page drawn in crayon and taped into your journal. It is made from the same paintings as the islands.', null],
+    ['CraftPix', 'made the doors, windows, fences, bushes and market things painted into the towns, from the Medieval Field Work and Bush packs. Their boss characters gave us the first idea for big heads.', 'https://craftpix.net'],
     ['Grenze Gotisch', 'by Omnibus-Type is the fancy lettering (SIL Open Font License).', 'https://github.com/Omnibus-Type/Grenze-Gotisch'], ['Alegreya Sans', 'by Juan Pablo del Peral is the lettering you read (SIL Open Font License).', 'https://github.com/huertatipografica/Alegreya-Sans'],
     ['Patrick Hand', 'by Patrick Wagesreiter is your handwriting, on the map (SIL Open Font License).', 'https://fonts.google.com/specimen/Patrick+Hand']]],
   ['Sounds', 'Every sound effect is CC0, which means it was given away for anybody to use.', [
@@ -28,6 +31,7 @@ export const PARTS = [
     ['Poptropica', 'showed us islands with their own story, where you get somewhere by talking to people, finding things and working things out. The guides at the Poptropica Help Blog helped us see how.', 'https://poptropi.ca'],
     ['Castle Crashers', 'is why fights are up close, with friends beside you, combos, and bosses with a big long health bar.', null],
     ['Territory War', 'and the other stick figure games in the browser are where this started. The first version was one, and it is still here under Play offline.', null],
+    ['Cartoons', 'taught us how to make people move: get ready, hold it, go, and settle.', null],
     ['Floating islands', 'in films and cartoons, such as Laputa in Castle in the Sky and Skypiea in One Piece, are why the sea is made of cloud.', null],
     ['Watabou', 'makes free town generators. We looked at how their towns grow around a gate and a market before planning ours.', 'https://watabou.github.io']]],
   ['What we learned about fights', 'People who make games write down what works. These ideas shaped ours.', [
@@ -35,7 +39,7 @@ export const PARTS = [
     ['Harder, not longer', `${Object.values(HARD).map((q) => q.name).join(', ').replace(/, (?=[^,]*$)/, ' and ')} change how enemies behave, and never how much health they have.`, 'https://aztez.com/blog/2011/01/24/difficulty-in-beat-em-ups/']]],
 ];
 /** Counted from the game, so it's never out of date. */
-export const counts = () => { const W = Object.values(WORLD); return [[W.length, 'islands to walk around'], [new Set(W.flatMap((w) => w.people.map((p) => p.name))).size, 'people with something to say'], [Object.keys(ROOMS).length, 'places to go inside'], [W.reduce((n, w) => n + Object.keys(w.fights).length, 0) + Object.values(JOBS).filter((j) => j.fight).length, 'fights'], [Object.keys(SKILLS).length, 'attacks and skills'], [Object.keys(GOALS).length, 'awards']]; };
+export const counts = () => { const W = Object.values(WORLD); return [[W.length, 'islands to walk around'], [new Set(W.flatMap((w) => w.people.map((p) => p.name))).size, 'people with something to say'], [Object.keys(ROOMS).length, 'places to go inside'], [W.reduce((n, w) => n + Object.keys(w.fights).length, 0) + Object.values(JOBS).filter((j) => j.fight).length, 'fights'], [Object.keys(SKILLS).length, 'attacks and skills'], [Object.keys(FITS).length, 'outfits'], [Object.keys(ARMS).length, 'weapons'], [Object.keys(GOALS).length, 'awards']]; };
 
 export function madeWith(back) {
   const link = (name, href) => (href ? h('a', { href, rel: 'noopener', target: '_blank' }, name) : h('b', {}, name));
@@ -46,5 +50,5 @@ export function madeWith(back) {
     h('ul.sf-counts', { 'aria-label': 'What is in the game so far' }, counts().map(([n, what]) => h('li', {}, h('b', {}, String(n)), what))),
     h('.sf-made', {}, h('h2', {}, 'Music'), h('p.sf-fine', {}, 'Made smaller so that it loads quickly.'), tunes),
     ...PARTS.map(([name, about, list]) => h('.sf-made', {}, h('h2', {}, name), h('p.sf-fine', {}, about), h('ul.sf-notes', {}, list.map(([n, what, href]) => h('li', {}, link(n, href), `${/^[A-Z]/.test(what) ? '. ' : ' '}${what}`))))),
-    h('.sf-made', {}, h('h2', {}, 'What comes next'), h('p', {}, 'This is the first part of a longer story. There are more islands on the map than you can reach, and some that are not on the map.'))];
+    h('.sf-made', {}, h('h2', {}, 'What comes next'), h('p', {}, 'This game is always growing. New islands, new story and new things to wear and swing keep being added, and the old parts get better too. There are more islands on the map than you can reach, and some that are not on the map.'))];
 }

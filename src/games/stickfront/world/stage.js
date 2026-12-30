@@ -17,7 +17,7 @@ export class Stage {
   }
   size() {
     const r = this.canvas.parentElement.getBoundingClientRect(); this.w = Math.max(1, r.width); this.h = Math.max(1, r.height);
-    this.gl.setPixelRatio(this.ratio); this.gl.setSize(this.w, this.h, false);
+    this.fresh = true; // the canvas is resized just before the next drawing, because resizing wipes it
   }
   /** Show another place. The menu's sky is kept, everything else is thrown away when you leave it. */
   go(place) {
@@ -67,6 +67,7 @@ export class Stage {
       const g = this.mix; g.k += dt / g.secs; const e = g.k >= 1 ? 1 : g.k * g.k * (3 - 2 * g.k); this.pos.copy(c.position);
       if (g.k < 1) { c.position.lerpVectors(g.p, c.position, e); c.quaternion.slerpQuaternions(g.q, c.quaternion.clone(), e); c.projectionMatrix.elements.forEach((v, i, a) => { a[i] = g.m.elements[i] + (v - g.m.elements[i]) * e; }); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.updateMatrixWorld(); } else this.mix = null;
     }
+    if (this.fresh) { this.fresh = false; this.gl.setPixelRatio(this.ratio); this.gl.setSize(this.w, this.h, false); }
     p.tick(now, dt, c); p.batch.flush(); this.gl.render(p.scene, c);
     // Slow device? Draw fewer pixels, then drop the shadows.
     if (dt > .034) this.slow += dt; else this.slow = Math.max(0, this.slow - dt * .7);

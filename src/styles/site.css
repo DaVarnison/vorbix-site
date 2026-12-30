@@ -61,7 +61,7 @@ nav { position: fixed; top: 16px; left: 0; right: 0; z-index: 10; display: flex;
 .lnks { display: flex; align-items: center; gap: 2px; }
 .lnks a { color: var(--mut); padding: 7px 13px; border-radius: 999px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: color .2s ease, background .2s ease; }
 .lnks a:hover { color: var(--text); text-decoration: none; background: rgba(255, 255, 255, .08); }
-.lnks a[aria-current="page"] {
+.lnks a[aria-current] {
   color: #fff;
   background: linear-gradient(135deg, rgba(139, 123, 255, .42), rgba(63, 208, 201, .30));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 16px rgba(139, 123, 255, .25);
@@ -302,17 +302,22 @@ html.js .rv.in .bubble { animation: blow .85s cubic-bezier(.3, 1.55, .5, 1) calc
 }
 
 /* ---------- arcade ---------- */
+.game-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 26px; }
+.game-card { padding: 0 !important; overflow: hidden; } .game-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1px solid var(--brd); } .game-card > div { padding: 22px 26px 26px; }
+.game-list h2 { margin: 0 0 8px; font-size: 1.7rem; } .game-list .tags { list-style: none; padding: 0; }
+a.kick.back { display: inline-block; padding: 6px 0; } a.kick.back:hover { text-decoration: underline; }
+.page-head h1:has(+ .tags) { margin: 6px 0 14px; } .page-head .btns { margin-top: 20px; } .page-head + .spotlight { padding-top: 30px; }
+.spot-growing { margin-top: 36px; } .spot-growing ul { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 14px !important; } .spot-growing li::before { content: "+ "; color: var(--blue, #5b8fe6); font-weight: 700; }
+.spot-again { margin-top: 34px; }
 .spotlight ul { list-style: none; margin: 0; padding: 0; }
 .spot-top { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 34px; align-items: start; }
 .spot-top figure { margin: 0; }
 .spot-top video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 16px; border: 1px solid var(--brd); background: #1a2140; }
 .spot-top figcaption { margin-top: 10px; font-size: .86rem; color: var(--mut); }
-.spot-words h2 { margin: 0 0 12px; font-size: 2rem; }
-.spot-words .tags { margin: 0 0 16px; }
 .spot-words p { margin: 0 0 12px; }
 .spot-words .btns { margin-top: 20px; }
 .spot-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin: 40px 0 34px !important; }
-.spot-facts h3, .spot-made h3 { margin: 0 0 6px; font-size: 1.12rem; }
+.spot-facts h2, .spot-made h2 { margin: 0 0 6px; font-size: 1.12rem; }
 .spot-facts p { margin: 0; color: var(--mut); }
 .shots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
 .shots li { grid-column: span 2; }
@@ -325,5 +330,5 @@ html.js .rv.in .bubble { animation: blow .85s cubic-bezier(.3, 1.55, .5, 1) calc
   .spot-facts { gap: 18px; }
   .shots { grid-template-columns: 1fr 1fr; }
   .shots li, .shots li:nth-child(-n + 2) { grid-column: auto; }
-  .shots li:first-child { grid-column: 1 / -1; }
+  .shots li:first-child, .shots li:nth-child(even):last-child { grid-column: 1 / -1; }
 }
