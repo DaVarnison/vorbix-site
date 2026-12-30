@@ -214,6 +214,15 @@ a.card:hover { text-decoration: none; transform: translateY(-3px); border-color:
 .feature { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; }
 .feature h3 { margin: 6px 0 8px; font-size: 1.35rem; }
 .feature .btns { margin: 0; justify-content: flex-end; }
+.feature.game { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 28px; }
+.feature.game .btns { margin-top: 18px; justify-content: flex-start; }
+.feature.game h3 { display: flex; align-items: center; gap: 10px; font-size: 1.7rem; }
+.feature.game h3 a { color: inherit; } .feature.game h3 img { width: 68px; height: auto; }
+.feature-pic img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14); }
+.hero-game .term { margin-top: 0 !important; } .hero-game img, .feature.game h3 img { filter: drop-shadow(0 0 1px #dff2ff) drop-shadow(0 0 1px #dff2ff) drop-shadow(0 0 8px rgba(143, 216, 251, .45)); }
+.hero-game { margin-top: 30px; display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 44px; text-decoration: none; }
+.hero-game img { width: 88px; height: auto; flex: none; transition: transform .3s; } .hero-game:hover img { transform: translateX(4px) rotate(-3deg); }
+.hero-game:hover .typed, .hero-game:focus-visible .typed { text-decoration: underline; text-underline-offset: 6px; }
 
 /* code block used on the contact + community pages */
 .code { margin: 0; font: .92rem/1.75 var(--mono); color: var(--mut); background: rgba(6, 10, 24, .6); border: 1px solid var(--brd); border-radius: 16px; padding: 18px 20px; overflow-x: auto; white-space: pre; }
@@ -273,7 +282,8 @@ html.js .rv.in .bubble { animation: blow .85s cubic-bezier(.3, 1.55, .5, 1) calc
 
 /* ---------- small screens ---------- */
 @media (max-width: 760px) {
-  .feature { grid-template-columns: 1fr; }
+  .feature, .feature.game { grid-template-columns: minmax(0, 1fr); }
+  .hero-game img { width: 66px; }
   .feature .btns { justify-content: flex-start; }
 }
 @media (max-width: 560px) {

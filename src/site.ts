@@ -31,7 +31,7 @@ export const games = [
     alpha: {
       title: 'Open Alpha: you can play it now',
       about: 'Windloft is free and open to everyone, but it isn’t finished. The story is still being written, so it doesn’t have its ending yet. New islands, quests, gear and fixes go in all the time, and you may run into a bug or two. Your progress stays saved in your browser.',
-      latest: ['A new name: this used to be Cloudreach', 'Every island drawn again in our own art style', 'New places to climb up to, and to find underground', 'A new skill tree for every class', 'Jobs to pick up from boards and Guild halls', 'A bag for all your gear, with upgrades', 'Smarter fights, and bosses that play tricks', 'A new opening and a new tutorial'],
+      latest: ['A new title screen: the islands from high up, blowing in the breeze', 'New ways in: fall through the clouds the first time, fly back to your island after that', 'A new logo', 'A new name: this used to be Cloudreach', 'Every island drawn again in our own art style', 'New places to climb up to, and to find underground', 'A new skill tree for every class', 'Jobs to pick up from boards and Guild halls', 'A bag for all your gear, with upgrades', 'Smarter fights, and bosses that play tricks', 'A new opening and a new tutorial'],
     },
     facts: [
       ['Make it yours', 'Design your own character, then be a mage, warrior, priest, hunter or paladin. Each class has its own skill tree.'],

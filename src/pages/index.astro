@@ -8,7 +8,7 @@ const services = ['Software', 'Websites', 'Platforms', 'Games', 'IT Consulting',
 <Base description="Vorbix Studios builds apps, websites, platforms and games — striving to improve with every day, every hour, every program.">
   <header class="hero">
     <h1 class="logo-wrap"><button class="logo-btn" type="button" title="Spin the logo"><img class="vlogo" src="/images/vorbix-logo.webp" alt="Vorbix Studios" width="760" height="1068" fetchpriority="high"></button></h1>
-    <Term as="p" text="Something new is on the way" caret="blink" class="rv" />
+    <a class="hero-game rv" href="/arcade/windloft/"><Term as="p" text="Check out Windloft" caret="blink" /><img src="/images/arcade/windloft-mark.webp" alt="" width="320" height="192"></a>
     <div class="btns rv">
       <a class="btn p" href="/projects/">Explore projects</a>
       <a class="btn" href="/contact/">Get in touch</a>
@@ -30,15 +30,17 @@ const services = ['Software', 'Websites', 'Platforms', 'Games', 'IT Consulting',
 
     <section id="latest" class="rv">
       <div class="sec-head"><span class="kick"><b>//</b> 02 · latest</span><Term text="Latest project" /></div>
-      <div class="panel feature">
+      <div class="panel feature game">
+        <a class="feature-pic" href="/arcade/windloft/" tabindex="-1" aria-hidden="true"><img src="/images/arcade/windloft-title.webp" alt="" width="1280" height="720" loading="lazy"></a>
         <div>
-          <ul class="tags"><li>open source</li><li>free</li></ul>
-          <h3>Vorbix Clipper</h3>
-          <p class="sub">Turns long videos and streams into ranked, captioned, vertical clips — ready to post.</p>
-        </div>
-        <div class="btns">
-          <a class="btn p" href="https://github.com/DaVarnison/vorbix-clipper" rel="noopener">View on GitHub</a>
-          <a class="btn" href="/projects/">All projects</a>
+          <ul class="tags"><li class="status">Open Alpha</li><li>adventure</li><li>free</li></ul>
+          <h3><a href="/arcade/windloft/">Windloft</a><img src="/images/arcade/windloft-mark.webp" alt="" width="320" height="192" loading="lazy"></h3>
+          <p class="sub">An adventure across islands floating above the clouds. Make a character, pick a class, find what's hidden, and fight your way out of trouble. It plays in your browser.</p>
+          <div class="btns left">
+            <a class="btn p" href="/arcade/windloft/play/">Play Windloft</a>
+            <a class="btn" href="/arcade/windloft/">Watch the trailer</a>
+            <a class="btn" href="/projects/">All projects</a>
+          </div>
         </div>
       </div>
     </section>
