@@ -10,7 +10,7 @@ export class Isle {
   constructor(o) {
     this.land = new Land({ rows: 56, y0: -400, ...o }); this.wall = new Uint8Array(o.cols * 56); this.top = new Array(o.cols).fill(null); this.R = rand(o.seed ?? 7); this.nation = o.nation; this.sky = o.sky ?? 'day';
     this.pics = []; this.torches = []; this.smoke = []; this.beasts = []; // the animals that live here (see world/beasts.js)
-    this.notch = null; this.perches = new Map(); this.field = o.field ?? 'grass'; this.earth = o.earth ?? ['#8a5f3e', '#5f5452'];
+    this.notch = null; this.perches = new Map(); this.field = o.field ?? 'grass'; this.under = o.under ?? WALLS.drain; this.earth = o.earth ?? ['#8a5f3e', '#5f5452'];
   }
   box(c0, c1, r0, r1, b) { for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) this.land.set(c, r, b); }
   line(c0, c1, r, b) { this.box(c0, c1, r, r, b); }
@@ -53,13 +53,13 @@ export class Isle {
   ladder(c, to, from, z = -.3) { this.rope(c, to, from, z); this.pics.pop(); this.pics.push({ name: 'ladder', c, o: { h: (from - to) / 2 + .4 }, z, up: 0, r: from }); }
   /** A hole in the street, from column c0 to c1, with an iron cover you can drop through (down, or a press) and a ladder back up. deep: rows from the street to the floor at the bottom. a, b: how far the space down there runs. */
   hatch(c0, c1, a, b, deep) {
-    const c = (c0 + c1) / 2, r = this.top[c0], w = (c1 - c0 + 1) / 2, L = this.land; this.room(c0, c1, r + 1, r + deep - 5, WALLS.drain); this.room(a, b, r + deep - 5, r + deep - 1, WALLS.drain); this.line(a - 1, b + 1, r + deep, B.cobble); this.line(c0, c1, r, B.plank);
+    const c = (c0 + c1) / 2, r = this.top[c0], w = (c1 - c0 + 1) / 2, L = this.land; this.room(c0, c1, r + 1, r + deep - 5, this.under); this.room(a, b, r + deep - 5, r + deep - 1, this.under); this.line(a - 1, b + 1, r + deep, this.under === WALLS.tomb ? B.sand_brick : B.cobble); this.line(c0, c1, r, B.plank);
     for (let q = c0; q <= c1; q++) { L.thin.add(r * L.cols + q); this.perches.set(r * L.cols + q, { top: 'metal', z0: .55, z1: -1.55, street: true }); } (this.hatches ??= []).push({ x: c * CELL + 10, y: L.top(r) }); L.ropes.push({ x: c * CELL + 10, y0: L.top(r), y1: L.top(r + deep) - 5, out: true });
     this.pics.push({ name: 'ladder', c, o: { h: deep / 2 + .75, iron: true }, z: -1.6, up: 0, r: r + deep }, { name: 'shaft', c, o: { w, h: (deep - 5) / 2 }, z: .57, up: -(deep - 5) / 2, r }); return this;
   }
   /** A gap in a floor underground, with an iron grid over it to drop through and a ladder back up. r: the floor it's in, to: the floor below. way: false leaves the ladder out. */
   trap(c0, c1, r, to, ladder = true) {
-    const L = this.land, c = (c0 + c1) / 2; this.room(c0, c1, r + 1, to - 1, WALLS.drain); this.line(c0, c1, r, B.plank); for (let q = c0; q <= c1; q++) { L.thin.add(r * L.cols + q); this.perches.set(r * L.cols + q, { top: 'metal', z0: .5, z1: -1.7 }); }
+    const L = this.land, c = (c0 + c1) / 2; this.room(c0, c1, r + 1, to - 1, this.under); this.line(c0, c1, r, B.plank); for (let q = c0; q <= c1; q++) { L.thin.add(r * L.cols + q); this.perches.set(r * L.cols + q, { top: 'metal', z0: .5, z1: -1.7 }); }
     if (ladder) { L.ropes.push({ x: c * CELL + 10, y0: L.top(r), y1: L.top(to) - 5, out: true }); this.pics.push({ name: 'ladder', c, o: { h: (to - r) / 2 + .5, iron: true }, z: -1.6, up: 0, r: to }); } else (this.hatches ??= []).push({ x: c * CELL + 10, y: L.top(r) }); return this;
   }
   /** Everything under Highcrown's streets: a hall in the middle that you drop into, a gallery up on each side with its own way out, and fast water underneath all of it. The wheel says which way the water goes, and the water says where you go. */
@@ -70,11 +70,23 @@ export class Isle {
     this.trap(157, 159, 37, 44); this.trap(177, 179, 37, 44); this.trap(184, 186, 44, 51, false); this.trap(131, 133, 37, 51); this.room(196, 200, 37, 45, D); this.line(135, 195, 50, B.water); // and that last one is the steam
     for (const [a, b] of [[142, 144], [161, 163], [174, 176]]) this.perch(a, b, 48, 'timber', { h: 1.4 });
     L.flows.push({ x0: 134 * CELL, x1: 197 * CELL, y0: L.top(49), y1: L.top(51) + 2, v: 0 }); L.lifts.push({ x0: 196 * CELL + 8, x1: 201 * CELL - 4, y0: L.top(37) - 26, y1: L.top(51) + 2 });
-    this.wheel = { c: 173, r: 42, turn: (east) => { for (const f of L.flows) f.v = (east ? 1 : -1) * 205; for (const p of this.pics) if (p.east != null) p.hide = p.east !== east; } };
+    this.wheel = { c: 173, r: 42, id: 'sluice', label: 'Turn the wheel', done: ['The water turns round', 'It runs to the castle now.', 'It runs to the baths now.'], sound: 'splash', turn: (east) => { for (const f of L.flows) f.v = (east ? 1 : -1) * 205; for (const p of this.pics) if (p.east != null) p.hide = p.east !== east; } };
     for (const east of [true, false]) { put('sluice', 173, 44, { east }, -1.74, 0, { east }); put('outfall', east ? 134.4 : 195.6, 51, { flip: !east }, -1.7, 0, { east }); put('grille', east ? 195.6 : 134.4, 51, {}, -1.71, .2, { east }); }
     put('grate', 163.6, 44, {}, -1.7); put('drip', 153, 44, {}, -1.75, 1); put('steamvent', 198.1, 51, { h: 7.4 }, -1.6); put('drainden', 189.4, 44, {}, -1.72);
     for (const [c, r, w, up] of [[136, 37, 9, 1.7], [152, 37, 9, 1.7], [186, 37, 12, 1.7], [160, 51, 14, 1.75], [181, 44, 8, 1.75]]) put('culvert', c, r, { w }, -1.78, up); put('drip', 139, 37, {}, -1.74, .1); put('drip', 192.5, 37, {}, -1.74, .1);
     put('hammock', 151.6, 37, {}, -1.6); put('ducks', 208.7, 37, {}, -1.4); for (const [c, r] of [[161, 41], [170.4, 41], [152, 41], [181, 41], [137, 34], [148, 34], [155, 34], [183, 34], [193, 34], [203, 34], [146, 47], [168, 47], [189, 47]]) this.torches.push([c, r, -1.6]); this.wheel.turn(true); return this;
+  }
+  /** Everything under Sunspire: cellars full of jars, sand that runs downhill under the river and takes you with it, and the bellows at the bottom. The wind goes up one shaft or the other, and so do you. */
+  cellars() {
+    const L = this.land, put = (name, c, r, o = {}, z = -1.72, up = 0, q = {}) => this.pics.push({ name, c, o, z, up, r, ...q }), blow = (c0, r) => ({ x0: c0 * CELL + 2, x1: (c0 + 3) * CELL - 2, y0: L.top(r) - 30, y1: L.top(50) + 2, dust: true });
+    this.box(34, 162, 50, 54, B.sandstone); this.hatch(41, 43, 36, 128, 8); // the long cellar, all the way under the river
+    this.room(66, 92, 41, 44, this.under); this.line(65, 92, 45, B.sand); this.room(93, 158, 43, 49, this.under); this.room(93, 97, 41, 42, this.under); this.line(92, 123, 50, B.sand); this.line(124, 159, 50, B.sand_brick);
+    this.trap(70, 72, 38, 45, false); this.trap(126, 128, 38, 50, false); this.trap(142, 144, 30, 50, false);
+    L.flows.push({ x0: 66 * CELL, x1: 94 * CELL + 14, y0: L.top(44), y1: L.top(45) + 2, v: 205, dust: true }, { x0: 93 * CELL, x1: 124 * CELL, y0: L.top(49), y1: L.top(50) + 2, v: 205, dust: true });
+    const up = [blow(126, 38), blow(142, 30)]; this.wheel = { c: 135, r: 47, id: 'bellows', label: 'Pull the big arm', done: ['The bellows breathe the other way', 'The wind is in the pyramid shaft now.', 'The wind is in the cellar shaft now.'], sound: 'lower', turn: (east) => { L.lifts.splice(0, 9, up[east ? 1 : 0]); for (const p of this.pics) if (p.east != null) p.hide = p.east !== east; } };
+    for (const east of [true, false]) put('windswitch', 135, 50, { east }, -1.6, 0, { east }); for (const c of [127, 143]) put('windgrate', c, 50, {}, -1.74, .3); put('bellows', 151, 50, {}, -1.7);
+    put('sandfall', 67.4, 45, { h: 2 }, -1.5); put('sandfall', 93.8, 50, { h: 3.5, w: 1.2 }, -1.5); for (const c of [50, 62, 80]) put('jars', c, 38, {}, -1.7); for (const c of [94, 112]) put('jars', c, 38, {}, -1.7);
+    for (const [c, r] of [[38, 35], [46, 35], [56, 35], [75, 35], [88, 35], [100, 35], [109, 35], [122, 35], [80, 42], [104, 46], [116, 46], [131, 46], [139, 46], [156, 46]]) this.torches.push([c, r, -1.6]); this.wheel.turn(true); return this;
   }
   /** A washing line you can bounce on, w units long, level with the top of row r. */
   wash(c, w, r, n = 0) { this.land.springs.push({ x0: c * CELL + 10 - w * 20, x1: c * CELL + 10 + w * 20, y: this.land.top(r) }); this.pics.push({ name: 'washing', c, o: { w, n }, z: -.2, up: -1.6, r }); }
@@ -162,21 +174,23 @@ export function rootholm({ lit = false, fed = false } = {}) {
 // ---------- Sunspire, capital of Solhaven: a river, a bazaar, and a pyramid you can go inside ----------
 /** breaking: the crystal has gone. The sky turns, and the ground starts to come apart. */
 export function sunspire({ breaking = false } = {}) {
-  const i = new Isle({ nation: 'sun', cols: 302, seed: 67, sky: breaking ? 'doom' : 'dawn', field: 'sand', earth: ['#cf9a56', '#94683e'], pools: [[86 * CELL, 200, 22 * CELL]] }), S = 30, K = 40, Q = 48, at = (...a) => i.art(...a), H = (c, n, w, floors, o = {}) => at('house', c, { nation: 'sun', n, w, floors, ...o }), mud = { wall: '#cf9f60', grass: '#e6c078' };
+  const i = new Isle({ nation: 'sun', cols: 302, seed: 67, sky: breaking ? 'doom' : 'dawn', field: 'sand', under: WALLS.tomb, earth: ['#cf9a56', '#94683e'], pools: [[86 * CELL, 200, 22 * CELL]] }), S = 30, K = 40, Q = 48, at = (...a) => i.art(...a), mud = { wall: '#cf9f60', grass: '#e6c078' };
   i.mass(14, 290, () => S, 20, B.sand, B.sand); i.bridge(0, 13, S); i.pave(14, 82, B.sand_block); i.pave(196, 290, B.sand_block); i.lake(86, 107, S);
   // the lower town and the bazaar
-  H(22, 0, 4.6, 2); H(35, 3, 4.4, 1); H(47, 5, 5, 2); H(60, 1, 5.2, 2, { sign: 'BAZAAR' }); H(73, 2, 5, 2, { sign: 'BRONZE' }); H(80.4, 4, 2.8, 1, { sign: 'PUMP' }); at('pyramid', 205, { w: 4 }, -2.6); at('stall', 53.5, { a: '#7a4fd0', b: '#ffce4a', k: 2 }, -1.95); at('stall', 66.6, { a: '#5b8fe6', k: 1 }, -1.95); at('kit', 41, { name: 'pot' }, -1.9); at('kit', 29, { name: 'cart' }, -2);
-  const a = i.tier(17, 82, 2.4, -8, { ...mud, stairs: [18] }); i.row(a, 'sun', [[23, 4.4, 2], 32, 41, [58, 4.4, 2], 67, 76]); a('palm', 50, { n: 1 }); const b = i.tier(22, 80, 5, -13, { ...mud, wall: '#c08e50' }); i.row(b, 'sun', [29, 38, 48, 58, 68, 75]);
-  for (const c of [84, 109]) for (const z of [-2.4, -5]) at('kit', c, { name: 'sprout', k: 1.6 }, z); for (const c of [83, 110, 116]) at('palm', c, { n: c }, -3); at('ship', 97, { w: 6, sail: '#ffe3b0' }, -5, -.7);
+  // doors: Tia's 22, the river house 35, Sena's 47, the bazaar 57, bronze 70, the pump 81. You can go over the top of the lot.
+  at('tiahouse', 23.4, {}, NEAR); i.stand(19, 27, S - 6); i.stand(21, 26, S - 10); i.stand(22, 25, S - 14); at('reedhouse', 35.6, {}, NEAR); i.wash(35.5, 3.4, S - 10, 2); at('drawoffice', 49.4, {}, NEAR); i.stand(45, 53, S - 10); at('bazaar', 61, {}, NEAR); i.stand(54, 67, S - 8); at('sunforge', 74.1, {}, NEAR - .05); i.stand(68, 76, S - 7); at('pumphouse', 83.3, {}, NEAR + .05); at('littletomb', 205, {}, -2);
+  const a = i.tier(17, 82, 2.4, -8, { ...mud, stairs: [18] }); [[21, 4.4], [31, 3.8], [40, 4.2], [57, 4.4], [66, 3.6], [76, 4.2]].forEach(([c, w], n) => a('mudhouse', c, { n, w })); a('palm', 49, { n: 1 }); const b = i.tier(22, 80, 5, -13, { ...mud, wall: '#c08e50' }); [28, 37, 47, 57, 67, 75].forEach((c, n) => b('mudhouse', c, { n: n * 2 + 1, w: 3.8 + (n % 3) * .4 })); const e = i.tier(34, 72, 8, -19, { ...mud, wall: '#b98a55' }); [39, 48, 58, 67].forEach((c, n) => e('mudhouse', c, { n: n * 3 + 2, w: 4 }));
+  for (const c of [84, 109]) for (const z of [-2.4, -5]) at('kit', c, { name: 'sprout', k: 1.6 }, z); for (const c of [83, 110, 116]) at('palm', c, { n: c }, -3); at('felucca', 97, {}, -4.6, -.75);
   // the great pyramid: solid where you walk, with rooms cut into it
-  for (let q = 0; q < 31; q++) i.line(92 + q + K, 154 - q + K, S - 1 - q, q > 26 ? B.gold : B.sandstone); const room = (x, y, r0, r1) => i.room(x + K, y + K, r0, r1, WALLS.tomb), step = (x, y, r) => i.line(x + K, y + K, r, B.sand_brick);
+  for (let q = 0; q < 31; q++) i.line(92 + q + K, 154 - q + K, S - 1 - q, B.sandstone); const room = (x, y, r0, r1) => i.room(x + K, y + K, r0, r1, WALLS.tomb), step = (x, y, r) => i.line(x + K, y + K, r, B.sand_brick);
   room(92, 154, S - 5, S - 1); room(106, 134, S - 12, S - 7); room(112, 133, S - 19, S - 14); room(109, 114, S - 6, S - 6); for (let r = 1; r < 4; r++) step(111, 112, S - r); room(126, 129, S - 13, S - 13); step(130, 132, S - 9); step(127, 128, S - 11); step(119, 121, S - 16);
   for (const [c, r] of [[98, S - 3], [120, S - 3], [142, S - 3], [109, S - 9], [133, S - 10], [115, S - 16], [131, S - 16]]) i.torches.push([c + K, r, -1.7]);
-  at('pyramid', 214, { w: 16 }, -16); at('pyramid', 236, { w: 11 }, -13); at('pyramid', 121, { w: 9 }, -15); for (const c of [126, 200]) at('obelisk', c, {}, -2.2); at('statue', 119, {}, -2.6);
+  at('pyramid', 214, { w: 16 }, -16); at('pyramid', 236, { w: 11 }, -13); at('pyramid', 121, { w: 9 }, -15); at('sungate', 118, {}, -5.4); at('sphinx', 113, {}, -2.7); at('obelisk', 199, {}, -2.2); at('tombgate', 131.5, {}, -1.75); at('capstone', 163, {}, -1.2, 0, S - 27);
   // big steps to climb, and the palace of the sun
-  for (const [c, h] of [[164, 3], [168, 6], [172, 9], [176, 12], [180, 9], [184, 6], [188, 3]]) i.box(c + Q, c + Q + 3, S - h, S - 1, B.sandstone);
-  at('palace', 264, {}, -4.6); for (const c of [248, 280]) at('statue', c, {}, -2.2); for (const c of [252, 256, 272, 276]) at('hedge', c, { w: 1.6 }, -2.3); for (const c of [245, 259, 269, 285]) at('palm', c, { n: c }, -3);
-  const d = i.tier(240, 288, 2.6, -12, mud); i.row(d, 'sun', [246, 282]); for (let c = 18; c < 290; c += 11 + Math.floor(i.R() * 9)) if (c < 82 || (c > 202 && c < 244)) at('palm', c, { n: c }, -4.6 - i.R() * 1.5);
+  for (const [c, h] of [[164, 3], [168, 6], [172, 9], [176, 12], [180, 9], [184, 6], [188, 3]]) { i.box(c + Q, c + Q + 3, S - h, S - 1, B.sandstone); i.pics.push({ name: 'sunpillar', c: c + Q + 1.5, o: { h: h / 2, n: h / 3 }, z: .58, up: 0, r: S }); }
+  at('sunpalace', 264, {}, -4.8); for (const c of [247, 281]) at('sphinx', c, { flip: c > 264 }, -2.5); for (const c of [252, 256, 272, 276]) at('hedge', c, { w: 1.6 }, -2.3); for (const c of [240, 288]) at('palm', c, { n: c }, -3);
+  const d = i.tier(240, 288, 2.6, -12, mud); [245, 283].forEach((c, n) => d('mudhouse', c, { n: n + 2, w: 4.4 })); for (let c = 18; c < 290; c += 11 + Math.floor(i.R() * 9)) if (c < 82 || (c > 202 && c < 244)) at('palm', c, { n: c }, -4.6 - i.R() * 1.5);
+  if (!breaking) i.cellars(); // the way down is full of sand by then
   if (breaking) { for (const [a, b] of [[111, 113], [203, 205], [241, 243]]) i.box(a, b, 0, 55, 0); for (const c of [30, 63, 128, 196, 232, 262]) i.smoke.push([c, 28, -5]); for (const c of [26, 44, 78, 109, 200, 246]) i.torches.push([c, S - 1, -1.8]); }
   if (!breaking) i.beasts.push({ kind: 'sandcat', c0: 52, z: -1.1 }, { kind: 'sandcat', c0: 60, c1: 80 }, { kind: 'ibis', c0: 112, c1: 132, n: 3 }, { kind: 'pigeon', c0: 30, c1: 48, n: 4 }, { kind: 'ibis', c0: 190, c1: 202, n: 2 }); return i;
 }
