@@ -52,6 +52,12 @@ export const stuck = (pic, words) => h('figure.sf-stuck', {}, h('i.sf-tape.a'), 
 /** A box you drew, and the tick you put in it. */
 export const box = (done) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 30 30'); s.setAttribute('class', `sf-tick${done ? ' done' : ''}`); s.setAttribute('aria-hidden', 'true'); for (const [d, n] of [['M5 7C11 5 19 6 25 5C24 12 25 19 24 25C17 24 11 26 5 24C6 18 4 13 5 7Z', ''], ...(done ? [['M8 14C10 16 12 19 13 22C16 14 21 7 29 1', 'tick']] : [])]) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('pathLength', 1); if (n) p.setAttribute('class', n); s.append(p); } return s; };
 
+const svg = (cls, view, ...paths) => { const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'); s.setAttribute('viewBox', view); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); for (const [d, c] of paths) { const p = document.createElementNS(N, 'path'); p.setAttribute('d', d); if (c) p.style.stroke = c; else p.setAttribute('class', 'line'); s.append(p); } return s; };
+/** A bar you drew, and coloured in with a crayon as far as it goes. part: 0 to 1. */
+export function scribble(part, color) { const to = 5 + 190 * Math.max(0, Math.min(1, part)); let d = 'M5 11'; for (let x = 5, i = 0; x < to; x += 4.2, i++) d += `L${(x + (i % 3) * .5).toFixed(1)} ${i % 2 ? 16.4 - (i % 4) * .4 : 4.6 + (i % 5) * .35}`; const s = svg('sf-crayon', '0 0 200 21', [part > 0 ? d : 'M0 0', color], ['M3 4C40 2 120 4 197 2.500C198.500 8 197 13 198 18C140 19.500 60 17.500 3 19C1.500 13 3.500 9 3 4Z']); s.setAttribute('preserveAspectRatio', 'none'); return s; }
+/** Counting the way you'd do it on a wall: four strokes and a line through them. After thirty you give up and write the number. */
+export function tally(n) { const f = Math.min(30, n), d = []; for (let i = 0; i < f; i++) { const g = Math.floor(i / 5) * 40, k = i % 5; d.push([k === 4 ? `M${g + 1} 21L${g + 31} 6` : `M${g + 5 + k * 7 + (i % 2)} ${4 + (i * 7) % 3}L${g + 4 + k * 7} ${22 + (i * 5) % 3}`]); } const w = Math.max(1, Math.ceil(f / 5)) * 40, s = svg('sf-tally', `0 0 ${w} 27`, ...d); s.style.width = `${w * .9}px`; return s; }
+
 /** Is there only room for one page at a time? */
 const thin = matchMedia('(max-width: 760px) and (max-aspect-ratio: 1/1)');
 /**
@@ -75,4 +81,10 @@ export function book({ tab, tabs, name, page, was, stay, room, go, close }) {
   return el;
 }
 /** The front of the book, for the moment before it opens. */
-function front(w, h2) { const a = new Art(w, h2, 3, 130), m = w / 2 + .12; a.part([[0, .03], [w - .04, .05], [w - .03, h2 - .05], [0, h2 - .03]], COVER, { line: .07, lo: .2, hi: .1, dots: .7 }); a.box(0, .03, .3, h2 - .06, '#2c4f6b', O); for (const [d, l] of [[0, .045], [.1, .018]]) { a.g.strokeStyle = BRASS; a.g.lineWidth = l; a.g.beginPath(); a.g.roundRect(.55 + d, .3 + d, w - .85 - d * 2, h2 - .6 - d * 2, .22); a.g.stroke(); } a.text('Windloft', m, h2 * .56, .82, '#ffdf94'); a.curl(m - .3, h2 * .3, .26, 1, BRASS, .07); a.curl(m + .32, h2 * .28, .18, -1, BRASS, .06); return a; }
+function front(w, h2, name = 'Windloft') { const a = new Art(w, h2, 3, 130), m = w / 2 + .12; a.part([[0, .03], [w - .04, .05], [w - .03, h2 - .05], [0, h2 - .03]], COVER, { line: .07, lo: .2, hi: .1, dots: .7 }); a.box(0, .03, .3, h2 - .06, '#2c4f6b', O); for (const [d, l] of [[0, .045], [.1, .018]]) { a.g.strokeStyle = BRASS; a.g.lineWidth = l; a.g.beginPath(); a.g.roundRect(.55 + d, .3 + d, w - .85 - d * 2, h2 - .6 - d * 2, .22); a.g.stroke(); } for (const [x, y, sy] of [[w - .05, .04, 1], [w - .05, h2 - .04, -1]]) a.part([[x, y], [x - .62, y], [x - .48, y + sy * .17], [x - .17, y + sy * .48], [x, y + sy * .62]], BRASS, O); if (name) { a.text(name, m, h2 * .56, .82, '#ffdf94'); a.curl(m - .3, h2 * .3, .26, 1, BRASS, .07); a.curl(m + .32, h2 * .28, .18, -1, BRASS, .06); } return a; }
+
+/** The same book lying shut on a table, for the opening of the game: its front, what's on the back of that, and the page under it. on: what's lying across both pages once it's open. */
+export function shut(...on) {
+  const W = 6.4, H = 7.8, half = (side) => h(`.sf-half.${side < 0 ? 'left' : 'right'}`, {}, copy('tomecover', () => cover(W * 2, H), 'sf-coverpic'), h('.sf-halfpage', {}, copy(`tome${side}`, () => leaf(W - .14, H - .28, side), 'sf-leafpic')));
+  return h('.sf-tome', {}, h('.sf-tomein', {}, half(1), h('.sf-flapcover', {}, h('.sf-recto', {}, copy('tomefront', () => front(W, H, ''), 'sf-leafpic'), ink('isle'), h('b', {}, 'Windloft'), h('i.sf-strap')), h('.sf-recto.behind', {}, half(-1), h('i.sf-folded'))), h('.sf-across', {}, on)));
+}

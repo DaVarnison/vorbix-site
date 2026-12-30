@@ -1,4 +1,5 @@
 // Pictures for the menus: small round-button symbols, and a painting of everything you can own.
+import { AGAIN } from './papers.js';
 import { ARMS, FITS } from './wares.js';
 import { REST, item, person } from './world/folk.js';
 import { Art, INK, shade } from './world/paint.js';
@@ -48,6 +49,7 @@ Object.assign(ART, {
   badge: (a) => { a.part([[1, .1], [1.65, .6], [1.65, 1.6], [1, 1.85], [.35, 1.6], [.35, .6]], '#ffce4a', O); a.part([[1, .4], [1.35, .9], [1, 1.5], [.65, .9]], '#6d63a8', O); }, whistle: (a) => { a.round(.75, .85, .52, .52, '#d9a441', O); a.box(.75, .95, 1.1, .42, '#d9a441', O); a.round(.75, .85, .2, .2, '#4a3a20', O); },
   ledger: (a) => { a.box(.3, .2, 1.4, 1.6, '#5a6b7a', O); a.box(.55, 1.1, .9, .4, '#fff4d2', O); a.beam(.42, .2, .42, 1.8, .06, '#3b4152'); },
 });
+Object.assign(ART, AGAIN);
 /** An island's medal: its own colours, and a picture of whatever you did there. */
 export function medalArt(k) {
   const [rib, disc, f] = { highcrown: ['#6d63a8', '#ffce4a', (a) => a.part([[1.02, 1.1], [1.98, 1.1], [2.05, 1.72], [1.76, 1.45], [1.5, 1.85], [1.24, 1.45], [.95, 1.72]], '#8b7bff', O)], rootholm: ['#4c8a4a', '#c9e8a0', (a) => { a.part([[1.5, .82], [1.92, 1.2], [1.86, 1.66], [1.5, 2.04], [1.14, 1.66], [1.08, 1.2]], '#5fae5a', O); a.beam(1.5, .7, 1.5, 1.86, .05, '#2f5a38'); for (const [y, w] of [[1.14, .24], [1.42, .24]]) for (const d of [-1, 1]) a.beam(1.5, y, 1.5 + d * w, y + .18, .04, '#2f5a38'); }], sunspire: ['#eeb33f', '#ffe0a0', (a) => { a.part([[.98, 1.05], [2.02, 1.05], [1.5, 1.85]], '#e2a84a', O); }], lostisle: ['#4fb8d8', '#d8f4fa', (a) => { a.part([[1.5, .85], [1.82, 1.35], [1.5, 2], [1.18, 1.35]], '#6fdcf0', O); }], emberfell: ['#c94f4f', '#f0a060', (a) => { a.part([[1.5, .9], [1.88, 1.15], [1.8, 1.6], [1.5, 2], [1.42, 1.6], [1.18, 1.65], [1.12, 1.15]], '#f0604d', O); }] }[k], a = new Art(3, 3.2, 7, 90);

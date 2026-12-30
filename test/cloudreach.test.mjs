@@ -336,3 +336,10 @@ test('the water under Highcrown is faster than you are, and the wheel says which
     for (let t = 0; t < 400; t++) { sim.command(0, { c: 'move', mx: u.x < 197 * 20 && u.x > 135 * 20 ? (east ? -1 : 1) : 0, run: true }); sim.step(); up = Math.min(up, u.y); } assert.ok(east ? u.x > 194 * 20 : u.x < 136 * 20, `${east}: ${u.x / 20}`); assert.ok(east ? up < land.top(37) : up > land.top(46), 'the steam');
   }
 });
+
+test('the quest you picked is kept, and nonsense is not', async () => {
+  const { fresh, mend } = await game();
+  assert.equal(mend({ ...fresh(), track: 'book' }).track, 'book');
+  assert.equal(mend({ ...fresh(), track: 'rootholm' }).track, 'rootholm');
+  for (const track of ['toString', 'nowhere', 7, {}]) assert.equal(mend({ ...fresh(), track }).track, null);
+});

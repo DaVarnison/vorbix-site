@@ -1,12 +1,13 @@
 // The opening. The people who made this say hello, one at a time, while you drift down towards a table with a closed journal on it.
-// Once they're done you're close enough to read the name on the cover. The book opens, and a taped-in page folds out.
+// Once they're done you're close enough to read the name on the cover. The cover turns, the book slides along until both pages are in front of you, and the map taped into it folds out across them.
 // The map draws itself in crayon: first the places you know, then grey smudges behind the clouds. Then the paper melts into the real sky.
 import { along, at, doodles, drawing, roads, taped, wobble } from './atlas.js';
+import { shut } from './book.js';
 import { WORLD_NAME } from './quest.js';
 import { h, ink } from './ui.js';
 import { HIDDEN, CHART, place } from './world/chart.js';
 
-const SHOWS = 5, NEAR = SHOWS * 3, OPENS = NEAR + 3.6, FIRST = 1.25, DOTS = 13, ENDS = OPENS + 10.4; // seconds: how long each name is up, when they're done and the journal is close, when the cover turns, how long the page takes to fold out, and when the world takes over
+const SHOWS = 5, NEAR = SHOWS * 3, OPENS = NEAR + 3.6, LAID = 1.35, FIRST = 1.25, DOTS = 13, ENDS = OPENS + LAID + 9.85; // seconds: how long each name is up, when they're done and the journal is close, when the cover turns, how long that takes, how long the page takes to fold out, and when the world takes over
 const smooth = (e) => e * e * (3 - 2 * e), unsmooth = (y) => .5 - Math.sin(Math.asin(1 - 2 * y) / 3);
 
 /** The names of who made it, one after another. They're on the Credits page too. */
@@ -22,27 +23,25 @@ const clutter = () => { const o = h('.sf-tabletop'); o.innerHTML = `<svg viewBox
 <g transform="translate(1130 300)"><circle r="74" fill="#c9973f"/><circle r="56" fill="#f7ecd0"/><path d="M0-48L12 0L0 48L-12 0z" fill="#c4483a" transform="rotate(32)"/><path d="M-12 0L0 48L12 0z" fill="#3b4a78" transform="rotate(32)"/><circle r="6" fill="#2a1a22"/><path d="M-46-44q18-24 44-26" stroke="#ffe39a" stroke-width="8"/></g>
 <g transform="translate(1180 620)"><circle r="62" fill="#7d5a3c"/><circle r="40" fill="#fff3d6"/><circle r="15" fill="#ffce4a" stroke="none"/><circle r="7" fill="#fff" stroke="none"/></g>
 <g transform="translate(395 640)"><circle r="42" fill="#3b4a78"/><circle r="25" fill="#17162e"/><path d="M4-4q80-150 220-204q-20 60-66 92l24-6q-40 60-96 74l22 2q-40 34-104 42z" fill="#fff8e6"/><path d="M4-4q90-110 190-176" stroke-width="3"/></g></svg>`; return o; };
-/** The front of the journal. The name isn't on it until you're close enough. */
-const cover = () => h('.sf-tome', {}, h('.sf-tomepage'), h('.sf-cover', {}, h('i.sf-clasp'), h('i.sf-clasp'), h('i.sf-clasp'), h('i.sf-clasp'), h('b', {}, WORLD_NAME), ink('isle'), h('i.sf-strap')));
 
 /** Plays over the top of everything. names: what you call the places you've been, by key. land() is called as the paper starts to melt; done() at the end, or when it's skipped. */
 export function playIntro(root, stage, { land, done, names = {}, city = false, fallen: lost = false }) {
   const ROADS = city ? roads({ city, lost }) : [['highcrown', 'lostisle'], ...(lost ? [['lostisle', 'rootholm'], ['rootholm', 'emberfell']] : [['lostisle', 'sunspire'], ['sunspire', 'rootholm'], ['rootholm', 'emberfell']])]; // the road changes when the world does
-  const pace = Math.min(1, (ENDS - OPENS - FIRST - .5) / (1.8 + ROADS.length * 1.72)), DRAW = pace, GO = .72 * pace, sets = (i) => FIRST + DRAW + i * (GO + DRAW); // the dot waits DRAW seconds at each island while it's drawn, and takes GO to reach the next
+  const pace = Math.min(1, (ENDS - OPENS - LAID - FIRST + .05) / (1.8 + ROADS.length * 1.72)), DRAW = pace, GO = .72 * pace, sets = (i) => FIRST + DRAW + i * (GO + DRAW); // the dot waits DRAW seconds at each island while it's drawn, and takes GO to reach the next
   stage.shot([0, 230, 60], [0, 0, 1], { cut: true });
   const when = { highcrown: FIRST }; ROADS.forEach(([, b], i) => { when[b] ??= sets(i) + GO; }); let n = 0;
-  const all = Object.keys(CHART).filter((k) => (!HIDDEN.includes(k) || k === 'lostisle' || names[k]) && !(lost && k === 'sunspire')), dim = all.filter((k) => !names[k] && k !== 'lostisle').length, late = when.lostisle + DRAW * 1.4, gap = (ENDS - OPENS - 2 - late) / Math.max(1, dim);
+  const all = Object.keys(CHART).filter((k) => (!HIDDEN.includes(k) || k === 'lostisle' || names[k]) && !(lost && k === 'sunspire')), dim = all.filter((k) => !names[k] && k !== 'lostisle').length, late = when.lostisle + DRAW * 1.4, gap = (ENDS - OPENS - LAID - 1.45 - late) / Math.max(1, dim);
   const spots = all.map((k) => {
     const [x, y] = at(k, city), state = k === 'lostisle' && !city ? 'lost' : names[k] ? 'open' : 'unknown', t = state === 'unknown' ? late + n++ * gap : when[k] ?? late; return h(`.sf-spot.${state}${place(k, city)[2] > 1 ? '.big' : ''}`, { style: `left:${x}%;top:${y}%;--t:${t.toFixed(2)}s` }, drawing(k, { state, city: city && k === 'lostisle' }), state === 'lost' ? null : h('b', {}, names[k] ?? '?'));
   });
   const trail = ROADS.flatMap(([a, b], i) => Array.from({ length: DOTS }, (_, j) => { const q = .16 + (j + .5) / DOTS * .68, [x, y] = along(a, b, q, city); return h('i.sf-step', { style: `left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;animation-delay:${(sets(i) + unsmooth(q) * GO).toFixed(2)}s` }); }));
-  const dot = h('i.sf-rove'), page = h('.sf-parch', {}, wobble(), doodles(), trail, spots, dot), leaf = taped(page, '.opening'), tome = cover(), box = h('.sf-intro', { 'aria-hidden': 'true', style: `--shows:${SHOWS}s;--near:${NEAR}s;--opens:${OPENS}s` }, h('.sf-desk', {}, clutter()), tome, h('.sf-hello', {}, makers(root.dataset.assets)), h('p.sf-logo', {}, WORLD_NAME), h('p.sf-skipnote', {}, 'Press any key to skip'));
-  root.append(box); let over = false, out = null;
+  const dot = h('i.sf-rove'), page = h('.sf-parch', {}, wobble(), doodles(), trail, spots, dot), leaf = taped(page, '.opening'), tome = shut(leaf), inner = tome.firstChild, box = h('.sf-intro', { 'aria-hidden': 'true', style: `--shows:${SHOWS}s;--near:${NEAR}s;--opens:${OPENS}s` }, h('.sf-desk', {}, clutter()), tome, h('.sf-hello', {}, makers(root.dataset.assets)), h('p.sf-logo', {}, WORLD_NAME), h('p.sf-skipnote', {}, 'Press any key to skip'));
+  root.append(box); let over = false, out = null, slid = 0; leaf.hidden = true;
   const tick = (el) => el.animate([{ opacity: 1 }, { opacity: 1 }], 1e6), clock = tick(box.lastChild), secs = (c) => (c?.currentTime ?? 0) / 1000; // the same clocks the drawings run on, so a slow start holds up both
   const go = () => {
     if (over) return; const now = secs(clock); if (now > ENDS + 2.6) return finish(); if (now > ENDS && !box.classList.contains('melt')) { box.classList.add('melt'); land(); }
-    if (now > OPENS && !out) { tome.classList.add('open'); if (now > OPENS + .55) { tome.after(leaf); out = tick(dot); } }
-    if (out) { const T = secs(out), i = Math.max(0, Math.min(ROADS.length - 1, Math.floor((T - sets(0)) / (GO + DRAW)))), e = Math.max(0, Math.min(1, (T - sets(i)) / GO)), [x, y] = along(...ROADS[i], smooth(e), city); dot.style.left = `${x}%`; dot.style.top = `${y}%`; dot.style.visibility = T < FIRST ? 'hidden' : ''; const spare = leaf.offsetWidth - box.clientWidth; leaf.style.left = spare > 0 ? `${-Math.max(0, Math.min(spare, leaf.offsetWidth * x / 100 - box.clientWidth / 2))}px` : ''; }
+    if (now > OPENS && !out) { tome.classList.add('open'); if (now > OPENS + LAID) { leaf.hidden = false; tome.classList.add('laid'); out = tick(dot); } }
+    if (out) { const T = secs(out), i = Math.max(0, Math.min(ROADS.length - 1, Math.floor((T - sets(0)) / (GO + DRAW)))), e = Math.max(0, Math.min(1, (T - sets(i)) / GO)), [x, y] = along(...ROADS[i], smooth(e), city); dot.style.left = `${x}%`; dot.style.top = `${y}%`; dot.style.visibility = T < FIRST ? 'hidden' : ''; const spare = (leaf.offsetWidth * 1.06 - box.clientWidth) / 2, to = spare > 0 ? Math.max(-spare, Math.min(spare, leaf.offsetWidth * (.5 - x / 100))) : 0; slid += (to - slid) * .07; inner.style.translate = `${slid.toFixed(1)}px`; }
     requestAnimationFrame(go);
   }; requestAnimationFrame(go);
   const finish = () => { if (over) return; over = true; removeEventListener('keydown', skip, true); box.remove(); done(); };

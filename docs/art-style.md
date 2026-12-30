@@ -50,6 +50,15 @@ The journal is an open book, painted in Windcut by `book.js`: a cloth cover with
 - Going to another tab turns a page, forwards or backwards. What you were reading is on the front of it and bare paper is on the back. Using something on the same page never turns it, and never scrolls you back to the top.
 - What's new on the page arrives a little at a time, as if it's being written down. All of it stands still for anybody who has asked for less movement.
 - On an upright phone there is one page, and the ribbons go along the top.
+- The ribbons go You, Skills, Quests, Notebook, Rewards, Map, Social, Settings.
+- You is a page somebody filled in about themselves: bars coloured in with crayon (`scribble`), counting done in strokes (`tally`), answers in handwriting, and anything official taped or stuck on.
+- The opening of the game uses the same painted book (`shut`). The cover turns, the book slides along so both pages are in the middle, and the map folds out square across them.
+
+## The bag
+
+A leather satchel lying open, painted by `satchel.js`. You stand on the left with what you're wearing in slots round you, and an empty slot has a faint drawing of what goes there. The pockets are all the same size, so everything has to be readable at 60 pixels: one shape, one idea, and no two things alike. Clothes are shown without the head. What you've picked out is explained on a paper tag on a string.
+
+Every kind of paper in the game has its own paper (`papers.js`): torn journal pages, wrapping paper, squared paper, music, letters folded in three.
 
 ## The journal map
 

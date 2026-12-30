@@ -1,0 +1,35 @@
+// Your bag: a leather satchel, lying open. You're on the left with everything you've got on round you, the pockets are in the middle, and a tag on a string tells you about whatever you've picked out.
+import { glyph } from './icons.js';
+import { btn, crossBtn, h } from './ui.js';
+import { Art } from './world/paint.js';
+
+const HIDE = '#a8703f', DARK = '#7a4a34', BRASS = '#d9a441', O = { line: .045, dots: 0 }, kept = new Map();
+/** The same picture again, without painting it again. */
+export const again = (key, make) => { let c = kept.get(key); if (!c) { if (kept.size > 160) kept.clear(); kept.set(key, c = make()); } const n = document.createElement('canvas'); n.width = c.width; n.height = c.height; n.getContext('2d').drawImage(c, 0, 0); n.setAttribute('aria-hidden', 'true'); return n; };
+const seam = (g, f) => { g.save(); g.setLineDash([.1, .08]); g.lineWidth = .026; g.strokeStyle = 'rgba(255, 233, 180, .75)'; g.beginPath(); f(g); g.stroke(); g.restore(); };
+/** The bag itself. top: how much of it is flap, thrown open at the back. */
+function leather(w, h2, top) {
+  const a = new Art(w, h2, 5, 120), g = a.g, up = h2 - top, side = (x, d) => [[x, .3], [x + d * .07, h2 * .3], [x - d * .03, h2 * .6], [x + d * .05, up]];
+  for (const x of [w * .2, w * .8]) { a.box(x - .17, h2 - .3, .34, .28, '#5a3426', O); }
+  a.part([[.24, up - .3], [.1, h2 - .32], [.42, h2 - .1], [w * .3, h2 - .05], [w * .7, h2 - .08], [w - .42, h2 - .1], [w - .1, h2 - .32], [w - .24, up - .3]], DARK, { line: .07, lo: .22, hi: .1, dots: .6 }); seam(g, (q) => { q.moveTo(.3, up); q.lineTo(.24, h2 - .36); q.lineTo(.5, h2 - .22); q.lineTo(w - .5, h2 - .22); q.lineTo(w - .24, h2 - .36); q.lineTo(w - .3, up); });
+  a.part([[.34, .04], [w * .3, .07], [w * .7, .03], [w - .34, .05], ...side(w - .05, -1), ...side(.05, 1).reverse()], HIDE, { line: .07, lo: .2, hi: .1, dots: .8 }); seam(g, (q) => q.roundRect(.15, .15, w - .3, up - .22, .22));
+  a.part([[.3, .3], [w * .5, .27], [w - .3, .31], [w - .27, up * .5], [w - .31, up - .13], [w * .5, up - .1], [.3, up - .14], [.28, up * .5]], '#ecd9ac', { line: .05, lo: .05, hi: .04, dots: .3, inside(q, x0, y0, pw, ph) { q.globalAlpha = .11; q.fillStyle = '#a8403f'; for (let x = x0 + .2; x < x0 + pw; x += .74) q.fillRect(x, y0, .15, ph); q.globalAlpha = 1; const s = q.createLinearGradient(0, y0 + ph, 0, y0 + ph - .5); s.addColorStop(0, 'rgba(70, 30, 70, .42)'); s.addColorStop(1, 'rgba(70, 30, 70, 0)'); q.fillStyle = s; q.fillRect(x0, y0, pw, ph); } });
+  for (const x of [w * .2, w * .8]) { a.part([[x - .2, .02], [x + .2, .02], [x + .17, .3], [x - .17, .3]], '#5a3426', O); a.box(x - .13, .06, .26, .18, BRASS, O); a.box(x - .06, .1, .12, .09, '#5a3426', { ...O, line: .02 }); }
+  if (w > 6) { a.curl(w * .5, h2 - top * .56, .13, 1, BRASS, .045); a.curl(w * .5 + .24, h2 - top * .5, .09, -1, BRASS, .04); }
+  return a.canvas;
+}
+/** A slot next to you: what you have on, or a faint drawing of what would go there. */
+const slot = ({ name, icon, it }, sel, pick, open) => btn(`sf-worn${it ? '' : '.empty'}${it && it.id === sel ? '.sel' : ''}`, [it ? it.art() : glyph(icon), h('span', {}, name)], () => (it ? pick(it.id) : open(name)), { title: it ? `${name}: ${it.name}` : `${name}: nothing`, 'aria-label': it ? `${name}: ${it.name}` : `${name}: nothing yet` });
+/**
+ * room: how big. doll: you. slots: [{ name, icon, it }]. kinds: [[name, symbol, how many]]. items: what's in the pockets. it: the one picked out. pick(id), kind(name), open(slot).
+ */
+export function satchel({ room, title, coins, doll, note, slots, kinds, kind, items, it, pick, turn, open, close }) {
+  const W = Math.round(room.w), H = Math.round(room.h), top = room.low ? .52 : .86, bare = Math.max(0, (room.cols ?? 5) * 4 - items.length), left = slots.filter((_, i) => i % 2 === 0), right = slots.filter((_, i) => i % 2);
+  return h(`.sf-satchel${room.one ? '.one' : ''}${room.low ? '.low' : ''}`, { style: `--w:${W}px;--h:${H}px;--top:${top * 100}px` }, again(`bag${W}${H}`, () => leather(W / 100, H / 100, top)),
+    h('.sf-sathead', {}, h('h1', {}, title), h('b.sf-coins', {}, h('i.sf-coin'), String(coins)), crossBtn(close)),
+    h('.sf-satin', {},
+      h('.sf-doll', {}, h('.sf-wornside', {}, left.map((q) => slot(q, it?.id, pick, open))), h('.sf-dollme', {}, doll, h('small', {}, note)), h('.sf-wornside', {}, right.map((q) => slot(q, it?.id, pick, open)))),
+      h('.sf-pockets', {}, h('.sf-kinds', { role: 'group', 'aria-label': 'Kinds of things' }, kinds.map(([k, i, n]) => btn(`sf-kind${k === kind ? '.on' : ''}`, [glyph(i), h('span', {}, k)], () => turn(k), { 'aria-pressed': String(k === kind), title: `${k} (${n})`, disabled: !n && k !== 'All' }))),
+        h('.sf-pocketgrid', {}, items.map((q) => btn(`sf-pocket${q.on ? '.worn' : ''}${q.wear?.outfit ? '.fit' : ''}${q.id === it?.id ? '.sel' : ''}`, [q.art(), q.n != null ? h('b', {}, String(q.n)) : null, q.on ? h('i', { 'aria-hidden': 'true' }, '✓') : null].filter(Boolean), () => pick(q.id), { title: q.name, 'aria-label': `${q.name}${q.n != null ? `, ${q.n}` : ''}${q.on ? ', in use' : ''}`, 'aria-pressed': String(q.id === it?.id) })), Array.from({ length: bare }, () => h('.sf-pocket.empty', { 'aria-hidden': 'true' })))),
+      it ? h('.sf-tagcard', { 'aria-live': 'polite' }, h('i.sf-string'), h('.sf-tagpic', {}, it.art()), h('small', {}, (it.kind === 'Clothes' ? it.place ?? it.kind : it.kind.replace(/s$/, '')) + (it.on ? '. In use' : '')), h('h2', {}, it.name), h('.sf-tagtext', {}, h('p', {}, it.about), it.more ?? null), it.acts?.length ? h('.sf-tagacts', {}, it.acts.map(([label, fn, off], i) => btn(`sf-small${i ? '' : '.main'}`, label, fn, { disabled: !!off }))) : null) : h('.sf-tagcard', {}, h('i.sf-string'), h('h2', {}, 'Nothing here'), h('p', {}, 'Not even a stick.'))));
+}
