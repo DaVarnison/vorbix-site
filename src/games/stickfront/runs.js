@@ -21,6 +21,8 @@ export const runOf = (S) => RUNS[S?.run] ? S.run : BY_HAND[S?.held] ?? 'sword';
 export const EXTRA = {
   up: { name: 'Uppercut', how: 'rise', arc: 'up', dmg: 1.1, wait: .7, push: 24, lift: 460 },
   dash: { name: 'Running blow', how: 'thrust', arc: 'poke', dmg: 1.35, wait: .5, push: 290, lift: 210, far: 88, go: 380, bowl: 1 },
+  // straight after a block at the last moment: they've swung, and they can't stop you
+  riposte: { name: 'Answer', how: 'thrust', arc: 'poke', dmg: 1.9, wait: .42, push: 220, lift: 230, far: 96, go: 340, bowl: 1 },
   low: { name: 'Low sweep', how: 'trip', arc: 'low', dmg: .7, wait: .46, push: 0, trip: 1.3 },
   air: { name: 'In the air', how: 'swing', arc: 'down', dmg: .95, push: 26, hover: 1 },
   air2: { name: 'In the air', how: 'rise', arc: 'back', dmg: .95, push: 26, hover: 1 },
