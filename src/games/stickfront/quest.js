@@ -58,7 +58,7 @@ export const GOODS = {
   armour: { name: 'Armour plates', about: 'They go inside whatever you are wearing. Use them from your bag', price: 70, kind: 'kit' },
   health: { name: 'Health potion', about: 'Drink it in a fight for 50 health', price: 12, kind: 'bag' },
   swift:  { name: 'Swift tonic', about: 'Your attacks and skills come back faster for 10 seconds', price: 12, kind: 'bag' },
-  stone:  { name: 'Life stone', about: 'A warm pebble that hums. Squeeze it in a fight and your life energy is full again', price: 14, kind: 'bag' },
+  stone:  { name: 'Life stone', about: 'A chip of skystone with crumbly little stones grown round it. Crush it in a fight and your life energy is full again', price: 14, kind: 'bag' },
   cap:    { name: 'Felt cap', about: 'A sensible hat', price: 15, kind: 'hat' }, hood: { name: 'Traveller\'s hood', about: 'Keeps the cloud out', price: 20, kind: 'hat' }, straw: { name: 'Straw hat', about: 'For the farm in you', price: 10, kind: 'hat' },
   helm:   { name: 'Guard helmet', about: 'Pointy', price: 30, kind: 'hat' }, wizard: { name: 'Mage\'s hat', about: 'Does nothing. Looks incredible', price: 45, kind: 'hat' }, plume: { name: 'Plumed helmet', about: 'You could lead a parade', price: 60, kind: 'hat' }, crown: { name: 'A crown', about: 'Whose was it? Best not to ask', price: 150, kind: 'hat' },
   cape:   { name: 'Cape', about: 'It swishes', price: 50, kind: 'cape' }, ...STOCK,
