@@ -37,8 +37,8 @@ export function hold(keys, k, down) {
 }
 
 let last = 'Gameplay';
-/** Everything you can change, in four tabs. restart: wipes the adventure. leave: goes back to the menu. offline: opens the first version of the game. home: the address of the Arcade. */
-export function settingsTabs({ restart, leave, offline, home = '/arcade/' }) {
+/** Everything you can change, in tabs. restart: wipes the adventure, and there is no Danger tab without it. offline: opens the first version of the game. */
+export function settingsTabs({ restart, offline }) {
   const slider = (label, k) => h('label.sf-slide', {}, h('span', {}, label), h('input', { type: 'range', min: 0, max: 1, step: .05, value: prefs[k], oninput() { prefs[k] = Number(this.value); apply(); }, onchange() { sound.wake(); if (k === 'effects') sound.play('pickup'); } }));
   const pick = (label, k, items) => h('.sf-block', {}, h('h2', {}, label), cards('.sf-choices.slim', label, items, () => prefs[k], (v) => { prefs[k] = v; apply(); }, (_, n) => h('b', {}, n)));
   const keys = h('.sf-keys'); let waiting = null;
@@ -59,20 +59,19 @@ export function settingsTabs({ restart, leave, offline, home = '/arcade/' }) {
       offline ? h('.sf-block', {}, h('h2', {}, 'Play offline'), h('p.sf-fine', {}, 'Battles on one screen, taking turns, on your own or with somebody next to you.'), btn('sf-small', 'Play offline', offline)) : null],
     Audio: () => [h('.sf-block', {}, slider('Music', 'music'), slider('Effects', 'effects'), slider('Island sounds', 'air')), h('.sf-row', {}, mute), h('p.sf-fine', {}, 'Island sounds are the birds, wind and fires you hear while you walk about.')],
     Controls: () => [pick('Moving around', 'move', [['keys', 'With the keys'], ['mouse', 'With the mouse']]), h('p.sf-fine', {}, 'With the mouse: hold the left button and you walk to the pointer. Hold it far away to sprint, or above you to jump. A quick click attacks, or talks to whoever you click on. The keys still work too.'),
-      pick('Walking and sprint keys', 'walk', [['hold', 'Hold the key'], ['tap', 'Tap to start and stop']]), h('.sf-block', {}, h('h2', {}, 'Keys'), h('p.sf-fine', {}, 'Click one, then press the new key. With a mouse, aim with the pointer, left click to attack and hold right click to block.'), keys, btn('sf-small', 'Put the usual keys back', () => { prefs.keys = usual().keys; apply(); paint(); })),
+      pick('Walking and sprint keys', 'walk', [['hold', 'Hold the key'], ['tap', 'Tap to start and stop']]), h('.sf-block', {}, h('h2', {}, 'Keys'), h('p.sf-fine', {}, 'Click one, then press the new key. With a mouse, aim with the pointer, left click to attack and hold right click to block. Esc opens Settings, and shuts whatever is open.'), keys, btn('sf-small', 'Put the usual keys back', () => { prefs.keys = usual().keys; apply(); paint(); })),
       pick('Play offline: bombs and spells', 'charge', [['hold', 'Hold, then let go'], ['tap', 'Tap to start, tap to throw']])],
-    Danger: () => [restart ? h('.sf-block', {}, h('h2', {}, 'Start over'), h('p.sf-fine', {}, 'Begin again from nothing: a new character, no coins, no quests done. This can\'t be undone. Your settings stay as they are.'), sure('Start over', 'Erase everything? Click again', restart)) : null,
-      h('.sf-block', {}, h('h2', {}, 'Leave'), h('p.sf-fine', {}, 'Your adventure is saved as you go.'), h('.sf-row', {}, leave ? btn('sf-small', 'Back to the main menu', leave) : null, h('a.sf-small', { href: home }, 'Back to the Arcade')))],
+    ...(restart ? { Danger: () => [h('.sf-block', {}, h('h2', {}, 'Start over'), h('p.sf-fine', {}, 'Begin again from nothing: a new character, no coins, no quests done. This can\'t be undone. Your settings stay as they are.'), sure('Start over', 'Erase everything? Click again', restart))] } : null),
   };
   const row = h('.sf-subtabs', { role: 'tablist', 'aria-label': 'Settings' }), page = h('.sf-setpage', { role: 'tabpanel' });
   const turn = (k, focus) => { last = k; waiting = null; paint(); row.replaceChildren(...Object.keys(PAGES).map((n) => btn(`sf-subtab${n === 'Danger' ? '.danger' : ''}${n === k ? '.on' : ''}`, n, () => turn(n, true), { role: 'tab', 'aria-selected': String(n === k) }))); page.replaceChildren(...PAGES[k]().filter(Boolean)); page.scrollTop = 0; if (focus) row.querySelector('.on').focus({ preventScroll: true }); };
-  turn(last); return h('.sf-settings', {}, row, page);
+  turn(PAGES[last] ? last : 'Gameplay'); return h('.sf-settings', {}, row, page);
 }
 
 /** The same thing in a small window, with the world still behind it. Returns the window; it takes itself away. */
 export function settingsWindow(root, o, done) {
   const foot = [o.tour && btn('sf-small', 'Show me round', () => and(o.tour)()), o.leave && btn('sf-small', 'Leave the game', () => and(o.leave)())].filter(Boolean);
   const shut = () => { removeEventListener('keydown', esc, true); veil.remove(); done?.(); }, esc = (e) => { if (!veil.isConnected) return removeEventListener('keydown', esc, true); if (e.key === 'Escape' && !veil.querySelector('.sf-key .on')) { e.preventDefault(); e.stopPropagation(); shut(); } };
-  const and = (fn) => fn && (() => { shut(); fn(); }), veil = h('.sf-veil.thin', { onclick: (e) => e.target === veil && shut() }, h('.sf-window', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Settings' }, h('.sf-row.sf-head', {}, h('h1', {}, 'Settings'), crossBtn(shut)), settingsTabs({ ...o, leave: null, restart: and(o.restart), offline: and(o.offline) }), foot.length ? h('.sf-row.sf-setfoot', {}, foot) : null));
+  const and = (fn) => fn && (() => { shut(); fn(); }), veil = h('.sf-veil.thin', { onclick: (e) => e.target === veil && shut() }, h('.sf-window', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Settings' }, h('.sf-row.sf-head', {}, h('h1', {}, 'Settings'), crossBtn(shut)), settingsTabs({ restart: and(o.restart), offline: and(o.offline) }), foot.length ? h('.sf-row.sf-setfoot', {}, foot) : null));
   addEventListener('keydown', esc, true); root.append(veil); veil.querySelector('.sf-subtab.on').focus({ preventScroll: true }); return veil;
 }

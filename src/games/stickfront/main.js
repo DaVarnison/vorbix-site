@@ -417,7 +417,7 @@ let was = performance.now();
 function frame(ms) {
   requestAnimationFrame(frame);
   const dt = Math.min(.1, (ms - was) / 1000), now = performance.now() / 1000; was = ms;
-  if (!match?.snap) { adventure.frame(now, dt); return stage.draw(now, dt); }
+  if (!match?.snap) { adventure.frame(now, dt); return stage.draw(adventure.clock, adventure.still ? 0 : dt); }
   if (now > sayUntil) banner.classList.remove('on');
   const mine = myTurn();
   if (mine) {
