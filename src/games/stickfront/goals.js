@@ -1,6 +1,7 @@
 // Achievements. Each is checked against the save every time the save changes, so adding one is adding a line here.
 import { RANKS, rank, renown } from './quest.js';
 import { PAGES } from './rooms.js';
+import { pieces } from './wares.js';
 
 const jobs = (s) => Object.values(s.jobs ?? {}).reduce((m, n) => m + n, 0);
 const eyes = (s) => ['highcrown', 'rootholm', 'sunspire', 'emberfell'].filter((k) => s.got[`${k}eyes`]).length, seals = (s) => ['seal1', 'seal2', 'seal3', 'seal4'].filter((k) => s.own[k]).length;
@@ -24,7 +25,7 @@ export const GOALS = {
   medal: ['It goes with the hat', 'Finish an island, and get the medal for it', (s) => Object.keys(s.medals ?? {}).length > 0],
   off: ['Everybody got off', 'Leave nobody behind', (s) => (s.step.sunspire ?? 0) >= 7], savior: ['Savior of the Lost Isle', 'Lean on something nobody else could wake', (s) => (s.step.lostisle ?? 0) >= 4],
   journal: ['Somebody\'s handwriting', 'Read all five pages from the walls of Everrise', (s) => (s.step.lostisle ?? 0) >= 8, (s) => [(s.step.lostisle ?? 0) >= 8 ? 5 : ['jour1', 'jour2', 'jour3', 'jour4', 'jour5'].filter((k) => s.own[k]).length, 5]],
-  gear: ['Sharpened both halves', 'Improve your weapon or armour 3 times', (s) => (s.gear.forge ?? 0) + (s.gear.armour ?? 0) >= 3, (s) => [Math.min(3, (s.gear.forge ?? 0) + (s.gear.armour ?? 0)), 3]], rich: ['Heavy pockets', 'Hold 250 coins at once', (s) => s.coins >= 250], hats: ['A better hat', 'Own 4 hats', (s) => s.hats.length >= 4, (s) => [Math.min(4, s.hats.length), 4]],
+  gear: ['Sharpened both halves', 'Improve your weapon or armour 3 times', (s) => (s.gear.forge ?? 0) + (s.gear.armour ?? 0) >= 3, (s) => [Math.min(3, (s.gear.forge ?? 0) + (s.gear.armour ?? 0)), 3]], rich: ['Heavy pockets', 'Hold 250 coins at once', (s) => s.coins >= 250], hats: ['A better hat', 'Own 4 hats', (s) => pieces(s, 'Hat').length >= 4, (s) => [Math.min(4, pieces(s, 'Hat').length), 4]],
   trio: ['Somebody told a newspaper', 'Be called the Blessed One', (s) => (s.step.lostisle ?? 0) >= 5 && !!s.got.kings],
   house: ['Somewhere to put the hat', 'Buy a house of your own', (s) => Object.keys(s.homes).length > 0], five: ['Look at you', 'Reach level 5', (s) => s.lvl >= 5], four: ['Four seals', 'Carry the seal of every capital', (s) => seals(s) >= 4, (s) => [seals(s), 4]],
 };

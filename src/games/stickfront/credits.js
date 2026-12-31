@@ -8,7 +8,7 @@ import { ROOMS } from './rooms.js';
 import * as sound from './sound.js';
 import { makers } from './intro.js';
 import { backBtn, btn, h, ink } from './ui.js';
-import { ARMS, FITS } from './wares.js';
+import { ARMS, BITS, FITS } from './wares.js';
 
 const CCBY = 'CC BY 4.0', TANNER = ['Tanner Helland', 'https://github.com/tannerhelland/free-music'];
 /** [file, name, who, where it's from, licence, where you hear it] */
@@ -49,7 +49,7 @@ export const PARTS = [
     ['Harder, not longer', `${Object.values(HARD).map((q) => q.name).join(', ').replace(/, (?=[^,]*$)/, ' and ')} change how enemies behave, and never how much health they have.`, 'https://aztez.com/blog/2011/01/24/difficulty-in-beat-em-ups/']]],
 ];
 /** Counted from the game, so it's never out of date. */
-export const counts = () => { const W = Object.values(WORLD); return [[W.length, 'islands to walk around'], [new Set(W.flatMap((w) => w.people.map((p) => p.name))).size, 'people with something to say'], [Object.keys(ROOMS).length, 'places to go inside'], [W.reduce((n, w) => n + Object.keys(w.fights).length, 0) + Object.values(JOBS).filter((j) => j.fight).length, 'fights'], [Object.keys(SKILLS).length, 'attacks and skills'], [Object.keys(FITS).length, 'outfits'], [Object.keys(ARMS).length, 'weapons'], [Object.keys(GOALS).length, 'awards']]; };
+export const counts = () => { const W = Object.values(WORLD); return [[W.length, 'islands to walk around'], [new Set(W.flatMap((w) => w.people.map((p) => p.name))).size, 'people with something to say'], [Object.keys(ROOMS).length, 'places to go inside'], [W.reduce((n, w) => n + Object.keys(w.fights).length, 0) + Object.values(JOBS).filter((j) => j.fight).length, 'fights'], [Object.keys(SKILLS).length, 'attacks and skills'], [Object.keys(FITS).length, 'outfits'], [Object.keys(BITS).length, 'hats, shields, chest and back pieces'], [Object.keys(ARMS).length, 'weapons'], [Object.keys(GOALS).length, 'awards']]; };
 
 /** The whole page, over the islands. It scrolls by itself, slowly, and waits whenever you take over. */
 export function credits({ back, assets, calm }) {

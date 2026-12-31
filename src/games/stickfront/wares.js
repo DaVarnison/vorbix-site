@@ -65,9 +65,77 @@ export const SPEC = {
   lampasker: ['Light', { force: 20, rate: .98 }], firstover: ['Padded', { hp: 12, crit: .04 }], bellringer: ['Light', { drink: 1, hp: 8 }], stringarcher: ['Light', { crit: .04, dodge: .04 }], ropewarden: ['Plated', { take: .94, brace: .85 }],
   keeper: ['Light', { dodge: .05, rate: .97 }], goatsuit: ['Padded', { hp: 16, dodge: .03 }], moth: ['Light', { dodge: .06, force: 8 }], oilskin: ['Padded', { take: .94, brace: .85 }], redsail: ['Light', { crit: .05, rate: .97 }], underroot: ['Light', { rest: 6, force: 8 }], goldleaf: ['Light', { force: 16, take: .97 }], lightsoff: ['Padded', { rate: .95, hp: 8 }], miner: ['Padded', { hp: 24 }], crows: ['Light', { crit: .06, dodge: .03 }],
 };
+/**
+ * Single pieces, for when you aren't wearing a whole outfit. slot: where it goes. parts: how it looks, in the words folk.js uses, and anything it leaves out stays your own.
+ * fx: what it does, in the same words as SPEC. A hat, a back piece or a shield is worth one thing and a chest piece two, so a hat, chest and back together keep up with an outfit without beating it.
+ * They all live in the save's hats list, which is older than the other slots. A hat counts with any outfit. An outfit covers your chest and back, so those stop counting until it comes off. A shield counts for anybody who carries one.
+ */
+const P = (slot, from, name, how, about, fx, parts, price, made) => ({ slot, from, name, how, about, fx, parts, price, made });
+export const BITS = {
+  straw: P('Hat', 'shop', 'Straw hat', 'Highcrown tailor', 'For the farm in you', { hp: 4 }, {}, 10),
+  cap: P('Hat', 'shop', 'Felt cap', 'Highcrown tailor', 'A sensible hat', { hp: 6 }, {}, 15),
+  hood: P('Hat', 'shop', 'Traveller’s hood', 'Highcrown tailor', 'Keeps the cloud out', { dodge: .02 }, {}, 20),
+  bucket: P('Hat', 'shop', 'The good bucket', 'Highcrown armourer', 'It has been washed. The other one is for the goat', { brace: .92 }, { hat: 'bucket', hatCol: '#aab6c6' }, 25),
+  helm: P('Hat', 'shop', 'Guard helmet', 'Highcrown armourer', 'Pointy', { take: .97 }, {}, 30),
+  wizard: P('Hat', 'shop', 'Mage’s hat', 'Sandspire bazaar', 'It does a little. It looks incredible', { force: 10 }, {}, 45),
+  coif: P('Hat', 'shop', 'Chain cowl', 'Highcrown armourer', 'Cold in the morning. Cold in the afternoon as well', { take: .96 }, { hat: 'cowl', hatCol: '#aab6c6' }, 50),
+  sunwrap: P('Hat', 'shop', 'Sun turban', 'Sandspire bazaar', 'The stone in it hums when you are near an anchor', { force: 14 }, { hat: 'turban', hatCol: '#d9782f' }, 60),
+  plume: P('Hat', 'shop', 'Plumed helmet', 'Highcrown tailor', 'You could lead a parade', { crit: .03 }, {}, 60),
+  diver: P('Hat', 'shop', 'Cloud diver’s helmet', 'Hettie’s stall, Rootholm', 'You can hear your own breathing. So can everybody else', { take: .95 }, { hat: 'diver', hatCol: '#d9a441' }, 75),
+  horned: P('Hat', 'shop', 'Raider’s horns', 'Runa’s trade hall, Emberfell', 'Mind the door', { hp: 14 }, { hat: 'horns', hatCol: '#8a93a5' }, 65),
+  spotters: P('Hat', 'shop', 'Spotter’s goggles', 'Everrise', 'Everything has a little cross on it now', { crit: .04 }, { hat: 'goggles', hatCol: '#5a3b2a' }, 90),
+  crown: P('Hat', 'shop', 'A crown', 'Sandspire bazaar', 'Whose was it? Best not to ask', { purse: 1.2 }, {}, 150),
+
+  quilt: P('Chest', 'shop', 'Quilted jack', 'Highcrown armourer', 'Mostly blanket', { hp: 8, rest: 2 }, { wear: 'tunic', top: '#c9a26a', trim: '#8a4a3a', belt: '#6b432a', pat: 'net', patCol: '#a07c48' }, 45, 'Padded'),
+  jerkin: P('Chest', 'shop', 'Leather jerkin', 'Highcrown armourer', 'It creaks when you are being quiet', { dodge: .03, hp: 6 }, { wear: 'vest', top: '#efe2c6', trim: '#7a4a2c', belt: '#4a3424', pads: '#8a5a34' }, 60, 'Light'),
+  bark: P('Chest', 'shop', 'Bark vest', 'Hettie’s stall, Rootholm', 'Water it on Sundays', { rest: 4, brace: .9 }, { wear: 'vest', top: '#6f8a4a', trim: '#6b4a30', sleeve: '#6f8a4a', belt: '#4a3424', pat: 'leaf', patCol: '#7fae4c' }, 60, 'Padded'),
+  mail: P('Chest', 'shop', 'Chain shirt', 'Highcrown armourer', 'Forty thousand rings. Alder will tell you about each one', { take: .95, hp: 6 }, { wear: 'tunic', top: '#aab6c6', trim: '#6d788e', belt: '#5a3b2a', pat: 'feather', patCol: '#c3cedc', collar: '#6d788e' }, 80, 'Plated'),
+  scales: P('Chest', 'shop', 'Bronze scales', 'Bronze and gold, Sandspire', 'Somebody has polished every one', { take: .96, crit: .03 }, { wear: 'tunic', top: '#c98a3a', trim: '#8a2f4a', belt: '#8a2f4a', pat: 'feather', patCol: '#e0ac52', pads: '#e8b23a', collar: '#e8b23a' }, 90, 'Plated'),
+  bearish: P('Chest', 'shop', 'Bear-ish coat', 'Runa’s trade hall, Emberfell', 'No bears. They were very clear about that', { hp: 16, brace: .88 }, { wear: 'coat', top: '#6b4630', trim: '#4a3022', belt: '#3a2a2a', fur: '#c9a882', pat: 'shag', patCol: '#8a6040' }, 85, 'Padded'),
+  breast: P('Chest', 'shop', 'Breastplate', 'Highcrown armourer', 'Good against swords, turnips and hugs', { take: .93, brace: .9 }, { wear: 'plate', top: '#5b6a86', trim: '#c3cedc', sleeve: '#c3cedc', belt: '#5a3b2a', pads: '#c3cedc' }, 120, 'Plated'),
+  wires: P('Chest', 'shop', 'Warm wires', 'Everrise', 'It knows when you are cold, and it is pleased about it', { rate: .96, force: 10 }, { wear: 'tunic', top: '#2b2f45', trim: '#7fe0f0', belt: '#4a5068', pat: 'lines', patCol: '#7fe0f0' }, 110, 'Light'),
+  guildmail: P('Chest', 'unlock', 'Guild plate', 'Ten jobs off the boards', 'Tully had it made. She will say it was lying about', { take: .95, purse: 1.15 }, { wear: 'plate', top: '#6d5236', trim: '#e0bf7a', sleeve: '#6d5236', belt: '#3a2a20', pads: '#e0bf7a', badge: 1 }, undefined, 'Plated'),
+
+  cape: P('Back', 'shop', 'Cape', 'Highcrown tailor', 'It swishes', { dodge: .02 }, { cape: 'team' }, 50),
+  pack: P('Back', 'shop', 'Travel pack', 'Highcrown tailor', 'It has a loaf in it. It has always had a loaf in it', { hp: 10 }, { back: 'pack', backCol: '#a8703f' }, 40),
+  tent: P('Back', 'shop', 'Rolled tent', 'Runa’s trade hall, Emberfell', 'Sleeps one, or two who are not speaking', { rest: 3 }, { back: 'roll', backCol: '#c9503f' }, 45),
+  quiver: P('Back', 'shop', 'Spare quiver', 'Hettie’s stall, Rootholm', 'You do not need a bow. People still get out of the way', { crit: .03 }, { back: 'quiver', backCol: '#7a4a2c' }, 55),
+  shellback: P('Back', 'shop', 'Borrowed shell', 'Highcrown armourer', 'The tortoise got a bigger one. Everybody is happy', { take: .97 }, { back: 'shell', backCol: '#6f9a4a' }, 65),
+  kitepack: P('Back', 'shop', 'Folded kite', 'Sandspire bazaar', 'It wants to be up there. You can feel it', { dodge: .03 }, { back: 'kite', backCol: '#e8b23a' }, 60),
+  furcloak: P('Back', 'shop', 'Winter cloak', 'Runa’s trade hall, Emberfell', 'It weighs as much as Pip', { hp: 14 }, { cape: '#4a3f52', fur: '#e9ddc2' }, 80),
+  shardjar: P('Back', 'shop', 'Jar of chips', 'Everrise', 'Swept up off the street. It is a night light, mostly', { force: 14 }, { back: 'jar', backCol: '#7fe0f0' }, 90),
+  mosscloak: P('Back', 'find', 'Moss cloak', 'In the dark, under Rootholm', 'It has a snail. The snail was here first', { rest: 5 }, { cape: '#5f7f42', fur: '#8fae5a' }),
+
+  lid: P('Shield', 'shop', 'Pot lid', 'Highcrown smithy', 'The pot is still looking for it', { brace: .92 }, { shield: 'lid', col: '#aab6c6' }, 20),
+  roundel: P('Shield', 'shop', 'Round shield', 'Highcrown armourer', 'It rolls. Hold on to it', { brace: .85 }, { shield: 'disc', col: '#3f6fd0' }, 45),
+  barkshield: P('Shield', 'shop', 'Bark shield', 'Hettie’s stall, Rootholm', 'Any dents grow back by morning', { rest: 3 }, { shield: 'bark', col: '#8a6040' }, 55),
+  longshield: P('Shield', 'shop', 'Long shield', 'Highcrown armourer', 'You can hide your whole self behind it, if you keep your feet in', { take: .96 }, { shield: 'long', col: '#b8434f' }, 80),
+  sunface: P('Shield', 'shop', 'Sun shield', 'Bronze and gold, Sandspire', 'It is polished so well that people swing at their own face', { dodge: .03 }, { shield: 'sun', col: '#e8b23a' }, 75),
+  ringboard: P('Shield', 'shop', 'Plank shield', 'Runa’s trade hall, Emberfell', 'It was a very good door', { hp: 14 }, { shield: 'plank', col: '#a8703f' }, 70),
+  foldout: P('Shield', 'shop', 'Fold-out shield', 'Everrise', 'It is the size of a coin until it hears shouting', { brace: .78 }, { shield: 'fold', col: '#3a4460' }, 110),
+  noticeboard: P('Shield', 'unlock', 'Bit of the job board', 'Five jobs off the boards', 'One of the papers still says LOST: HAT', { purse: 1.12 }, { shield: 'board', col: '#b98a55' }),
+};
+/** The places a piece can go. */
+export const PLACES = ['Hat', 'Chest', 'Back', 'Shield'];
+/** Who carries a real shield. The other two hold up light instead. */
+export const BEARERS = ['warrior', 'hunter', 'paladin'];
+/** Your pieces for one place. */
+export const pieces = (s, slot) => [...new Set(s.hats ?? [])].filter((k) => Object.hasOwn(BITS, k) && BITS[k].slot === slot);
+/** An outfit that brings its own hat is a bit better with it on. */
+export const OWN_HAT = { hp: 8 };
+/** What one thing does, whether it's an outfit or a piece. */
+export const fxOf = (k) => (k && typeof k === 'object' ? k : SPEC[k]?.[1] ?? (Object.hasOwn(BITS, k ?? '') ? BITS[k].fx : {}));
+/** Everything you've got on that does something: the outfit, or your chest and back, and then your hat. */
+export function wearing(s) {
+  const L = s.look ?? {}, F = Object.hasOwn(FITS, L.outfit ?? '') ? FITS[L.outfit] : null, mine = (k, slot) => pieces(s, slot).includes(k);
+  return [...(F ? [fxOf(L.outfit)] : [mine(L.chest, 'Chest') && fxOf(L.chest), mine(L.back, 'Back') && fxOf(L.back)]), F?.hat && L.hat === 'own' ? OWN_HAT : mine(L.hat, 'Hat') && fxOf(L.hat), BEARERS.includes(s.cls) && mine(L.shield, 'Shield') && fxOf(L.shield)].filter(Boolean);
+}
+/** Several of them as one, to compare with. */
+export const together = (l) => { const out = {}; for (const fx of l) for (const [k, n] of Object.entries(fx)) out[k] = ['take', 'rate', 'brace', 'purse'].includes(k) ? (out[k] ?? 1) * n : (out[k] ?? 0) + n; return out; };
+
 /** The same thing in words, for a label: [what, how much, is it better than than]. */
 const MADE = { hp: ['Health', (n) => `+${n}`], force: ['Life energy', (n) => `+${n}`], take: ['Damage you take', (n) => `-${Math.round((1 - n) * 100)}%`, 1], rate: ['Attack speed', (n) => `+${Math.round((1 / n - 1) * 100)}%`, 1], crit: ['Double damage', (n) => `${Math.round(n * 100)}% of hits`], dodge: ['Misses you', (n) => `${Math.round(n * 100)}% of hits`], brace: ['Blocking costs', (n) => `-${Math.round((1 - n) * 100)}%`, 1], purse: ['Coins from fights', (n) => `+${Math.round((n - 1) * 100)}%`], rest: ['Health for each knockout', (n) => `+${n}`], drink: ['Life energy a hit', (n) => `+${n}`] };
-export const specOf = (k, than) => { const a = SPEC[k]?.[1] ?? {}, b = SPEC[than]?.[1] ?? {}; return Object.keys(MADE).filter((q) => q in a).map((q) => { const [name, show, less] = MADE[q], zero = ['hp', 'force', 'crit', 'dodge', 'rest', 'drink'].includes(q) ? 0 : 1; return [name, show(a[q]), than === k ? 0 : Math.sign(a[q] - (b[q] ?? zero)) * (less ? -1 : 1)]; }); };
+export const specOf = (k, than) => { const a = fxOf(k), b = fxOf(than); return Object.keys(MADE).filter((q) => q in a).map((q) => { const [name, show, less] = MADE[q], zero = ['hp', 'force', 'crit', 'dodge', 'rest', 'drink'].includes(q) ? 0 : 1; return [name, show(a[q]), than === k ? 0 : Math.sign(a[q] - (b[q] ?? zero)) * (less ? -1 : 1)]; }); };
 
 /** What a weapon can do to somebody besides hurt: [name, what happens, colour]. */
 export const STATUS = {
@@ -128,11 +196,12 @@ export const chance = (fx) => (fx ? `${STATUS[fx[0]][0]}${fx[1] < 1 ? `, ${Math.
 const heard = (k) => (s) => !!s.notes?.includes(`old-${k}`);
 /** Things you're given for doing something, and what that was. */
 export const EARNED = {
+  noticeboard: (s, m, n) => n.jobs >= 5, guildmail: (s, m, n) => n.jobs >= 10,
   adventurer: (s) => !!s.own.badge, greenleaf: (s, m) => m.includes('rootholm'), rootwood: (s, m) => m.includes('rootholm'), lastoff: (s, m) => m.includes('sunspire'), sun: (s, m) => m.includes('sunspire'), leaning: (s, m) => m.includes('lostisle'), goodguest: (s, m) => m.includes('emberfell'), axe: (s, m) => m.includes('emberfell'), mallet: (s, m) => m.includes('highcrown'), bridgehand: (s, m) => m.includes('highcrown'),
   buttons: (s) => Object.keys(s.awards ?? {}).length >= 20, crumbs: (s) => ['crowsrest', 'halfpenny', 'pigeonrock', 'frostlight', 'glass'].every((k) => s.seen?.[k]),
   wayfarer: (s, m, n) => n.jobs >= 20, longview: (s, m, n) => n.jobs >= 20, norman: (s, m, n) => n.papers, lampasker: heard('mage'), firstover: heard('warrior'), bellringer: heard('priest'), stringarcher: heard('hunter'), ropewarden: heard('paladin'), crows: (s) => !!s.own.gauntlet, crow: (s) => !!s.own.gauntlet,
 };
 /** Anything you've earned since last time. m: the islands you have a medal for. n: jobs done, and whether you've read every paper. */
-export function earn(s, m, n) { const got = []; for (const [k, f] of Object.entries(EARNED)) { const l = ARMS[k] ? s.arms : s.fits; if (!l.includes(k) && f(s, m, n)) { l.push(k); got.push(k); } } return got; }
+export function earn(s, m, n) { const got = []; for (const [k, f] of Object.entries(EARNED)) { const l = ARMS[k] ? s.arms : BITS[k] ? (s.hats ??= []) : s.fits; if (!l.includes(k) && f(s, m, n)) { l.push(k); got.push(k); } } return got; }
 /** For shops: the same things, with a price on. */
-export const STOCK = Object.fromEntries([...Object.entries(FITS), ...Object.entries(ARMS)].filter(([, q]) => q.from === 'shop').map(([k, q]) => [k, { name: q.name, about: q.about ?? 'A whole outfit. It comes with the hat, if there is one', price: q.price, kind: FITS[k] ? 'fit' : 'arm' }]));
+export const STOCK = Object.fromEntries([...Object.entries(FITS), ...Object.entries(ARMS), ...Object.entries(BITS)].filter(([, q]) => q.from === 'shop').map(([k, q]) => [k, { name: q.name, about: q.about ?? 'A whole outfit. It comes with the hat, if there is one', price: q.price, kind: FITS[k] ? 'fit' : ARMS[k] ? 'arm' : BITS[k].slot.toLowerCase() }]));

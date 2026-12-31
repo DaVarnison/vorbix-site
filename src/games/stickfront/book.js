@@ -46,9 +46,9 @@ export const doodle = (k) => copy(`d${k}`, () => { const a = new Art(3.4, 3.2, 6
 export const loosePage = (w, h2) => copy(`l${w}${h2}`, () => leaf(w / 100, h2 / 100, 1), 'sf-leafpic'), marker = (i) => copy(`r${i}`, () => ribbon(CLOTH[i]), 'sf-ribbon');
 
 /** You, the way you stand about, breathing. o: what adventure.js gives the painter. held, arms: whatever's in your hand. */
-export function selfie(o, held, arms) {
-  const c = document.createElement('canvas'), g = c.getContext('2d'), who = { ...folk(recipe({ ...FACTIONS.vanguard, nation: 'vanguard', ...o }), 'vanguard', o.armor), held, look: arms }, K = 5.4; c.width = 620; c.height = 640; c.className = 'sf-selfie'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'You');
-  let last = -1, seen = false; const draw = (ms = 0) => { if (seen && !c.isConnected) return; seen ||= c.isConnected; const t = ms / 1000; if (t - last > .045 || last < 0) { last = t; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 620, 640); g.setTransform(K, 0, 0, K, 280, 600); windfolk(g, who, pose('idle', t, held), { t, plain: true, look: .2 + Math.sin(t * .7) * .3 }); } if (!CALM) requestAnimationFrame(draw); };
+export function selfie(o, held, arms, guard) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), who = { ...folk(recipe({ ...FACTIONS.vanguard, nation: 'vanguard', ...o }), 'vanguard', o.armor), held, look: arms }, K = 5.4; if (guard) who.shield = who.guard ?? who.team; c.width = 620; c.height = 640; c.className = 'sf-selfie'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'You');
+  let last = -1, seen = false; const draw = (ms = 0) => { if (seen && !c.isConnected) return; seen ||= c.isConnected; const t = ms / 1000; if (t - last > .045 || last < 0) { last = t; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 620, 640); g.setTransform(K, 0, 0, K, 280, 600); windfolk(g, who, guard && !['staff', 'bell'].includes(held) ? { ...pose('idle', t, held), ax: -.5, ay: .56, wp: -.8, bx: .8, by: .2, shield: 1 } : pose('idle', t, held), { t, plain: true, look: .2 + Math.sin(t * .7) * .3 }); } if (!CALM) requestAnimationFrame(draw); };
   draw(1000); return c;
 }
 /** A picture stuck in with tape. */

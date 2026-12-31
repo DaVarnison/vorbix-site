@@ -103,7 +103,7 @@ Attack and block are round, specials are square and always the same size, and th
 
 ## The bag
 
-A leather satchel lying open, painted by `satchel.js`. You stand on the left with what you're wearing in slots round you, and an empty slot has a faint drawing of what goes there. The pockets are all the same size, so everything has to be readable at 60 pixels: one shape, one idea, and no two things alike. Clothes are shown without the head. What you've picked out is explained on a paper tag on a string.
+A leather satchel lying open, painted by `satchel.js`. You stand on the left with what you're wearing in slots round you, and an empty slot has a faint drawing of what goes there. A hat, chest or back piece is drawn by itself, as if you'd just stepped out of it, and only a whole outfit is drawn on you. The pockets are all the same size, so everything has to be readable at 60 pixels: one shape, one idea, and no two things alike. Clothes are shown without the head. What you've picked out is explained on a paper tag on a string.
 
 Every kind of paper in the game has its own paper (`papers.js`): torn journal pages, wrapping paper, squared paper, music, letters folded in three.
 
