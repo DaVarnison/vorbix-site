@@ -33,7 +33,7 @@ export function createCombat(w) {
     for (const f of B.foes) greet(f);
   }
   /** A bar over somebody's head. A boss gets a long one across the top, and a name card. */
-  function greet(f) { const m = meter(f.boss ? '.long' : ''), el = h(`.sf-foe${f.boss ? '.boss' : ''}`, {}, h('b', {}, f.name), m.el); bars.append(el); foes.set(f, { m, el }); if (f.boss) { bars.append(h('.sf-bosscard', { onanimationend(e) { if (e.target === this) this.remove(); } }, h('b', {}, f.name), h('span', {}, f.boss), h('small', {}, `Level ${f.lvl}`))); sound.play('boom'); stage.jolt = Math.max(stage.jolt, .3); } }
+  function greet(f) { const m = meter(f.boss ? '.long' : ''), el = h(`.sf-foe${f.boss ? '.boss' : ''}`, {}, h('b', {}, f.name), m.el); bars.append(el); foes.set(f, { m, el }); if (f.boss) { sound.play('boom'); stage.jolt = Math.max(stage.jolt, .3); } }
   const cheers = [[30, 'Unbelievable!'], [20, 'Wild!'], [12, 'Lovely!'], [6, 'Nice!']], arcs = [], ropes = [], spikes = [], clouds = [];
   const setLooks = (l) => { looks = l; };
   function number(x, y, text, cls = '') { if (bars.children.length > 40) return; const p = stage.spot(stage.pos.clone().set(X(x), Y(y), 0)); if (!p) return; const n = h(`.sf-hit${cls}`, { onanimationend() { this.remove(); } }, text); n.style.left = `${(p[0] + (Math.random() - .5) * 26).toFixed(0)}px`; n.style.top = `${p[1].toFixed(0)}px`; bars.append(n); }
