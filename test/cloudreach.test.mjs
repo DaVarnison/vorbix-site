@@ -291,11 +291,11 @@ test('the way in to a building is at its door, not on whatever is over it', () =
   assert.deepEqual(bad, []);
 });
 test('scenes only use people and moves that exist, and Highcrown starts out knowing you', async () => {
-  const { fresh } = await game(), s = fresh(), moves = new Set(['wait', 'see', 'near', 'up', 'ease', 'cut', 'enter', 'go', 'leave', 'face', 'pose', 'tint', 'snow', 'dark', 'hide', 'alone', 'prop', 'bird', 'play', 'tune', 'jolt', 'stay', 'spit']), ids = new Set(Object.values(WORLD).flatMap((w) => w.people.flatMap((p) => [p.id, p.name]))); let n = 0;
+  const { fresh } = await game(), s = fresh(), moves = new Set(['wait', 'see', 'near', 'up', 'ease', 'cut', 'enter', 'go', 'leave', 'face', 'pose', 'tint', 'snow', 'dark', 'hide', 'alone', 'prop', 'bird', 'play', 'tune', 'air', 'jolt', 'stay', 'spit']), ids = new Set(Object.values(WORLD).flatMap((w) => w.people.flatMap((p) => [p.id, p.name]))); let n = 0;
   const check = (l) => { for (const d of l) { if (Array.isArray(d) || typeof d === 'string') continue; n++; for (const k in d) assert.ok(moves.has(k), k); for (const [who] of [...d.enter ?? [], ...d.go ?? []]) assert.ok(who === 'me' || cast.has(who), who); for (const who of [...Object.keys(d.face ?? {}), ...Object.keys(d.pose ?? {}), ...(typeof d.see === 'string' ? [d.see] : [])]) assert.ok(who === 'me' || ids.has(who), who); assert.ok((d.wait ?? 0) < 6, 'nobody wants to wait that long'); } };
   const a = { s, along: () => 9, step: 1, event: (k, f) => f(), say: (l) => check(l), give() {}, next() {}, fight() {}, map() {}, learn() {} }; for (const k of ['night', 'dawn', 'morning']) check(BIRTHDAY[k]); for (const k of ['special', 'bout', 'kite']) check(PRACTICE.lessons[k]);
   for (const q of WORLD.highcrown.quest.slice(0, 7)) { check(typeof q.talk === 'function' ? q.talk(a) : q.talk ?? []); check(typeof q.after === 'function' ? q.after(a) : q.after ?? []); q.then?.(a); } check(ROOMS.guardhall.first(a)); assert.ok(n > 40);
-  assert.equal(STANDING[standing(s, 'highcrown')][0], 'Known here'); assert.equal(STANDING[standing(s, 'rootholm')][0], 'Stranger'); assert.equal(Object.keys(PRACTICE.lessons).length, 9);
+  assert.equal(STANDING[standing(s, 'highcrown')][0], 'Known here'); assert.equal(STANDING[standing(s, 'rootholm')][0], 'Stranger'); assert.equal(Object.keys(PRACTICE.lessons).length, 9); assert.deepEqual(PRACTICE.items.map((i) => i.id).filter((k) => !PRACTICE.lessons[k]), [], 'everything in the yard is part of a lesson');
 });
 test('the diary only knows what you know', async () => {
   const { fresh } = await game(), s = fresh(), order = []; assert.equal(written(s).length, 0); s.step.practice = 8; let had = written(s).length; assert.equal(had, 2);

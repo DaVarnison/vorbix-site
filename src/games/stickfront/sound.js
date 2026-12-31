@@ -1,5 +1,5 @@
 // Music and sound effects. Files and credits live in public/arcade/stickfront/.
-const LEVEL = { rifle: .55, shotgun: .6, boom: .9, rocket: .45, turn: .3, click: .35, 'step-grass': .3, 'step-snow': .35, 'step-hard': .25, spark: .3, bounce: .4, page: .5, hover: .22, open: .45, shut: .45, swing: .5, swing2: .3, cast: .4, cast2: .4 };
+const LEVEL = { rifle: .55, shotgun: .6, boom: .9, rocket: .45, turn: .3, click: .35, 'step-grass': .3, 'step-snow': .35, 'step-hard': .25, spark: .3, bounce: .4, page: .5, hover: .22, open: .45, shut: .45, swing: .5, swing2: .3, cast: .4, cast2: .4, bell: .8, ding: .4 };
 const ALSO = { throw: ['throw', 'swing', 'swing2'], spark: ['spark', 'cast', 'cast2'] }; // the same thing never sounds quite the same twice
 let tune = .3, loud = 1, hush = .2, around = null, aroundName = '', base = '', ac, muted = false, song = null, songName = '';
 const clips = {}, last = {};

@@ -43,8 +43,8 @@ credit on the game page: keep it there for as long as they're used.**
 All CC0 1.0, via the `game-sound-effects` package. Most are by
 [Kenney](https://kenney.nl) (Impact Sounds, Sci-fi Sounds, RPG Audio, Interface
 Sounds, Music Jingles). `rifle`, `shotgun`, `throw`, `splash`, `swing`, `cast`
-and everything in `air/` are by
-[OpenGameArt](https://opengameart.org) contributors.
+and everything in `air/` except `bells` are by
+[OpenGameArt](https://opengameart.org) contributors. `bell`, `ding` and `air/bells` are our own, made with code.
 
 ## Movement
 
