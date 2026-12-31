@@ -1,10 +1,10 @@
 // The painted night, as numbers: when everything in it happens and where. The painting is in midnight.js.
-export const LEFT = 612, RIGHT = 1012, TOP = 480, SIZE = 375, DROP = 278, OUT = 8.15, CRACK = 10.6, LET = 11.5, HELD = 14, LAMP = [RIGHT - 139, TOP - 17];
+export const LEFT = 496, RIGHT = 1128, TOP = 480, SIZE = 375, DROP = 412, OUT = 8.15, CRACK = 10.6, LET = 11.5, HELD = 14, LAMP = [RIGHT - 139, TOP - 17];
 export const cl = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const e = cl(v); return e * e * (3 - 2 * e); }, during = (t, a, b) => ease((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k;
 /** Where it can be stopped and started: each part is one beat of the scene, in seconds. */
 export const BEATS = [[0, 5.2], [5.2, 10.2], [10.2, 15.4], [15.4, 20], [20, 25]];
 /** Where the camera is: time, across, down, how close. */
-const EYE = [[0, 812, 470, .8], [2.4, 840, 475, .9], [5.2, 1000, 482, 1.5], [8.3, 990, 480, 1.68], [10.2, 1000, 500, 1.5], [11.6, 1000, 515, 1.35], [14.2, 1010, TOP + DROP - 30, 1.2], [16.8, 1008, TOP + DROP - 35, 1.26], [20.2, 830, 610, .82], [24.4, LEFT + 6, TOP - 20, 1.42], [25, LEFT + 6, TOP - 20, 1.44]];
+const EYE = [[0, 812, 484, .6], [2.4, 850, 484, .67], [5.2, RIGHT - 12, 482, 1.5], [8.3, RIGHT - 22, 480, 1.68], [10.2, RIGHT - 12, 500, 1.5], [11.6, RIGHT - 12, 515, 1.35], [14.2, RIGHT - 2, TOP + DROP - 30, 1.2], [16.8, RIGHT - 4, TOP + DROP - 35, 1.26], [20.2, 830, 670, .62], [24.4, LEFT + 6, TOP - 20, 1.42], [25, LEFT + 6, TOP - 20, 1.44]];
 export const eyeAt = (t) => { const i = Math.max(0, EYE.findLastIndex((k) => k[0] <= t)), a = EYE[i], b = EYE[i + 1] ?? a, k = b === a ? 0 : ease((t - a[0]) / (b[0] - a[0])); return [1, 2, 3].map((j) => lerp(a[j], b[j], k)); };
 /** How far it has fallen, t seconds in. It's caught with a bump. */
 export const fallen = (t) => { if (t < LET) return 0; if (t < HELD) return DROP * ((t - LET) / (HELD - LET)) ** 2; const q = t - HELD; return DROP + Math.exp(-3.4 * q) * Math.sin(9 * q) * 26; };
