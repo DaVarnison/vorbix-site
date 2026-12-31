@@ -82,6 +82,12 @@ export const JUNGLE = {
   saprun(Art, { w = 8 }) { const A = new Art(w, .8, 32); A.part([...Array.from({ length: Math.round(w * 2) + 1 }, (_, i) => [i / 2, .42 + (i % 2 ? .08 : 0)]), [w, 0], [0, 0]], '#f0993a', { dots: 0, lo: 0, hi: 0, line: 0 }); A.part([[0, .1], [w, .1], [w, .28], [0, .28]], '#ffc46a', { dots: 0, lo: 0, line: 0 }); for (let x = .6; x < w - .4; x += 1.3) A.curl(x, .3, .13, 1, '#fff0bd', .05, 0); return A; },
   /** A rib of root, round the tunnel. n picks which way it leans. */
   rootrib(Art, { n = 0 }) { const A = new Art(5, 3.4, 33 + n), d = n % 2 ? -1 : 1, X = (x) => 2.5 + d * x; A.stroke([[X(-1.9), 0], [X(-2.1), 1.3], [X(-1.5), 2.6], [X(-.2), 3.1], [X(1.2), 2.9], [X(2), 1.9], [X(1.9), .8]], '#7d5638', .34); A.stroke([[X(-1.2), 2.8], [X(-.7), 2.1], [X(-.9), 1.6]], '#8a6240', .15); A.stroke([[X(.9), 2.95], [X(1.1), 2.3]], '#8a6240', .12); A.curl(X(-.75), 1.5, .15, d, '#8a6240', .08); return A; },
+  /** The root that went looking for the island next door, and found it. It holds the road up from underneath. */
+  holdroot(Art) {
+    const A = new Art(11, 5, 41), b = '#7d5638', l = '#8a6240'; A.stroke([[1.2, 3.1], [2.2, 1.9], [3.6, 1.5], [4.3, .8]], l, .2); A.stroke([[5.2, 2.9], [6, 1.9], [7.2, 1.6]], l, .17); A.curl(4.4, .45, .2, 1, l, .1); A.curl(7.3, 1.25, .17, 1, l, .09);
+    A.part([[0, 4.5], [1.6, 4.45], [3.4, 4.1], [5.2, 4.15], [7, 3.7], [8.5, 3.6], [9.7, 2.9], [10.3, 1.7], [9.9, .7], [9.2, .55], [9.5, 1.5], [9, 2.4], [8, 2.7], [6.6, 2.65], [5, 3], [3.3, 2.8], [1.6, 2.7], [0, 2.3]], b, { inside: A.boards(b, .5) });
+    A.stroke([[8.1, 3.9], [8.9, 3.1], [8.8, 1.9], [8.1, 1.2]], l, .26); A.curl(8, .7, .26, -1, l, .13); for (const [x, y, r] of [[1.1, 4.4, .3], [4.3, 4.1, .24], [6.8, 3.75, .3], [10.1, 2.4, .26]]) A.leaves(x, y, r, '#6fae5a', 4); return A;
+  },
   /** The middle of everything: where all the roots come together, and what's shining between them. */
   rootheart(Art) {
     const A = new Art(9, 6.6, 36), m = 4.5; A.part([[m - 1.9, 6.4], [m + 1.9, 6.4], [m + 2.3, 4.4], [m + 1.5, 2.2], [m + .4, .5], [m - .5, .5], [m - 1.6, 2.4], [m - 2.2, 4.5]], '#e58a34', { dots: 0, lo: .12 }); A.part([[m - 1, 6.4], [m + 1, 6.4], [m + 1.2, 4.6], [m + .4, 1.9], [m - .5, 1.9], [m - 1.1, 4.4]], '#ffd078', { dots: 0, lo: 0, line: 0 }); A.curl(m, 4.2, .5, 1, '#fff3c9', .15, .02);
