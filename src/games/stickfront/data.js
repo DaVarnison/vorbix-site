@@ -78,7 +78,7 @@ export const MAPS = {
 };
 
 export const RULES = {
-  hp: 100, turnTime: 30, walk: 360, speed: 150, sprint: 1.3, jump: 402, hang: .34, wade: .55, gravity: 1000,
+  hp: 100, turnTime: 30, walk: 360, speed: 150, sprint: 1.2, jump: 402, hang: .34, wade: .55, gravity: 1000,
   crateEvery: 3, medkit: 35, floodFrom: 26, floodStep: 18, water: 690,
 };
 

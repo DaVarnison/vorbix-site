@@ -166,7 +166,7 @@ test('blocking stops what comes from in front, and costs life energy until it br
   let b = make(), m = b.me; b.block(true); b.hurt(m, 20, -200, b.foes[0]); assert.equal(m.hp, 100); assert.ok(b.events.some((e) => e[0] === 'block' && e[2]), 'a last-moment block is perfect'); assert.ok(b.foes[0].rest > 1);
   b = make(); m = b.me; b.block(true); b.t += 1; b.hurt(m, 20, -200, b.foes[0]); assert.equal(m.hp, 100); assert.equal(m.force, 82); m.safe = 0; b.hurt(m, 20, 200); assert.ok(m.hp < 100, 'hits from behind get through'); const hp = m.hp; m.safe = 0; m.force = 5; b.hurt(m, 20, -200); assert.ok(m.hp < hp && !m.block && m.broken > 0); b.block(true); assert.ok(!m.block, 'a broken guard needs a moment'); m.broken = 0; m.force = 50; b.block(true); assert.ok(m.block); assert.ok(b.press('attack')); assert.ok(!m.block, 'attacking drops your guard');
   b = make(); m = b.me; b.foes[0].hp = 0; b.block(true); for (let i = 0; i < 20; i++) b.step(0); assert.ok(Math.abs(m.force - 95) < .01, `a held barrier burns life energy: ${m.force}`); m.force = .1; b.step(0); assert.ok(!m.block && m.force === 0);
-  const br = make(); br.me.ward = 'brace'; br.block(true); br.t += 1; br.hurt(br.me, 20, -200, br.foes[0]); assert.equal(br.me.force, 93); assert.equal(br.me.hp, 100);
+  const br = make(); br.me.ward = 'brace'; br.block(true); br.t += 1; br.hurt(br.me, 20, -200, br.foes[0]); assert.equal(br.me.force, 100, 'a real shield leaves your life energy alone'); assert.ok(Math.abs(br.breath.left - .93) < 1e-9); assert.equal(br.me.hp, 100); br.me.safe = 0; br.breath.left = .02; br.t += 1; br.hurt(br.me, 20, -200, br.foes[0]); assert.ok(br.breath.out && !br.me.block && br.me.hp < 100); br.me.broken = 0; br.block(true); assert.ok(!br.me.block, 'no breath, no shield');
 });
 
 test('a heart gets you back up, and the last one sends you home', async () => {
@@ -325,7 +325,7 @@ test('Sandspire falls, everybody gets off, and nobody can lose anything by it', 
 });
 test('sprinting is faster along the ground, jumps are no higher, and a walk to the next island never lands you in its way back', () => {
   const land = WORLD.highcrown.build({}).land, go = (run, jump) => { const y = footing(land, { c: 245 }), sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'A', x: mid(245), y }] }, { faction: 'tide', fighters: [] }] }), u = sim.units[0]; let top = u.y; for (let i = 0; i < 16; i++) { sim.command(0, { c: 'move', mx: jump ? 0 : 1, jump: !!jump, run }); sim.step(); top = Math.min(top, u.y); } return { far: u.x - mid(245), top }; };
-  const walk = go(false), dash = go(true); assert.ok(dash.far > walk.far * 1.2 && dash.far < walk.far * 1.4, `${walk.far} ${dash.far}`); assert.equal(go(false, true).top, go(true, true).top);
+  const walk = go(false), dash = go(true); assert.ok(dash.far > walk.far * 1.1 && dash.far < walk.far * 1.3, `${walk.far} ${dash.far}`); assert.equal(go(false, true).top, go(true, true).top);
   for (const [k, w] of Object.entries(WORLD)) for (const e of [w.left, w.right]) if (e?.to) { const l = WORLD[e.to].build({ raised: true, lit: true }).land; assert.ok(mid(e.at) > 76 && l.w - mid(e.at) > 76, `${k} to ${e.to}`); }
 });
 
@@ -468,10 +468,11 @@ test('the job board always has work you can take, and seals what is above your r
   const s = { ...fresh(), isle: 'highcrown', seen: { highcrown: 1 }, jobs: {}, job: { id: 'apples', got: [] } }; assert.ok(!posted(s).open.includes('apples'), 'the one you have is not up for grabs');
 });
 test('brass birds mostly bring things, hardly ever coins, and half an hour of them is never a fortune', async () => {
-  const { REST, carries, many, mendBirds, rest } = await import('../src/games/stickfront/birds.js'), rng = seeded(7), n = { item: 0, coins: 0, heart: 0 }; let worst = 0, visits = 0;
+  const { REST, carries, first, many, mendBirds, rest } = await import('../src/games/stickfront/birds.js'), rng = seeded(7), n = { item: 0, coins: 0, heart: 0 }; let worst = 0, visits = 0;
   for (let run = 0; run < 400; run++) { let coins = 0; for (let t = 0; t < 1800; t += rest(rng) / 1000) { const g = carries({ hearts: 1 }, rng); n[g.kind]++; visits++; if (g.kind === 'coins') coins += g.n; if (g.kind === 'item') assert.ok(GOODS[g.k] || ['iron', 'cloth', 'dust'].includes(g.k)); } worst = Math.max(worst, coins); }
   assert.ok(n.item > visits * .75 && n.coins < visits * .15 && n.heart < visits * .1 && n.heart > 0, JSON.stringify(n)); assert.ok(worst < 30, `${worst} coins in half an hour`);
   for (let i = 0; i < 200; i++) assert.notEqual(carries({ hearts: HEARTS }, rng).kind, 'heart'); assert.equal(many({ birds: 0 }), 2); for (let i = 0; i < 50; i++) assert.ok(many({ birds: 4 }, rng) <= 3);
+  const waits = Array.from({ length: 2000 }, () => rest(rng) / 60000).sort((p, q) => p - q), at = (q) => waits[Math.floor(q * 2000)]; assert.ok(waits[0] >= 5 && waits[1999] <= 25 && at(.5) > 8 && at(.5) < 14 && at(.9) - at(.1) > 10, 'rare, and hard to guess'); for (let i = 0; i < 50; i++) assert.ok(first(rng) >= 120000 && first(rng) <= 300000);
   const f = { flock: 1e15 }; mendBirds(f, 1000); assert.ok(f.flock <= 1000 + REST[1] * 1000);
 });
 
@@ -526,4 +527,11 @@ test('ships only fly where there is sky to see them in', async () => {
 test('nothing you can walk into hides its own mark', async () => {
   const { readFileSync: read } = await import('node:fs'), src = read(new URL('../src/games/stickfront/adventure.js', import.meta.url), 'utf8'), z = +src.match(/const mark = .*?\{ z: (-?[\d.]+), s:/)[1], { ROOMS } = await import('../src/games/stickfront/rooms.js'), { WORLD } = await import('../src/games/stickfront/quest.js'); let n = 0;
   for (const [k, w] of Object.entries(WORLD)) { const isle = w.build({ own: {}, got: {}, step: {}, seen: {} }); for (const [id, r] of Object.entries(ROOMS)) if (r.isle === k && !r.from) for (const p of isle.pics) if (Math.abs(p.c - r.c) < 4 && p.z < -.6) { n++; assert.ok(p.z < z, `${id} on ${k}: ${p.name}`); } } assert.ok(n > 50 && z > 0); // whatever people walk in front of, the mark is in front of too
+});
+test('muscle runs on stamina, light runs on life energy, and paladins have both', async () => {
+  const { BREATH, TREES, ofLight, sweat } = await import('../src/games/stickfront/brawl.js'), land = WORLD.highcrown.build({}).land, y = footing(land, { c: 245 }), make = (cls, attack, at = 3) => { const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'A', cls, x: mid(245), y }] }, { faction: 'tide', fighters: [] }] }); sim.units[0].ground = true; return new Brawl({ land, hero: sim.units[0], loads: { attack }, foes: [{ name: 'B', hp: 900, kind: 'grunt', x: mid(245 + at), y }], rng: seeded(3) }); };
+  for (const [cls, T] of Object.entries(TREES)) for (const k of T.attacks) { const light = ['mage', 'priest'].includes(cls) || ['sunblade', 'verdict'].includes(k); assert.equal(ofLight(SKILLS[k]), light, k); assert.equal(sweat(SKILLS[k]) === 0, light, k); assert.equal(make(cls, k).me.ward, light ? 'ward' : 'brace', k); }
+  const hit = (b) => { b.me.cool.attack = 0; b.press('attack'); return b; }; let b = hit(make('warrior', 'longsword')); assert.ok(b.breath.left < .97 && b.breath.left > .9 && b.me.force >= 100); b = hit(make('mage', 'fire')); assert.equal(b.breath.left, 1);
+  b = make('warrior', 'longsword', 1); let n = 0; while (!b.breath.out && n < 60) { hit(b); n++; } assert.ok(n >= 15 && n <= 30, `${n} swings`); const hp = b.foes[0].hp; b.chain = 0; b.foes[0].safe = 0; b.g.crit = 0; hit(b); const weak = hp - b.foes[0].hp; b.breath.out = false; b.breath.left = 1; b.chain = 0; b.foes[0].safe = 0; const hp2 = b.foes[0].hp; hit(b); assert.ok(weak < hp2 - b.foes[0].hp, 'a tired swing still lands, but softer');
+  b = make('mage', 'fire'); b.want = 1; assert.ok(b.press('dodge')); assert.ok(Math.abs(b.breath.left - (1 - BREATH.dodge)) < 1e-9); b.me.roll = null; b.me.cool.dodge = 0; b.breath.out = true; assert.ok(!b.press('dodge')); b.foes = []; b.breath.left = 0; b.breath.rest = 0; n = 0; while (b.breath.out && n < 999) { b.step(0); n++; } assert.ok(n * .05 > 1 && n * .05 < 3, 'out of breath for a moment'); while (b.breath.left < 1 && n < 999) { b.step(0); n++; } assert.ok(n * .05 > 4.5 && n * .05 < 8, `${n * .05} seconds to fill`);
 });
