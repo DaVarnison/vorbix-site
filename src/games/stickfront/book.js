@@ -78,14 +78,26 @@ export function book({ tab, tabs, name, page, was, stay, room, go, close }) {
     wide ? null : h('.sf-bare.only', {}, paper(1)), h('.sf-spread', {}, wide ? h('.sf-bare.left', {}, paper(-1)) : null, wide ? h('.sf-bare.right', {}, paper(1)) : null, left, right), crossBtn(close));
   el.dataset.tab = tab; const old = (cls) => was?.querySelector(`.sf-text.${cls}`), rest = (n) => { if (n) n.inert = true; return n ?? null; };
   if (was && !turn && stay) { const y = ['left', 'right'].map((c) => old(c)?.scrollTop ?? 0), up = was.querySelector('.sf-spread').scrollTop; queueMicrotask(() => { if (left) { left.scrollTop = y[0]; right.scrollTop = y[1]; } el.querySelector('.sf-spread').scrollTop = up; }); }
-  if (wide && !CALM && !page.across && (turn || !was)) { // the page that turns: what you were reading on its front, bare paper on its back
-    const f = way < 0 && turn, spread = el.querySelector('.sf-spread'), flap = h(`.sf-turnleaf${f ? '.back' : ''}`, { 'aria-hidden': 'true' }, h('.sf-recto', {}, turn ? paper(f ? -1 : 1) : copy(`k${pw}${ph}`, () => front(pw, ph), 'sf-leafpic'), turn ? rest(old(f ? 'left' : 'right')) : null), h('.sf-recto.behind', {}, paper(f ? 1 : -1))), cover2 = turn ? h(`.sf-still${f ? '.right' : '.left'}`, { 'aria-hidden': 'true' }, paper(f ? 1 : -1), rest(old(f ? 'right' : 'left'))) : null;
-    spread.append(...[cover2, flap].filter(Boolean)); const done = () => { flap.remove(); cover2?.remove(); el.classList.remove('turning', 'opening'); }; flap.addEventListener('animationend', (e) => e.target === flap && done()); setTimeout(done, 1100);
+  if (!was && !CALM) opened(el, wide, paper, pw, ph, 1);
+  if (wide && !CALM && !page.across && turn) { // the page that turns: what you were reading on its front, bare paper on its back
+    const f = way < 0, flap = h(`.sf-turnleaf${f ? '.back' : ''}`, { 'aria-hidden': 'true' }, h('.sf-recto', {}, paper(f ? -1 : 1), rest(old(f ? 'left' : 'right'))), h('.sf-recto.behind', {}, paper(f ? 1 : -1))), still = h(`.sf-still${f ? '.right' : '.left'}`, { 'aria-hidden': 'true' }, paper(f ? 1 : -1), rest(old(f ? 'right' : 'left')));
+    el.querySelector('.sf-spread').append(still, flap); const done = () => { flap.remove(); still.remove(); el.classList.remove('turning'); }; flap.addEventListener('animationend', (e) => e.target === flap && done()); setTimeout(done, 1100);
   }
   return el;
 }
+/** The cover and two loose pages that swing over when the book opens, or back when it shuts. */
+function opened(el, wide, paper, pw, ph, way) {
+  const flap = (cls, face, back) => h(`.sf-swing${cls}`, {}, h('.sf-recto', {}, face), h('.sf-recto.behind', {}, back)), one = wide ? '' : '.whole';
+  const all = h(`.sf-swings${one}`, { 'aria-hidden': 'true' }, flap('.p2', paper(1), paper(-1)), flap('.p1', paper(1), paper(-1)), flap('.lid', copy(`k${pw}${ph}`, () => front(pw, ph), 'sf-leafpic'), paper(-1)));
+  el.append(all); if (way > 0) setTimeout(() => { all.remove(); el.classList.remove('opening'); }, 1150);
+}
+/** A book that was open, on its way back to the satchel. */
+export function shutting(el) {
+  const wide = !el.classList.contains('one'), w = parseFloat(el.style.getPropertyValue('--w')), h2 = parseFloat(el.style.getPropertyValue('--h')), pw = (w - 28) / (wide ? 200 : 100), ph = (h2 - 28) / 100;
+  el.classList.remove('opening', 'fresh', 'turning'); el.querySelectorAll('.sf-swings, .sf-turnleaf, .sf-still').forEach((q) => q.remove()); el.classList.add('closing'); opened(el, wide, (side) => copy(`p${side}${pw}${ph}`, () => leaf(pw, ph, side), 'sf-leafpic'), pw, ph, -1); return el;
+}
 /** The front of the book, for the moment before it opens. */
-function front(w, h2, name = 'Windloft') { const a = new Art(w, h2, 3, 130), m = w / 2 + .12; a.part([[0, .03], [w - .04, .05], [w - .03, h2 - .05], [0, h2 - .03]], COVER, { line: .07, lo: .2, hi: .1, dots: .7 }); a.box(0, .03, .3, h2 - .06, '#2c4f6b', O); for (const [d, l] of [[0, .045], [.1, .018]]) { a.g.strokeStyle = BRASS; a.g.lineWidth = l; a.g.beginPath(); a.g.roundRect(.55 + d, .3 + d, w - .85 - d * 2, h2 - .6 - d * 2, .22); a.g.stroke(); } for (const [x, y, sy] of [[w - .05, .04, 1], [w - .05, h2 - .04, -1]]) a.part([[x, y], [x - .62, y], [x - .48, y + sy * .17], [x - .17, y + sy * .48], [x, y + sy * .62]], BRASS, O); if (name) { a.text(name, m, h2 * .56, .82, '#ffdf94'); a.curl(m - .3, h2 * .3, .26, 1, BRASS, .07); a.curl(m + .32, h2 * .28, .18, -1, BRASS, .06); } return a; }
+function front(w, h2, name = 'Windloft') { const a = new Art(w, h2, 3, 130), m = w / 2 + .12; a.part([[0, .03], [w - .04, .05], [w - .03, h2 - .05], [0, h2 - .03]], COVER, { line: .07, lo: .2, hi: .1, dots: .7 }); a.box(0, .03, .3, h2 - .06, '#2c4f6b', O); for (const [d, l] of [[0, .045], [.1, .018]]) { a.g.strokeStyle = BRASS; a.g.lineWidth = l; a.g.beginPath(); a.g.roundRect(.55 + d, .3 + d, w - .85 - d * 2, h2 - .6 - d * 2, .22); a.g.stroke(); } for (const [x, y, sy] of [[w - .05, .04, 1], [w - .05, h2 - .04, -1]]) a.part([[x, y], [x - .62, y], [x - .48, y + sy * .17], [x - .17, y + sy * .48], [x, y + sy * .62]], BRASS, O); if (name) { a.text(name, m, h2 * .56, Math.min(.82, w * .19), '#ffdf94'); a.curl(m - .3, h2 * .3, .26, 1, BRASS, .07); a.curl(m + .32, h2 * .28, .18, -1, BRASS, .06); } return a; }
 
 /** The same book lying shut on a table, for the opening of the game: its front, what's on the back of that, and the page under it. on: what's lying across both pages once it's open. */
 export function shut(...on) {

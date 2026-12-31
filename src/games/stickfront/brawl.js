@@ -161,6 +161,7 @@ export const PASSIVES = {
   tough:   { name: 'Second helping', about: '15 more health', icon: 'heart', fx: { hp: 15 } },
   breather: { name: 'Breather', about: 'Knocking somebody out gives you 8 health back', icon: 'potion', fx: { rest: 8 } },
   strongarm: { name: 'Strong arm', about: 'Blocking costs 40% less life energy', icon: 'shield', fx: { brace: .6 } },
+  lungs:   { name: 'Good lungs', about: 'You can sprint half as long again, and you get your breath back faster', icon: 'air', fx: { lungs: .5 } },
   highjump: { name: 'Higher still', about: 'Hold Jump and you go higher. It works off a cloud too', icon: 'wing', fx: { hold: 1 } },
   // part of the gift
   skystep: { name: 'Cloud step', about: 'You can jump off nothing. You always could', icon: 'wing', gift: 1, fx: {} },
@@ -183,12 +184,12 @@ export const gifted = (s) => GIFT.filter((g) => g[1](s)).map((g) => g[0]);
 /** Holding your guard up burns life energy. A mage's barrier takes whole hits; everybody else braces behind their weapon, which burns faster but shrugs hits off. */
 export const GUARD = { ward: { drain: 5, toll: .9 }, brace: { drain: 8, toll: .35 } };
 /** Anybody can learn these. The first one can't be bought: the King's captain teaches it to you. */
-export const SHARED = ['slam', 'wind'], SHARED_PASSIVES = ['highjump', 'tough', 'breather', 'strongarm'], TAUGHT = ['slam'];
+export const SHARED = ['slam', 'wind'], SHARED_PASSIVES = ['highjump', 'lungs', 'tough', 'breather', 'strongarm'], TAUGHT = ['slam'];
 export const starts = (cls) => { const P = PATHS[cls] ?? PATHS.warrior; return [P.attacks[0], P.skills[0], P.skills[1]]; };
 export const learnable = (cls) => { const P = PATHS[cls] ?? PATHS.warrior; return { attacks: P.attacks, skills: [...P.skills, ...SHARED], passives: [...P.passives, ...SHARED_PASSIVES], gift: GIFT.map((g) => g[0]).filter((k) => SKILLS[k]) }; };
 export const knows = (s, k) => starts(s.cls).includes(k) || (SKILLS[k]?.gift || PASSIVES[k]?.gift ? gifted(s).includes(k) : !!s.skills?.[k]);
 /** Everything your passives and the gift do, added up. */
-export function gifts(s) { const all = learnable(s.cls), out = { hp: 0, force: 0, crit: 0, dodge: 0, show: 0, static: 0, drink: 0, echo: 0, burn: 0, rest: 0, caught: 0, hold: 0, knack: s.cls ?? null }, add = (fx) => { for (const [q, n] of Object.entries(fx)) out[q] = TIMES.includes(q) ? out[q] * n : (out[q] ?? 0) + n; }; for (const k of TIMES) out[k] = 1; for (const k of [...all.passives, ...GIFT.map((g) => g[0])]) if (PASSIVES[k] && knows(s, k)) add(PASSIVES[k].fx); add(SPEC[s.look?.outfit]?.[1] ?? {}); return out; }
+export function gifts(s) { const all = learnable(s.cls), out = { hp: 0, force: 0, crit: 0, dodge: 0, show: 0, static: 0, drink: 0, echo: 0, burn: 0, rest: 0, caught: 0, hold: 0, lungs: 0, knack: s.cls ?? null }, add = (fx) => { for (const [q, n] of Object.entries(fx)) out[q] = TIMES.includes(q) ? out[q] * n : (out[q] ?? 0) + n; }; for (const k of TIMES) out[k] = 1; for (const k of [...all.passives, ...GIFT.map((g) => g[0])]) if (PASSIVES[k] && knows(s, k)) add(PASSIVES[k].fx); add(SPEC[s.look?.outfit]?.[1] ?? {}); return out; }
 /** What has to be known before k: any one of these will do. */
 export const before = (cls, k) => { const T = TREES[cls] ?? TREES.warrior, [a, b, c, d] = T.attacks; if (k === b || k === c) return [a]; if (k === d) return [b, c]; if (k === T.mid) return [d]; for (const L of [T.left, T.right]) { const i = L.indexOf(k); if (i >= 0) return [[], [L[0]], [L[1]], [L[4]], [L[0]], [L[2], L[3]]][i]; } return []; };
 export const after = (cls, k) => before(cls, k)[0] ?? null;

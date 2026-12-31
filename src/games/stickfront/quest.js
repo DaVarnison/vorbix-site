@@ -606,7 +606,7 @@ export const LOOKS = {
 };
 /** Experience needed to leave a level, and what each level lets you pick. */
 export const need = (level) => 40 + level * 40;
-export const BOOSTS = { heart: ['Tougher', '+15 health'], might: ['Stronger', '+8% damage'], feet: ['Quicker', 'Skills come back 6% faster'], mind: ['Wiser', 'Skills come back another 6% faster', 'mage'] };
+export const BOOSTS = { heart: ['Tougher', 'You can take more'], might: ['Stronger', 'Everything you do hits harder'], feet: ['Quicker', 'Attacks and skills both'], wind: ['Longer legs', 'It takes more to puff you out'], mind: ['Wiser', 'Skills come back sooner still', 'mage'] };
 
 /** What the adventure is called, part by part, in the journal. A part with no island isn't built yet. */
 export const PARTS = [
