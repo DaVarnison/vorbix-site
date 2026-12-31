@@ -31,7 +31,7 @@ export const games = [
     alpha: {
       title: 'Open Alpha: you can play it now',
       about: 'Windloft is free and open to everyone, but it isn’t finished. The story is still being written, so it doesn’t have its ending yet. New islands, quests, gear and fixes go in all the time, and you may run into a bug or two. Your progress stays saved in your browser.',
-      latest: ['A new title screen: the islands from high up, blowing in the breeze', 'New ways in: fall through the clouds the first time, fly back to your island after that', 'A new logo', 'A new name: this used to be Cloudreach', 'Every island drawn again in our own art style', 'New places to climb up to, and to find underground', 'A new skill tree for every class', 'Jobs to pick up from boards and Guild halls', 'A bag for all your gear, with upgrades', 'Smarter fights, and bosses that play tricks', 'A new opening and a new tutorial'],
+      latest: ['Skill cards: click any skill to watch yourself do it', 'Drag skills from your tree onto the action bar', 'A dare for every class: a powerful special that costs you something', 'Townspeople with days of their own, who talk back', 'Scenes that are acted out, not just told', 'New job boards, with jobs that open as your rank goes up', 'Smoother, better swings with every weapon', 'Sprinting, stamina, and new level-up pages', 'Brass birds that bring you things', 'Item cards that drop into your bag, and full outfits to wear', 'A new menu, a snowier opening and a clearer tutorial'],
     },
     facts: [
       ['Make it yours', 'Design your own character, then be a mage, warrior, priest, hunter or paladin. Each class has its own skill tree.'],
@@ -54,6 +54,8 @@ export const games = [
       ['/images/arcade/windloft-found.webp', 'Finding a pair of boots worth having'],
       ['/images/arcade/windloft-bag.webp', 'The bag, with everything you’ve bought, won and found'],
       ['/images/arcade/windloft-skills.webp', 'The mage’s skill tree, in your journal'],
+      ['/images/arcade/windloft-skillcard.webp', 'Every skill has a card that shows you doing it'],
+      ['/images/arcade/windloft-jobs.webp', 'The job board in the Guild hall'],
       ['/images/arcade/windloft-boss.webp', 'A mage giving the training yard some ice'],
       ['/images/arcade/windloft-letter.webp', 'A letter for you, by pigeon'],
     ],
