@@ -1,16 +1,16 @@
 // A so-so player who can play any fight, for the tests and for checking the balance: node test/balance.mjs
-import { Brawl, SKILLS, SLOTS, loadout } from '../src/games/stickfront/brawl.js';
+import { Brawl, SKILLS, SLOTS, gifts, loadout } from '../src/games/stickfront/brawl.js';
 import { footing } from '../src/games/stickfront/land.js';
 import { WORLD } from '../src/games/stickfront/quest.js';
 import { Sim } from '../src/games/stickfront/sim.js';
 
 const mid = (c) => c * 20 + 10, freshSave = { skills: {}, pick: {}, lvl: 1 };
 export const seeded = (n) => () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 2 ** 32; };
-/** Plays one fight as a so-so player: keeps a distance, backs off when someone winds up, presses what's ready. skill: how many of the things coming at them they notice, from 0 to 1. */
-export function battle(w, F, cls, { idle = false, guard = false, seed = 1, hp = 100, hard = 'normal', skill = 1, look = null, arm = null, loads = null } = {}) {
-  const land = w.build({ lit: true }).land, at = F.near ?? F.c[0] + 20, y = footing(land, { c: at, r: F.r }), foes = typeof F.foes === 'function' ? F.foes({}) : F.foes, s = { ...freshSave, cls, step: { practice: 8 }, lvl: F === WORLD.highcrown.fights.yard ? 1 : 3 }, rng = seeded(seed);
+/** Plays one fight as a so-so player: keeps a distance, backs off when someone winds up, presses what's ready. skill: how many of the things coming at them they notice, from 0 to 1. kit: { look, hats }, to try things on. */
+export function battle(w, F, cls, { idle = false, guard = false, seed = 1, hp = 100, hard = 'normal', skill = 1, look = null, arm = null, loads = null, kit = null } = {}) {
+  const land = w.build({ lit: true }).land, at = F.near ?? F.c[0] + 20, y = footing(land, { c: at, r: F.r }), foes = typeof F.foes === 'function' ? F.foes({}) : F.foes, s = { ...freshSave, ...kit, cls, step: { practice: 8 }, lvl: F === WORLD.highcrown.fights.yard ? 1 : 3 }, rng = seeded(seed);
   const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'Ash', cls, x: mid(at), y }] }, { faction: 'tide', fighters: [] }] }), u = sim.units[0]; u.twice = true;
-  const put = (c) => ({ x: mid(c), y: footing(land, { c, r: F.r }) }), b = new Brawl({ things: (F.things ?? []).map(([k, c]) => ({ k, ...put(c) })), ward: F.ward && { ...F.ward, ...put(F.ward.c) }, hold: F.hold ?? 0, prizes: !F.spar, land, hero: u, water: sim.water, hp, arm, loads: { ...loadout(s), ...loads }, level: F.level, hard, rng, bounds: [mid(F.c[0]), mid(F.c[1])], foes: foes.map(([name, c, hp, o = {}, r]) => ({ name, hp, x: mid(c), y: footing(land, { c, r }), kind: o.kind ?? 'grunt', wave: o.wave, boss: o.boss, trick: o.trick })) });
+  const put = (c) => ({ x: mid(c), y: footing(land, { c, r: F.r }) }), b = new Brawl({ things: (F.things ?? []).map(([k, c]) => ({ k, ...put(c) })), ward: F.ward && { ...F.ward, ...put(F.ward.c) }, hold: F.hold ?? 0, prizes: !F.spar, land, hero: u, water: sim.water, hp: hp + (kit ? gifts(s).hp : 0), gifts: kit ? gifts(s) : undefined, arm, loads: { ...loadout(s), ...loads }, level: F.level, hard, rng, bounds: [mid(F.c[0]), mid(F.c[1])], foes: foes.map(([name, c, hp, o = {}, r]) => ({ name, hp, x: mid(c), y: footing(land, { c, r }), kind: o.kind ?? 'grunt', wave: o.wave, boss: o.boss, trick: o.trick })) });
   const seen = new WeakMap(), sees = (o) => { if (skill >= 1) return true; if (!seen.has(o)) seen.set(o, rng() < skill); return seen.get(o); }; let n = 0, jump = false, sum = 0, since = 0; const near = SKILLS[b.loads.attack].do === 'swing' ? 40 : 170; while (b.over === null && n++ < 20 * 120) {
     look?.(b, n);
     const left = b.foes.reduce((t, f) => t + Math.max(0, f.hp), 0); if (left !== sum) { sum = left; since = n; } const lost = (n - since) % 160 > 100;

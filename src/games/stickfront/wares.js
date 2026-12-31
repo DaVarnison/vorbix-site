@@ -67,7 +67,7 @@ export const SPEC = {
 };
 /**
  * Single pieces, for when you aren't wearing a whole outfit. slot: where it goes. parts: how it looks, in the words folk.js uses, and anything it leaves out stays your own.
- * fx: what it does, in the same words as SPEC. A hat, a back piece or a shield is worth one thing and a chest piece two, so a hat, chest and back together keep up with an outfit without beating it.
+ * fx: what it does, in the same words as SPEC. A shield has two numbers of its own: block, how much of a hit it stops while it's up, and take, which is your defence and works all the time. The big ones cost more stamina. A hat or a back piece is worth one thing and a chest piece two, so a hat, chest and back together keep up with an outfit without beating it.
  * They all live in the save's hats list, which is older than the other slots. A hat counts with any outfit. An outfit covers your chest and back, so those stop counting until it comes off. A shield counts for anybody who carries one.
  */
 const P = (slot, from, name, how, about, fx, parts, price, made) => ({ slot, from, name, how, about, fx, parts, price, made });
@@ -106,19 +106,21 @@ export const BITS = {
   shardjar: P('Back', 'shop', 'Jar of chips', 'Everrise', 'Swept up off the street. It is a night light, mostly', { force: 14 }, { back: 'jar', backCol: '#7fe0f0' }, 90),
   mosscloak: P('Back', 'find', 'Moss cloak', 'In the dark, under Rootholm', 'It has a snail. The snail was here first', { rest: 5 }, { cape: '#5f7f42', fur: '#8fae5a' }),
 
-  lid: P('Shield', 'shop', 'Pot lid', 'Highcrown smithy', 'The pot is still looking for it', { brace: .92 }, { shield: 'lid', col: '#aab6c6' }, 20),
-  roundel: P('Shield', 'shop', 'Round shield', 'Highcrown armourer', 'It rolls. Hold on to it', { brace: .85 }, { shield: 'disc', col: '#3f6fd0' }, 45),
-  barkshield: P('Shield', 'shop', 'Bark shield', 'Hettie’s stall, Rootholm', 'Any dents grow back by morning', { rest: 3 }, { shield: 'bark', col: '#8a6040' }, 55),
-  longshield: P('Shield', 'shop', 'Long shield', 'Highcrown armourer', 'You can hide your whole self behind it, if you keep your feet in', { take: .96 }, { shield: 'long', col: '#b8434f' }, 80),
-  sunface: P('Shield', 'shop', 'Sun shield', 'Bronze and gold, Sandspire', 'It is polished so well that people swing at their own face', { dodge: .03 }, { shield: 'sun', col: '#e8b23a' }, 75),
-  ringboard: P('Shield', 'shop', 'Plank shield', 'Runa’s trade hall, Emberfell', 'It was a very good door', { hp: 14 }, { shield: 'plank', col: '#a8703f' }, 70),
-  foldout: P('Shield', 'shop', 'Fold-out shield', 'Everrise', 'It is the size of a coin until it hears shouting', { brace: .78 }, { shield: 'fold', col: '#3a4460' }, 110),
-  noticeboard: P('Shield', 'unlock', 'Bit of the job board', 'Five jobs off the boards', 'One of the papers still says LOST: HAT', { purse: 1.12 }, { shield: 'board', col: '#b98a55' }),
+  lid: P('Shield', 'shop', 'Pot lid', 'Highcrown smithy', 'The pot is still looking for it', { block: .76, take: .97, brace: .9 }, { shield: 'lid', col: '#aab6c6' }, 20),
+  roundel: P('Shield', 'shop', 'Round shield', 'Highcrown armourer', 'It rolls. Hold on to it', { block: .8, take: .96, brace: .85 }, { shield: 'disc', col: '#3f6fd0' }, 45),
+  barkshield: P('Shield', 'shop', 'Bark shield', 'Hettie’s stall, Rootholm', 'Any dents grow back by morning', { block: .8, take: .96, rest: 3 }, { shield: 'bark', col: '#8a6040' }, 55),
+  longshield: P('Shield', 'shop', 'Long shield', 'Highcrown armourer', 'You can hide your whole self behind it, if you keep your feet in', { block: .92, take: .93, brace: 1.2 }, { shield: 'long', col: '#b8434f' }, 80),
+  sunface: P('Shield', 'shop', 'Sun shield', 'Bronze and gold, Sandspire', 'It is polished so well that people swing at their own face', { block: .82, take: .96, dodge: .03 }, { shield: 'sun', col: '#e8b23a' }, 75),
+  ringboard: P('Shield', 'shop', 'Plank shield', 'Runa’s trade hall, Emberfell', 'It was a very good door', { block: .88, take: .95, brace: 1.1, hp: 14 }, { shield: 'plank', col: '#a8703f' }, 70),
+  foldout: P('Shield', 'shop', 'Fold-out shield', 'Everrise', 'It is the size of a coin until it hears shouting', { block: .9, take: .95, brace: .8 }, { shield: 'fold', col: '#3a4460' }, 110),
+  noticeboard: P('Shield', 'unlock', 'Bit of the job board', 'Five jobs off the boards', 'One of the papers still says LOST: HAT', { block: .84, take: .96, purse: 1.12 }, { shield: 'board', col: '#b98a55' }),
 };
 /** The places a piece can go. */
 export const PLACES = ['Hat', 'Chest', 'Back', 'Shield'];
 /** Who carries a real shield. The other two hold up light instead. */
 export const BEARERS = ['warrior', 'hunter', 'paladin'];
+/** What the plain shield you start with does. */
+export const FIRST_SHIELD = { block: .7, take: .98 };
 /** Your pieces for one place. */
 export const pieces = (s, slot) => [...new Set(s.hats ?? [])].filter((k) => Object.hasOwn(BITS, k) && BITS[k].slot === slot);
 /** An outfit that brings its own hat is a bit better with it on. */
@@ -128,14 +130,14 @@ export const fxOf = (k) => (k && typeof k === 'object' ? k : SPEC[k]?.[1] ?? (Ob
 /** Everything you've got on that does something: the outfit, or your chest and back, and then your hat. */
 export function wearing(s) {
   const L = s.look ?? {}, F = Object.hasOwn(FITS, L.outfit ?? '') ? FITS[L.outfit] : null, mine = (k, slot) => pieces(s, slot).includes(k);
-  return [...(F ? [fxOf(L.outfit)] : [mine(L.chest, 'Chest') && fxOf(L.chest), mine(L.back, 'Back') && fxOf(L.back)]), F?.hat && L.hat === 'own' ? OWN_HAT : mine(L.hat, 'Hat') && fxOf(L.hat), BEARERS.includes(s.cls) && mine(L.shield, 'Shield') && fxOf(L.shield)].filter(Boolean);
+  return [...(F ? [fxOf(L.outfit)] : [mine(L.chest, 'Chest') && fxOf(L.chest), mine(L.back, 'Back') && fxOf(L.back)]), F?.hat && L.hat === 'own' ? OWN_HAT : mine(L.hat, 'Hat') && fxOf(L.hat), BEARERS.includes(s.cls) && (mine(L.shield, 'Shield') ? fxOf(L.shield) : FIRST_SHIELD)].filter(Boolean);
 }
 /** Several of them as one, to compare with. */
 export const together = (l) => { const out = {}; for (const fx of l) for (const [k, n] of Object.entries(fx)) out[k] = ['take', 'rate', 'brace', 'purse'].includes(k) ? (out[k] ?? 1) * n : (out[k] ?? 0) + n; return out; };
 
 /** The same thing in words, for a label: [what, how much, is it better than than]. */
-const MADE = { hp: ['Health', (n) => `+${n}`], force: ['Life energy', (n) => `+${n}`], take: ['Damage you take', (n) => `-${Math.round((1 - n) * 100)}%`, 1], rate: ['Attack speed', (n) => `+${Math.round((1 / n - 1) * 100)}%`, 1], crit: ['Double damage', (n) => `${Math.round(n * 100)}% of hits`], dodge: ['Misses you', (n) => `${Math.round(n * 100)}% of hits`], brace: ['Blocking costs', (n) => `-${Math.round((1 - n) * 100)}%`, 1], purse: ['Coins from fights', (n) => `+${Math.round((n - 1) * 100)}%`], rest: ['Health for each knockout', (n) => `+${n}`], drink: ['Life energy a hit', (n) => `+${n}`] };
-export const specOf = (k, than) => { const a = fxOf(k), b = fxOf(than); return Object.keys(MADE).filter((q) => q in a).map((q) => { const [name, show, less] = MADE[q], zero = ['hp', 'force', 'crit', 'dodge', 'rest', 'drink'].includes(q) ? 0 : 1; return [name, show(a[q]), than === k ? 0 : Math.sign(a[q] - (b[q] ?? zero)) * (less ? -1 : 1)]; }); };
+const MADE = { block: ['Blocks', (n) => `${Math.round(n * 100)}% of a hit`], take: ['Defence', (n) => `+${Math.round((1 - n) * 100)}%`, 1], hp: ['Health', (n) => `+${n}`], force: ['Life energy', (n) => `+${n}`], rate: ['Attack speed', (n) => `+${Math.round((1 / n - 1) * 100)}%`, 1], crit: ['Double damage', (n) => `${Math.round(n * 100)}% of hits`], dodge: ['Misses you', (n) => `${Math.round(n * 100)}% of hits`], brace: ['Blocking costs', (n) => `${n > 1 ? '+' : '-'}${Math.abs(Math.round((1 - n) * 100))}%`, 1], purse: ['Coins from fights', (n) => `+${Math.round((n - 1) * 100)}%`], rest: ['Health for each knockout', (n) => `+${n}`], drink: ['Life energy a hit', (n) => `+${n}`] };
+export const specOf = (k, than) => { const a = fxOf(k), b = fxOf(than); return Object.keys(MADE).filter((q) => q in a).map((q) => { const [name, show, less] = MADE[q], zero = ['block', 'hp', 'force', 'crit', 'dodge', 'rest', 'drink'].includes(q) ? 0 : 1; return [name, show(a[q]), than === k ? 0 : Math.sign(a[q] - (b[q] ?? zero)) * (less ? -1 : 1)]; }); };
 
 /** What a weapon can do to somebody besides hurt: [name, what happens, colour]. */
 export const STATUS = {
