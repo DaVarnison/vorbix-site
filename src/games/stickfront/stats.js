@@ -2,9 +2,11 @@
 
 export const FULL = 100;
 /** What you start with, and what one pick does to it. Four things grow when you go up a level, and you choose which. */
-export const BASE = { health: 50, force: 25, stamina: 50, strength: 50 }, RAISE = .1;
-/** The highest level there is. null means it hasn't been decided: you stop choosing once everything is full, and that takes 39 picks. */
+export const BASE = { health: 50, force: 30, stamina: 30, strength: 30 }, RAISE = .1;
+/** The highest level there is. null means it hasn't been decided: you stop choosing once everything is full. */
 export const TOP_LEVEL = null;
+/** What running, dodging, swinging and blocking cost is worked out for somebody with this much stamina. Less than this and you tire sooner. */
+export const USUAL_BREATH = 50;
 /** One of the four after n picks: a tenth more each time, up to 100. */
 export function grown(k, n = 0) { let v = BASE[k]; while (n-- > 0 && v < FULL) v = Math.min(FULL, Math.round(v * (1 + RAISE))); return v; }
 /** How many picks fill one of them right up. */
@@ -30,3 +32,13 @@ export function derive(g) {
 export function mendPicks(old) { const from = { health: ['health', 'heart'], force: ['force'], stamina: ['stamina', 'wind'], strength: ['strength', 'might'] }, out = {}; for (const [k, was] of Object.entries(from)) { const n = was.reduce((t, q) => t + (Number.isInteger(old?.[q]) && old[q] > 0 ? old[q] : 0), 0); if (n) out[k] = Math.min(n, picksFor(k)); } return out; }
 /** Levels you've gained and not chosen anything for yet. */
 export const owed = (s) => Math.max(0, s.lvl - 1 - Object.values(s.boosts ?? {}).reduce((t, n) => t + n, 0));
+
+// ---------- how strong the people you fight are ----------
+/** Somebody at this level who has spread their picks evenly and looked after their kit. An enemy of the same level is made to match: hits is how hard you hit next to level 1, holds is how much you can take. */
+export function par(lvl) { const n = (Math.max(1, lvl) - 1) / 4, of = (k) => Math.min(FULL, BASE[k] * (1 + RAISE) ** n) / BASE[k]; return { hits: of('strength') * (1 + .012 * (lvl - 1)), holds: of('health') * (1 + .008 * (lvl - 1)) }; }
+/** How strong a fight is, from the range its island has (levels, in quest.js). They match your level inside that range. A boss is a level above you, and always in the top half of the range. */
+export function foeLevel([low, high], mine = 1, boss = false) { const n = mine + (boss ? 1 : 0); return Math.max(boss ? Math.ceil((low + high) / 2) : low, Math.min(high, n)); }
+/** What makes a boss a boss: this many times the health and the damage of anybody else their size. */
+export const BOSS = { hp: 4.4, dmg: 1.4 };
+/** A fight pays more experience the stronger they are. */
+export const worth = (xp, lvl) => Math.round(xp * (1 + .15 * (lvl - 1)));

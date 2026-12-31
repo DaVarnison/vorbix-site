@@ -1,5 +1,5 @@
 // The map in your journal: a page you drew yourself, taped in, that folds out a bit bigger than the book. And the card you get when you choose an island.
-import { glyph, itemArt } from './icons.js';
+import { itemArt } from './icons.js';
 import { backBtn, btn, h } from './ui.js';
 import { place as where, portrait, topOf, vignette } from './world/chart.js';
 import { picture } from './world/paint.js';
@@ -57,9 +57,9 @@ export function atlas({ places, here, city, afloat = true, spans = [], gone = []
   const roll = h('.sf-roll', { tabIndex: -1 }, page), el = taped(roll); if (hint) el.append(h('p.sf-mapinfo', { 'aria-live': 'polite' }, hint)); const centre = () => { roll.scrollLeft = page.clientWidth * at(here, city)[0] / 100 - roll.clientWidth / 2; }; requestAnimationFrame(centre); return { el, go };
 }
 
-/** The card for one island. hard: 1 to 5. prize: something from icons.js you win there, and whether you have it. */
-export function islandCard({ place, unknown, about, hard, prize, won, label, note, go, close }) {
+/** The card for one island. levels: how strong people are there, from the weakest to the strongest. prize: something from icons.js you win there, and whether you have it. */
+export function islandCard({ place, unknown, about, levels, prize, won, label, note, go, close }) {
   return h('.sf-veil', { onclick: (e) => e.target === e.currentTarget && close() }, h(`.sf-card${unknown ? '.unknown' : ''}`, { role: 'dialog', 'aria-label': unknown ? 'Unknown island' : place.name }, h('.sf-poster', {}, place.state === 'lost' ? drawing(place.key, place) : portrait(place.key, .5, place.city)), h('.sf-cardside', {}, h('h2', {}, unknown ? '? ? ?' : place.name),
-    !hard ? null : h('.sf-hard', {}, h('span', {}, 'Difficulty'), h('span.sf-pips', { role: 'img', 'aria-label': `${hard} out of 5` }, [1, 2, 3, 4, 5].map((n) => { const g = glyph('sword'); if (n <= hard) g.classList.add('on'); return g; }))), prize ? h(`.sf-prize${won ? '.won' : ''}`, {}, itemArt(prize), h('span', {}, won ? 'Its anchor is safe, and you have its seal' : 'It has a great anchor, and a seal to earn')) : null,
+    !levels ? null : h('.sf-hard', {}, h('span', {}, 'Levels'), h('span', {}, `${levels[0]} to ${levels[1]}`)), prize ? h(`.sf-prize${won ? '.won' : ''}`, {}, itemArt(prize), h('span', {}, won ? 'Its anchor is safe, and you have its seal' : 'It has a great anchor, and a seal to earn')) : null,
     place.of ? h('.sf-hard', {}, h('span', {}, 'Story'), bar(place.done, place.of), h('span', {}, `${Math.round(place.done / place.of * 100)}%`)) : null, h('p.sf-torn', {}, about), note ? h('p.sf-fine', {}, note) : null, h('.sf-row', {}, backBtn(close), go ? btn('sf-play', label, go) : null))));
 }

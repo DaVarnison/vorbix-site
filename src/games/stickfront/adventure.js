@@ -10,7 +10,7 @@ import { book as openBook, box, doodle, scribble, selfie, stuck, tally, shutting
 import { DOWN, HOP, LAND, READY as RISEN, TWICE, arriving, give, leaving as goDown } from './arrive.js';
 import { classPicker, designer, hardPicker } from './designer.js';
 import { GOALS, award, earned } from './goals.js';
-import { BASE, RAISE, RATINGS, TOP_LEVEL, mendPicks, owed } from './stats.js';
+import { BASE, RAISE, RATINGS, TOP_LEVEL, USUAL_BREATH, foeLevel, mendPicks, owed, worth } from './stats.js';
 import { FIRST, TAGS, gain as heartUp, mendLives, perish, strength } from './lives.js';
 import { carries, first as firstBirds, many, mendBirds, rest as birdRest } from './birds.js';
 import { RULES } from './data.js';
@@ -505,7 +505,7 @@ export function createAdventure(ui) {
     view.parentElement.append(card); if (!was) sound.play('page'); card.querySelector('.sf-mark').focus({ preventScroll: true });
   }
   /** What an attack costs you, and what your shield is made of while you hold it. */
-  const spends = (S) => (sweat(S) ? `${Math.max(1, Math.round(sweat(S) * BASE.stamina))} stamina` : `${spell(S)} life energy`), guards = (S) => (s.cls === 'paladin' ? (ofLight(S) ? 'You block with light: life energy' : 'You block with a real shield: stamina') : '');
+  const spends = (S) => (sweat(S) ? `${Math.max(1, Math.round(sweat(S) * USUAL_BREATH))} stamina` : `${spell(S)} life energy`), guards = (S) => (s.cls === 'paladin' ? (ofLight(S) ? 'You block with light: life energy' : 'You block with a real shield: stamina') : '');
   function skillsTab() {
     if (!s.cls) return { left: [h('p', {}, 'You have not picked a class yet.')], right: [] }; const T = TREES[s.cls], now2 = loadout(s), left = points(), open = opened(s), woke = gifted(s), theirs = [...SHARED, ...SHARED_PASSIVES], own = [...T.attacks, T.mid, T.dare, ...T.left, ...T.right, 'knack'], here = limb === 'tree' ? own : limb === 'all' ? theirs : GIFT.map((g) => g[0]); if (!here.includes(chosen)) chosen = here.find((k) => buyable(s, k) && left > 0) ?? here[0];
     const again = (f) => { f?.(); s.pick = { ...loadout(s) }; store(); calm(); hud(); journal('Skills', true); }, thing = (k) => (k === 'knack' ? T.knack : SKILLS[k] ?? PASSIVES[k] ?? {}), sel = SKILLS[chosen]?.attack ? wield(SKILLS[chosen], armed(s)) : thing(chosen), knack = chosen === 'knack', passive = !SKILLS[chosen], gift = GIFT.find((g) => g[0] === chosen), mine = knack || (gift ? woke.includes(chosen) : knows(s, chosen));
@@ -599,8 +599,8 @@ export function createAdventure(ui) {
       hint: adrift(s) ? 'No ship can get down here, and nothing has ever got out.' : quaking() ? 'Not now! Get everybody off first.' : s.own.coin4 ? 'The coins are all pointing at Everrise, and down.' : dock ? 'Choose an island to travel to' : 'You can look, but ships only pick up from a capital or an inn',
       gone: fallen(s) ? ['sunspire'] : [], spans: Object.entries(WORLD).filter(([k, w]) => w.hidden && reached(s, k)).map(([k, w]) => [w.by, k]), pick(p) {
       if (gone) return; const w = WORLD[p.key], unknown = ['unknown', 'lost'].includes(p.state), way = p.state === 'open' ? passage(s, p.key, dock) : null, go = way === 'sea' || way === 'sky'; sound.play('page'); const from = document.activeElement, shut = () => { card.remove(); from?.focus?.({ preventScroll: true }); };
-      const card = islandCard({ place: p, unknown, about: unknown ? (w?.lost ? 'You copied this off the big map at school, scribble and all. It is like that on every map there is. On a clear day you can still see it from the castle: dark cloud, and the tops of some roofs.' : w?.hidden ? 'There is something out there that no map has. Somebody on the nearest island might know what it is called.' : 'You have not heard about this place. Somebody out there has.') : p.state === 'gone' ? 'It was a river, a bazaar and a pyramid. Eleven hundred people lived there, and every one of them got off.' + (s.step.lostisle >= 5 ? ' They live on Everrise now, and so does the pyramid.' : '') : p.name !== w?.name && w ? 'You do not know what this place is called. It is not on this map. You had to draw it on yourself.' : w ? w.about : RUMOURS.find((q) => q[0] === p.name)[1], hard: unknown ? 0 : w ? w.level ?? 1 : p.key === 'evermade' ? 5 : 4, prize: unknown || p.state === 'gone' ? null : w?.quarter, won: !!s.own[w?.quarter], close: shut,
-        label: p.state === 'here' ? 'Keep playing' : way === 'sky' ? 'Take the sky ship' : 'Set sail', note: p.state === 'gone' ? 'There is only cloud there now.' : p.state === 'shut' ? 'Progress to unlock.' : p.state === 'open' && !go ? way : p.state === 'open' && w.level > s.lvl ? `Best at level ${w.level}. You are level ${s.lvl}.` : '',
+      const card = islandCard({ place: p, unknown, about: unknown ? (w?.lost ? 'You copied this off the big map at school, scribble and all. It is like that on every map there is. On a clear day you can still see it from the castle: dark cloud, and the tops of some roofs.' : w?.hidden ? 'There is something out there that no map has. Somebody on the nearest island might know what it is called.' : 'You have not heard about this place. Somebody out there has.') : p.state === 'gone' ? 'It was a river, a bazaar and a pyramid. Eleven hundred people lived there, and every one of them got off.' + (s.step.lostisle >= 5 ? ' They live on Everrise now, and so does the pyramid.' : '') : p.name !== w?.name && w ? 'You do not know what this place is called. It is not on this map. You had to draw it on yourself.' : w ? w.about : RUMOURS.find((q) => q[0] === p.name)[1], levels: unknown ? null : w?.levels, prize: unknown || p.state === 'gone' ? null : w?.quarter, won: !!s.own[w?.quarter], close: shut,
+        label: p.state === 'here' ? 'Keep playing' : way === 'sky' ? 'Take the sky ship' : 'Set sail', note: p.state === 'gone' ? 'There is only cloud there now.' : p.state === 'shut' ? 'Progress to unlock.' : p.state === 'open' && !go ? way : p.state === 'open' && w.levels[0] > s.lvl ? `You are level ${s.lvl}, so everybody there is stronger than you. You can still go.` : '',
         go: p.state === 'here' ? () => { shut(); close(); } : go ? () => { shut(); gone = true; sound.play('turn'); map.go(p.key, () => mode === 'sheet' && (way === 'sea' ? sail(p.key) : fly(p.key)), way === 'sky'); } : null });
       view.parentElement.append(card); card.querySelector('.sf-row button:last-child').focus({ preventScroll: true });
     } });
@@ -742,34 +742,43 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
   }
 
   // ---------- fights ----------
-  /** How much harder than somebody ordinary you hit: twice as hard with a strength of 100. */
+  /** How much harder you hit than you did on your first day: more than three times as hard with a strength of 100. */
   const might = () => vital(s, 'strength') / BASE.strength;
   let stopped = 0;
-  const setup = (o = {}) => new Brawl({ land: isle.land, hero, water: sim.water, gifts: gifts(s), hp: life(), force: force(), power: might(), loads: loadout(s), arm: armed(s), hard: prefs.hard, breath, chest: stamina() / BASE.stamina, ...o });
+  const setup = (o = {}) => new Brawl({ land: isle.land, hero, water: sim.water, gifts: gifts(s), hp: life(), force: force(), power: might(), loads: loadout(s), arm: armed(s), hard: prefs.hard, breath, chest: stamina() / USUAL_BREATH, ...o });
   /** Between fights: the same attack, with nobody to hit. It still opens things. */
   function calm() { brawl = s.cls ? setup() : null; if (brawl) combat.build(brawl, { open: opened(s), item: pocketed() }); combat.acts.hidden = !brawl; combat.meters.hidden = true; walkBox.classList.remove('fighting'); }
   const actor = (n, side) => Object.values(WORLD).flatMap((w) => w.people).find((p) => p.name === n) ?? { who: n, name: n, nation: side, hat: 'hood' };
-  function fight(key, done, { near = false } = {}) {
+  function fight(key, done, { near = false, again = false } = {}) {
     const F = key === 'job' ? job().fight : W.fights[key], L = isle.land, side = F.side ?? 'ember', x0 = hero.x, y0 = hero.y, looks = {}, spot = (x, y) => { const f = L.floorAt(x, y - 70); return f != null && Math.abs(f - y) < 70 ? f : null; };
-    const foes = call(F.foes, s).map(([n, c, hp, o = {}, r]) => { looks[n] = personLook(actor(n, side)); if (o.hat) looks[n] = { ...looks[n], hat: o.hat }; return { name: n, hp, x: mid(c), y: footing(L, { c, r }), kind: o.kind ?? 'grunt', wave: o.wave, boss: o.boss, trick: o.trick }; }), things = (F.things ?? []).map(([k, c]) => ({ k, x: mid(c), y: footing(L, { c, r: F.r }) })), ward = F.ward && { ...F.ward, x: mid(F.ward.c), y: footing(L, { c: F.ward.c, r: F.r }) };
+    const J = key === 'job' && job(), range = J ? [W.levels[0], W.levels[1] + 3 * (J.rank ?? 0)] : W.levels, boss = call(F.foes, s).find((f) => f[3]?.boss), lvl = foeLevel(range, s.lvl, !!boss);
+    const foes = call(F.foes, s).map(([n, c, hp, o = {}, r]) => { looks[n] = personLook(actor(n, side)); if (o.hat) looks[n] = { ...looks[n], hat: o.hat }; return { name: n, hp, lvl, x: mid(c), y: footing(L, { c, r }), kind: o.kind ?? 'grunt', wave: o.wave, boss: o.boss, trick: o.trick }; }), things = (F.things ?? []).map(([k, c]) => ({ k, x: mid(c), y: footing(L, { c, r: F.r }) })), ward = F.ward && { ...F.ward, x: mid(F.ward.c), y: footing(L, { c: F.ward.c, r: F.r }) };
     const start = () => {
-      const [c0, c1] = F.c; keys.clear(); hero.loose = false; actors = []; brawl = setup({ foes, things, ward, ...(F.teach ? { hard: 'easy' } : null), hold: F.hold ?? 0, prizes: !F.spar, lives: F.spar ? 1 : s.hearts, level: F.level, bounds: [Math.min(mid(c0), x0 - 60), Math.max(mid(c1), x0 + 60)] }); bout = { key, done, near, F, x0, y0, names: new Set(foes.map((f) => f.name)), end: 0 };
-      mode = 'fight'; talkBox.hidden = true; walkBox.hidden = false; walkBox.classList.add('fighting'); combat.setLooks(looks); combat.build(brawl, { fighting: true, open: opened(s), item: pocketed() }); buildHud(); arriveEnd = 0; stage.glide(.6); sound.play('turn'); sound.music(fightTune(F, foes)); if (!foes.some((f) => f.boss)) toast(F.spar ? 'Practice bout' : 'Fight!', F.brief); lesson = null; spokeTill = foes.some((f) => f.boss) ? 7 : 5;
+      const [c0, c1] = F.c; keys.clear(); hero.loose = false; actors = []; brawl = setup({ foes, things, ward, ...(F.teach ? { hard: 'easy' } : null), hold: F.hold ?? 0, prizes: !F.spar, lives: F.spar ? 1 : s.hearts, level: F.level, bounds: [Math.min(mid(c0), x0 - 60), Math.max(mid(c1), x0 + 60)] }); bout = { key, done, near, F, lvl, boss: !!boss, x0, y0, names: new Set(foes.map((f) => f.name)), end: 0 };
+      mode = 'fight'; talkBox.hidden = true; walkBox.hidden = false; walkBox.classList.add('fighting'); combat.setLooks(looks); combat.build(brawl, { fighting: true, open: opened(s), item: pocketed() }); buildHud(); arriveEnd = 0; stage.glide(.6); sound.play('turn'); sound.music(fightTune(F, foes)); if (!foes.some((f) => f.boss)) toast(`${F.spar ? 'Practice bout' : 'Fight!'} Level ${lvl}`, F.brief); lesson = null; spokeTill = foes.some((f) => f.boss) ? 7 : 5;
     };
-    F.talk && !cool[key] ? say(F.talk, start) : start();
+    const go = () => (F.talk && !cool[key] ? say(F.talk, start) : start()); boss && !again && !F.teach ? brace(boss[0], lvl, go, () => aside(key, near, L, x0, y0)) : go();
   }
+  /** Before a boss: how strong they are, what you've got on you, and a chance to go and get more. */
+  function brace(name, lvl, go, back) {
+    const n = (k) => s.bag[k] ?? 0, some = (k, one, many) => `${n(k)} ${n(k) === 1 ? one : many}`, short = n('health') < 2 || n('stone') < 1; keys.clear(); mode = 'result'; sound.play('page');
+    const then = (f) => () => { overlay.hidden = true; mode = 'walk'; f(); };
+    ui.result(name, `Level ${lvl}. You are level ${s.lvl}, and this will hurt. You have ${some('health', 'health potion', 'health potions')} and ${some('stone', 'life stone', 'life stones')}.${short ? ' You will want more than that. Shops sell both, and winning ordinary fights gets you a potion.' : ' Use them.'}`, btn('sf-go', "I'm ready", then(go)), btn('sf-small', 'Not yet', then(back)));
+  }
+  /** Not now: a few steps back from whoever it is, so they don't start on you again. */
+  function aside(key, near, L, x0, y0) { cool[key] = 1; if (near) { const y = L.floorAt(x0 - 120, y0 - 70), ok = y != null && Math.abs(y - y0) < 70; drop(ok ? x0 - 120 : x0, ok ? y : y0); } }
   function endFight() {
-    const { key, done, near, F, x0, y0 } = bout, won = brawl.over === 0, best = brawl.best; if (won) for (const c of brawl.loot) if (c.kind === 'coin') s.coins += FOE_COIN; s.combo = Math.max(s.combo, best); const L = isle.land, at = [hero.x, hero.y], after = (x, y) => { overlay.hidden = true; drop(x, y); stage.glide(.5); buildHud(); sound.music(tune()); hud(); };
-    const leave = () => { after(x0, y0); cool[key] = 1; if (near) { const y = L.floorAt(x0 - 120, y0 - 70); drop(y != null && Math.abs(y - y0) < 70 ? x0 - 120 : x0, y != null && Math.abs(y - y0) < 70 ? y : y0); } };
-    if (!won && brawl.broke) { mode = 'result'; keys.clear(); sound.play('lose'); return ui.result('That is the end of that', `You are fine. The ${F.ward.name.toLowerCase()} is not. Stay close to it, and throw things at whoever gets there first.`, btn('sf-go', 'Try again', () => { after(x0, y0); fight(key, done, { near }); }), ...softer(() => { after(x0, y0); fight(key, done, { near }); }), btn('sf-small', 'Not now', leave)); }
+    const { key, done, near, F, lvl, boss, x0, y0 } = bout, won = brawl.over === 0, best = brawl.best; if (won) for (const c of brawl.loot) if (c.kind === 'coin') s.coins += FOE_COIN; s.combo = Math.max(s.combo, best); const L = isle.land, at = [hero.x, hero.y], after = (x, y) => { overlay.hidden = true; drop(x, y); stage.glide(.5); buildHud(); sound.music(tune()); hud(); };
+    const leave = () => { after(x0, y0); aside(key, near, L, x0, y0); };
+    if (!won && brawl.broke) { mode = 'result'; keys.clear(); sound.play('lose'); return ui.result('That is the end of that', `You are fine. The ${F.ward.name.toLowerCase()} is not. Stay close to it, and throw things at whoever gets there first.`, btn('sf-go', 'Try again', () => { after(x0, y0); fight(key, done, { near, again: true }); }), ...softer(() => { after(x0, y0); fight(key, done, { near, again: true }); }), btn('sf-small', 'Not now', leave)); }
     if (!won && !F.spar) {
       if (bout.fled && s.hearts > 1) { s.hearts--; store(); leave(); return toast('You ran for it', `It cost you a heart. ${s.hearts} left.`); }
       mode = 'result'; keys.clear(); sound.play('lose'); const { coins, weak } = perish(s); s.got.carried = 1; store(); const to = nameOf(s, s.city);
       return ui.result('Out of hearts', `You wake up ${s.city === 'lostisle' ? 'back on the island' : `in ${to}`}. Somebody carried you. Nobody saw who. ${coins ? `Your purse is ${coins} coin${coins === 1 ? '' : 's'} lighter.` : `You had no coins to lose, so it cost you something else: ${drained()}, for ${Math.round((weak.until - Date.now()) / 60000)} minutes.`} You still have one heart. You get another for finishing an island, and now and then a brass bird has one.`, btn('sf-go', s.city === 'lostisle' ? 'Wake up' : `Wake up in ${to}`, () => { bout = null; through(() => { overlay.hidden = true; s.x = null; load(s.city); buildHud(); }, false, 'lids'); }));
     }
-    if (!won) { mode = 'result'; keys.clear(); sound.play('lose'); return ui.result('You wake up cross', `Knocked cold, but fine. ${s.bag.health ? 'You have a health potion you could use.' : 'A health potion might help. Shops sell them.'} You can also change your skills in your journal.`, btn('sf-go', 'Try again', () => { after(x0, y0); fight(key, done, { near }); }), ...softer(() => { after(x0, y0); fight(key, done, { near }); }), btn('sf-small', 'Not now', leave)); }
+    if (!won) { mode = 'result'; keys.clear(); sound.play('lose'); return ui.result('You wake up cross', `Knocked cold, but fine. ${s.bag.health ? 'You have a health potion you could use.' : 'A health potion might help. Shops sell them.'} You can also change your skills in your journal.`, btn('sf-go', 'Try again', () => { after(x0, y0); fight(key, done, { near, again: true }); }), ...softer(() => { after(x0, y0); fight(key, done, { near, again: true }); }), btn('sf-small', 'Not now', leave)); }
     if (F.teach) { sound.play('win'); after(at[0], L.floorAt(at[0], at[1] - 30) ?? y0); return done?.(); }
-    s.xp += F.xp ?? 0; s.coins += F.coins ?? 0; if (!F.spar && key !== 'job') s.won[key] = 1; sound.play('win'); const ok = L.floorAt(at[0], at[1] - 30) != null; after(ok ? at[0] : x0, ok ? L.floorAt(at[0], at[1] - 30) : y0); loot(F.spar ? { iron: 1 } : { iron: 2, cloth: 1 }); store(); toast('You win', [key === 'job' ? null : `+${F.coins ?? 0} coins, +${F.xp ?? 0} experience`, best > 4 ? `Best run: ${best} hits` : null].filter(Boolean).join('. ')); const next = () => { if (F.gift) a.give(F.gift); done?.(); }; F.won ? say(F.won, next) : next();
+    const xp = worth(F.xp ?? 0, lvl); s.xp += xp; s.coins += F.coins ?? 0; if (!F.spar && key !== 'job') s.won[key] = 1; sound.play('win'); const ok = L.floorAt(at[0], at[1] - 30) != null; after(ok ? at[0] : x0, ok ? L.floorAt(at[0], at[1] - 30) : y0); loot(F.spar ? { iron: 1 } : { iron: 2, cloth: 1 }); if (!F.spar && !boss) a.stock('health', 1); store(); toast('You win', [key === 'job' ? null : `+${F.coins ?? 0} coins, +${xp} experience`, best > 4 ? `Best run: ${best} hits` : null].filter(Boolean).join('. ')); const next = () => { if (F.gift) a.give(F.gift); done?.(); }; F.won ? say(F.won, next) : next();
   }
   /** One thing to try in each fight, until you've tried them all. Doing it first counts as knowing it. */
   const HINTS = {
@@ -794,7 +803,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
   function setPocket(k) { s.pocket = k; sound.play('click'); store(); combat.pocket(pocketed()); }
   function swapPocket() { const l = POCKET.filter((k) => s.bag[k] > 0); if (l.length > 1) setPocket(l[(l.indexOf(inPocket()) + 1) % l.length]); }
   function drink() {
-    const k = inPocket(); if (!k) return toast('Nothing in your pocket', 'Shops sell potions and life stones.'); if (mode !== 'fight') return toast(GOODS[k].name, 'Save it for a fight.'); const m = brawl.me; if (m.hp <= 0) return; if (k === 'health' && m.hp >= m.maxHp) return toast('You feel fine', 'Save it for later.'); if (k === 'stone' && m.force >= m.maxForce) return toast('It is already full', 'Use some life energy first.');
+    const k = inPocket(); if (!k) return toast('Nothing in your pocket', 'Shops sell potions and life stones.'); if (mode !== 'fight') return toast(GOODS[k].name, 'Save it for a fight.'); const m = brawl.me; if (m.hp <= 0) return; if (k === 'health' && brawl.sip > 0) return toast('Let the last one go down first', `${Math.ceil(brawl.sip)} more second${Math.ceil(brawl.sip) === 1 ? '' : 's'}.`); if (k === 'health' && m.hp >= m.maxHp) return toast('You feel fine', 'Save it for later.'); if (k === 'stone' && m.force >= m.maxForce) return toast('It is already full', 'Use some life energy first.');
     s.bag[k]--; brawl.drink(k); sound.play('pickup'); combat.pocket(pocketed()); store();
   }
 
@@ -818,7 +827,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
   const legs = () => stamina() / 10;
   /** Sprinting uses the bar up: a fifth of it a second, to begin with, and half that in a race. Dodging, swinging and holding up a real shield use the same bar, and it fills again when you ease off: all that is in brawl.js. Run it right out, and you walk until a quarter of it is back. */
   /** How much faster sprinting is than walking: a bit to begin with, and more the more stamina you have. */
-  const quickly = () => Math.min(1.45, RULES.sprint + .005 * (stamina() - BASE.stamina));
+  const quickly = () => Math.min(1.45, RULES.sprint + .0036 * (stamina() - BASE.stamina));
   const breath = { left: 1, out: false, rest: 0, show: 0 };
   function puffed(go, dt) {
     const B = breath, on2 = go.run && go.mx && !B.out && Math.abs(hero.vx) > 40; if (B.out && go.run) go.run = false;
