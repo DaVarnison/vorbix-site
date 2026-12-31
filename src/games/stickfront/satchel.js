@@ -18,6 +18,13 @@ function leather(w, h2, top) {
   if (w > 6) { a.curl(w * .5, h2 - top * .56, .13, 1, BRASS, .045); a.curl(w * .5 + .24, h2 - top * .5, .09, -1, BRASS, .04); }
   return a.canvas;
 }
+/** What the Menu lets down on a cord: a swinging tag for each thing, with a picture of it. */
+const TAG = {
+  bag(a) { a.beam(.62, 1.02, .8, 1.32, .09, DARK, O); a.beam(1.38, 1.02, 1.2, 1.32, .09, DARK, O); a.beam(.8, 1.32, 1.2, 1.32, .09, DARK, O); a.part([[.42, .34], [1.58, .3], [1.66, 1], [.36, 1.02]], HIDE, { ...O, lo: .24, hi: .12 }); a.part([[.34, 1.04], [1.68, 1.02], [1.5, .66], [1, .54], [.5, .68]], '#8a5636', { ...O, lo: .16, hi: .12 }); a.box(.9, .5, .2, .22, BRASS, O); },
+  journal(a) { a.part([[.5, .28], [1.5, .24], [1.56, 1.32], [.56, 1.36]], '#fbf2da', O); a.part([[.42, .34], [1.4, .3], [1.46, 1.38], [.48, 1.42]], '#3b6a85', { ...O, lo: .2, hi: .12 }); a.part([[1.12, .31], [1.28, .3], [1.27, .1], [1.19, .18], [1.1, .09]], '#c94f4f', { ...O, line: .03 }); a.curl(.95, .84, .2, 1, '#ffce4a', .07); for (const [x, y] of [[.5, .42], [1.36, .4], [.55, 1.32], [1.39, 1.3]]) a.round(x, y, .07, .07, BRASS, { ...O, line: .025 }); },
+  settings(a) { const p = []; for (let i = 0; i < 8; i++) for (const [q, k] of [[-.27, .76], [-.17, 1], [.17, 1], [.27, .76]]) { const t = (i + q) / 8 * Math.PI * 2; p.push([1 + Math.cos(t) * .58 * k, .82 + Math.sin(t) * .58 * k]); } a.part(p, BRASS, { ...O, lo: .26, hi: .14 }); a.round(1, .82, .22, .22, '#5a3a4a', O); a.curl(1, .82, .09, 1, '#ffe48f', .04); },
+};
+export const menuTag = (k, color) => again(`tag${k}`, () => { const a = new Art(5.2, 1.86, 4 + k.length, 100); for (const x of [.7, 4.3]) a.beam(x, 1.5, x + .04, 1.86, .06, '#e9d3a0', { ...O, line: .025 }); a.part([[.14, .2], [2.4, .12], [4.7, .17], [5.06, .82], [4.72, 1.52], [2.5, 1.57], [.12, 1.5], [.2, .84]], color, { line: .07, lo: .2, hi: .13, dots: .6 }); seam(a.g, (q) => { q.moveTo(.3, .34); q.lineTo(2.4, .27); q.lineTo(4.58, .32); q.lineTo(4.88, .83); q.lineTo(4.6, 1.37); q.lineTo(2.5, 1.42); q.lineTo(.3, 1.36); }); for (const x of [.7, 4.32]) a.round(x, 1.42, .07, .07, BRASS, { ...O, line: .025 }); TAG[k](a); return a.canvas; });
 /** A slot next to you: what you have on, or a faint drawing of what would go there. */
 const slot = ({ name, icon, it }, sel, pick, open) => btn(`sf-worn${it ? '' : '.empty'}${it && it.id === sel ? '.sel' : ''}`, [it ? it.art() : glyph(icon), h('span', {}, name)], () => (it ? pick(it.id) : open(name)), { title: it ? `${name}: ${it.name}` : `${name}: nothing`, 'aria-label': it ? `${name}: ${it.name}` : `${name}: nothing yet` });
 /**

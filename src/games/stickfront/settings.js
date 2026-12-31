@@ -12,7 +12,7 @@ export const ACTIONS = {
 };
 const GROUPS = [['left', 'right', 'jump', 'sprint', 'slide', 'use', 'bag', 'map', 'journal', 'hit', 'one', 'two', 'three', 'four', 'guard', 'dodge', 'quick', 'swap'], ['left', 'right', 'jump', 'up', 'down', 'fire', 'end']]; // used at the same time, so keys can't clash inside one
 const KEY = 'stickfront-settings', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const usual = () => ({ keys: Object.fromEntries(Object.entries(ACTIONS).map(([k, [, c]]) => [k, [...c]])), music: .7, effects: 1, air: .6, text: 'normal', words: 'type', shake: !still, charge: 'hold', walk: 'hold', move: 'keys', camera: 'normal', hints: true, hard: 'normal' });
+const usual = () => ({ keys: Object.fromEntries(Object.entries(ACTIONS).map(([k, [, c]]) => [k, [...c]])), music: .7, effects: 1, air: .6, text: 'normal', words: 'type', shake: !still, charge: 'hold', walk: 'hold', move: 'keys', camera: 'normal', hints: true, tips: true, hard: 'normal' });
 export const prefs = usual();
 try { const old = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (old) for (const k of Object.keys(prefs)) if (typeof old[k] === typeof prefs[k]) prefs[k] = k === 'keys' ? { ...prefs.keys, ...Object.fromEntries(Object.entries(old.keys).filter(([a, c]) => ACTIONS[a] && Array.isArray(c))) } : old[k];
   if (old?.keys && !old.keys.journal) prefs.keys.hit = [...new Set(['KeyF', ...prefs.keys.hit.filter((c) => c !== 'KeyJ')])]; // J used to be attack
@@ -55,7 +55,7 @@ export function settingsTabs({ restart, leave, offline, home = '/arcade/' }) {
   const sure = (label, ask, fn) => btn('sf-small.sf-erase', label, (e) => { const b = e.currentTarget; if (b.dataset.sure) return fn(); b.dataset.sure = 1; b.textContent = ask; setTimeout(() => { delete b.dataset.sure; b.textContent = label; }, 5000); });
   const PAGES = {
     Gameplay: () => [pick('How hard the fights are', 'hard', Object.entries(HARD).map(([k, q]) => [k, q.name])), h('p.sf-fine', {}, `${Object.values(HARD).map((q) => `${q.name}: ${q.about[0].toLowerCase()}${q.about.slice(1)}.`).join(' ')} You can also change it when you pause a fight.`),
-      pick('Text size', 'text', [['normal', 'Normal'], ['large', 'Large']]), pick('Conversations', 'words', [['type', 'Type out'], ['now', 'Show at once']]), pick('Camera', 'camera', [['near', 'Close'], ['normal', 'Normal'], ['far', 'Far']]), pick('Screen shake', 'shake', [[true, 'On'], [false, 'Off']]), pick('Arrow to the next goal', 'hints', [[true, 'On'], [false, 'Off']]),
+      pick('Text size', 'text', [['normal', 'Normal'], ['large', 'Large']]), pick('Conversations', 'words', [['type', 'Type out'], ['now', 'Show at once']]), pick('Camera', 'camera', [['near', 'Close'], ['normal', 'Normal'], ['far', 'Far']]), pick('Screen shake', 'shake', [[true, 'On'], [false, 'Off']]), pick('Tips, the first time something happens', 'tips', [[true, 'On'], [false, 'Off']]), pick('Arrow to the next goal', 'hints', [[true, 'On'], [false, 'Off']]),
       offline ? h('.sf-block', {}, h('h2', {}, 'Play offline'), h('p.sf-fine', {}, 'Battles on one screen, taking turns, on your own or with somebody next to you.'), btn('sf-small', 'Play offline', offline)) : null],
     Audio: () => [h('.sf-block', {}, slider('Music', 'music'), slider('Effects', 'effects'), slider('Island sounds', 'air')), h('.sf-row', {}, mute), h('p.sf-fine', {}, 'Island sounds are the birds, wind and fires you hear while you walk about.')],
     Controls: () => [pick('Moving around', 'move', [['keys', 'With the keys'], ['mouse', 'With the mouse']]), h('p.sf-fine', {}, 'With the mouse: hold the left button and you walk to the pointer. Hold it far away to sprint, or above you to jump. A quick click attacks, or talks to whoever you click on. The keys still work too.'),
@@ -71,7 +71,8 @@ export function settingsTabs({ restart, leave, offline, home = '/arcade/' }) {
 
 /** The same thing in a small window, with the world still behind it. Returns the window; it takes itself away. */
 export function settingsWindow(root, o, done) {
-  const shut = () => { removeEventListener('keydown', esc, true); veil.remove(); done?.(); }, esc = (e) => { if (e.key === 'Escape' && !veil.querySelector('.sf-key .on')) { e.preventDefault(); e.stopPropagation(); shut(); } };
-  const and = (fn) => fn && (() => { shut(); fn(); }), veil = h('.sf-veil.thin', { onclick: (e) => e.target === veil && shut() }, h('.sf-window', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Settings' }, h('.sf-row.sf-head', {}, h('h1', {}, 'Settings'), crossBtn(shut)), settingsTabs({ ...o, restart: and(o.restart), offline: and(o.offline) })));
+  const foot = [o.tour && btn('sf-small', 'Show me round', () => and(o.tour)()), o.leave && btn('sf-small', 'Leave the game', () => and(o.leave)())].filter(Boolean);
+  const shut = () => { removeEventListener('keydown', esc, true); veil.remove(); done?.(); }, esc = (e) => { if (!veil.isConnected) return removeEventListener('keydown', esc, true); if (e.key === 'Escape' && !veil.querySelector('.sf-key .on')) { e.preventDefault(); e.stopPropagation(); shut(); } };
+  const and = (fn) => fn && (() => { shut(); fn(); }), veil = h('.sf-veil.thin', { onclick: (e) => e.target === veil && shut() }, h('.sf-window', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Settings' }, h('.sf-row.sf-head', {}, h('h1', {}, 'Settings'), crossBtn(shut)), settingsTabs({ ...o, leave: null, restart: and(o.restart), offline: and(o.offline) }), foot.length ? h('.sf-row.sf-setfoot', {}, foot) : null));
   addEventListener('keydown', esc, true); root.append(veil); veil.querySelector('.sf-subtab.on').focus({ preventScroll: true }); return veil;
 }

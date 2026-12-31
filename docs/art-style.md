@@ -50,7 +50,7 @@ The journal is an open book, painted in Windcut by `book.js`: a cloth cover with
 - Going to another tab turns a page, forwards or backwards. What you were reading is on the front of it and bare paper is on the back. Using something on the same page never turns it, and never scrolls you back to the top.
 - What's new on the page arrives a little at a time, as if it's being written down. All of it stands still for anybody who has asked for less movement.
 - On an upright phone there is one page, and the ribbons go along the top.
-- The ribbons go You, Skills, Quests, Notebook, Rewards, Map, Social, Settings.
+- The ribbons go You, Skills, Quests, Notebook, Rewards, Map.
 - You is a page somebody filled in about themselves: bars coloured in with crayon (`scribble`), counting done in strokes (`tally`), answers in handwriting, and anything official taped or stuck on.
 - The opening of the game uses the same painted book (`shut`). The cover turns, the book slides along so both pages are in the middle, and the map folds out square across them.
 
@@ -85,11 +85,12 @@ A tree, growing out of the bottom of the page and leaning the way the wind goes.
 - What's in the hand never crosses the face. `clear` in `world/folk.js` tips it forward, or back if the hand is behind the ear. A new kind of weapon needs its size in `REACH`, and an odd-shaped end needs one in `BIG`.
 - Behind a shield the weapon is drawn back. Staffs and bells are held out in front. On a rope it hangs on the back (`STOWED`).
 - A bow goes behind the chin, so the string never cuts across the face.
+- Whoever keeps a stall, desk or counter stands behind it. The top comes up to their waist, so you see chest and hands. Nobody sits on nothing: a seat is part of the room.
 - Passers-by walk in front of the house fronts (z above `NEAR`), or their words come from nobody.
 
 ## On the screen
 
-Every box, bar and button is one drawing from `frames.js`, cut in nine so it fits any size. Your goal hangs on a wooden sign with the brass arrow under it. Health and life energy are dark troughs with a brass end, a red cross and a blue curl. Menu is a leather satchel. Messages are cream card, story text is parchment, and gold is only ever the thing to press. The same three things are in all of them: warm sliver top left, violet bottom right, ink that's fatter at the bottom right.
+Every box, bar and button is one drawing from `frames.js`, cut in nine so it fits any size. Your goal hangs on a wooden sign with the brass arrow under it. Health and life energy are dark troughs with a brass end, a red cross and a blue curl. Menu is a leather satchel, and lets down three swinging tags on a cord (`menuTag` in `satchel.js`), each with a picture of what it opens. Messages are cream card, story text is parchment, and gold is only ever the thing to press. The same three things are in all of them: warm sliver top left, violet bottom right, ink that's fatter at the bottom right.
 
 Quest marks (`bang`, `post`, `ask` and `spot` in `world/arena.js`) have a pale edge outside the ink, so they stand out in front of anything.
 
