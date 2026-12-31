@@ -69,6 +69,9 @@ The front page is a view from a drone: every island seen from above, laid out by
 - The ground lies down and the buildings stand up. They are the same pictures as on the street, so an island is always recognisable by its own castle, tree, river or volcano.
 - The wind always blows from the left. Clouds drag their tails behind them, islands give a little and come back, letters lean and straighten. Nothing up here moves against the wind, and nothing runs away from the mouse.
 - Clouds are paper too: three flat steps from violet to white, a thin edge, and a curl or two, never the same number on neighbours.
+- Clouds round an island (`world/weather.js`) are fat and round, lit from the top left, darker and flatter underneath, a little see-through, with a thin mist outside and a curl or two.
+- Weather drifts in and out: a storm with rain and now and then a bolt, a shower with a rainbow, a bit of snow. It fades in and out and never lights up the whole screen; with less movement switched on there are no bolts.
+- An island's name has no box. The letters stand over the island, cream above and gold below, each leaning its own way, with a black edge and a thick black side.
 - Joining is one long fall. Somebody new drops between the islands, through the cloud, and out of the bottom of it on to their first one. Anybody else is flown to the island they left, and drops in where they were standing.
 - With reduced motion, all of it holds still and joining is a plain fade.
 
@@ -121,6 +124,7 @@ The map isn't in Windcut, because *you* drew it. It's a scratchy pen that goes o
 | `world/landmarks.js`, `jungle.js`, `sands.js`, `north.js`, `ever.js` | Buildings there's only one of, island by island |
 | `world/paper.js` | The ground |
 | `world/sketch.js` | The islands on the journal map |
+| `world/weather.js` | Fat clouds, storms, showers and snow |
 | `world/aloft.js` | The islands from above, the clouds round them, and lines of wind |
 
 ## Nothing floats, nothing fights
