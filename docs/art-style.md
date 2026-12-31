@@ -124,6 +124,7 @@ The map isn't in Windcut, because *you* drew it. It's a scratchy pen that goes o
 | `world/landmarks.js`, `jungle.js`, `sands.js`, `north.js`, `ever.js` | Buildings there's only one of, island by island |
 | `world/paper.js` | The ground |
 | `world/sketch.js` | The islands on the journal map |
+| `world/road.js` | The cloud road the islands lie along, loose skystone, and island names |
 | `world/weather.js` | Fat clouds, storms, showers and snow |
 | `world/aloft.js` | The islands from above, the clouds round them, and lines of wind |
 

@@ -2,6 +2,7 @@
 // Nobody in it is named, and nothing in it is explained.
 import { APART, CRACK, CUTS, DROP, HELD, LAMP, LEFT, LET, OUT, RIGHT, SIZE, TOP, cl, during, ease, eyeAt, fallen, lerp } from './beats.js';
 import { portrait } from './world/chart.js';
+import { layer, stone } from './world/road.js';
 import { INK } from './world/paint.js';
 import { rand } from './world/kit.js';
 import { TALL, TONES, WEATHER, plump } from './world/weather.js';
@@ -9,21 +10,8 @@ import { TALL, TONES, WEATHER, plump } from './world/weather.js';
 /** What you hear, and when. */
 const HEARD = [[3.5, 'cast'], [4.3, 'cast2'], [5.3, 'cast'], [6.3, 'cast2'], [7.1, 'cast'], [8.1, 'cast2'], [8.7, 'lower'], [10.6, 'crate'], [11.2, 'boom'], [11.6, 'lower'], [12.5, 'crate'], [14, 'spark'], [14.15, 'bell'], [12.1, 'spark'], [16, 'throw'], [20.6, 'spark'], [24, 'bell']];
 
-const layer = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); f(c.getContext('2d'), c.width, c.height); return c; };
 /** The same picture later at night. gone: with the colour and the lights out of it. */
 const night = (src, k, gone = false) => layer(src.width, src.height, (g, w, h) => { g.drawImage(src, 0, 0); if (gone) { g.globalCompositeOperation = 'saturation'; g.fillStyle = '#777'; g.fillRect(0, 0, w, h); } g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(36,24,78,${k})`; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-in'; g.drawImage(src, 0, 0); });
-/** Loose skystone is small. It's a thin chip on its own, or a chip with crumbly little stones grown round it. Only pressed into an anchor is it ever big. */
-const chip = (g, k, out) => {
-  const shape = (P, c, line) => { g.beginPath(); P.forEach(([x, y], n) => g[n ? 'lineTo' : 'moveTo'](x * k, y * k)); g.closePath(); g.fillStyle = c; g.fill(); if (line) { g.strokeStyle = INK; g.lineWidth = line; g.stroke(); } };
-  shape([[0, -14], [3.6, -3], [2.2, 10], [-1.4, 13], [-3.8, 0]], out ? '#8f879c' : '#9beef5', 2.6); shape([[0, -14], [3.6, -3], [2.2, 10], [.4, 2]], out ? '#6b6379' : '#45b0cd'); shape([[0, -11], [.4, 2], [-2.4, 0]], out ? '#b9b2c4' : '#f2ffff');
-};
-const stone = (out) => [layer(64, 104, (g) => { g.translate(32, 52); g.scale(3.4, 3.4); chip(g, 1, out); }), layer(104, 104, (g) => {
-  g.translate(52, 52); g.scale(3.6, 3.6); g.lineJoin = 'round'; 
-  const poly = (P, c, w) => { g.beginPath(); P.forEach(([x, y], n) => g[n ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); g.fillStyle = c; g.fill(); if (w) { g.strokeStyle = INK; g.lineWidth = w; g.stroke(); } };
-  g.save(); g.translate(2.5, -4); g.rotate(.42); chip(g, .85, out); g.restore();
-  poly([[-10, 2], [-8, -3], [-4, -2], [-1, -5], [3, -1], [7, -3], [10, 2], [8, 7], [3, 9], [-2, 11], [-7, 8]], out ? '#827a89' : '#b09c80', 2.2); poly([[7, -3], [10, 2], [8, 7], [3, 9], [-2, 11], [1, 5], [6, 2]], out ? '#655f6f' : '#857262');
-  poly([[-1.5, .5], [1.6, 2.5], [.4, 6], [-3, 4]], out ? '#6b6379' : '#9beef5'); g.strokeStyle = INK; g.lineWidth = 1.1; g.beginPath(); for (const P of [[[-4, -2], [-3, 4], [-7, 8]], [[3, -1], [1.6, 2.5], [6, 4], [8, 7]], [[.4, 6], [-2, 11]]]) P.forEach(([x, y], n) => g[n ? 'lineTo' : 'moveTo'](x, y)); g.stroke();
-})];
 const arm = (w, f, o = 0) => { const r = 232 * Math.exp(.26 * f) + o, a = f + (w ? Math.PI : 0); return [812 + Math.cos(a) * r * 1.25, 505 + Math.sin(a) * r * .62]; };
 /** How far the road gives way under it, for something x across. */
 const sag = (x, t) => { const q = t - HELD + .12; return q <= 0 ? 0 : 46 * Math.exp(-(((x - RIGHT) / 190) ** 2)) * (1 - Math.exp(-9 * q) * Math.cos(11 * q)); };

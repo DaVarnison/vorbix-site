@@ -1,12 +1,13 @@
 // The opening. The people who made this say hello, one at a time, while you drift down towards a table with a closed journal on it.
 // Once they're done you're close enough to read the name on the cover. The cover turns, the book slides along until both pages are in front of you, and the map taped into it folds out across them.
 // The map draws itself in crayon: first the places you know, then grey smudges behind the clouds. Then the paper melts into the real sky.
-import { along, at, doodles, drawing, roads, taped, wobble } from './atlas.js';
+import { along, at, doodles, drawing, named, roads, taped, wobble } from './atlas.js';
 import { shut } from './book.js';
 import { windy } from './mark.js';
 import { WORLD_NAME } from './quest.js';
 import { h, ink } from './ui.js';
 import { HIDDEN, CHART, place } from './world/chart.js';
+import { copy, penned } from './world/road.js';
 
 const SHOWS = 5, NEAR = SHOWS * 2, OPENS = NEAR + 3.6, LAID = 1.35, FIRST = 1.25, DOTS = 13, ENDS = OPENS + LAID + 9.85; // seconds: how long each name is up, when they're done and the journal is close, when the cover turns, how long that takes, how long the page takes to fold out, and when the world takes over
 const smooth = (e) => e * e * (3 - 2 * e), unsmooth = (y) => .5 - Math.sin(Math.asin(1 - 2 * y) / 3);
@@ -27,16 +28,16 @@ const clutter = () => { const o = h('.sf-tabletop'); o.innerHTML = `<svg viewBox
 
 /** Plays over the top of everything. names: what you call the places you've been, by key. land() is called as the paper starts to melt; done() at the end, or when it's skipped. */
 export function playIntro(root, stage, { land, done, names = {}, city = false, fallen: lost = false }) {
-  const ROADS = city ? roads({ city, lost }) : [['highcrown', 'lostisle'], ...(lost ? [['lostisle', 'rootholm'], ['rootholm', 'emberfell']] : [['lostisle', 'sunspire'], ['sunspire', 'rootholm'], ['rootholm', 'emberfell']])]; // the road changes when the world does
+  const ROADS = city ? roads({ city, lost }) : [['highcrown', 'emberfell'], ['emberfell', 'rootholm'], ...(lost ? [['rootholm', 'lostisle']] : [['rootholm', 'sunspire'], ['sunspire', 'lostisle']])]; // the road changes when the world does
   const pace = Math.min(1, (ENDS - OPENS - LAID - FIRST + .05) / (1.8 + ROADS.length * 1.72)), DRAW = pace, GO = .72 * pace, sets = (i) => FIRST + DRAW + i * (GO + DRAW); // the dot waits DRAW seconds at each island while it's drawn, and takes GO to reach the next
   stage.shot([0, 230, 60], [0, 0, 1], { cut: true });
   const when = { highcrown: FIRST }; ROADS.forEach(([, b], i) => { when[b] ??= sets(i) + GO; }); let n = 0;
-  const all = Object.keys(CHART).filter((k) => (!HIDDEN.includes(k) || k === 'lostisle' || names[k]) && !(lost && k === 'sunspire')), dim = all.filter((k) => !names[k] && k !== 'lostisle').length, late = when.lostisle + DRAW * 1.4, gap = (ENDS - OPENS - LAID - 1.45 - late) / Math.max(1, dim);
+  const all = Object.keys(CHART).filter((k) => (!HIDDEN.includes(k) || k === 'lostisle' || names[k]) && !(lost && k === 'sunspire')), dim = all.filter((k) => !names[k] && k !== 'lostisle').length, late = FIRST + DRAW * .6, gap = (ENDS - OPENS - LAID - 2.2 - late) / Math.max(1, dim);
   const spots = all.map((k) => {
-    const [x, y] = at(k, city), state = k === 'lostisle' && !city ? 'lost' : names[k] ? 'open' : 'unknown', t = state === 'unknown' ? late + n++ * gap : when[k] ?? late; return h(`.sf-spot.${state}${place(k, city)[2] > 1 ? '.big' : ''}`, { style: `left:${x}%;top:${y}%;--t:${t.toFixed(2)}s` }, drawing(k, { state, city: city && k === 'lostisle' }), state === 'lost' ? null : h('b', {}, names[k] ?? '?'));
+    const [x, y] = at(k, city), state = k === 'lostisle' && !city ? 'lost' : names[k] ? 'open' : 'unknown', t = state === 'unknown' ? late + n++ * gap : when[k] ?? late; return h(`.sf-spot.${state}${place(k, city)[2] > 1 ? '.big' : ''}`, { style: `left:${x}%;top:${y}%;--t:${t.toFixed(2)}s` }, names[k] && state === 'open' ? named(drawing(k, { state, city: city && k === 'lostisle' }), names[k]) : drawing(k, { state }), state === 'unknown' ? h('b', {}, '?') : null);
   });
   const trail = ROADS.flatMap(([a, b], i) => Array.from({ length: DOTS }, (_, j) => { const q = .16 + (j + .5) / DOTS * .68, [x, y] = along(a, b, q, city); return h('i.sf-step', { style: `left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;animation-delay:${(sets(i) + unsmooth(q) * GO).toFixed(2)}s` }); }));
-  const dot = h('i.sf-rove'), page = h('.sf-parch', {}, wobble(), doodles(), trail, spots, dot), leaf = taped(page, '.opening'), tome = shut(leaf), inner = tome.firstChild, box = h('.sf-intro', { 'aria-hidden': 'true', style: `--shows:${SHOWS}s;--near:${NEAR}s;--opens:${OPENS}s` }, h('.sf-desk', {}, clutter()), tome, h('.sf-hello', {}, makers(root.dataset.assets).filter((_, i) => i !== 1)), h('p.sf-logo', {}, windy('b', {}, h('span', { 'data-c': WORLD_NAME }, WORLD_NAME))), h('p.sf-skipnote', {}, 'Press any key to skip'));
+  const dot = h('i.sf-rove'), page = h('.sf-parch', {}, wobble(), doodles(), copy(penned(city), 'sf-way'), trail, spots, dot), leaf = taped(page, '.opening'), tome = shut(leaf), inner = tome.firstChild, box = h('.sf-intro', { 'aria-hidden': 'true', style: `--shows:${SHOWS}s;--near:${NEAR}s;--opens:${OPENS}s` }, h('.sf-desk', {}, clutter()), tome, h('.sf-hello', {}, makers(root.dataset.assets).filter((_, i) => i !== 1)), h('p.sf-logo', {}, windy('b', {}, h('span', { 'data-c': WORLD_NAME }, WORLD_NAME))), h('p.sf-skipnote', {}, 'Press any key to skip'));
   root.append(box); let over = false, out = null, slid = 0; leaf.hidden = true;
   const tick = (el) => el.animate([{ opacity: 1 }, { opacity: 1 }], 1e6), clock = tick(box.lastChild), secs = (c) => (c?.currentTime ?? 0) / 1000; // the same clocks the drawings run on, so a slow start holds up both
   const go = () => {

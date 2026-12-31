@@ -67,8 +67,8 @@ const adventure = createAdventure({ stage, through, talkBox, view, overlay, walk
   friends: (redraw) => friendsPage(redraw, () => through(() => { quit(); account(); }), () => setup('online')) });
 
 /** The camera for the front page: over the world, with Highcrown in the middle under the title. */
-const above = () => Object.assign(stage.world(overview), { known: cleared(adventure.save), fallen: fallen(adventure.save), city: rebuilt(adventure.save), fall: 0 });
-const front = (o) => { const tall = stage.w / stage.h < 1; above(); stage.shot(tall ? [-22, 116, 126] : [9, 72, 96], tall ? [-22, 0, -8] : [9, 0, -28], { ease: .9, drift: .09, ...o }); };
+const above = () => Object.assign(stage.world(overview), { known: cleared(adventure.save), names: charted(adventure.save), fallen: fallen(adventure.save), city: rebuilt(adventure.save), fall: 0 });
+const front = (o) => { const tall = stage.w / stage.h < 1; above(); stage.shot(tall ? [-34, 116, 126] : [-1, 96, 121], tall ? [-34, 0, -8] : [-1, 0, -13], { ease: .9, drift: .09, ...o }); };
 let tag = ''; // the line under the title. It changes each time you come back to the front page
 let opened = false; // the opening plays once each time you load the page
 function title() {
@@ -83,13 +83,13 @@ function title() {
 function start() {
   const on = () => { if (!view.classList.contains('start')) return; removeEventListener('keydown', key); wide(); sound.wake(); sound.play('open'); sound.music('story'); home(); view.querySelector('.sf-join').focus({ preventScroll: true }); };
   const key = (e) => { if (e.target.closest?.('a, .sf-mark') || /^(Tab|Shift|Meta|Alt|Control)/.test(e.key) || root.querySelector('.sf-intro')) return; e.preventDefault(); on(); };
-  show('home start', exit(), h('h1.sf-lead', {}, looseLogo()), h('button.sf-any', { type: 'button' }, 'Press anywhere to continue'));
+  stage.chart.plain = true; show('home start', exit(), h('h1.sf-lead', {}, looseLogo()), h('button.sf-any', { type: 'button' }, 'Press anywhere to continue'));
   view.onclick = (e) => { if (view.classList.contains('start') && !e.target.closest('a')) on(); }; addEventListener('keydown', key);
 }
 const away = root.dataset.home ?? '/arcade/', exit = () => h('a.sf-mark.cross', { href: away, title: 'Leave to the Arcade', 'aria-label': 'Leave to the Arcade' }, ink('cross')); // the X in the corner
 function home() {
   const a = adventure.save, back = adventure.had && a.made;
-  show('home', exit(), h('h1.sf-lead', {}, looseLogo(true)), h('p.sf-tag', {}, tag.toUpperCase()),
+  if (stage.chart) stage.chart.plain = false; show('home', exit(), h('h1.sf-lead', {}, looseLogo(true)), h('p.sf-tag', {}, tag.toUpperCase()),
     h('.sf-enter', {}, btn('sf-join', back ? 'Return' : 'Join', join), hasServer() ? btn('sf-who2', me.on ? `Logged in as ${me.name}` : 'Log in', () => (me.on ? through(join) : account())) : null),
     h('.sf-under', {}, btn('sf-plain', 'Settings', () => settingsWindow(root, { offline, home: away, restart: adventure.had && adventure.save.made ? restart : null }, () => view.querySelector('.sf-plain')?.focus({ preventScroll: true }))), btn('sf-plain', 'Credits', () => { show('credits', ...credits({ back: home, assets: root.dataset.assets, calm: CALM })); view.querySelector('.sf-credroll').focus({ preventScroll: true }); })));
 }
@@ -97,7 +97,7 @@ function home() {
 let diving = false;
 function enter() {
   if (diving) return; if (CALM || stage.place !== stage.chart) return through(() => adventure.enter(), true);
-  const s = adventure.save, back = adventure.had && s.made, [x, z] = back ? whereIs(CHART[s.isle] ? s.isle : 'highcrown', rebuilt(s)) : [6, 44], secs = back ? 2.5 : 2.2; diving = true; view.inert = true; view.classList.add('off'); sound.play('jump');
+  const s = adventure.save, back = adventure.had && s.made, [x, z] = back ? whereIs(CHART[s.isle] ? s.isle : 'highcrown', rebuilt(s)) : [-8, 34], secs = back ? 2.5 : 2.2; diving = true; view.inert = true; view.classList.add('off'); sound.play('jump');
   stage.fly(back ? [x, 17, z + 34] : [x, -8, z + 14], back ? [x, 3, z] : [x, -60, z - 6], secs, (k) => { stage.chart.fall = Math.max(0, (k - .42) / .58); });
   setTimeout(() => { diving = false; through(() => { view.inert = false; stage.chart.fall = 0; adventure.enter(); }, !!back); }, secs * 1000 - 260);
 }
