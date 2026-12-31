@@ -35,6 +35,7 @@ import { liftAt, roomPlace, SEAT } from './world/room.js';
 import { createGuide, createKeys } from './guide.js';
 import { EDGE, LEAVES, LETTERS, LOFT, PAGES, ROOMS, SCRAPS, VERSES, spotIn } from './rooms.js';
 import { CALM } from './world/stage.js';
+import { midnight } from './midnight.js';
 import { WHO, invent } from './world/wardrobe.js';
 import { RUNS, runOf } from './runs.js';
 import { skillCard } from './rehearse.js';
@@ -270,7 +271,8 @@ export function createAdventure(ui) {
   //   bird: a column, and a Guild pigeon comes down there with a letter.   bird: null and it goes.   A fifth thing in enter is anything different about them, such as a hat
   //   sit: only where there's something to sit on. In a room that's a stool or a chair in its set.   spit: who does
   //   alone: only the people who came in are there.   tint: 'night' or 'dusk', snow, dark: true or words, hide: you aren't there, prop: [what, column], play: a sound, tune, jolt, stay: whoever came in stays on for the next talk
-  let cue = null, mail = null; const cine = h('.sf-cine', {}, h('.sf-black', {}, h('span')), btn('sf-small.sf-cutskip', 'Skip scene', () => talk.skip?.())), tint = h('.sf-tint');
+  //   film: 'load' gets the painted one ready behind the black, [from, to] plays that much of it, null puts it away
+  let cue = null, mail = null, reel = null; const unreel = () => { reel?.film?.el.remove(); reel = null; }, cine = h('.sf-cine', {}, h('.sf-black', {}, h('span')), btn('sf-small.sf-cutskip', 'Skip scene', () => talk.skip?.())), tint = h('.sf-tint');
   const col = (v) => (inside ? spotIn(ROOMS[inside.key], v).c : v), cast = (n) => people.find((p) => (p.id === n || p.name === n) && here(p)), home = (p) => mid(call(p.c, s));
   const whereIs = (v) => { if (typeof v === 'number') return mid(col(v)); const p = v === 'me' ? null : cast(v); return p ? p.cx ?? home(p) : hero.x; };
   function direct(d) {
@@ -282,13 +284,13 @@ export function createAdventure(ui) {
     for (const [n, k] of Object.entries(d.pose ?? {})) if (n === 'me') C.mine = k; else { const p = cast(n); if (p) p.act = k; } for (const [n, k] of Object.entries(d.face ?? {})) if (n === 'me') hero.face = k; else { const p = cast(n); if (p) p.turn = k; }
     for (const n of d.spit ?? []) { const p = n === 'me' ? hero : cast(n), f = n === 'me' ? hero.face : p?.turn ?? 1, px = n === 'me' ? hero.x : p?.cx ?? (p && home(p)), py = p?.y; if (px != null) for (let i = 0; i < 6; i++) bits.push({ x: X(px) + f * .32, y: Y(py) + 1.02, z: .2, vx: f * (.6 + i * .16), vy: .9 + (i % 3) * .3, born: now + .2, life: .7, color: '#bfe6ff', size: .06 }); }
     if ('see' in d) { if (d.see == null) { C.shot = null; eye = null; } else { const live = d.see === 'me' || typeof d.see === 'string', x = whereIs(d.see); C.shot = { at: live ? d.see : null, x, y: live ? null : isle.land.floorAt(x, hero.y - 60) ?? hero.y, near: d.near ?? 9, up: d.up ?? 2.05 }; C.ease = d.ease ?? 2.2; if (d.cut) { eye = X(x); const c = camera(); stage.shot(c[0], c[1], { cut: true }); } } }
-    if (d.jolt) stage.jolt = Math.max(stage.jolt, d.jolt); if (d.play) sound.play(d.play); if (d.tune) sound.music(d.tune); if ('air' in d) sound.air(d.air);
+    if ('film' in d) { if (!d.film) unreel(); else { reel ??= { film: null }; reel.from = now; reel.part = d.film === 'load' ? null : d.film; } } if (d.jolt) stage.jolt = Math.max(stage.jolt, d.jolt); if (d.play) sound.play(d.play); if (d.tune) sound.music(d.tune); if ('air' in d) sound.air(d.air);
   }
   /** Skips ahead to the end of whatever is moving. */
   function arriveNow() { const w = talk.wait; if (!w) return; talk.wait = null; for (const p of people) if (p.walk) { p.cx = p.walk.to; p.walk = null; } if (puppet?.to != null) { hero.x = puppet.to; hero.vx = 0; from[0] = hero.x; puppet = null; } w.go(); }
   /** Everything a scene changed goes back. Whoever lives here walks home. */
   function endCue(now2) {
-    if (!cue) return; const stay = cue.stay && !now2; cue = null; eye = null; tint.className = 'sf-tint'; cine.firstChild.classList.remove('on'); if (puppet?.to != null) { hero.x = puppet.to; hero.vx = 0; puppet = null; }
+    if (!cue) return; const stay = cue.stay && !now2; cue = null; eye = null; unreel(); tint.className = 'sf-tint'; cine.firstChild.classList.remove('on'); if (puppet?.to != null) { hero.x = puppet.to; hero.vx = 0; puppet = null; }
     for (const p of people) { p.act = p.turn = null; if (p.visit || p.cx == null) continue; const d = home(p) - p.cx; if (Math.abs(d) < 8 || Math.abs(d) > 900) { p.cx = p.at = p.walk = null; } else p.walk = { to: home(p), v: 2.4, back: 1 }; } if (!stay) people = people.filter((p) => !p.visit);
   }
   /** Whoever is walking somewhere in a scene, one frame on. Says where they are now. */
@@ -1200,7 +1202,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
     for (const p of isle.pics ?? []) if (p.hit && p.mesh) { const k = now - p.hit; p.y0 ??= p.mesh.position.y; p.mesh.position.y = p.y0 - Math.cos(k * 22) * Math.exp(-k * 5) * .4; if (k > 1.2) { p.mesh.position.y = p.y0; p.hit = 0; } }
     { const R = inside && ROOMS[inside.key], q = R?.dark && stage.spot(stage.pos.clone().set(X(x), Y(y) + 1, 0)); if (!gloom.isConnected) walkBox.before(gloom); gloom.hidden = !q; if (q) gloom.style.background = `radial-gradient(circle at ${q[0].toFixed()}px ${q[1].toFixed()}px, rgba(12,8,24,0) ${(stage.h * .2).toFixed()}px, rgba(12,8,24,${R.dark}) ${(stage.h * .62).toFixed()}px)`; }
     if (mode === 'talk') float(); if (now > arriveEnd) banner.classList.remove('on'); if (now > toastEnd) toasts.classList.remove('on'); if (mode === 'walk' && Math.floor(now * 5) !== Math.floor((now - dt) * 5)) hud();
-    { if (!cine.isConnected) { talkBox.before(cine); walkBox.before(tint); } const c = !!cue || mode === 'event'; cine.classList.toggle('on', c); cine.classList.toggle('can', !!cue && !!talk.skip); }
+    { if (!cine.isConnected) { talkBox.before(cine); walkBox.before(tint); } if (reel && !reel.film && (reel.part || now - reel.from > .9)) { reel.film = midnight({ still: CALM, hear: (what) => sound.play(what) }); cine.before(reel.film.el); } if (reel?.part) reel.film.draw(CALM ? reel.part[1] - .05 : Math.min(reel.part[1], reel.part[0] + now - reel.from)); const c = !!cue || mode === 'event'; cine.classList.toggle('on', c); cine.classList.toggle('can', !!cue && !!talk.skip); }
     showKeys(x, y);
     // the talk prompt over whoever is near, or what a passer-by is saying
     const spot = (el, wx, wy) => { el.hidden = false; const half = Math.max(90, el.offsetWidth / 2 + 10), p = stage.spot(stage.pos.clone().set(X(wx), Y(wy) + 1.75, -.6)); if (p) el.style.translate = `calc(${Math.max(half, Math.min(stage.w - half, p[0])).toFixed(1)}px - 50%) calc(${Math.max(120, p[1]).toFixed(1)}px - 100%)`; };
