@@ -836,7 +836,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
     const B = breath, on2 = go.run && go.mx && !B.out && Math.abs(hero.vx) > 40; if (B.out && go.run) go.run = false;
     if (on2) { B.left -= dt / legs() * (race ? .5 : 1); B.rest = BREATH.wait; if (B.left <= 0) { B.left = 0; B.out = true; go.run = false; sound.play('lower'); } }
     if (B.left < 1) { B.show = now + .8; if (!brawl) catchBreath(B, dt, Math.abs(hero.vx) < 12); }
-    runBar.el.classList.toggle('on', now < B.show); runBar.el.classList.toggle('out', B.out); runBar.set(Math.round(B.left * stamina()), stamina()); return go;
+    runBar.el.classList.toggle('on', now < B.show || mode === 'fight' || mode === 'pause'); runBar.el.classList.toggle('out', B.out); runBar.set(Math.round(B.left * stamina()), stamina()); return go;
   }
   /** What each choice would turn into what: the number now, and the number after. Anything that's full already isn't offered. */
   function gains() {
