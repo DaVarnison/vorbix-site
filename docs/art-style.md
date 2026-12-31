@@ -104,6 +104,10 @@ A leather satchel lying open, painted by `satchel.js`. You stand on the left wit
 
 Every kind of paper in the game has its own paper (`papers.js`): torn journal pages, wrapping paper, squared paper, music, letters folded in three.
 
+## Labels on a string
+
+Anything the game hands you, or asks you to pick from, is a paper label hanging on a red string: a picture, a short red line, a name in the title letters and one line in handwriting. It drops in, swings and settles. Things that go in the bag end up in the satchel, and you see them go in. The journal comes out of the satchel and goes back to it. Nothing just appears.
+
 ## The journal map
 
 The map isn't in Windcut, because *you* drew it. It's a scratchy pen that goes over most lines twice, hatching on the dark side, and crayon that misses the edges. See `world/sketch.js`.
