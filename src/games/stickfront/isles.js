@@ -8,7 +8,7 @@ export const STREET = -2.3, NEAR = -1.5, WALLS = { none: 0, rock: 1, tomb: 2, dr
 
 export class Isle {
   constructor(o) {
-    this.land = new Land({ rows: 56, y0: -400, ...o }); this.wall = new Uint8Array(o.cols * 56); this.top = new Array(o.cols).fill(null); this.R = rand(o.seed ?? 7); this.nation = o.nation; this.sky = o.sky ?? 'day';
+    this.land = new Land({ rows: 56, y0: -400, ...o }); this.wall = new Uint8Array(o.cols * 56); this.top = new Array(o.cols).fill(null); this.R = rand(o.seed ?? 7); this.nation = o.nation; this.canopy = !!o.canopy; this.sky = o.sky ?? 'day';
     this.pics = []; this.torches = []; this.smoke = []; this.beasts = []; // the animals that live here (see world/beasts.js)
     this.notch = null; this.perches = new Map(); this.field = o.field ?? 'grass'; this.under = o.under ?? WALLS.drain; this.earth = o.earth ?? ['#8a5f3e', '#5f5452'];
   }
@@ -186,7 +186,7 @@ export function highcrown({ proud = false } = {}) {
 // ---------- Rootholm, capital of Veyra: a jungle, and a tree that grew through an anchor ----------
 /** fed: the toad has had her fruit. lit: the tree is awake. It has light in its roots, and a road grown out to next door. */
 export function rootholm({ lit = false, fed = false } = {}) {
-  const i = new Isle({ nation: 'veyra', cols: 332, seed: 47, sky: 'mist', earth: ['#6a4f3a', '#4a4540'], pools: [[118 * CELL, 200, 38 * CELL]] }), S = 30, M = S - 5, H = S - 4, at = (...a) => i.art(...a), hang = (name, c, r, o = {}, z = -1.3, up = 0) => i.pics.push({ name, c, o, z, up, r });
+  const i = new Isle({ nation: 'veyra', cols: 332, seed: 47, sky: 'mist', canopy: true, earth: ['#6a4f3a', '#4a4540'], pools: [[118 * CELL, 200, 38 * CELL]] }), S = 30, M = S - 5, H = S - 4, at = (...a) => i.art(...a), hang = (name, c, r, o = {}, z = -1.3, up = 0) => i.pics.push({ name, c, o, z, up, r });
   i.mass(14, 316, (c) => (c < 66 ? S : c < 70 ? S - (c - 65) : c < 107 ? H : c < 110 ? H + (c - 106) : c < 173 ? S : c < 178 ? S - (c - 172) : c < 234 ? M : c < 239 ? M + (c - 233) : S), 20); i.bridge(0, 13, S); i.pave(14, 66, B.path); i.pave(70, 106, B.path); i.pave(178, 233, B.mossy); i.pave(240, 268, B.path); i.flies = lit ? 80 : 34;
   // the landing: a jetty, a board, a stall under a leaf
   at('ship', 7, { w: 10, sail: '#bfe9ea' }, -7, -1.4); at('stall', 31, { a: '#2fc4bc', k: 1 }, -2); at('guilddesk', 26.6, { wood: '#8a6a45', trim: '#3f7a5a' }, -.68); at('mender', 42, {}, NEAR - .2); at('cookhouse', 56, {}, NEAR - .2); at('kit', 49, { name: 'barrel' }, -1.9); at('kit', 26, { name: 'crate' }, -1.9); at('jungletree', 36, { n: 1, h: 15 }, -4.6); at('jungletree', 23, { n: 2, h: 13 }, -6);

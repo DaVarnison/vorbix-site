@@ -240,6 +240,14 @@ clock() { // up: the gallery you can walk along is part of the tower, 9.5 up
     g.strokeStyle = '#3f3c5e'; g.lineWidth = .22; g.beginPath(); g.moveTo(17.9, 6.6); g.lineTo(17.7, 9.8); g.moveTo(17.75, 8.8); g.lineTo(18.7, 9.9); g.moveTo(17.8, 8.3); g.lineTo(16.9, 9.3); g.stroke(); g.fillStyle = '#8ff0ff'; g.globalAlpha = .75; g.beginPath(); g.arc(14.7, 9, .2, 0, 7); g.fill(); g.globalAlpha = 1;
     puffs(4.2, 2.1, '#57547c', 10, 77); puffs(2.6, 1.9, '#726f99', 12, 31, 3, 24); return A;
   },
+  /** A ship under a long balloon, going about its business a long way off. sky: what the distance has washed it with. */
+  skyship({ c = '#8b7bff', dark = '#5546d6', sky = '#a9cbe8' }) {
+    const A = new Art(9, 6.2, 9, 60), f = (q) => mix(q, sky, .46), wood = f('#8a5a34'), gold = f('#ffce4a'), bag = [[.9, 4.1], [1.7, 5], [3.1, 5.65], [4.8, 5.8], [6.5, 5.45], [7.7, 4.7], [8.2, 4], [7.6, 3.3], [6.3, 2.75], [4.6, 2.55], [2.9, 2.8], [1.6, 3.4]], O2 = { dots: .3 };
+    for (const [a, b] of [[2.6, 3], [4.2, 4.1], [6.4, 6]]) A.stroke([[a, 3.2], [b, 1.6]], f('#7a6650'), .05, .02);
+    A.part([[1.7, 4.5], [.2, 5.9], [.12, 4.7], [.5, 4.05], [.1, 3.3], [.3, 2.3], [1.8, 3.6]], f(dark), O2); A.part(bag, f(c), { ...O2, inside: (g) => { g.fillStyle = f('#fff6e2'); for (const x of [2.5, 4.6, 6.6]) { g.beginPath(); g.moveTo(x, 2); g.quadraticCurveTo(x + .75, 4.1, x, 6.2); g.lineTo(x + .75, 6.2); g.quadraticCurveTo(x + 1.5, 4.1, x + .75, 2); g.fill(); } } });
+    A.part([[2.1, 1.75], [3, 1.45], [5.8, 1.45], [7.2, 1.95], [6.4, .5], [5.7, .15], [3.2, .15], [2.4, .6]], wood, { inside: (g) => { A.boards(wood, .3)(g, 2, 0, 6, 2); g.fillStyle = gold; g.fillRect(2, 1.12, 6, .13); } }); for (const x of [3.4, 4.4, 5.4]) A.round(x, .74, .17, .17, gold, { dots: 0, lo: 0 });
+    A.curl(4.8, 5.05, .3, 1, gold, .07, .02); return A;
+  },
   balloon() { const A = new Art(6, 9, 5); A.round(3, 6, 2.6, 2.8, '#6d63a8'); A.part([[2, 3.4], [2.5, 8.6], [3.500, 8.6], [4, 3.4]], '#ffce4a', { dots: 0 }); A.beam(1.7, 3.8, 2.2, 1.7, .08, '#5d4330'); A.beam(4.3, 3.8, 3.8, 1.7, .08, '#5d4330'); A.box(1.9, .3, 2.2, 1.4, '#a8743f', { inside: A.boards('#a8743f', .4) }); return A; },
   /** The Second Thoughts, close enough to climb. The deck is 4 up, the yards 8 and 9, and the crow's nest 12.5. */
   tallship() {

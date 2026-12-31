@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { B, BLOCKS, CELL } from '../land.js';
 import { Batch } from './figures.js';
 import { FACTIONS } from '../data.js';
-import { SKIES, airship, dispose, lights, rand, sky } from './kit.js';
+import { SKIES, dispose, lights, rand, sky } from './kit.js';
 import { INK as PLUM, faded, mix, picture, shade } from './paint.js';
 let INK = PLUM;
 import { X, Y } from './places.js';
@@ -178,7 +178,7 @@ export function paperPlace(isle) {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(1600, 500), new THREE.MeshBasicMaterial({ color: mix(s.under, s.cloud, .25) })); floor.rotation.x = -Math.PI / 2; floor.position.set(mid, -1.6, -246); sea.add(floor); scene.add(sea);
   const far = [], away = (kind, n, x, y, z, size, c) => { const a = picture('far', { kind, color: c, n }), m = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: tex(a.canvas), alphaTest: .5, fog: false })); m.scale.setScalar(size); m.position.set(x, y, z); m.userData.y = y; scene.add(m); far.push(m); }, span = wide + (isle.drift ? 320 : 60);
   ['aurel', 'veyra', 'sun', 'ember'].filter((q) => q !== isle.nation).forEach((q, j) => away(q, j, mid + (j - 1) * (isle.drift ? 60 : wide * .42) + 9, 17 + j * 3, -108 - j * 9, 1.5, FAR[key][1])); for (let j = 0; j * 27 < span; j++) away('farm', j + 1, X(0) - 26 + j * 27 + hash(j, 2) * 9, 9 + hash(j, 4) * 8, -58 - hash(j, 6) * 22, .8 + hash(j, 8) * .4, FAR[key][hash(j, 9) > .5 ? 0 : 1]);
-  const ships = ['vanguard', 'tide'].map((n, j) => { const m = airship(FACTIONS[n].color, FACTIONS[n].dark); m.scale.setScalar(1.1); if (j) m.rotation.y = Math.PI; scene.add(m); return m; }); let first = true, fallen = 0;
+  const ships = isle.canopy ? [] : ['vanguard', 'tide'].map((n, j) => { const a = picture('skyship', { c: FACTIONS[n].color, dark: FACTIONS[n].dark, sky: FAR[key][1] }), m = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: tex(a.canvas), alphaTest: .5, fog: false, side: THREE.DoubleSide })); if (j) m.scale.x = -1; scene.add(m); return m; }); /* not where the sky is only gaps between leaves: all you'd see is bits of ship */ let first = true, fallen = 0;
 
   const place = { scene, key, sea, dome, batch, isle, land, focus: 0, far, home: (c, r, z) => [xc(c), yr(r + 1), z],
     /** Blocks changed: paint the strips they're in again, and their neighbours' edges. */
