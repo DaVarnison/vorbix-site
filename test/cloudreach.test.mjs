@@ -10,6 +10,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { footing } from '../src/games/stickfront/land.js';
 import { ALSO, BIRTHDAY, CALLED, called, DIARY, EDGES, FOLK, GOODS, GOSSIP, REMARKS, JOBS, posted, BILLS, HANDIN, MASTERS, LORE, PARTS, PARTS_BAG, PRACTICE, RANKS, SHOPS, STANDING, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, adrift, fallen, favour, nameOf, rank, renown, standing, woken, written } from '../src/games/stickfront/quest.js';
+import { DAY, DAYS, PACE, TALKS, stopAt } from '../src/games/stickfront/days.js';
+import { CHATS, NOTICE, OLD, SHY, chatWith } from '../src/games/stickfront/talk.js';
 import { battle, seeded } from './battle.mjs';
 import { GOALS, award } from '../src/games/stickfront/goals.js';
 import { HEARTS, gain, perish, strength } from '../src/games/stickfront/lives.js';
@@ -40,7 +42,7 @@ test('every step of every quest points at something that exists', () => {
   }
 });
 test('the notebook, the journal and the map all line up', () => {
-  const sources = new Set(Object.values(WORLD).flatMap((w) => [...w.people, ...w.things].map((p) => p.id))), taught = new Set([...sources, ...Object.values(ALSO).flat(), 'wick', 'book', 'song', 'lesson', 'face', 'cavepics', 'switch', 'journal']); // these come from pages, and one from a room
+  const sources = new Set(Object.values(WORLD).flatMap((w) => [...w.people, ...w.things].map((p) => p.id))), taught = new Set([...sources, ...Object.values(ALSO).flat(), 'wick', 'book', 'song', 'lesson', 'face', 'cavepics', 'switch', 'journal', ...Object.keys(OLD).map((k) => `old-${k}`)]); // these come from pages, and one from a room
   for (const k of Object.keys(LORE)) assert.ok(taught.has(k), `nobody tells you "${k}"`);
   for (const k of Object.keys(ALSO)) assert.ok(sources.has(k), k); for (const l of Object.values(ALSO).flat()) assert.ok(LORE[l], l);
   const hints = new Set([...taught, ...Object.values(EDGES).map((e) => e[0]), ...Object.keys(TREASURES), 'evermade']); for (const p of PARTS) assert.ok(p.isle ? WORLD[p.isle] : hints.has(p.hint), p.name);
@@ -459,4 +461,32 @@ test('brass birds mostly bring things, hardly ever coins, and half an hour of th
   assert.ok(n.item > visits * .75 && n.coins < visits * .15 && n.heart < visits * .1 && n.heart > 0, JSON.stringify(n)); assert.ok(worst < 30, `${worst} coins in half an hour`);
   for (let i = 0; i < 200; i++) assert.notEqual(carries({ hearts: HEARTS }, rng).kind, 'heart'); assert.equal(many({ birds: 0 }), 2); for (let i = 0; i < 50; i++) assert.ok(many({ birds: 4 }, rng) <= 3);
   const f = { flock: 1e15 }; mendBirds(f, 1000); assert.ok(f.flock <= 1000 + REST[1] * 1000);
+});
+
+test('everybody can walk their day: on foot, in time, and to places that exist', () => {
+  const inn = Object.fromEntries(Object.entries(ROOMS).flatMap(([k, R]) => (R.people ?? []).map(([id]) => [id, k]))), poses = ['idle', 'proud', 'kneel', 'sit', 'cheer', 'point', 'hold', 'aim', 'sad', 'wave'];
+  for (const [isle, folk] of Object.entries(DAYS)) {
+    const w = WORLD[isle], I = w.build(w.state?.(state({ highcrown: 5, rootholm: 5 })) ?? {}), L = I.land, street = (c) => L.floorAt(mid(Math.floor(c)), L.top(I.top[Math.floor(c)]) - 4);
+    for (const [id, D] of Object.entries(folk)) {
+      const p = w.people.find((q) => q.id === id), who = `${isle} ${id}`; assert.ok(p, who); assert.ok(!p.shop, `${who} keeps a shop, and has to be there`);
+      const home = D.door ?? (inn[id] ? ROOMS[inn[id]].c : col(p, state({ highcrown: 5 }))), at = (where) => { if (where === 'home') return home; if (typeof where === 'number') return where; const [, k, x] = where.match(/^(\w+) ([\d.]+)$/); assert.equal(ROOMS[k]?.isle, isle, `${who}: ${where}`); assert.ok(ROOMS[k].r == null && +x < ROOMS[k].w, `${who}: ${where}`); return ROOMS[k].c; };
+      assert.equal(D.stops[0][0], 0, who); D.stops.forEach(([t, where, pose, more], i) => {
+        const from = at(D.stops.at(i - 1)[1]), to = at(where), next = D.stops[i + 1]?.[0] ?? DAY, secs = Math.abs(to - from) * 20 / ((D.v ?? PACE) * 40), there = `${who} at ${t}`;
+        assert.ok(next > t, there); assert.ok(secs < next - t - 8, `${there}: ${Math.round(secs)} s to walk it, and ${next - t} to do it in`); assert.ok(pose == null || poses.includes(pose), `${there}: ${pose}`);
+        for (let c = Math.min(from, to); c < Math.max(from, to); c++) { const y = street(c), y2 = street(c + 1); assert.ok(y != null && y2 != null && Math.abs(y - y2) <= 40, `${there}: no way through at ${c}`); }
+        if (more?.talk) { const K = TALKS[more.talk]; assert.ok(K.with.includes(id), there); assert.ok(K.at > t + secs && K.at < next, `${there}: not there when ${more.talk} starts`); for (const q of K.with) { const n = stopAt(isle, q, K.at), c = n ? at.call(null, n.where === 'home' ? 'home' : n.where) : null; assert.ok(w.people.some((o) => o.id === q), `${there}: ${q}`); if (n && n.where !== 'home') assert.ok(Math.abs(c - to) < 11, `${more.talk}: ${q} is somewhere else`); } }
+      });
+    }
+  }
+  for (const [k, K] of Object.entries(TALKS)) for (const [id] of K.say) assert.ok(K.with.includes(id), k);
+});
+test('conversations: something to ask, a way out, and they remember', () => {
+  const all = new Set(Object.values(WORLD).flatMap((w) => w.people.map((p) => p.id))), fits = (t, n, k) => assert.ok(t.length <= n, `${k}: too long: ${t}`);
+  for (const [k, c] of Object.entries(CHATS)) {
+    assert.ok(all.has(k), k); assert.ok(c.ask.length >= 2 && c.busy && c.again.length, k); for (const q of c.ask) { fits(q.q, 60, k); if (q.note) assert.ok(OLD[q.note], k); speakers(q.a.map((x) => (Array.isArray(x) ? x : ['', x]))); }
+    if (c.yours) { assert.deepEqual(c.yours.say.map((x) => x[1]), ['warm', 'joke', 'hush'], k); for (const h of ['warm', 'joke', 'hush']) assert.ok(c.then[h], k); }
+    const s = state({}); s.chats = {}; assert.equal(chatWith(k, s).left.length, c.ask.length); s.chats[k] = { had: c.ask.map((_, i) => i), how: null }; assert.equal(chatWith(k, s).left.length, 0);
+  }
+  for (const k of SHY) assert.ok(all.has(k), k); assert.equal(new Set(NOTICE.map((n) => n.k)).size, NOTICE.length);
+  for (const k of Object.keys(CALLINGS)) assert.ok(OLD[k] && Object.values(CHATS).some((c) => c.ask.some((q) => q.note === k)), `nobody tells you about ${k}`);
 });

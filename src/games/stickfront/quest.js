@@ -10,6 +10,7 @@
 //   Lines are [who, words]; 'me' is the player and {me} is their name. See `a` (the helper object) in adventure.js.
 
 import { STOCK } from './wares.js';
+import { OLD } from './talk.js';
 import { crowsrest, emberfell, frostlight, glass, halfpenny, highcrown, lostisle, pigeonrock, practice, rootholm, skyship, sunspire } from './isles.js';
 
 const V = { nation: 'vanguard' }, T = { nation: 'tide' }, G = { nation: 'sunforge' }, C = { nation: 'ember' };
@@ -620,6 +621,7 @@ export const PARTS = [
  * They're meant to disagree. Nobody in the game knows which is right.
  */
 export const LORE = {
+  ...Object.fromEntries(Object.entries(OLD).map(([k, w]) => [`old-${k}`, w])),
   cavepics: 'Thud drew what he saw. A light came, and after it nobody had a face. A tall lady stood under the sky, and cried. He thinks she was sorry. He is not sure what for. (Five drawings, and Thud)',
   face: 'The wall in the pyramid shows the Maker laughing at something Queen Amunet said. Amunet had him chipped off, and could not throw the pieces away. (Five bits of painted stone, and Sena)',
   lesson: 'The first page of the first book was written by a child. It says a lady went from door to door, counting everybody, and crying. Then they voted to cut it out. (Five bits of paper, and Prudence)',

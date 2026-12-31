@@ -15,6 +15,8 @@ import { carries, many, mendBirds, rest as birdRest } from './birds.js';
 import { RULES } from './data.js';
 import { armArt, chestArt, fitArt, glyph, itemArt, medalArt, portrait, wareArt } from './icons.js';
 import { perch } from './isles.js';
+import { DAYS, PACE, TALKS, overheard, stopAt } from './days.js';
+import { CHATS, SHY, chatWith, notice } from './talk.js';
 import { BONKS, BOOSTS, LATER, EDGES, FACES, FOLK, GOODS, GOSSIP, REMARKS, JOBS, MEDALS, lit as treeAwake, medals, written, RANKS, posted, BILLS, HANDIN, MASTERS, STANDING, favour, rank, renown, standing, BIRTHDAY, LOOKS, LORE, ALSO, PARTS, PARTS_BAG, PRACTICE, RUMOURS, SHOPS, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, WORLD_NAME, CALLED, adrift, called, fallen, rebuilt, nameOf, need, woken } from './quest.js';
 import { B, CELL, footing } from './land.js';
 import { SATCHEL } from './frames.js';
@@ -46,7 +48,7 @@ function mendLook(l) {
 }
 /** What fits in your quick pocket. */
 export const POCKET = ['health', 'swift', 'stone'];
-export const fresh = () => ({ v: 1, at: 0, made: false, name: 'You', cls: null, look: plain(), lvl: 1, xp: 0, boosts: {}, skills: {}, pick: {}, extra: 0, coins: 0, gear: {}, bag: {}, pocket: 'health', hats: [], fits: [], arms: [], arm: null, myhat: 'band', own: {}, got: {}, won: {}, step: { highcrown: 0, rootholm: 0, sunspire: 0, emberfell: 0, crowsrest: 0, halfpenny: 0, pigeonrock: 0, frostlight: 0, glass: 0, lostisle: 0, practice: 0 }, seen: {}, notes: [], birds: 0, trips: 0, awards: {}, homes: {}, told: {}, parts: { iron: 0, cloth: 0, dust: 0 }, hearts: FIRST, most: FIRST, flock: 0, weak: null, tags: 0, again: 0, city: 'highcrown', job: null, track: null, jobs: {}, medals: {}, medal: null, combo: 0, rank: 0, r: 7, isle: 'highcrown', x: null });
+export const fresh = () => ({ v: 1, at: 0, made: false, name: 'You', cls: null, look: plain(), lvl: 1, xp: 0, boosts: {}, skills: {}, pick: {}, extra: 0, coins: 0, gear: {}, bag: {}, pocket: 'health', hats: [], fits: [], arms: [], arm: null, myhat: 'band', own: {}, got: {}, won: {}, step: { highcrown: 0, rootholm: 0, sunspire: 0, emberfell: 0, crowsrest: 0, halfpenny: 0, pigeonrock: 0, frostlight: 0, glass: 0, lostisle: 0, practice: 0 }, seen: {}, notes: [], birds: 0, trips: 0, awards: {}, homes: {}, told: {}, chats: {}, nods: {}, parts: { iron: 0, cloth: 0, dust: 0 }, hearts: FIRST, most: FIRST, flock: 0, weak: null, tags: 0, again: 0, city: 'highcrown', job: null, track: null, jobs: {}, medals: {}, medal: null, combo: 0, rank: 0, r: 7, isle: 'highcrown', x: null });
 /** A save from the browser or the account server, made safe to use. */
 /** Who is inside, and where. */
 const INDOORS = Object.fromEntries(Object.entries(ROOMS).flatMap(([key, R]) => (R.people ?? []).map(([id]) => [id, key])));
@@ -66,6 +68,7 @@ export function mend(s) { let f = fresh(); if (!s || typeof s !== 'object' || s.
   if (!(s.r >= 6)) { const q = f.step.quay; f.step.quay = [0, 1, 6, 7, 12, 13][Math.min(q, 5)]; f.own = { ...f.own }; if (q >= 2) f.own.lantern = 1; if (q === 2 || q === 3) f.own.rota = f.own.glove = 1; if (q >= 4) f.own.roomkey = 1; if (q === 1) delete f.clues; f.medals = { ...f.medals }; for (const k of medals(f)) f.medals[k] = 1; f.r = 6; } // the lamp thief used to be three chats and a fight. Islands finished before there were medals still count
   if (!(s.r >= 7)) f = moved(f);
   if (!POCKET.includes(f.pocket)) f.pocket = 'health';
+  f.chats = Object.fromEntries(Object.entries(f.chats).filter(([k, r]) => Object.hasOwn(CHATS, k) && r && typeof r === 'object').map(([k, r]) => [k, { had: Array.isArray(r.had) ? r.had.filter((n) => Number.isInteger(n) && n >= 0 && n < 12) : [], how: ['warm', 'joke', 'hush'].includes(r.how) ? r.how : null, told: !!r.told, last: typeof r.last === 'string' ? r.last.slice(0, 40) : '' }]));
   if (typeof f.track !== 'string' || !(Object.hasOwn(SIDE, f.track) || Object.hasOwn(WORLD, f.track))) f.track = null;
   if (f.medal && !(Object.hasOwn(MEDALS, f.medal) && f.medals[f.medal])) f.medal = null;
   if (fallen(f) && f.isle === 'sunspire') { f.isle = adrift(f) ? 'lostisle' : 'highcrown'; f.x = null; } if (!fallen(f) && f.isle === 'lostisle') f.isle = 'highcrown';
@@ -98,7 +101,7 @@ export function createAdventure(ui) {
   let lookKey = '', lookNow = null; // the same object until something changes, so the figure isn't worked out again every frame
   const look = () => { const l = { ...s.look, ...(s.medal ? { neck: 'medal' } : null), ...trying }; if (l.outfit) l.cape = false; const k = JSON.stringify(l); if (k !== lookKey) { lookKey = k; lookNow = l; } return { who: null, look: lookNow, color: l.trim, dark: l.trim, hat: l.hat, cape: l.cape, tall: l.tall, armor: s.gear.armour ?? 0 }; };
   const personLook = (p) => ({ who: p.name, look: p.look, giant: p.giant, nation: p.nation, hat: p.hat ?? 'helm', cape: p.cape, tall: p.tall ?? WHO[p.name]?.tall ?? 1, color: FACTIONS[p.nation ?? 'vanguard'].color, dark: FACTIONS[p.nation ?? 'vanguard'].dark });
-  const here = (o) => { const n = step(); return n >= (o.from ?? 0) && n < (o.to ?? Infinity) && (!o.when || o.when(s)); }, quaking = () => s.isle === 'sunspire' && s.step.sunspire >= 4;
+  const here = (o) => { const n = step(); return !o.away && n >= (o.from ?? 0) && n < (o.to ?? Infinity) && (!o.when || o.when(s)); }, quaking = () => s.isle === 'sunspire' && s.step.sunspire >= 4;
 
   // ---------- the helper that missions in quest.js talk to ----------
   const a = {
@@ -147,7 +150,7 @@ export function createAdventure(ui) {
   function load(name, at = null) {
     leavePlace(); s.isle = name; if (s.track === name) s.track = null; W = WORLD[name]; isle = W.build(W.state?.(s) ?? {}); place = stage.go(paperPlace(isle)); trip = null; s.seen[name] = 1; if (MAIN.includes(name) || name === 'lostisle') s.city = name; trail = []; steer = null; stay(); room4 = 0; setDoors();
     sunk = 0; setEyes();
-    people = W.people.filter((p) => !INDOORS[p.id]).map((p) => ({ ...p, body: new Figure(), yaw: -Math.PI / 2 })); things = W.things.map((t) => ({ ...t, x: mid(t.c), y: footing(isle.land, t) }));
+    people = W.people.filter((p) => !INDOORS[p.id] || DAYS[name]?.[p.id]).map((p) => ({ ...p, body: new Figure(), yaw: -Math.PI / 2 })); for (const p of people) dropIn(p); things = W.things.map((t) => ({ ...t, x: mid(t.c), y: footing(isle.land, t) }));
     items = W.items.map((t) => ({ ...t, x: mid(t.c), y: footing(isle.land, t) })); coins = W.coins.map(([c, up, r], i) => ({ id: `${name}${i}`, x: mid(c), y: footing(isle.land, { c, r }) - 22 - up * 44 })).filter((c, i) => i % 4 === 1 && !s.got[c.id] && isle.land.floorAt(c.x) != null);
     jobItems();
     folk = (FOLK[name] ?? []).filter((f) => !f[5] || f[5](s)).map(([c0, c1, nation, hat, tall, , z], i) => ({ c0: mid(c0), c1: mid(c1), x: mid((c0 + c1) / 2), dir: i % 2 ? 1 : -1, wait: z ? Infinity : i, lift: z ? .16 : 0, z: z ?? -1.15 - (i % 2) * .2, tall, nation, hat, look: invent(i + name.length * 13 + c0, nation, { tall: undefined }), body: new Figure(), yaw: 0, v: 0, gossip: null })); wild = new Critters(isle.beasts, mid, (x) => isle.top[Math.floor(x / CELL)] == null ? null : isle.land.top(isle.top[Math.floor(x / CELL)]));
@@ -168,7 +171,7 @@ export function createAdventure(ui) {
   function openRoom(key, x1, up1) {
     const R = ROOMS[key], home = WORLD[s.isle], at = (x, up) => { const q = spotIn(R, x, up); return { c: q.c, x: (q.c + .5) * CELL, y: footing(isle.land, q) }; }; const hand = isle.hand; leavePlace(); place = stage.go(roomPlace(R, hand)); isle = { hand, land: place.land, torches: [] }; inside = { key, x: s.x };
     W = { name: R.name, about: R.about, start: R.door * 2 + EDGE - .5, people: [], fights: {}, quest: home.quest, edges: { left: (EDGE + .7) * CELL, right: (EDGE + R.w * 2 - .7) * CELL } };
-    people = (R.people ?? []).map(([id, x, up, sit]) => { const p = home.people.find((q) => q.id === id), q = at(x, up); return { ...p, sit, lift: sit ? SEAT : up ? 0 : liftAt(R, x), z: null, c: q.c, r: spotIn(R, x, up).r, body: new Figure(), yaw: -Math.PI / 2, inn: true }; });
+    people = whoIsIn(key, R).map(([id, x, up, sit, pose]) => { const p = home.people.find((q) => q.id === id), q = at(x, up); return { ...p, ...(pose ? { pose } : null), sit, lift: sit ? SEAT : up ? 0 : liftAt(R, x), z: null, c: q.c, r: spotIn(R, x, up).r, body: new Figure(), yaw: -Math.PI / 2, inn: true }; });
     things = R.look.map(([id, x, lines, o = {}]) => { const q = at(x, o.up); return { id, kind: o.lever ? 'lever' : 'look', lever: o.lever, x: q.x, y: q.y, lines, label: o.label }; }); doors = [{ id: 'out', kind: 'way', ...at(R.door, R.doorUp), label: R.from ? `Back ${R.from === 'under' ? '' : 'to '}${ROOMS[R.from].name.replace(/^(The|Under) /, (m) => m.toLowerCase())}` : 'Go outside', exit: R.from ? () => { const w = ROOMS[R.from].ways.find((w) => w[1] === key); goIn(R.from, w[0], w[3]); } : goOut }, ...(R.ways ?? []).map(([x, to, label, up, bar]) => ({ id: `in-${to}`, kind: 'way', ...at(x, up), label, exit: () => (bar && !bar.open(s) ? say(bar.shut.map((l) => ['', l])) : goIn(to)) }))];
     const P = R.page; items = P && !s.own[P[0]] ? [{ id: P[0], kind: 'page', ...at(P[1], P[2]) }] : []; for (const f of R.finds ?? []) if (!s.own[f.id] && !s.got[f.id] && !(f.of && (ARMS[f.of] ? s.arms.includes(f.of) || ARMS[f.of].cls !== s.cls : s.fits.includes(f.of)))) items.push({ ...f, ...at(f.x, f.up) }); items.forEach((i) => { i.y -= 14; }); sound.air(R.set?.some?.((a) => a[0] === 'fire' || a[0] === 'stove') ? 'fire' : ''); sound.music(R.music ?? tune()); coins = R.coins.map(([x, up], i) => { const q = at(x, up); return { id: `${key}${i}`, x: q.x, y: q.y - 22 - (R.plats || (up === 1 && R.loft) ? 0 : up * CELL * 2) }; }).filter((c, i) => i % 3 === 1 && !s.got[c.id]); folk = []; wild = null; birds = []; race = null; eyes = (R.straw ?? []).map((x, i) => { const q = at(x); return { i, dummy: 1, x: q.x, x0: q.x, y: q.y - 50, go: 0, lit: false, hidden: true }; });
     { const d = x1 == null ? at(R.door, R.doorUp) : at(x1, up1); drop(d.x, d.y); } store(); arrive(R.name, R.about); hud(); const first = !s.got[`saw-${key}`] && R.first?.(a); if (first) { mode = 'event'; walkBox.hidden = true; setTimeout(() => { if (!on || inside?.key !== key) return; s.got[`saw-${key}`] = 1; mode = 'walk'; walkBox.hidden = false; say(first, () => { store(); hud(); }); }, CALM ? 200 : 900); }
@@ -202,11 +205,44 @@ export function createAdventure(ui) {
   }
   const land = () => { if (!trip || trip.done) return; trip.done = true; const to = trip.to; through(() => { trip = null; mode = 'walk'; hush(); walkBox.hidden = false; load(to, mid(WORLD[to].start)); buildHud(); }, true); };
 
+  // ---------- what everybody does all day: see days.js ----------
+  let dayOff = 0; const dayNow = () => Date.now() / 1000 + dayOff, HOME = { n: -1, since: 1e9, where: 'home', prev: 'home', room: null, pose: null, v: PACE };
+  /** Anybody you've been sent to see is where the arrow says. */
+  const sought = (id) => { const q = quest(); return !!q && (q.at === id || !!q.clues?.[id] || Object.values(q.via ?? {}).some((f) => f(s) === id)) || (!!s.job && job()?.to === id); };
+  const dayOf = (id) => (!DAYS[s.isle]?.[id] ? null : trip || drill != null || quaking() || (s.isle === 'highcrown' && s.step.highcrown < (INDOORS[id] === 'guardhall' ? 4 : 1)) || sought(id) ? HOME : stopAt(s.isle, id, dayNow()));
+  const roomOf = (p, st) => st.room ?? (st.where === 'home' ? INDOORS[p.id] ?? null : null), spotOf = (p, where) => { const m = typeof where === 'string' && where !== 'home' ? where.split(' ')[0] : null; return mid(typeof where === 'number' ? where : m ? ROOMS[m].c : INDOORS[p.id] ? DAYS[s.isle][p.id].door ?? ROOMS[INDOORS[p.id]].c : call(p.c, s)); };
+  const gotThere = (p, st) => st.since * st.v * 40 >= Math.abs(spotOf(p, st.where) - spotOf(p, st.prev)), paving = (x) => { const L = isle.land, r = isle.top?.[Math.floor(x / CELL)]; return L.floorAt(x, r == null ? undefined : L.top(r) - 4) ?? 200; };
+  function stopHere(p, st) { p.stroll = 0; p.doing = st; p.in = roomOf(p, st); p.away = !!p.in; if (p.away || st.where === 'home') p.cx = p.at = null; else p.cx = spotOf(p, st.where); p.act = st.pose; p.turn = st.face ?? null; }
+  /** You've just arrived. Everybody is already half way through whatever they were doing. */
+  function dropIn(p) {
+    const st = dayOf(p.id); if (!st) { if (INDOORS[p.id]) p.away = true; return; } if (gotThere(p, st)) { stopHere(p, st); if (p.cx != null) p.y = paving(p.cx); return; }
+    const a0 = spotOf(p, st.prev), b0 = spotOf(p, st.where); p.away = false; p.at = call(p.c, s); p.cx = a0 + Math.sign(b0 - a0) * st.since * st.v * 40; p.y = paving(p.cx);
+  }
+  function living(dt) {
+    for (const p of people) {
+      if (p.visit || p.walk) continue; const st = dayOf(p.id); if (!st) continue;
+      if (p.away) { if (roomOf(p, st) === p.in) continue; p.away = false; p.at = call(p.c, s); p.cx = p.in && p.in !== INDOORS[p.id] ? mid(ROOMS[p.in].c) : spotOf(p, 'home'); p.y = paving(p.cx); }
+      const to = spotOf(p, st.where), x = p.cx ?? spotOf(p, 'home'), d = to - x, n = st.v * 40 * dt; if (Math.abs(d) <= n || (p.doing === st && !d)) { if (p.doing?.n !== st.n || p.stroll || p.doing.where !== st.where) stopHere(p, st); else p.doing = st; continue; }
+      p.act = p.turn = null; if (Math.abs(hero.x - x) < 70 && Math.abs(hero.y - (p.y ?? hero.y)) < 60 && Math.abs(hero.vx) < .4) { p.stroll = 0; p.cx = x; continue; } // they stop, if you've stopped
+      p.doing = null; p.cx = x + Math.sign(d) * n; p.stroll = Math.sign(d) * st.v; p.y ??= paving(x); const y = isle.land.floorAt(p.cx, p.y - 46); if (y != null) p.y += (y - p.y) * Math.min(1, dt * 14);
+    }
+  }
+  /** Who's in a room just now: whoever lives there, less anybody who's out, plus anybody who has come in. */
+  const whoIsIn = (key, R) => { const own = (R.people ?? []).filter(([id]) => { const st = dayOf(id); return !st || (st.where === 'home' && gotThere({ id, c: 0 }, st)); }), D = DAYS[s.isle] ?? {}, came = Object.keys(D).flatMap((id) => { const st = dayOf(id), p = WORLD[s.isle].people.find((q) => q.id === id); return st.room === key && p && here(p) && gotThere(p, st) ? [[id, st.x, 0, st.pose === 'sit' ? 'sit' : undefined, st.pose === 'sit' ? undefined : st.pose]] : []; }); return [...own, ...came]; };
+  /** A scene is starting. Anybody in it who's off somewhere is back where the scene thinks they are. */
+  function gather(lines) { const all = JSON.stringify(lines); for (const p of people) if (DAYS[s.isle]?.[p.id] && !INDOORS[p.id] && all.includes(`"${p.name}"`) && (p.away || (p.cx != null && Math.abs(X(p.cx) - place.focus) > 13))) stopHere(p, HOME); }
+  /** What there is to overhear, near enough to hear it: [who, words]. */
+  function overhear() {
+    let best = null; for (const p of people) { const D = p.doing; if (!D || p.away || p.stroll || !here(p)) continue; const far2 = Math.abs((p.px ?? 0) - hero.x); if (far2 > 300 || Math.abs((p.y ?? 0) - hero.y) > 90) continue;
+      if (D.talk) { const K = TALKS[D.talk], all = K.with.map((id) => people.find((q) => q.id === id && here(q))), l = overheard(D.talk, dayNow()); if (l && all.every((q) => q && !q.stroll && Math.abs((q.px ?? 0) - (p.px ?? 0)) < 220)) { const q = people.find((o) => o.id === l[0]); q.saying = now + .3; return [q, l[1]]; } }
+      if (D.say && far2 < 170) { if (p.muttered?.n !== D.n) p.muttered = { n: D.n, until: now + 5 }; if (now < p.muttered.until) { p.saying = now + .3; best = [p, D.say[0]]; } } } return best;
+  }
+
   // ---------- talking ----------
 /** Lines are [who, words]. Anything else in the list is a stage direction: see direct(). */
   function say(lines, done) {
     lines = lines.map((l) => (typeof l === 'string' ? ['', l] : l)); if (!lines.length) return done?.();
-    mode = 'talk'; keys.clear(); walkBox.hidden = true; let i = 0, typing = null, full = '', text, over = false, rest = 0; const acting = lines.some((l) => !Array.isArray(l)); if (acting) cue ??= {};
+    mode = 'talk'; keys.clear(); walkBox.hidden = true; let i = 0, typing = null, full = '', text, over = false, rest = 0; const acting = lines.some((l) => !Array.isArray(l)); if (acting) { if (!cue && !inside) gather(lines); cue ??= {}; }
     const finish = () => { if (over) return; over = true; clearInterval(typing); talk.next = talk.skip = talk.wait = null; mode = 'walk'; said = null; hush(); walkBox.hidden = false; endCue(); done?.(); }, onward = () => { if (++i < lines.length) show(); else finish(); };
     const next = () => { if (busy || over) return; if (talk.wait) { if (now - talk.wait.t > .3) arriveNow(); return; } if (typing) { clearInterval(typing); typing = null; text.textContent = full; return; } sound.play('page'); onward(); };
     const show = () => {
@@ -274,13 +310,27 @@ export function createAdventure(ui) {
   }
   const note = (k) => { if (!s.notes.includes(k)) { s.notes.push(k); if (LORE[k]) toast('New story in your notebook', LORE[k]); store(); } };
   function learn(id) { for (const k of [id, ...(ALSO[id] ?? [])]) if (LORE[k] && (LATER[k]?.(s) ?? true)) note(k); } // not until they've told you
+  /** Now and then somebody says something about you. Mostly they don't. */
+  let nodAt = 240;
+  const seenYou = (p) => { if (now < nodAt || !p.about || p.goat || p.giant || SHY.has(p.id) || !['highcrown', 'rootholm', 'sunspire', 'emberfell'].includes(s.isle)) return null; nodAt = now + 60; if (Math.random() > .3) return null; const w = notice(s); if (w) { nodAt = now + 600; store(); } return w && [p.name, w]; };
+  /** A proper talk: they say something, you pick what to ask, and after two of those they have things to do. Some of them ask you something back. */
+  function converse(p, own, D, seen) {
+    const c = D.c, r = (s.chats[p.id] ??= { had: [], how: null, told: false, last: '' }), first = own.map((x) => x[1]).join(' ').slice(0, 40), line2 = (x) => (Array.isArray(x) ? x : [p.name, x]); let n = 0;
+    const fresh2 = r.last !== first, open = D.then ? [[p.name, D.then]] : D.met && D.left.length && !fresh2 ? c.again.map(line2) : own; r.last = first; if (D.then) r.told = true; if (seen) open.unshift(seen);
+    const bye = () => say([[p.name, c.busy]]), left = () => chatWith(p.id, s).left;
+    // whatever they said last stays up while you pick, so it reads like one talk
+    const turn = (lines) => { const more = left(); if (!more.length || n >= 2) return say([...lines, ...(n ? [[p.name, c.busy]] : [])]); const end2 = lines.at(-1), hold = end2[0] === p.name; say(hold ? lines.slice(0, -1) : lines, () => ask(p.name, hold ? end2[1] : 'Anything else?', [...more.slice(0, 2).map(([q, i]) => [q.q, () => pick(q, i)]), [n ? 'That is all. Thank you' : 'I will let you get on', n ? bye : a.done]])); };
+    const pick = (q, i) => { r.had.push(i); n++; store(); const said2 = [['me', q.q], ...q.a.map(line2)], back = chatWith(p.id, s).yours, on2 = () => { if (q.note) note(`old-${q.note}`); }; if (n === 1 && back) return say(said2, () => { on2(); ask(p.name, back.w, back.say.map(([w, how, re]) => [w, () => { r.how = how; store(); say([['me', w], [p.name, re], [p.name, c.busy]]); }])); }); if (q.note) return say(said2, () => { on2(); if (left().length && n < 2) turn([[p.name, 'What else?']]); else bye(); }); turn(said2); };
+    learn(p.id); turn(open);
+  }
   /** Whatever somebody has to say when they aren't part of the current step. */
   function chat(p) {
     if (drill != null) return LESSONS[drill] === 'bout' && p.id === 'captain' ? fight('bucket', () => learned('bout')) : LESSONS[drill] === 'talk' && p.id === 'tobin' ? learned('talk') : say([[p.name, { pip: LESSONS[drill] === 'kite' ? 'It is up THERE. Do the second jump! Do it now!' : 'I am waiting. I am being very good about it. Do the next one! It says what to do at the top.', tobin: 'Captain Wren is in charge. I only build the people.' }[p.id] ?? 'Less chat. It says what to do at the top, for a reason.']], a.done);
     const now2 = quest(), k = `${s.isle}:${step()}`; if (p.about && !p.goat && !trip && now2?.where && !s.told[k]) return say([['me', 'Excuse me. Could you tell me the way?'], [p.name, now2.where]], () => { s.told[k] = 1; learn(p.id); store(); hud(); toast('Now you know the way', 'Follow the arrow at the top.'); });
     for (const [n, w] of Object.entries(WORLD)) if (w.tell?.[0] === p.id && woken(s) >= w.hidden && !heard(s, n)) return say([['me', 'There is a bridge at the end of the island that was not there before.'], [p.name, w.tell[1]]], () => { s.seen[`heard-${n}`] = 1; store(); toast(`New on your map: ${w.name}`, 'You have to walk there the first time.'); });
-    const l = call(p.lines, a); if (!l) return; if (l.map === true) return a.map(); // a list has a .map of its own, so ask for exactly true
+    let l = call(p.lines, a); if (!l) return; { const st = dayOf(p.id); if (Array.isArray(l) && st?.lines && (inside ? st.room === inside.key : p.doing === st || p.doing?.n === st.n)) l = st.lines; } if (l.map === true) return a.map(); // a list has a .map of its own, so ask for exactly true
     const list = Array.isArray(l) ? l : l.lines, own = list.map((x) => (Array.isArray(x) ? x : [p.kind || p.goat ? '' : p.name, x]));
+    if (Array.isArray(l) && !p.shop && s.step.highcrown > 0 && !trip) { const D = chatWith(p.id, s), seen = seenYou(p); if (D) return converse(p, own, D, seen); if (seen) own.unshift(seen); }
     say(own, () => { learn(p.id); if (l.then) l.then(); if (p.shop) return shop(p); if (l.ask) ask(p.name, 'Well?', l.ask); });
   }
   function use(o) {
@@ -1032,8 +1082,8 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
   function scenery(dt, fighting) {
     const b = place.batch, t = now, q = quest(), hx = fighting ? null : hero.x, L = isle.land, mid2 = mode === 'talk' && !fighting ? camera()[1][0] : place.focus, near = (x) => Math.min(Math.abs(X(x) - place.focus), Math.abs(X(x) - mid2)) < 24;
     for (const p of people) {
-      if (!here(p) || fighting?.has(p.name) || (cue?.alone && !p.visit)) continue; const pace = pacing(p, dt), c = call(p.c, s), x = p.px = p.cx ?? mid(c); if (p.at !== c) { p.at = c; p.y = footing(L, { c, r: p.r ?? (trip ? 44 : undefined) }); } if (!near(x)) continue; const y = Y(p.y), look = hx != null && Math.abs(hx - x) < 130;
-      if (p.goat) (p.beast ??= new Beast('goat')).draw(b, dt, { x: X(x), y, z: -.7, s: 1.15, face: look ? Math.sign(hx - x) : Math.sin(t * .21) > -.4 ? 1 : -1, time: t }); else { const way = pace || p.turn || 0, want = way ? (way > 0 ? -.45 : .45 - Math.PI) : look ? (hx > x ? -.62 : .62 - Math.PI) : -Math.PI / 2 + Math.sin(t * .3 + c) * .5; p.yaw += Math.atan2(Math.sin(want - p.yaw), Math.cos(want - p.yaw)) * Math.min(1, dt * 6); const home2 = p.cx == null, seat = p.act === 'sit' ? SEAT : home2 ? p.lift ?? 0 : 0; p.body.draw(b, dt, { ...personLook(p), x: X(x), y: y + seat, z: home2 ? p.z ?? -.85 : -.85, yaw: p.yaw, s: SIZE * (p.tall ?? 1), say: said === p.name ? line : '', speed: Math.abs(pace), pose: pace ? 'walk' : p.act ?? (p.sit && home2 ? 'sit' : null) ?? p.pose ?? (said === p.name ? 'talk' : fighting ? 'cheer' : 'idle'), time: t + c }); }
+      if (!here(p) || fighting?.has(p.name) || (cue?.alone && !p.visit)) continue; const pace = pacing(p, dt) || (mode === 'walk' && !fighting ? p.stroll : 0) || 0, c = call(p.c, s), x = p.px = p.cx ?? mid(c); if (p.at !== c) { p.at = c; p.y = footing(L, { c, r: p.r ?? (trip ? 44 : undefined) }); } if (!near(x)) continue; const y = Y(p.y), look = hx != null && Math.abs(hx - x) < 130;
+      if (p.goat) (p.beast ??= new Beast('goat')).draw(b, dt, { x: X(x), y, z: -.7, s: 1.15, face: pace ? Math.sign(pace) : look ? Math.sign(hx - x) : Math.sin(t * .21) > -.4 ? 1 : -1, speed: Math.abs(pace), time: t }); else { const way = pace || p.turn || 0, want = way ? (way > 0 ? -.45 : .45 - Math.PI) : look ? (hx > x ? -.62 : .62 - Math.PI) : -Math.PI / 2 + Math.sin(t * .3 + c) * .5; p.yaw += Math.atan2(Math.sin(want - p.yaw), Math.cos(want - p.yaw)) * Math.min(1, dt * 6); const home2 = p.cx == null, seat = p.act === 'sit' ? SEAT : home2 ? p.lift ?? 0 : 0; p.body.draw(b, dt, { ...personLook(p), x: X(x), y: y + seat, z: home2 ? p.z ?? -.85 : -.85, yaw: p.yaw, s: SIZE * (p.tall ?? 1), say: said === p.name ? line : '', speed: Math.abs(pace), pose: pace ? 'walk' : (p.act === 'idle' ? null : p.act) ?? (p.sit && home2 ? 'sit' : null) ?? p.pose ?? (said === p.name || p.saying > now ? 'talk' : fighting ? 'cheer' : 'idle'), time: t + c }); }
     }
     if (mode === 'walk' && !fighting) for (const { o, kind, up } of pins) { const px = o.px ?? o.x ?? mid(call(o.c, s)); if (near(px)) mark(b, o, X(px), Y(o.y ?? height(o)) + up, t, kind); }
     if (mail) { // down out of the sky, a moment on the gatepost, and off again
@@ -1113,7 +1163,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
     const N = M?.nest && (M.off || !M.asked) ? M.at : null, head = M && !N && pointer ? stage.spot(stage.pos.clone().set(X(x), Y(y) + 1.1, 0)) : null, gaze = head ? [0, 1].map((i) => Math.max(-1, Math.min(1, (pointer[i] - head[i]) / 280))) : null;
     if (!cue?.hide) body.draw(place.batch, dt, { ...L2, x: X(x), z: cue?.mine === 'sit' && !moving2 ? -.62 : 0, y: Y(y) + up + (cue?.mine === 'sit' && !moving2 ? SEAT : 0) + (riding ? .55 : gliding ? .5 + Math.sin(now * 5) * .08 : 0), yaw: face.yaw, s: SIZE * L2.tall, arms: M?.cls ? null : ARMS[inHand ?? armed(s)].look, weapon: arms?.carry ? null : inHand ? ARMS[inHand].held : holding && !M.off ? holding : arms ? arms.held : !M && (s.cls === 'mage' || s.cls === 'priest') ? CALLINGS[s.cls].held : null, el: arms ? arms.el : .12, loose: !!arms && hero.loose, push: Math.sign(hero.vx) * hero.face || -1, fired: !!arms && brawl.t - arms.firedAt < .16, how: arms?.how, hit: !!arms && brawl.t - arms.hitAt < .12, lift: !!arms?.carry, say: line, charge: brawl?.charge ? brawl.charge.t / brawl.charge.max : 0, gaze, pose: N ? N.pose : cue?.mine && !moving2 ? cue.mine : cold && hero.ground ? 'lie' : brawl?.me.block && !M ? 'guard' : arms && !moving2 && !drop0 ? 'aim' : drop0 ? 'fall' : glee ? 'cheer' : holding ? 'aim' : said === 'me' ? 'talk' : moving2 ? 'walk' : M ? 'proud' : 'idle', speed: v, vy: N?.vy ?? -hero.vy, step: N ? N.step ?? 9 : clouds.length ? now - clouds.at(-1).born : 9, climb: hero.rope ? hero.y : null, air: N ? !!N.air : gliding || !!drop0 || (!hero.ground && !hero.rope), edge: idleEdge, time: now });
     if (mode === 'walk') shotAt = null; // whatever a scene did with the camera, it comes back to you when you can move
-    scenery(dt, bout ? bout.names : null); scenes(place.batch, dt); if (brawl) { combat.draw(place.batch, dt, now, k, SIZE); if (!walkBox.hidden) { combat.paint(); vitals(); } } cloudlets(place.batch); if (shotAt !== 'free') { const c = camera(); stage.shot(c[0], c[1], { ease: made?.nest && !made.asked ? 16 : mode === 'walk' ? 4.5 : cue?.shot ? cue.ease : 3 }); }
+    if (mode === 'walk' && !cue && !inside && hero) living(dt); scenery(dt, bout ? bout.names : null); scenes(place.batch, dt); if (brawl) { combat.draw(place.batch, dt, now, k, SIZE); if (!walkBox.hidden) { combat.paint(); vitals(); } } cloudlets(place.batch); if (shotAt !== 'free') { const c = camera(); stage.shot(c[0], c[1], { ease: made?.nest && !made.asked ? 16 : mode === 'walk' ? 4.5 : cue?.shot ? cue.ease : 3 }); }
     for (const p of isle.pics ?? []) if (p.hit && p.mesh) { const k = now - p.hit; p.y0 ??= p.mesh.position.y; p.mesh.position.y = p.y0 - Math.cos(k * 22) * Math.exp(-k * 5) * .4; if (k > 1.2) { p.mesh.position.y = p.y0; p.hit = 0; } }
     { const R = inside && ROOMS[inside.key], q = R?.dark && stage.spot(stage.pos.clone().set(X(x), Y(y) + 1, 0)); if (!gloom.isConnected) walkBox.before(gloom); gloom.hidden = !q; if (q) gloom.style.background = `radial-gradient(circle at ${q[0].toFixed()}px ${q[1].toFixed()}px, rgba(12,8,24,0) ${(stage.h * .2).toFixed()}px, rgba(12,8,24,${R.dark}) ${(stage.h * .62).toFixed()}px)`; }
     if (mode === 'talk') float(); if (now > arriveEnd) banner.classList.remove('on'); if (now > toastEnd) toasts.classList.remove('on'); if (mode === 'walk' && Math.floor(now * 5) !== Math.floor((now - dt) * 5)) hud();
@@ -1122,7 +1172,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
     // the talk prompt over whoever is near, or what a passer-by is saying
     const spot = (el, wx, wy) => { const p = stage.spot(stage.pos.clone().set(X(wx), Y(wy) + 1.75, -.6)); if (p) el.style.translate = `calc(${Math.max(90, Math.min(stage.w - 90, p[0])).toFixed(1)}px - 50%) calc(${Math.max(120, p[1]).toFixed(1)}px - 100%)`; };
     const f = mode === 'walk' && !busy ? focus : null; prompt.hidden = !f || (now < arriveEnd - .7 && innerWidth <= 760 && innerHeight > 480); if (f) { const label = f.label ?? (f.who ? (f.goat ? 'Say hello' : `Talk to ${f.who}`) : { chest: 'Open', lever: `${f.verb ?? 'Pull'}: ${f.name}`, bell: 'Ring the bell', look: 'Look', door: 'Look at the door', board: 'Read the road board', jobs: 'Read the job board' }[f.kind] ?? 'Read'); if (prompt.dataset.t !== label) { prompt.dataset.t = label; prompt.replaceChildren(...(touch ? [] : [h('kbd', {}, keyFor('use'))]), label); } spot(prompt, f.x, f.y ?? hero.y); }
-    const g = !f && mode === 'walk' ? folk.find((w) => Math.abs(w.x - x) < 90 && Math.abs((w.y ?? 0) - y) < 80) : null; if (g) { if (!g.gossip || now > g.until) { const l = GOSSIP[quaking() ? 'breaking' : (s.isle === 'rootholm' ? treeAwake(s) : rebuilt(s)) && GOSSIP[`${s.isle}+`] ? `${s.isle}+` : s.isle]; const eyes = !quaking() && REMARKS[s.look.outfit]; g.gossip = eyes && g.eyed !== s.look.outfit && Math.random() < .5 ? (g.eyed = s.look.outfit, eyes[Math.floor(Math.random() * eyes.length)]) : l[Math.floor(Math.random() * l.length)]; g.until = now + 9; } if (bubble.textContent !== g.gossip) bubble.textContent = g.gossip; spot(bubble, g.x, g.y); } bubble.hidden = !g;
+    const ear = !f && mode === 'walk' && !inside ? overhear() : null, g = !f && !ear && mode === 'walk' ? folk.find((w) => !(w.hush > now) && Math.abs(w.x - x) < 90 && Math.abs((w.y ?? 0) - y) < 80) : null; if (g) { if (!g.gossip || now > g.until) { if (Math.random() > .45) g.hush = now + 25; else { const l = GOSSIP[quaking() ? 'breaking' : (s.isle === 'rootholm' ? treeAwake(s) : rebuilt(s)) && GOSSIP[`${s.isle}+`] ? `${s.isle}+` : s.isle]; const eyes = !quaking() && REMARKS[s.look.outfit]; g.gossip = eyes && g.eyed !== s.look.outfit && Math.random() < .2 ? (g.eyed = s.look.outfit, eyes[Math.floor(Math.random() * eyes.length)]) : l[Math.floor(Math.random() * l.length)]; g.until = now + 9; } } if (bubble.textContent !== g.gossip) bubble.textContent = g.gossip; spot(bubble, g.x, g.y); } if (ear) { if (bubble.textContent !== ear[1]) bubble.textContent = ear[1]; spot(bubble, ear[0].px, ear[0].y); } bubble.hidden = !ear && !(g?.gossip && !(g.hush > now));
   }
 
   const SLOT = { guard: 'block', dodge: 'dodge', hit: 'attack', one: 'one', two: 'two', three: 'three', four: 'four' };
@@ -1142,5 +1192,5 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
     /** For tests in the browser. */
     /** The world's clock. It stops while there's a label up. */
     get clock() { return now; }, get still() { return !!showing; },
-    get debug() { return { pins, aim, pin, learned, lesson: LESSONS[drill], a, mode, hero, isle, W, birds, soon() { s.birds ||= 1; s.flock = 1; }, folk, people, things, items, present, use, sail, fight, s, trip, inside, doors, coins, goIn, goOut, drop, load, finishTrip: land, brawl, eyes, scene: event, drill, journal, bag, port, openMap, seen: (x, y) => stage.spot(stage.pos.clone().set(X(x), Y(y), 0)) }; } };
+    get debug() { return { dayNow, day(t) { dayOff += (((t - dayNow()) % 600) + 600) % 600; for (const p of people) dropIn(p); }, dayOf, chat, pins, aim, pin, learned, lesson: LESSONS[drill], a, mode, hero, isle, W, birds, soon() { s.birds ||= 1; s.flock = 1; }, folk, people, things, items, present, use, sail, fight, s, trip, inside, doors, coins, goIn, goOut, drop, load, finishTrip: land, brawl, eyes, scene: event, drill, journal, bag, port, openMap, seen: (x, y) => stage.spot(stage.pos.clone().set(X(x), Y(y), 0)) }; } };
 }
