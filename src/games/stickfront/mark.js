@@ -29,5 +29,10 @@ export function mark(dot = 110, a = CLOUD, b = SKY) {
   const A = new Art(WIDE, HIGH, 5, dot), c = curl(1.76, 1.16, .78, { tail: .95, rise: .5, fat: .62, start: 1.9, close: .7 });
   paint(A, c, a); paint(A, turned(c), b); sliver(A, .62, 1.52, .42, .1, a); sliver(A, 4.38, 1.44, .42, Math.PI + .1, b); return A.canvas;
 }
+/** The mark as a drawing for small places, such as the clasp of the satchel: w wide, its middle at x, y. */
+export function emblem(x, y, w, ink = 2) {
+  const k = w / WIDE, c = curl(1.76, 1.16, .78, { tail: .95, rise: .5, fat: .8, start: 1.9, turn: 5.2, close: .62 }), way = (o) => `M${o.filter((_, i) => i % 3 === 0).map(([u, v]) => `${(x + (u - WIDE / 2) * k).toFixed(1)} ${(y - (v - HIGH / 2) * k).toFixed(1)}`).join('L')}Z`;
+  return [[c, CLOUD], [turned(c), SKY]].map(([q, col]) => { const d = way(q.outline); return `<path d="${d}" fill="${INKED}" stroke="${INKED}" stroke-width="${ink * 2}" stroke-linejoin="round"/><path d="${d}" fill="${col}"/>`; }).join('');
+}
 /** Puts the mark under a word, or over it if `over` is in the class. The styles for .sf-logo size it from the letters. */
 export function windy(tag, props, ...kids) { return h(tag, props, ...kids, h('i.sf-wind', { 'aria-hidden': 'true' }, mark())); }

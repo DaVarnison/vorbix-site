@@ -12,7 +12,7 @@ import { footing } from '../src/games/stickfront/land.js';
 import { ALSO, BIRTHDAY, CALLED, called, DIARY, EDGES, FOLK, GOODS, GOSSIP, REMARKS, JOBS, posted, BILLS, HANDIN, MASTERS, LORE, PARTS, PARTS_BAG, PRACTICE, RANKS, SHOPS, STANDING, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, adrift, fallen, favour, nameOf, rank, renown, standing, woken, written } from '../src/games/stickfront/quest.js';
 import { battle, seeded } from './battle.mjs';
 import { GOALS, award } from '../src/games/stickfront/goals.js';
-import { HEARTS, perish, strength } from '../src/games/stickfront/lives.js';
+import { HEARTS, gain, perish, strength } from '../src/games/stickfront/lives.js';
 import { Sim } from '../src/games/stickfront/sim.js';
 
 const mid = (c) => c * 20 + 10, col = (p, s) => (typeof p.c === 'function' ? p.c(s) : p.c);
@@ -175,7 +175,7 @@ test('a heart gets you back up, and the last one sends you home', async () => {
     const few = { ...fresh(), coins: 4 }; assert.equal(perish(few, seeded(i)).coins, 4); assert.equal(few.coins, 0);
     const none = { ...fresh(), coins: 0 }, w = perish(none, seeded(i), 1000).weak; assert.ok(w.until - 1000 >= 120000 && w.until - 1000 <= 600000); assert.ok(strength(none, w.k, 2000) >= .85 && strength(none, w.k, 2000) < 1); assert.equal(strength(none, w.k, w.until), 1); assert.equal(strength(none, w.k === 'force' ? 'health' : 'force', 2000), 1);
   }
-  const far = mend({ ...fresh(), hearts: 9, weak: { k: 'health', pct: 10, until: Date.now() + 1e12 }, city: 'constructor' }); assert.equal(far.hearts, HEARTS); assert.ok(far.weak.until <= Date.now() + 600000); assert.equal(far.city, 'highcrown'); assert.equal(mend({ ...fresh(), hearts: 0 }).hearts, 1); assert.equal(mend({ v: 1, made: true }).hearts, HEARTS); assert.equal(mend({ ...fresh(), weak: { k: 'health', pct: 90, until: Date.now() + 9999 } }).weak, null); assert.equal(mend({ v: 1, isle: 'rootholm' }).city, 'rootholm');
+  const far = mend({ ...fresh(), hearts: 9, weak: { k: 'health', pct: 10, until: Date.now() + 1e12 }, city: 'constructor' }); assert.equal(far.hearts, HEARTS); assert.ok(far.weak.until <= Date.now() + 600000); assert.equal(far.city, 'highcrown'); assert.equal(mend({ ...fresh(), hearts: 0 }).hearts, 1); assert.equal(mend({ v: 1, made: true }).hearts, 1); assert.equal(fresh().hearts, 1); const g = { ...fresh() }; assert.ok(gain(g) && gain(g) && !gain(g)); assert.deepEqual([g.hearts, g.most], [HEARTS, HEARTS]); assert.equal(mend({ ...fresh(), weak: { k: 'health', pct: 90, until: Date.now() + 9999 } }).weak, null); assert.equal(mend({ v: 1, isle: 'rootholm' }).city, 'rootholm');
 });
 test('every job on the boards can be done, and a broken one is dropped', async () => {
   const { fresh, mend } = await game(), indoors = new Set(Object.values(ROOMS).flatMap((R) => (R.people ?? []).map((p) => p[0]))), bad = [];
@@ -311,7 +311,7 @@ test('Sandspire falls, everybody gets off, and nobody can lose anything by it', 
 });
 test('sprinting is faster along the ground, jumps are no higher, and a walk to the next island never lands you in its way back', () => {
   const land = WORLD.highcrown.build({}).land, go = (run, jump) => { const y = footing(land, { c: 245 }), sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'A', x: mid(245), y }] }, { faction: 'tide', fighters: [] }] }), u = sim.units[0]; let top = u.y; for (let i = 0; i < 16; i++) { sim.command(0, { c: 'move', mx: jump ? 0 : 1, jump: !!jump, run }); sim.step(); top = Math.min(top, u.y); } return { far: u.x - mid(245), top }; };
-  const walk = go(false), dash = go(true); assert.ok(dash.far > walk.far * 1.3 && dash.far < walk.far * 1.6, `${walk.far} ${dash.far}`); assert.equal(go(false, true).top, go(true, true).top);
+  const walk = go(false), dash = go(true); assert.ok(dash.far > walk.far * 1.2 && dash.far < walk.far * 1.4, `${walk.far} ${dash.far}`); assert.equal(go(false, true).top, go(true, true).top);
   for (const [k, w] of Object.entries(WORLD)) for (const e of [w.left, w.right]) if (e?.to) { const l = WORLD[e.to].build({ raised: true, lit: true }).land; assert.ok(mid(e.at) > 76 && l.w - mid(e.at) > 76, `${k} to ${e.to}`); }
 });
 
@@ -452,4 +452,11 @@ test('the job board always has work you can take, and seals what is above your r
   for (const [k, j] of Object.entries(JOBS)) { assert.ok(SKETCH[k], `${k} has a drawing`); assert.ok(HANDIN[k], k); assert.ok(!j.rank || RANKS[j.rank], k); }
   for (const isle of Object.keys(MASTERS)) { assert.equal(BILLS[isle].length, 2); for (const seen of [{ highcrown: 1 }, all]) for (const n of [0, 3, 7, 12, 20, 32]) { const s = { ...fresh(), isle, seen, jobs: { nettie: n } }, p = posted(s); assert.equal(p.open.length, 5, `${isle} ${n}`); assert.ok(p.open.every((k) => (JOBS[k].rank ?? 0) <= rank(s))); assert.ok(p.shut.every((k) => JOBS[k].rank > rank(s))); assert.equal(p.shut.length > 0, rank(s) < 4); } }
   const s = { ...fresh(), isle: 'highcrown', seen: { highcrown: 1 }, jobs: {}, job: { id: 'apples', got: [] } }; assert.ok(!posted(s).open.includes('apples'), 'the one you have is not up for grabs');
+});
+test('brass birds mostly bring things, hardly ever coins, and half an hour of them is never a fortune', async () => {
+  const { REST, carries, many, mendBirds, rest } = await import('../src/games/stickfront/birds.js'), rng = seeded(7), n = { item: 0, coins: 0, heart: 0 }; let worst = 0, visits = 0;
+  for (let run = 0; run < 400; run++) { let coins = 0; for (let t = 0; t < 1800; t += rest(rng) / 1000) { const g = carries({ hearts: 1 }, rng); n[g.kind]++; visits++; if (g.kind === 'coins') coins += g.n; if (g.kind === 'item') assert.ok(GOODS[g.k] || ['iron', 'cloth', 'dust'].includes(g.k)); } worst = Math.max(worst, coins); }
+  assert.ok(n.item > visits * .75 && n.coins < visits * .15 && n.heart < visits * .1 && n.heart > 0, JSON.stringify(n)); assert.ok(worst < 30, `${worst} coins in half an hour`);
+  for (let i = 0; i < 200; i++) assert.notEqual(carries({ hearts: HEARTS }, rng).kind, 'heart'); assert.equal(many({ birds: 0 }), 2); for (let i = 0; i < 50; i++) assert.ok(many({ birds: 4 }, rng) <= 3);
+  const f = { flock: 1e15 }; mendBirds(f, 1000); assert.ok(f.flock <= 1000 + REST[1] * 1000);
 });

@@ -28,7 +28,7 @@ export const EXTRA = {
   air2: { name: 'In the air', how: 'rise', arc: 'back', dmg: .95, push: 26, hover: 1 },
   spike: { name: 'Spike', how: 'finish', arc: 'over', dmg: 1.5, wait: .5, push: 40, spike: 1, hover: 1 },
 };
-export const DODGE = { t: .3, go: 440, safe: .32, wait: .75 };
+export const DODGE = { t: .3, go: 440, safe: .32, wait: .75, stroll: 1.3 }; // stroll: longer between rolls when there is no fight, so rolling is never quicker than sprinting
 
 /**
  * Things that lie about where a fight is, for anybody quick enough to use them.

@@ -1,6 +1,7 @@
 // The boxes, bars and buttons on the screen, drawn in Windcut like everything else: a wobbly outline that is heavier
 // at the bottom right, warm light at the top left, violet shade at the bottom right, and a curl of wind in the corner.
 // Each is one picture. The page cuts it in nine and stretches the middle, so one drawing fits a box of any size.
+import { emblem } from './mark.js';
 const INK = '#2b1a33', f1 = (n) => n.toFixed(1), url = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 /** The same wobble every time, for the same number. */
 const dice = (n) => () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
@@ -30,7 +31,7 @@ const both = (d, col, w = 5, line = false) => `<path d="${d}" fill="${line ? 'no
 export const SATCHEL = `<svg viewBox="0 0 120 112" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round"><path d="M37 34C35 8 83 6 84 33" fill="none" stroke="${INK}" stroke-width="15"/><path d="M37 34C35 8 83 6 84 33" fill="none" stroke="#a8602c" stroke-width="6.500"/>
 <path d="M18 38C40 31 82 31 103 37 109 58 111 80 107 97 80 106 40 106 14 98 9 78 11 56 18 38Z" fill="${INK}" stroke="${INK}" stroke-width="9"/><path d="M18 38C40 31 82 31 103 37 109 58 111 80 107 97 80 106 40 106 14 98 9 78 11 56 18 38Z" fill="#8a4524"/><path d="M18 40C40 33 80 33 98 38 103 58 104 76 101 92 76 99 40 99 15 94 11 76 12 57 18 40Z" fill="#c9793a"/>
 <ellipse cx="59" cy="39" rx="42" ry="7" fill="#3a1d2a" stroke="${INK}" stroke-width="4"/><g class="flap"><path d="M13 35C40 25 82 25 108 34 111 52 103 65 86 69 70 73 48 73 34 69 17 65 9 52 13 35Z" fill="${INK}" stroke="${INK}" stroke-width="6"/><path d="M13 35C40 25 82 25 108 34 111 52 103 65 86 69 70 73 48 73 34 69 17 65 9 52 13 35Z" fill="#b9652f"/><path d="M14 35C40 26 80 26 103 34 105 48 97 59 82 63 68 66 48 66 35 63 20 59 11 49 14 35Z" fill="#e59a4e"/><path d="M20 40C38 33 58 32 72 33" fill="none" stroke="#ffd79a" stroke-width="4.500"/><path d="M24 57C42 66 78 66 96 56" fill="none" stroke="#a8602c" stroke-width="2.600" stroke-dasharray="6 6"/>
-<path d="M49 58C56 56 66 56 73 58 75 68 74 78 71 85 65 88 56 88 50 85 47 77 47 67 49 58Z" fill="${INK}" stroke="${INK}" stroke-width="7"/><path d="M49 58C56 56 66 56 73 58 75 68 74 78 71 85 65 88 56 88 50 85 47 77 47 67 49 58Z" fill="#ffc62e"/><path d="M61 86C67 84 71 78 72 62 75 68 74 78 71 85 68 87 64 87 61 86Z" fill="#e8792b"/><path d="M66 78C57 80 53 74 56 69 59 64 67 66 65 71" fill="none" stroke="${INK}" stroke-width="3.400"/></g></g></svg>`;
+<path d="M36 55C50 52 72 52 86 55 89 66 88 80 84 88 70 92 52 92 38 88 34 80 33 66 36 55Z" fill="${INK}" stroke="${INK}" stroke-width="7"/><path d="M36 55C50 52 72 52 86 55 89 66 88 80 84 88 70 92 52 92 38 88 34 80 33 66 36 55Z" fill="#ffc62e"/><path d="M40 88C62 90 79 84 85 60 88 70 87 81 84 88 70 92 52 92 40 88Z" fill="#e8792b"/>${emblem(61, 71.5, 50)}</g></g></svg>`;
 
 /** Every frame, as the page's own colours are: names it can use anywhere. */
 const FRAMES = {

@@ -44,7 +44,7 @@ Signs and titles are Grenze Gotisch, cream on plum, in ordinary capitals and sma
 
 ## The journal
 
-The journal is an open book, painted in Windcut by `book.js`: a cloth cover with brass corners, two sheets of paper with a stitched middle, and a ribbon for every page. The left page says where you are, with a drawing taped in. The right page is what you came to read.
+The journal is an open book, painted in Windcut by `book.js`: a cloth cover with brass corners and our mark at the top (no words), two sheets of paper with a stitched middle, and a ribbon for every page. The left page says where you are, with a drawing taped in. The right page is what you came to read.
 
 - Boxes on the paper are drawn by hand: uneven corners (`--hand` in the stylesheet), plum lines, nothing ruled.
 - Going to another tab turns a page, forwards or backwards. What you were reading is on the front of it and bare paper is on the back. Using something on the same page never turns it, and never scrolls you back to the top.

@@ -85,11 +85,38 @@ export function book({ tab, tabs, name, page, was, stay, room, go, close }) {
   }
   return el;
 }
+/** How long the book takes to come out of the satchel and open, and to shut and go back in, in thousandths of a second. */
+export const OUT = 2100, IN = 1950;
+/**
+ * The satchel comes down from its corner and opens, and the book rises out of it and flies to the middle; or all of that the other way round.
+ * el: the book, on the screen. at: where the satchel hangs { x, y, w }, as the browser measures it. bag: the drawing of it. noise(name, after): a sound.
+ */
+export function fly(el, at, bag, way, noise = () => {}) {
+  const on = el.parentElement, S = on.getBoundingClientRect(), k = S.width / on.offsetWidth || 1, wide = !el.classList.contains('one'); el.style.translate = wide ? '-50% -50%' : '-50% 0'; const E = el.getBoundingClientRect(), w = E.width / k, h2 = E.height / k, cw = wide ? w / 2 : w;
+  const cx = (at.x - S.x) / k + at.w / k / 2, cy = (at.y - S.y) / k + at.w / k * .47, big = Math.max(104, Math.min(150, at.w / k * 2.1)), s0 = big * .6 / cw, small = h2 * s0, mx = Math.min(cx - big * .45, S.width / k - big * .62), my = Math.max(cy + big * .4, small + big * .36), bx = (E.x - S.x) / k + w / 2, by = (E.y - S.y) / k + h2 / 2;
+  const total = way > 0 ? OUT : IN, T = (ms) => ms / total, side = wide ? w / 4 : 0, base = wide ? ['-50%', '-50%'] : ['-50%', '0px'];
+  // where the middle of the shut book is, how big it is and how far it leans; the shut book is the right half of an open one
+  const pose = (x, y, s, deg, ms, easing = 'linear', more) => { const a = deg * Math.PI / 180; return { translate: `calc(${base[0]} + ${(x - bx - side * s * Math.cos(a)).toFixed(1)}px) calc(${base[1]} + ${(y - by - side * s * Math.sin(a)).toFixed(1)}px)`, scale: `${s}`, rotate: `${deg}deg`, offset: T(ms), easing, ...more }; };
+  const mouth = my - big * .16, inside = [mx, my + big * .4 - small / 2, s0], above = [mx, mouth - small * .56, s0], flat = { translate: `calc(${base[0]} + 0px) calc(${base[1]} + 0px)`, scale: '1', rotate: '0deg' }, mid = [bx, by], half = [(mx + bx) / 2, Math.min(my, by) - 6, (1 + s0) / 2.4], soft = 'cubic-bezier(.4, 0, .3, 1)';
+  const layer = (cls) => { const q = h(`i.sf-satch.sf-bagfly${cls}`, { 'aria-hidden': 'true', innerHTML: bag }); q.style.cssText = `width:${big}px;height:${big * .94}px;left:${mx - big / 2}px;top:${my - big * .47}px`; return q; }, back = layer('.back'), front = layer('.front'), both = [back, front];
+  on.prepend(back); on.append(front); const flap = (open, ms) => setTimeout(() => both.forEach((q) => q.classList.toggle('open', open)), ms), away = { transform: `translate(${(cx - mx).toFixed(1)}px, ${(cy - my).toFixed(1)}px) scale(${(at.w / k / big).toFixed(3)})` }, here = { transform: 'none' }, squash = [{ transform: 'scale(1.14, .86)' }, { transform: 'scale(.94, 1.09)' }], opts = { duration: total, fill: 'both' };
+  let bagMoves, bookMoves; const over = (z, ms) => setTimeout(() => { el.style.zIndex = z; }, ms); el.style.zIndex = way > 0 ? 1 : 3;
+  if (way > 0) {
+    bagMoves = [{ ...away, offset: 0, easing: 'cubic-bezier(.3, 0, .3, 1.3)' }, { ...here, offset: T(330) }, { ...here, offset: T(420) }, { ...squash[1], offset: T(520) }, { ...here, offset: T(640) }, { ...here, opacity: 1, offset: T(1150), easing: 'ease-in' }, { ...away, opacity: 1, offset: T(1440) }, { ...away, opacity: 0, offset: T(1500) }, { ...away, opacity: 0, offset: 1 }];
+    bookMoves = [pose(...inside, -5, 0, 'linear', { opacity: 0 }), pose(...inside, -5, 390, 'linear', { opacity: 0 }), pose(...inside, -5, 400, 'cubic-bezier(.2, .8, .4, 1)', { opacity: 1 }), pose(...above, 5, 760, 'linear', { opacity: 1 }), pose(above[0], above[1] - 5, s0, 3, 880, 'cubic-bezier(.5, 0, .8, .7)'), pose(...half, -9, 1110, 'cubic-bezier(.2, .5, .3, 1)'), pose(mid[0], mid[1] - 14, 1.03, -2, 1330, 'ease-in'), pose(...mid, 1, 0, 1420, soft), ...(wide ? [{ ...flat, offset: T(1950) }] : []), { ...flat, opacity: 1, offset: 1 }];
+    flap(true, 250); over(3, 860); flap(false, 1000); noise('crate', 260); noise('turn', 420); noise('page', 1400);
+  } else {
+    bagMoves = [{ ...away, opacity: 1, offset: 0 }, { ...away, offset: T(330), easing: 'cubic-bezier(.3, 0, .3, 1.3)' }, { ...here, offset: T(650) }, { ...here, offset: T(1440) }, { ...squash[0], offset: T(1500) }, { ...squash[1], offset: T(1580) }, { ...here, offset: T(1660), easing: 'ease-in-out' }, { ...away, opacity: 1, offset: 1 }];
+    bookMoves = [{ ...flat, offset: 0, easing: soft }, pose(...mid, 1, 0, 460), pose(mid[0], mid[1] + 10, 1.02, 3, 580, 'cubic-bezier(.5, 0, .8, .7)'), pose(...half, 9, 840, 'cubic-bezier(.2, .5, .3, 1)'), pose(above[0], above[1] - 6, s0, -5, 1100), pose(...above, -3, 1200, 'cubic-bezier(.5, 0, .8, .6)'), pose(...inside, 0, 1430, 'linear', { opacity: 1 }), pose(...inside, 0, 1440, 'linear', { opacity: 0 }), pose(...inside, 0, total, 'linear', { opacity: 0 })];
+    flap(true, 560); over(1, 1130); flap(false, 1430); noise('page', 0); noise('turn', 560); noise('crate', 1450);
+  }
+  el.animate(bookMoves, opts).onfinish = (e) => { if (way > 0) { e.target.cancel(); el.style.zIndex = ''; both.forEach((q) => q.remove()); } }; both.forEach((q) => q.animate(bagMoves, opts));
+}
 /** The cover and two loose pages that swing over when the book opens, or back when it shuts. */
 function opened(el, wide, paper, pw, ph, way) {
   const flap = (cls, face, back) => h(`.sf-swing${cls}`, {}, h('.sf-recto', {}, face), h('.sf-recto.behind', {}, back)), one = wide ? '' : '.whole';
   const all = h(`.sf-swings${one}`, { 'aria-hidden': 'true' }, flap('.p2', paper(1), paper(-1)), flap('.p1', paper(1), paper(-1)), flap('.lid', copy(`k${pw}${ph}`, () => front(pw, ph), 'sf-leafpic'), paper(-1)));
-  el.append(all); if (way > 0) setTimeout(() => { all.remove(); el.classList.remove('opening'); }, 1150);
+  el.append(all); if (way > 0) setTimeout(() => { all.remove(); el.classList.remove('opening'); }, OUT + 60);
 }
 /** A book that was open, on its way back to the satchel. */
 export function shutting(el) {
@@ -97,10 +124,11 @@ export function shutting(el) {
   el.classList.remove('opening', 'fresh', 'turning'); el.querySelectorAll('.sf-swings, .sf-turnleaf, .sf-still').forEach((q) => q.remove()); el.classList.add('closing'); opened(el, wide, (side) => copy(`p${side}${pw}${ph}`, () => leaf(pw, ph, side), 'sf-leafpic'), pw, ph, -1); return el;
 }
 /** The front of the book, for the moment before it opens. */
-function front(w, h2, name = 'Windloft') { const a = new Art(w, h2, 3, 130), m = w / 2 + .12; a.part([[0, .03], [w - .04, .05], [w - .03, h2 - .05], [0, h2 - .03]], COVER, { line: .07, lo: .2, hi: .1, dots: .7 }); a.box(0, .03, .3, h2 - .06, '#2c4f6b', O); for (const [d, l] of [[0, .045], [.1, .018]]) { a.g.strokeStyle = BRASS; a.g.lineWidth = l; a.g.beginPath(); a.g.roundRect(.55 + d, .3 + d, w - .85 - d * 2, h2 - .6 - d * 2, .22); a.g.stroke(); } for (const [x, y, sy] of [[w - .05, .04, 1], [w - .05, h2 - .04, -1]]) a.part([[x, y], [x - .62, y], [x - .48, y + sy * .17], [x - .17, y + sy * .48], [x, y + sy * .62]], BRASS, O); if (name) { a.text(name, m, h2 * .56, Math.min(.82, w * .19), '#ffdf94'); a.curl(m - .3, h2 * .3, .26, 1, BRASS, .07); a.curl(m + .32, h2 * .28, .18, -1, BRASS, .06); } return a; }
+/** The front of the journal: our mark at the top, and nothing else. */
+function front(w, h2) { const a = new Art(w, h2, 3, 130), m = w / 2 + .12; a.part([[0, .03], [w - .04, .05], [w - .03, h2 - .05], [0, h2 - .03]], COVER, { line: .07, lo: .2, hi: .1, dots: .7 }); a.box(0, .03, .3, h2 - .06, '#2c4f6b', O); for (const [d, l] of [[0, .045], [.1, .018]]) { a.g.strokeStyle = BRASS; a.g.lineWidth = l; a.g.beginPath(); a.g.roundRect(.55 + d, .3 + d, w - .85 - d * 2, h2 - .6 - d * 2, .22); a.g.stroke(); } for (const [x, y, sy] of [[w - .05, .04, 1], [w - .05, h2 - .04, -1]]) a.part([[x, y], [x - .62, y], [x - .48, y + sy * .17], [x - .17, y + sy * .48], [x, y + sy * .62]], BRASS, O); const im = mark(130), iw = (w - 1.05) * .96, ih = iw * .6; a.g.save(); a.g.translate(m, h2 - .62 - Math.max(ih, h2 * .16) / 2 - h2 * .04); a.g.scale(1, -1); a.g.drawImage(im, -iw / 2, -ih / 2, iw, ih); a.g.restore(); return a; }
 
 /** The same book lying shut on a table, for the opening of the game: its front, what's on the back of that, and the page under it. on: what's lying across both pages once it's open. */
 export function shut(...on) {
   const W = 6.4, H = 7.8, half = (side) => h(`.sf-half.${side < 0 ? 'left' : 'right'}`, {}, copy('tomecover', () => cover(W * 2, H), 'sf-coverpic'), h('.sf-halfpage', {}, copy(`tome${side}`, () => leaf(W - .14, H - .28, side), 'sf-leafpic')));
-  return h('.sf-tome', {}, h('.sf-tomein', {}, half(1), h('.sf-flapcover', {}, h('.sf-recto', {}, copy('tomefront', () => front(W, H, ''), 'sf-leafpic'), Object.assign(mark(100, '#ffdf94', '#e0ab48'), { className: 'sf-goldmark' }), h('b', {}, 'Windloft'), h('i.sf-strap')), h('.sf-recto.behind', {}, half(-1), h('i.sf-folded'))), h('.sf-across', {}, on)));
+  return h('.sf-tome', {}, h('.sf-tomein', {}, half(1), h('.sf-flapcover', {}, h('.sf-recto', {}, copy('tomefront', () => front(W, H), 'sf-leafpic'), h('i.sf-strap')), h('.sf-recto.behind', {}, half(-1), h('i.sf-folded'))), h('.sf-across', {}, on)));
 }
