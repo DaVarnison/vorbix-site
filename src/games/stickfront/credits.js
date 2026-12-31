@@ -23,7 +23,9 @@ export const TUNES = [
 ];
 /** [heading, a line about it, [[name, what it did, link]]] */
 export const PARTS = [
-  ['Pictures', 'The islands, people, ships and buildings are drawn by the game itself while you play, from shapes and rules. These helped.', [
+  ['Pictures', 'The islands, people, ships and buildings are drawn by the game itself while you play, from shapes and rules.', [
+    ['Windcut', 'is what we call our art style: cut-out shapes, inked by hand and left out in the wind. Every island, person, creature, cloud, button and sign is drawn in it.', null],
+    ['The two curls', 'in our logo are one of cloud and one of sky, dancing round each other. They are on your journal as well, in gold.', null],
     ['Windfolk', 'is what we call the way our people look: round, warm, and a bit blown about. We designed them ourselves. One body fits every face, haircut and outfit, and their mouths follow the words.', null],
     ['Your map', 'is a page drawn in crayon and taped into your journal. It is made from the same paintings as the islands.', null],
     ['CraftPix', 'made the free boss characters that gave us the first idea for big heads.', 'https://craftpix.net'],
@@ -59,7 +61,7 @@ export function credits({ back, assets, calm }) {
     part('Who did what', h('h3', {}, 'People'), h('p', {}, 'The story, the quests and the world were all human ideas, slowly built into something more. Every idea for how things look and work came from people, and so did every change to the artwork.'),
       h('h3', {}, 'AI'), h('p', {}, 'The parts of the game were built with AI: the code, the artwork, and putting the story into words. AI also filled some of the gaps in the story and the puzzles.'),
       h('h3', {}, 'What happens to the gaps'), h('p', {}, 'People will slowly replace them with stories and puzzles of their own.')),
-    part('Where the game is now', h('p', {}, `${WORLD_NAME} can be played today, and it is not finished. The main story runs across four big islands, with small ones in between, and it stops at the end of what has been written so far. New islands, new story and new things to wear and swing keep being added, and the old parts are still being rebuilt.`),
+    part('Where the game is now', h('p', {}, `${WORLD_NAME} can be played today, and it is not finished. The main story runs across four big islands, with small ones in between, and it stops at the end of what has been written so far. Every island has been drawn again in our own style, and every class has a new skill tree. New islands, new story and new things to wear and swing keep being added.`),
       h('ul.sf-counts', { 'aria-label': 'What is in the game so far' }, counts().map(([n, what]) => h('li', {}, h('b', {}, String(n)), what)))),
     ...PARTS.filter((p) => p[0].startsWith('Where')).concat(PARTS.filter((p) => !p[0].startsWith('Where'))).map(([name, about, list]) => part(name, h('p.sf-fine', {}, about), h('ul.sf-notes', {}, list.map(([n, what, href]) => h('li', {}, link(n, href), `${/^[A-Z]/.test(what) ? '. ' : ' '}${what}`))))),
     part('Music', h('p.sf-fine', {}, 'Shortened and made smaller so that it loads quickly.'), tunes), h('p.sf-credend', {}, 'Thank you for playing.', ink('swirl'))));

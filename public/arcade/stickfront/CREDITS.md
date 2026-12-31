@@ -5,7 +5,9 @@ Players see these in the game under "Credits", which is `src/games/stickfront/cr
 The story, the quests and the ideas are human, from Vorbix Studios, and so are the changes to the artwork. The parts of the game were built with
 AI: the code, the art, and putting the story into words. AI also filled some gaps in the story and puzzles, which people will slowly replace.
 
-`logos/` holds the Vorbix Studios and Varnison logos. They belong to their owners and are not free to reuse.
+Windloft is a game by Vorbix Studios and Varnison, made with the help of Claude. The credits page names all three. The opening shows Vorbix Studios and Claude.
+
+`logos/` holds the Vorbix Studios and Varnison logos. They belong to their owners and are not free to reuse. Windloft's own logo, the two curls, is drawn in code.
 
 The trailer (`public/arcade/trailer/`) uses Remember, Crossroads and Reign of Anarchy, edited for length. Its credit is on the game's page in the Arcade.
 

@@ -8,10 +8,10 @@ import { WORLD_NAME } from './quest.js';
 import { h, ink } from './ui.js';
 import { HIDDEN, CHART, place } from './world/chart.js';
 
-const SHOWS = 5, NEAR = SHOWS * 3, OPENS = NEAR + 3.6, LAID = 1.35, FIRST = 1.25, DOTS = 13, ENDS = OPENS + LAID + 9.85; // seconds: how long each name is up, when they're done and the journal is close, when the cover turns, how long that takes, how long the page takes to fold out, and when the world takes over
+const SHOWS = 5, NEAR = SHOWS * 2, OPENS = NEAR + 3.6, LAID = 1.35, FIRST = 1.25, DOTS = 13, ENDS = OPENS + LAID + 9.85; // seconds: how long each name is up, when they're done and the journal is close, when the cover turns, how long that takes, how long the page takes to fold out, and when the world takes over
 const smooth = (e) => e * e * (3 - 2 * e), unsmooth = (y) => .5 - Math.sin(Math.asin(1 - 2 * y) / 3);
 
-/** The names of who made it, one after another. They're on the Credits page too. */
+/** Who made it. The Credits page shows them all; the opening leaves Varnison out. */
 export const makers = (assets) => [
   h('figure.sf-maker1', {}, h('img', { src: `${assets}logos/vorbix.webp`, alt: 'Vorbix Studios' })),
   h('figure.sf-maker1', {}, h('img.round', { src: `${assets}logos/varnison.webp`, alt: '' }), h('figcaption', {}, 'Varnison')),
@@ -36,7 +36,7 @@ export function playIntro(root, stage, { land, done, names = {}, city = false, f
     const [x, y] = at(k, city), state = k === 'lostisle' && !city ? 'lost' : names[k] ? 'open' : 'unknown', t = state === 'unknown' ? late + n++ * gap : when[k] ?? late; return h(`.sf-spot.${state}${place(k, city)[2] > 1 ? '.big' : ''}`, { style: `left:${x}%;top:${y}%;--t:${t.toFixed(2)}s` }, drawing(k, { state, city: city && k === 'lostisle' }), state === 'lost' ? null : h('b', {}, names[k] ?? '?'));
   });
   const trail = ROADS.flatMap(([a, b], i) => Array.from({ length: DOTS }, (_, j) => { const q = .16 + (j + .5) / DOTS * .68, [x, y] = along(a, b, q, city); return h('i.sf-step', { style: `left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;animation-delay:${(sets(i) + unsmooth(q) * GO).toFixed(2)}s` }); }));
-  const dot = h('i.sf-rove'), page = h('.sf-parch', {}, wobble(), doodles(), trail, spots, dot), leaf = taped(page, '.opening'), tome = shut(leaf), inner = tome.firstChild, box = h('.sf-intro', { 'aria-hidden': 'true', style: `--shows:${SHOWS}s;--near:${NEAR}s;--opens:${OPENS}s` }, h('.sf-desk', {}, clutter()), tome, h('.sf-hello', {}, makers(root.dataset.assets)), h('p.sf-logo', {}, windy('b', {}, h('span', { 'data-c': WORLD_NAME }, WORLD_NAME))), h('p.sf-skipnote', {}, 'Press any key to skip'));
+  const dot = h('i.sf-rove'), page = h('.sf-parch', {}, wobble(), doodles(), trail, spots, dot), leaf = taped(page, '.opening'), tome = shut(leaf), inner = tome.firstChild, box = h('.sf-intro', { 'aria-hidden': 'true', style: `--shows:${SHOWS}s;--near:${NEAR}s;--opens:${OPENS}s` }, h('.sf-desk', {}, clutter()), tome, h('.sf-hello', {}, makers(root.dataset.assets).filter((_, i) => i !== 1)), h('p.sf-logo', {}, windy('b', {}, h('span', { 'data-c': WORLD_NAME }, WORLD_NAME))), h('p.sf-skipnote', {}, 'Press any key to skip'));
   root.append(box); let over = false, out = null, slid = 0; leaf.hidden = true;
   const tick = (el) => el.animate([{ opacity: 1 }, { opacity: 1 }], 1e6), clock = tick(box.lastChild), secs = (c) => (c?.currentTime ?? 0) / 1000; // the same clocks the drawings run on, so a slow start holds up both
   const go = () => {
