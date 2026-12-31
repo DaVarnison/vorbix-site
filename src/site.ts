@@ -31,7 +31,7 @@ export const games = [
     alpha: {
       title: 'Open Alpha: you can play it now',
       about: 'Windloft is free and open to everyone, but it isn’t finished. The story is still being written, so it doesn’t have its ending yet. New islands, quests, gear and fixes go in all the time, and you may run into a bug or two. Your progress stays saved in your browser.',
-      latest: ['Skill cards: click any skill to watch yourself do it', 'Drag skills from your tree onto the action bar', 'A dare for every class: a powerful special that costs you something', 'Townspeople with days of their own, who talk back', 'Scenes that are acted out, not just told', 'New job boards, with jobs that open as your rank goes up', 'Smoother, better swings with every weapon', 'Sprinting, stamina, and new level-up pages', 'Brass birds that bring you things', 'Item cards that drop into your bag, and full outfits to wear', 'A new menu, a snowier opening and a clearer tutorial'],
+      latest: ['A flip, every so often, when you double jump', 'Skill cards: click any skill to watch yourself do it', 'Drag skills from your tree onto the action bar', 'A dare for every class: a powerful special that costs you something', 'Townspeople with days of their own, who talk back', 'Scenes that are acted out, not just told', 'New job boards, with jobs that open as your rank goes up', 'Smoother, better swings with every weapon', 'Sprinting, stamina, and new level-up pages', 'Brass birds that bring you things', 'Item cards that drop into your bag, and full outfits to wear', 'A new menu, a snowier opening and a clearer tutorial'],
     },
     facts: [
       ['Make it yours', 'Design your own character, then be a mage, warrior, priest, hunter or paladin. Each class has its own skill tree.'],
