@@ -499,3 +499,13 @@ test('conversations: something to ask, a way out, and they remember', () => {
   for (const k of SHY) assert.ok(all.has(k), k); assert.equal(new Set(NOTICE.map((n) => n.k)).size, NOTICE.length);
   for (const k of Object.keys(CALLINGS)) assert.ok(OLD[k] && Object.values(CHATS).some((c) => c.ask.some((q) => q.note === k)), `nobody tells you about ${k}`);
 });
+
+test('every skill has something to show on its card', async () => {
+  const { readFileSync: read } = await import('node:fs'), src = read(new URL('../src/games/stickfront/rehearse.js', import.meta.url), 'utf8'), body = src.slice(src.indexOf('const every ='), src.indexOf('/** The yard behind')).replace('export function plan', 'function plan'), R = await import('../src/games/stickfront/brawl.js');
+  const plan = new Function('SKILLS', 'PASSIVES', `${body}; return plan;`)(R.SKILLS, R.PASSIVES);
+  for (const [cls, T] of Object.entries(R.TREES)) for (const k of ['knack', ...T.attacks, ...T.left, ...T.right, T.mid, T.dare, ...R.SHARED, ...R.SHARED_PASSIVES, ...R.GIFT.map((q) => q[0]).filter((q) => R.SKILLS[q] ?? R.PASSIVES[q])]) { const P = plan(cls, k, T.attacks[0]); assert.ok(P && P.secs > 1 && P.secs < 9 && Array.isArray(P.at), `${cls} ${k}`); assert.ok((P.go ?? P.keys ?? (P.mad ? [1] : [])).length, `${cls} ${k} does something`); }
+});
+test('a rope arrow brings them all the way over', async () => {
+  const { Brawl } = await import('../src/games/stickfront/brawl.js'), { Land } = await import('../src/games/stickfront/land.js'), { Sim } = await import('../src/games/stickfront/sim.js'), land = new Land({ cols: 100, rows: 24, y0: 200 }); for (let c = 0; c < 100; c++) for (let r = 20; r < 24; r++) land.set(c, r, 1);
+  for (const [cls, one] of [['longbow', 'rope'], ['warhammer', 'rollcall']]) { const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: 'a', x: 1000, y: 600 }] }, { faction: 'tide', fighters: [] }] }), u = sim.units[0], b = new Brawl({ land, hero: u, loads: { attack: cls, one }, foes: [{ name: 'f', hp: 90, x: 1200, y: 600, kind: 'grunt' }] }), f = b.foes[0]; let near = 999; f.F = { ...f.F, walk: 0 }; for (let i = 0; i < 24; i++) { f.rest = 9; f.act = null; sim.command(0, { c: 'move', mx: 0 }); sim.step(); if (i === 2) b.press('one'); b.step(0); near = Math.min(near, Math.abs(f.u.x - u.x)); } assert.ok(near < 60 && near > 5, `${one} ${near}`); assert.ok(Math.abs(f.u.x - u.x) < 90, `${one} stays`); }
+});

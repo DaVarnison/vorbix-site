@@ -2,7 +2,7 @@
 import { glyph } from './icons.js';
 import { SKILLS, SLOTS, SPECIALS, TREES, cost } from './brawl.js';
 import { keyFor, prefs } from './settings.js';
-import * as sound from './sound.js';
+import * as noise from './sound.js';
 import { btn, h } from './ui.js';
 import { thing } from './world/arena.js';
 import { Figure } from './world/figures.js';
@@ -11,6 +11,7 @@ import { X, Y } from './world/places.js';
 const NOISE = { none: 'throw', rifle: 'rifle', shotgun: 'shotgun', grenade: 'throw', rocket: 'rocket', staff: 'spark', holy: 'spark', kick: 'throw', bow: 'rifle', sword: 'throw', axe: 'kick', spear: 'throw', hammer: 'kick' };
 /** w: { stage, press(slot), release(), drink(k), pause(), bits() }. Everything else is asked for each frame. */
 export function createCombat(w) {
+  const sound = { wake: noise.wake, play: (...a) => (w.hush?.() ? null : noise.play(...a)) }; // hush: a fight nobody needs to hear twice
   const { stage } = w, meters = h('.sf-vitals', { hidden: true }), bars = h('.sf-foes'), tally = h('.sf-combo', { hidden: true }, h('b'), h('span')), acts = h('.sf-acts'), clock = h('.sf-clock', { hidden: true }), hint = h('button.sf-grab', { type: 'button', hidden: true, onpointerdown(e) { e.preventDefault(); e.stopPropagation(); sound.wake(); w.press('grab', true); } }, h('kbd'), h('span')), charge = h('i'); let B = null, slots = {}, foes = new Map(), looks = {}, last = {};
   const meter = (cls = '') => { const i = h('i'); return { el: h(`.sf-life${cls}`, {}, i), set(k) { i.style.width = `${Math.max(0, k * 100).toFixed(1)}%`; } }; };
   /** A button on the bar. Everything on it is a mouse button or a key, and says which. */
