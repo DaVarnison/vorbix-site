@@ -1,6 +1,6 @@
 // The adventure: walking about, talking, missions, shops, world events and sailing. What's in it is data in quest.js.
 import { NEWS, PAPERS, fresh as unread, printed } from './news.js';
-import { BREATH, TRICKS, catchBreath, TREES, Brawl, CALLINGS, GIFT, HARD, PASSIVES, SHARED, SHARED_PASSIVES, SKILLS, SLOTS, SPECIALS, TAUGHT, before, cost, gifted, gifts, knows, loadout, ofLight, opened, ready as buyable, rival, spell, sweat, vital } from './brawl.js';
+import { BREATH, TRICKS, catchBreath, TREES, Brawl, CALLINGS, FOES, GIFT, HARD, PASSIVES, SHARED, SHARED_PASSIVES, SKILLS, SLOTS, SPECIALS, TAUGHT, before, cost, gifted, gifts, knows, loadout, ofLight, opened, ready as buyable, rival, spell, sweat, vital } from './brawl.js';
 import { createCombat } from './combat.js';
 import { again as twin, menuTag, satchel } from './satchel.js';
 import { board, roomFor } from './jobs.js';
@@ -10,6 +10,7 @@ import { book as openBook, box, doodle, scribble, selfie, stuck, tally, shutting
 import { DOWN, HOP, LAND, READY as RISEN, TWICE, arriving, give, leaving as goDown } from './arrive.js';
 import { classPicker, designer, hardPicker } from './designer.js';
 import { GOALS, award, earned } from './goals.js';
+import { bill } from './bill.js';
 import { BREWS, POCKET } from './brews.js';
 import { BASE, RAISE, RATINGS, TOP_LEVEL, USUAL_BREATH, foeLevel, mendPicks, owed, worth } from './stats.js';
 import { FIRST, TAGS, gain as heartUp, mendLives, perish, strength } from './lives.js';
@@ -757,13 +758,15 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
       const [c0, c1] = F.c; keys.clear(); hero.loose = false; actors = []; brawl = setup({ foes, things, ward, ...(F.teach ? { hard: 'easy' } : null), hold: F.hold ?? 0, prizes: !F.spar, lives: F.spar ? 1 : s.hearts, level: F.level, bounds: [Math.min(mid(c0), x0 - 60), Math.max(mid(c1), x0 + 60)] }); bout = { key, done, near, F, lvl, boss: !!boss, x0, y0, names: new Set(foes.map((f) => f.name)), end: 0 };
       mode = 'fight'; talkBox.hidden = true; walkBox.hidden = false; walkBox.classList.add('fighting'); combat.setLooks(looks); combat.build(brawl, { fighting: true, open: opened(s), item: pocketed() }); buildHud(); arriveEnd = 0; stage.glide(.6); sound.play('turn'); sound.music(fightTune(F, foes)); if (!foes.some((f) => f.boss)) toast(F.spar ? `Practice bout, level ${lvl}` : `Fight! Level ${lvl}`, F.brief); lesson = null; spokeTill = foes.some((f) => f.boss) ? 7 : 5;
     };
-    const go = () => (F.talk && !cool[key] ? say(F.talk, start) : start()); boss && !again && !F.teach ? brace(boss[0], lvl, go, () => aside(key, near, L, x0, y0)) : go();
+    const go = () => (F.talk && !cool[key] ? say(F.talk, start) : start()); boss && !again && !F.teach ? brace(boss, looks[boss[0]], lvl, go, () => aside(key, near, L, x0, y0)) : go();
   }
   /** Before a boss: how strong they are, what you've got on you, and a chance to go and get more. */
-  function brace(name, lvl, go, back) {
-    const n = (k) => s.bag[k] ?? 0, some = (k, one, many) => `${n(k)} ${n(k) === 1 ? one : many}`, short = n('health') < 2 || n('stone') < 1; keys.clear(); mode = 'result'; sound.play('page');
-    const then = (f) => () => { overlay.hidden = true; mode = 'walk'; f(); };
-    ui.result(name, `Level ${lvl}. You are level ${s.lvl}, and this will hurt. You have ${some('health', 'health potion', 'health potions')} and ${some('stone', 'life stone', 'life stones')}.${Object.keys(BREWS).some((k) => n(k)) ? ` And ${Object.keys(BREWS).reduce((t, k) => t + n(k), 0)} to give you a boost.` : ''}${short ? ' You will want more than that. Shops sell both, and winning ordinary fights gets you a potion.' : ' Use them.'}`, btn('sf-go', "I'm ready", then(go)), btn('sf-small', 'Not yet', then(back)));
+  function brace(foe, look, lvl, go, back) {
+    const n = (k) => s.bag[k] ?? 0, [name, , , o] = foe, short = n('health') < 3 || n('stone') < 1; keys.clear(); mode = 'result'; sound.play('page');
+    const then = (f) => () => { overlay.hidden = true; overlay.classList.remove('rise'); mode = 'walk'; f(); }, some = Object.keys(BREWS).filter(n), W0 = ARMS[armed(s)];
+    const box = bill({ you: { name: s.name, look: s.look, lvl: s.lvl, arm: W0 }, them: { name, line: o.boss, look, held: FOES[o.kind]?.held, lvl }, pocket: [['health', 3], ['stone', 1], ['stamina'], ...some.slice(0, 4).map((k) => [k])].map(([k, want]) => [k, GOODS[k].name, n(k), want]),
+      note: short ? 'You will want three health potions and a life stone. Shops sell both.' : some.length ? 'You have plenty. Drink before you are desperate.' : 'That should do. A boost would help too.', ready: then(go), back: then(back) });
+    box.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); then(back)(); } }; overlay.hidden = false; overlay.classList.add('rise'); overlay.replaceChildren(box); box.querySelector('.sf-play').focus({ preventScroll: true });
   }
   /** Not now: a few steps back from whoever it is, so they don't start on you again. */
   function aside(key, near, L, x0, y0) { cool[key] = 1; if (near) { const y = L.floorAt(x0 - 120, y0 - 70), ok = y != null && Math.abs(y - y0) < 70; drop(ok ? x0 - 120 : x0, ok ? y : y0); } }
