@@ -26,6 +26,7 @@ import { DODGE, EXTRA, RUNS, THINGS, runOf } from './runs.js';
 import { B, BLOCKS, CELL } from './land.js';
 import { Sim, TICK, TALL, CHEST } from './sim.js';
 import { wearing, wield } from './wares.js';
+import { BASE, BORN, derive, grown } from './stats.js';
 
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 export const SKILLS = {
@@ -60,7 +61,7 @@ export const SKILLS = {
   frost:   { name: 'Freeze', about: 'Holds one of them still', move: 'cast', icon: 'ice', do: 'bolt', dmg: 10, wait: 7, speed: 520, splash: 40, freeze: 2.4, color: '#a8e8ff' },
   blink:   { name: 'Blink', about: 'Be over there instead', move: 'dive', icon: 'wing', do: 'dash', wait: 5, go: 720, safe: .4, blink: 1 },
   meteor:  { name: 'Falling star', about: 'Big. Hot. From above', move: 'callsky', el: 'fire', icon: 'comet', do: 'strike', dmg: 40, wait: 11, r: 90, far: 420, color: '#ff9a3c' },
-  mendme:  { name: 'Mend', about: '40 health back', move: 'kneel', icon: 'heart', do: 'mend', wait: 16, hp: 40 },
+  mendme:  { name: 'Mend', about: '20 health back', move: 'kneel', icon: 'heart', do: 'mend', wait: 16, hp: 20 },
   ringfire: { name: 'Ring of fire', about: 'All round you, and it keeps burning', move: 'spin', el: 'fire', icon: 'ring', do: 'nova', dmg: 16, wait: 8, r: 118, push: 200, burn: 5, color: '#ff9a3c' },
   clock:   { name: 'Slow clock', about: 'Everybody else has a very long 5 seconds', move: 'conduct', icon: 'clock', do: 'slow', wait: 14, secs: 5 },
   icewalk: { name: 'Winter walks', about: 'Ice comes up out of the ground, one spike after another, away from you', move: 'stomp', icon: 'spikes', do: 'wave', n: 6, gap: 46, dmg: 15, wait: 8, r: 28, slow: 2.6, lift: 150, color: '#a8e8ff' },
@@ -75,14 +76,14 @@ export const SKILLS = {
   waltz:   { name: 'Sword waltz', about: 'Four steps, four cuts, and nobody can keep up', move: 'dive', icon: 'steps', do: 'flurry', n: 4, dmg: 12, wait: 9, far: 300 },
   heave:   { name: 'Pick a friend', about: 'Take the nearest one and throw them at the others', move: 'hurl', icon: 'throw', do: 'toss', dmg: 26, wait: 7, far: 92 },
   // priest
-  prayer:  { name: 'Prayer', about: '45 health back', move: 'kneel', icon: 'heart', do: 'mend', wait: 14, hp: 45 },
+  prayer:  { name: 'Prayer', about: '22 health back', move: 'kneel', icon: 'heart', do: 'mend', wait: 14, hp: 22 },
   lightfall: { name: 'Lightfall', about: 'A pillar of light, on whoever is nearest', move: 'callsky', icon: 'beam', do: 'strike', dmg: 30, wait: 6, r: 46, far: 440, color: '#ffe89a' },
   sanctuary: { name: 'Sanctuary', about: 'Nothing can touch you for 2 seconds', move: 'raise', icon: 'house', do: 'guard', wait: 13, secs: 2, take: 0 },
   shooaway: { name: 'Go in peace', about: 'Everybody near you goes. Quite fast', move: 'shove', icon: 'hand', do: 'nova', dmg: 8, wait: 7, r: 140, push: 460, color: '#ffe89a' },
   hymn:    { name: 'Slow hymn', about: 'Everybody else has a very long 5 seconds', move: 'conduct', icon: 'note', do: 'slow', wait: 14, secs: 5 },
   dawn:    { name: 'Dawn', about: 'Six pillars of light, wherever they are', move: 'callsky', icon: 'dawn', do: 'strike', n: 6, dmg: 24, wait: 13, r: 46, far: 560, color: '#ffe89a' },
   lamp:    { name: 'Lighthouse', about: 'A small lamp that throws light at people for 9 seconds', move: 'plant', icon: 'lamp', do: 'lamp', wait: 14, secs: 9, dmg: 8, every: .75, far: 330, color: '#ffe89a' },
-  warmth:  { name: 'Warm circle', about: 'Stand in it and it mends you. Anybody else gets warmer than they like', move: 'kneel', icon: 'circle', do: 'field', wait: 15, secs: 6, r: 96, heal: 6, dmg: 4, color: '#ffe89a' },
+  warmth:  { name: 'Warm circle', about: 'Stand in it and it mends you. Anybody else gets warmer than they like', move: 'kneel', icon: 'circle', do: 'field', wait: 15, secs: 6, r: 96, heal: 3, dmg: 4, color: '#ffe89a' },
   // hunter
   heavy:   { name: 'Heavy arrow', about: 'Goes through everyone in the way', icon: 'fat', do: 'bolt', dmg: 34, wait: 6, speed: 760, pierce: 1, push: 260, color: '#ffffff' },
   leap:    { name: 'Spring back', about: 'Hop away, and nothing can touch you', move: 'flip', icon: 'wing', do: 'dash', back: 1, wait: 5, go: 420, safe: .5 },
@@ -96,20 +97,20 @@ export const SKILLS = {
   judgement: { name: 'Judgement', about: 'A hammer made of light. It lands on somebody', move: 'slam', icon: 'slam', do: 'strike', dmg: 32, wait: 7, r: 54, far: 380, color: '#ffe89a' },
   stand:   { name: 'Stand firm', about: 'Take a quarter of the damage for 5 seconds', move: 'roar', icon: 'tower', do: 'guard', wait: 13, secs: 5, take: .25 },
   holyground: { name: 'Holy ground', about: 'The floor glows, and nobody else likes it', move: 'stomp', icon: 'star', do: 'nova', dmg: 20, wait: 8, r: 118, push: 180, burn: 4, color: '#ffe89a' },
-  hands:   { name: 'Lay on hands', about: '38 health back', move: 'kneel', icon: 'palms', do: 'mend', wait: 16, hp: 38 },
+  hands:   { name: 'Lay on hands', about: '19 health back', move: 'kneel', icon: 'palms', do: 'mend', wait: 16, hp: 19 },
   shieldrush: { name: 'Shield rush', about: 'Straight through them, shield first. A better shield hits harder', bash: 1, move: 'dive', icon: 'ram', do: 'dash', wait: 6, go: 520, safe: .45, dmg: 24, push: 300 },
   thorns:  { name: 'Shining armour', about: 'Half damage for 6 seconds, and it hurts to hit you', move: 'raise', icon: 'thorns', do: 'guard', wait: 14, secs: 6, take: .5, spikes: 12 },
   rollcall: { name: 'Roll call', about: 'Everybody comes here. Yes, you as well', move: 'yank', icon: 'gather', do: 'pull', all: 1, dmg: 10, wait: 10, far: 260, stun: 1.1, color: '#ffe89a' },
   banner:  { name: 'Plant the flag', about: 'Beside it you take half, and your specials rest twice as fast. 7 seconds', move: 'plant', icon: 'flag', do: 'field', wait: 16, secs: 7, r: 110, take: .5, rest: 1, flag: 1, color: '#ffce4a' },
   // the dares: one for each class, and every one of them costs you something
-  lastdrop: { name: 'Every last drop', about: 'Spends all the life energy you have. The more there was, the bigger it lands', move: 'gather', icon: 'emptied', dare: 1, do: 'spend', price: 30, dmg: 80, wait: 16, r: 74, far: 460, color: '#d9b0ff' },
-  guarddown: { name: 'Guard down', about: 'You hit much harder for 6 seconds. You can not block, and everything hurts more', move: 'fling', icon: 'split', dare: 1, do: 'dare', price: 15, wait: 15, bare: 6, hits: 1.6, hurts: 1.35 },
-  bothends: { name: 'Both ends', about: 'Takes 25 of your health, and gives everybody else a pillar of light', move: 'give', icon: 'candle', dare: 1, do: 'strike', price: 0, blood: 25, n: 12, dmg: 36, wait: 12, r: 50, far: 700, color: '#ffe89a' },
-  digin:   { name: 'Dig in', about: 'You shoot twice as fast for 5 seconds, and nobody can shift you. Your feet are staying there, though. Dodge to pull them out', move: 'digin', icon: 'boot', dare: 1, do: 'dare', price: 20, wait: 12, dug: 5 },
-  cheek:   { name: 'Go on, then', about: 'Arms down for 3 seconds. The first hit lands, all of it, and fills your promise half as full again as it goes', move: 'openarms', icon: 'arms', dare: 1, do: 'dare', price: 10, wait: 12, cheek: 3 },
+  lastdrop: { name: 'Every last drop', about: 'Spends all the life energy you have. The more there was, the bigger it lands', move: 'gather', icon: 'emptied', dare: 1, do: 'spend', price: 8, dmg: 80, wait: 16, r: 74, far: 460, color: '#d9b0ff' },
+  guarddown: { name: 'Guard down', about: 'You hit much harder for 6 seconds. You can not block, and everything hurts more', move: 'fling', icon: 'split', dare: 1, do: 'dare', price: 4, wait: 15, bare: 6, hits: 1.6, hurts: 1.35 },
+  bothends: { name: 'Both ends', about: 'Takes 12 of your health, and gives everybody else a pillar of light', move: 'give', icon: 'candle', dare: 1, do: 'strike', price: 0, blood: 12, n: 12, dmg: 36, wait: 12, r: 50, far: 700, color: '#ffe89a' },
+  digin:   { name: 'Dig in', about: 'You shoot twice as fast for 5 seconds, and nobody can shift you. Your feet are staying there, though. Dodge to pull them out', move: 'digin', icon: 'boot', dare: 1, do: 'dare', price: 5, wait: 12, dug: 5 },
+  cheek:   { name: 'Go on, then', about: 'Arms down for 3 seconds. The first hit lands, all of it, and fills your promise half as full again as it goes', move: 'openarms', icon: 'arms', dare: 1, do: 'dare', price: 3, wait: 12, cheek: 3 },
   // anybody
   slam:    { name: 'Cloud slam', about: 'Come down hard, wherever you are. Better from high up', move: 'slam', icon: 'slam', do: 'slam', wait: 6, dmg: 24, r: 92, push: 300 },
-  wind:    { name: 'Second wind', about: '30 health back', move: 'raise', icon: 'heart', do: 'mend', wait: 18, hp: 30 },
+  wind:    { name: 'Second wind', about: '15 health back', move: 'raise', icon: 'heart', do: 'mend', wait: 18, hp: 15 },
   // the gift. You can't buy these, and nobody can tell you what they are
   cloudburst: { name: 'Cloudburst', about: 'The air under everybody forgets to be air', move: 'shove', icon: 'air', gift: 1, do: 'nova', dmg: 26, wait: 10, r: 150, push: 60, lift: 500, color: '#ffffff' },
   oldlight:   { name: 'Old light', about: 'It comes down as if it knew the way', move: 'callsky', icon: 'star', gift: 1, do: 'strike', n: 9, dmg: 36, wait: 15, r: 56, far: 620, color: '#ffe89a' },
@@ -133,27 +134,27 @@ export const CALLINGS = {
 export const TREES = {
   mage:    { limbs: ['Fire and ice', 'Somewhere else'], attacks: ['fire', 'frostbolt', 'seeker', 'breath'], left: ['frost', 'meteor', 'ringfire', 'icewalk', 'cinders', 'weather'], right: ['blink', 'mendme', 'clock', 'mirror', 'echo', 'afterimage'], mid: 'well', dare: 'lastdrop', knack: { name: 'Bad weather', icon: 'storm', about: 'Hit somebody cold with fire and it goes off: half as much again, and steam for everyone near them' } },
   warrior: { limbs: ['Blade', 'Fury'], attacks: ['longsword', 'greataxe', 'spear', 'airstrike'], left: ['bull', 'whirl', 'cleave', 'waltz', 'wrecker', 'fourth'], right: ['warcry', 'fault', 'laststand', 'heave', 'thick', 'boil'], mid: 'showoff', dare: 'guarddown', knack: { name: 'Temper', icon: 'vein', about: 'Hitting people fills it, and being hit fills it faster. When it is full, your next special costs nothing and hits far harder' } },
-  priest:  { limbs: ['Light', 'Mercy'], attacks: ['holybolt', 'halo', 'smite', 'candles'], left: ['lightfall', 'shooaway', 'dawn', 'lamp', 'choir', 'noon'], right: ['prayer', 'sanctuary', 'hymn', 'warmth', 'kindness', 'overflow'], mid: 'grace', dare: 'bothends', knack: { name: 'Some to spare', icon: 'brim', about: 'Any health you get back and have no room for turns into a shield, up to 40' } },
+  priest:  { limbs: ['Light', 'Mercy'], attacks: ['holybolt', 'halo', 'smite', 'candles'], left: ['lightfall', 'shooaway', 'dawn', 'lamp', 'choir', 'noon'], right: ['prayer', 'sanctuary', 'hymn', 'warmth', 'kindness', 'overflow'], mid: 'grace', dare: 'bothends', knack: { name: 'Some to spare', icon: 'brim', about: 'Any health you get back and have no room for turns into a shield, up to 20' } },
   hunter:  { limbs: ['Arrows', 'Distance'], attacks: ['longbow', 'quickbow', 'twin', 'longshot'], left: ['heavy', 'volley', 'rain', 'rope', 'steady', 'split'], right: ['leap', 'snare', 'hunter', 'bramble', 'eagle', 'ghost'], mid: 'quiver', dare: 'digin', knack: { name: 'Patience', icon: 'glass', about: 'Go a moment without shooting or being hit, and your next shot does double' } },
-  paladin: { limbs: ['Judgement', 'Shelter'], attacks: ['warhammer', 'sunblade', 'shieldhurl', 'verdict'], left: ['judgement', 'holyground', 'shieldrush', 'rollcall', 'updraft', 'bell'], right: ['stand', 'hands', 'thorns', 'banner', 'rooted', 'kept'], mid: 'oath', dare: 'cheek', knack: { name: 'A promise', icon: 'seal', about: 'What you block, you keep, up to 40. Your next blow gives it all back' } },
+  paladin: { limbs: ['Judgement', 'Shelter'], attacks: ['warhammer', 'sunblade', 'shieldhurl', 'verdict'], left: ['judgement', 'holyground', 'shieldrush', 'rollcall', 'updraft', 'bell'], right: ['stand', 'hands', 'thorns', 'banner', 'rooted', 'kept'], mid: 'oath', dare: 'cheek', knack: { name: 'A promise', icon: 'seal', about: 'What you block, you keep, doubled, up to 40. Your next blow gives it all back' } },
 };
 /** The same trees as lists: the first attack and first two skills are free. */
 export const PATHS = Object.fromEntries(Object.entries(TREES).map(([k, { attacks, left: l, right: q, mid, dare }]) => [k, { attacks, skills: [l[0], q[0], l[1], q[1], l[2], q[2], l[3], q[3], dare], passives: [mid, l[4], q[4], l[5], q[5]] }]));
-/** Always on, once you've learned them. fx: numbers are added, except the ones in TIMES, which are multiplied. */
+/** Always on, once you've learned them. fx: ratings out of 100 (stats.js) and points, all added, except the ones in TIMES, which are multiplied. */
 export const PASSIVES = {
-  eagle:   { name: 'Eagle eye', about: '1 hit in 8 does double', icon: 'eagle', fx: { crit: .125 } },
-  steady:  { name: 'Steady hands', about: '25% more damage to anyone far away', icon: 'palms', fx: { far: 1.25 } },
-  quiver:  { name: 'Deep quiver', about: 'Attacks come 15% faster', icon: 'quiver', fx: { rate: .85 } },
-  showoff: { name: 'Show-off', about: '2% more damage for every hit in a row, up to 30%', icon: 'cup', fx: { show: .02 } },
-  updraft: { name: 'Updraft', about: '35% more damage to anyone in the air', icon: 'updraft', fx: { air: 1.35 } },
-  grace:   { name: 'Grace', about: 'Each hit gives you 3 more life energy', icon: 'leaf', fx: { drink: 3 } },
-  kindness: { name: 'Kindness', about: '1 hit in 7 misses you. People feel bad about it', icon: 'wing', fx: { dodge: .14 } },
+  eagle:   { name: 'Eagle eye', about: '+25 Luck, so more of your hits do double', icon: 'eagle', fx: { luck: 25 } },
+  steady:  { name: 'Steady hands', about: '+12 Strength against anyone far away', icon: 'palms', fx: { far: 12 } },
+  quiver:  { name: 'Deep quiver', about: '+30 Speed', icon: 'quiver', fx: { speed: 30 } },
+  showoff: { name: 'Show-off', about: '+1 Strength for every hit in a row, up to 15', icon: 'cup', fx: { show: 1 } },
+  updraft: { name: 'Updraft', about: '+18 Strength against anyone in the air', icon: 'updraft', fx: { air: 18 } },
+  grace:   { name: 'Grace', about: 'Each hit gives you 1 more life energy', icon: 'leaf', fx: { drink: 1 } },
+  kindness: { name: 'Kindness', about: '+28 Evasion. People feel bad about hitting you', icon: 'wing', fx: { nimble: 28 } },
   choir:   { name: 'Choir', about: 'Every 5th hit jumps to somebody else', icon: 'book', fx: { static: 10 } },
-  oath:    { name: 'Oath', about: 'Knocking somebody out gives you 12 health back', icon: 'heart', fx: { rest: 12 } },
-  thick:   { name: 'Thick skin', about: '30 more health', icon: 'heart', fx: { hp: 30 } },
-  rooted:  { name: 'Rooted', about: '15% less damage, and nobody pushes you far', icon: 'roots', fx: { take: .85, still: .4 } },
-  wrecker: { name: 'Wrecker', about: '30% more damage up close', icon: 'kick', fx: { close: 1.3 } },
-  well:    { name: 'Deep well', about: '30 more life energy', icon: 'drop', fx: { force: 30 } },
+  oath:    { name: 'Oath', about: 'Knocking somebody out gives you 6 health back', icon: 'heart', fx: { rest: 6 } },
+  thick:   { name: 'Thick skin', about: '+15 Health', icon: 'heart', fx: { hp: 15 } },
+  rooted:  { name: 'Rooted', about: '+30 Defence, and nobody pushes you far', icon: 'roots', fx: { def: 30, still: .4 } },
+  wrecker: { name: 'Wrecker', about: '+15 Strength up close', icon: 'kick', fx: { close: 15 } },
+  well:    { name: 'Deep well', about: '+8 Life energy', icon: 'drop', fx: { force: 8 } },
   echo:    { name: 'Echo', about: '1 special in 5 is free', icon: 'echo', fx: { echo: .2 } },
   cinders: { name: 'Cinders', about: 'Whatever you hit smoulders for a bit', icon: 'ember', fx: { burn: 1 } },
   // crowns: one of two, at the very top of your tree
@@ -167,17 +168,17 @@ export const PASSIVES = {
   ghost:   { name: 'Never was there', about: 'Spring back and your next shot does double, straight away', icon: 'feather', crown: 1, fx: { ghost: 1 } },
   bell:    { name: 'It rings twice', about: 'A hammer of light comes down, and then it comes down again', icon: 'bell', crown: 1, fx: { bell: 1 } },
   kept:    { name: 'A kept promise', about: 'You can keep twice as much, and giving it back hits everybody near you', icon: 'scales', crown: 1, fx: { kept: 1 } },
-  tough:   { name: 'Second helping', about: '15 more health', icon: 'heart', fx: { hp: 15 } },
-  breather: { name: 'Breather', about: 'Knocking somebody out gives you 8 health back', icon: 'potion', fx: { rest: 8 } },
-  strongarm: { name: 'Strong arm', about: 'Blocking costs 40% less, whatever you block with', icon: 'shield', fx: { brace: .6 } },
-  lungs:   { name: 'Good lungs', about: 'Half as much stamina again, and it comes back faster', icon: 'air', fx: { lungs: .5 } },
+  tough:   { name: 'Second helping', about: '+8 Health', icon: 'heart', fx: { hp: 8 } },
+  breather: { name: 'Breather', about: 'Knocking somebody out gives you 4 health back', icon: 'potion', fx: { rest: 4 } },
+  strongarm: { name: 'Strong arm', about: '+80 Grip, so blocking costs a lot less, whatever you block with', icon: 'shield', fx: { grip: 80 } },
+  lungs:   { name: 'Good lungs', about: '+25 Stamina, and it comes back faster', icon: 'air', fx: { stamina: 25, lungs: 1 } },
   highjump: { name: 'Higher still', about: 'Hold Jump and you go higher. It works off a cloud too', icon: 'wing', fx: { hold: 1 } },
   // part of the gift
   skystep: { name: 'Cloud step', about: 'You can jump off nothing. You always could', icon: 'wing', gift: 1, fx: {} },
-  cushion: { name: 'Soft air', about: 'Hits hurt 30% less while you are off the ground', icon: 'air', gift: 1, fx: { float: .7 } },
+  cushion: { name: 'Soft air', about: '+60 Defence while you are off the ground', icon: 'air', gift: 1, fx: { airdef: 60 } },
   someone: { name: 'Somebody has you', about: 'Once a fight, the hit that should have knocked you down does not', icon: 'heart', gift: 1, fx: { caught: 1 } },
 };
-const TIMES = ['far', 'rate', 'purse', 'air', 'take', 'still', 'close', 'brace', 'float'];
+const TIMES = ['still'];
 /** The gift: nobody sells it and nobody can teach it. It wakes up as the story goes. [key, when, what the journal says until then] */
 export const GIFT = [
   ['skystep', () => true, ''],
@@ -199,17 +200,20 @@ export function catchBreath(B, dt, still, lungs) { if ((B.rest -= dt) > 0 || B.l
 /** What one swing (or one arrow) costs: slow, heavy things cost more. */
 export const sweat = (S) => (!S?.attack || ofLight(S) ? 0 : Math.min(.08, .025 + S.wait * .035 * (S.do === 'swing' ? 1 : .8)));
 /** What a basic attack that is really a small spell costs, in life energy. Landing it gives some of that back, so it's missing that hurts. */
-export const spell = (S) => (S?.attack && ofLight(S) ? Math.round(2 + S.wait * 6) : 0);
+export const spell = (S) => (S?.attack && ofLight(S) ? Math.max(1, Math.round((2 + S.wait * 6) / 4)) : 0);
 /** Holding your guard up costs something. A shield of light stops everything, and pays for it in life energy. A real one costs far less, in stamina, but only stops as much as that shield can (block, in wares.js) and the rest gets through. A perfect block stops everything, whatever you hold. */
-export const SHELTER = .55; // however much you pile on, this much of every hit still gets through your defence
-export const GUARD = { ward: { drain: 5, toll: .9 }, brace: { drain: 8, toll: .35 } };
+export const GUARD = { ward: { drain: 1.25, toll: .45 }, brace: { drain: 4, toll: .35 } };
+/** Yours is a small body with numbers out of 100, and theirs aren't: what they do to you is halved before anything else is worked out. */
+const SMALL = .5;
 /** Anybody can learn these. The first one can't be bought: the King's captain teaches it to you. */
 export const SHARED = ['slam', 'wind'], SHARED_PASSIVES = ['highjump', 'lungs', 'tough', 'breather', 'strongarm'], TAUGHT = ['slam'];
 export const starts = (cls) => { const P = PATHS[cls] ?? PATHS.warrior; return [P.attacks[0], P.skills[0], P.skills[1]]; };
 export const learnable = (cls) => { const P = PATHS[cls] ?? PATHS.warrior; return { attacks: P.attacks, skills: [...P.skills, ...SHARED], passives: [...P.passives, ...SHARED_PASSIVES], gift: GIFT.map((g) => g[0]).filter((k) => SKILLS[k]) }; };
 export const knows = (s, k) => starts(s.cls).includes(k) || (SKILLS[k]?.gift || PASSIVES[k]?.gift ? gifted(s).includes(k) : !!s.skills?.[k]);
 /** Everything your passives and the gift do, added up. */
-export function gifts(s) { const all = learnable(s.cls), out = { hp: 0, force: 0, crit: 0, dodge: 0, show: 0, static: 0, drink: 0, echo: 0, burn: 0, rest: 0, caught: 0, hold: 0, lungs: 0, knack: s.cls ?? null }, add = (fx) => { for (const [q, n] of Object.entries(fx)) out[q] = TIMES.includes(q) ? out[q] * n : (out[q] ?? 0) + n; }; for (const k of TIMES) out[k] = 1; for (const k of [...all.passives, ...GIFT.map((g) => g[0])]) if (PASSIVES[k] && knows(s, k)) add(PASSIVES[k].fx); for (const fx of wearing(s)) add(fx); out.take = Math.max(SHELTER, out.take); return out; }
+export function gifts(s) { const all = learnable(s.cls), out = { hp: 0, force: 0, stamina: 0, strength: 0, block: 0, def: 0, airdef: 0, heal: 0, speed: 0, luck: 0, nimble: 0, grip: 0, coins: 0, far: 0, close: 0, air: 0, show: 0, static: 0, drink: 0, echo: 0, burn: 0, rest: 0, caught: 0, hold: 0, lungs: 0, knack: s.cls ?? null }, add = (fx) => { for (const [q, n] of Object.entries(fx)) out[q] = TIMES.includes(q) ? out[q] * n : (out[q] ?? 0) + n; }; for (const k of TIMES) out[k] = 1; for (const k of [...all.passives, ...GIFT.map((g) => g[0])]) if (PASSIVES[k] && knows(s, k)) add(PASSIVES[k].fx); for (const fx of [BORN[s.cls] ?? {}, ...wearing(s), { hp: 8 * (s.gear?.armour ?? 0), strength: 5 * (s.gear?.forge ?? 0) + (s.own?.gauntlet ? 8 : 0), speed: s.own?.boots ? 30 : 0 }]) add(fx); return out; }
+/** Your health, life energy, stamina or strength, all told: how far you've grown it, and what you know and have on. Never over 100. */
+export const vital = (s, k, g = gifts(s)) => Math.max(1, Math.min(100, grown(k, s.boosts?.[k]) + g[k === 'health' ? 'hp' : k]));
 /** What has to be known before k: any one of these will do. */
 export const before = (cls, k) => { const T = TREES[cls] ?? TREES.warrior, [a, b, c, d] = T.attacks; if (k === b || k === c) return [a]; if (k === d) return [b, c]; if (k === T.mid) return [d]; for (const L of [T.left, T.right]) { const i = L.indexOf(k); if (i >= 0) return [[], [L[0]], [L[1]], [L[4]], [L[0]], [L[2], L[3]]][i]; } return []; };
 export const after = (cls, k) => before(cls, k)[0] ?? null;
@@ -221,7 +225,7 @@ export const ready = (s, k) => { const B = before(s.cls, k); return !knows(s, k)
 export const SPECIALS = { one: ['Captain Wren shows you your first', (s) => (s.step?.practice ?? 0) >= 6], two: ['Reach level 3', (s) => s.lvl >= 3], three: ['Earn 5 awards', (s) => Object.keys(s.awards ?? {}).length >= 5], four: ['Reach level 6', (s) => s.lvl >= 6] };
 export const SLOTS = Object.keys(SPECIALS), opened = (s) => { const n = SLOTS.findIndex((k) => !SPECIALS[k][1](s)); return SLOTS.slice(0, n < 0 ? SLOTS.length : n); }; // always in order: 3 never opens before 2
 /** Life energy. Specials spend it, and landing a hit gives some back. Attacks are free. */
-export const cost = (S) => (S.attack ? 0 : S.price ?? Math.round(12 + S.wait * 1.5));
+export const cost = (S) => (S.attack ? 0 : S.price ?? Math.round(3 + S.wait * .4));
 /** What's on your buttons, with anything you can't have swapped for something you can. */
 export function loadout(s) {
   const L = learnable(s.cls), all = { attacks: L.attacks, skills: [...L.skills, ...L.gift] }, free = starts(s.cls), p = s.pick ?? {}, ok = (k, list) => typeof k === 'string' && list.includes(k) && knows(s, k);
@@ -302,9 +306,9 @@ export class Brawl {
    * hero: the unit you're already walking around as. loads: { attack, one, two }.
    * foes: [{ name, kind, hp, x, y }], friends: [{ name, x, y }]. bounds: how far anyone can go, in field units.
    */
-  constructor({ land, hero, water = 999, hp = 100, force = 100, lives = 1, power = 1, quick = 1, loads, arm, foes = [], friends = [], bounds = [0, land.w], level = 'normal', hard = 'normal', rng = Math.random, gifts: G = {}, prizes = false, things = [], ward = null, hold = 0, breath = { left: 1, out: false, rest: 0 }, chest = 1 }) {
+  constructor({ land, hero, water = 999, hp = BASE.health, force = BASE.force, lives = 1, power = 1, quick = 1, loads, arm, foes = [], friends = [], bounds = [0, land.w], level = 'normal', hard = 'normal', rng = Math.random, gifts: G = {}, prizes = false, things = [], ward = null, hold = 0, breath = { left: 1, out: false, rest: 0 }, chest = 1 }) {
     Object.assign(this, { breath, chest, land, water, bounds, power, quick, loads, rng, t: 0, shots: [], marks: [], props: [], decoys: [], heat: 0, heatT: 0, owed: 0, wait: 0, events: [], over: null, level: LEVEL[level] ?? LEVEL.normal, turn: 0, dealt: { you: 0, pals: 0 }, charge: null, swift: 0, combo: 0, best: 0, comboT: 0, chain: 0, chainT: 0, loot: [], later: [], prizes, hold, soon: null });
-    this.base = this.level; this.toughen(hard); this.g = { block: .7, crit: 0, dodge: 0, show: 0, static: 0, drink: 0, echo: 0, burn: 0, rest: 0, caught: 0, ...Object.fromEntries(TIMES.map((k) => [k, 1])), ...G };
+    this.base = this.level; this.toughen(hard); this.g = derive({ far: 0, close: 0, air: 0, show: 0, static: 0, drink: 0, echo: 0, burn: 0, rest: 0, caught: 0, ...Object.fromEntries(TIMES.map((k) => [k, 1])), ...G, block: G.block || undefined }); this.quick = quick * this.g.rate;
     this.hand = wield(SKILLS[loads.attack], arm);
     this.me = { you: true, lives, rise: 0, side: 0, u: hero, hp, maxHp: hp, force, maxForce: force, cool: { attack: 0, one: 0, two: 0, three: 0, four: 0, dodge: 0 }, wait: { attack: 1, one: 1, two: 1, three: 1, four: 1, dodge: 1 }, roll: null, hug: null, carry: null, sharp: 0, airs: 0, safe: 0, guard: 0, take: 1, slow: 0, frozen: 0, firedAt: -9, hitAt: -9, el: 0, held: this.hand.held, ward: ofLight(this.hand) ? 'ward' : 'brace' };
     const body = this.newBody = (f, side) => { const sim = new Sim({ land, roam: true, crates: false, teams: [{ faction: 'vanguard', fighters: [{ name: f.name, x: f.x, y: f.y }] }, { faction: 'tide', fighters: [] }] }), u = sim.units[0]; u.face = side ? -1 : 1; return { sim, u, side, name: f.name, home: [f.x, f.y], safe: 0, guard: 0, take: 1, slow: 0, frozen: 0, firedAt: -9, hitAt: -9, el: 0, rest: .5 + this.rng() * .8, act: null, stuck: 0, cools: [] }; };
@@ -339,7 +343,7 @@ export class Brawl {
   }
   /** What a button does. The attack is whatever you know, done with whatever you're holding. */
   /** Skills that hit people with your shield hit harder with a better one. */
-  bash(S) { return S.bash ? 1 + Math.max(0, this.g.block - .7) : 1; }
+  bash(S) { return S.bash ? 1 + Math.max(0, this.g.stop - .7) : 1; }
   skill(slot) { return slot === 'attack' ? this.hand : SKILLS[this.loads[slot]]; }
   /** Uses up some stamina. chest: how much more of it you have than when you started. Swinging when there is none left still works, but not as hard, and it doesn't stop you getting your breath back. */
   tire(n) { const B = this.breath; if (n <= 0 || B.out) return !B.out; B.left -= n / this.chest; B.rest = BREATH.wait; if (B.left <= 0) { B.left = 0; B.out = true; this.events.push(['empty', this.me, 'air']); } return true; }
@@ -443,9 +447,9 @@ export class Brawl {
     else if (S.do === 'nova') this.blast(u.x, u.y - 20, S.r, dmg, 0, S.push, 'nova', S.color, S);
     else if (S.do === 'mark') { const q = this.nearest(m); if (q) { q.marked = S.secs; this.events.push(['say', q, 'Marked']); } } else if (S.do === 'haste') { this.swift = S.secs; this.events.push(['swift', m]); }
     else if (S.do === 'slow') { for (const q of this.up(1)) q.slow = S.secs * (q.F.heavy ? .6 : 1); this.events.push(['boom', u.x, u.y - 20, 260, 'nova', '#a8e8ff']); }
-    else if (S.do === 'free') { m.guard = m.free = S.secs; m.take = S.take; this.swift = S.secs; m.force = Math.min(m.maxForce, m.force + 40); this.events.push(['boom', u.x, u.y - 20, 110, 'nova', '#ffe89a']); }
+    else if (S.do === 'free') { m.guard = m.free = S.secs; m.take = S.take; this.swift = S.secs; m.force = Math.min(m.maxForce, m.force + 10); this.events.push(['boom', u.x, u.y - 20, 110, 'nova', '#ffe89a']); }
     else if (S.do === 'strike') { const near = this.up(1).filter((q) => Math.abs(q.u.x - u.x) < S.far).sort((p, q) => Math.abs(p.u.x - u.x) - Math.abs(q.u.x - u.x)).slice(0, (S.n ?? 1) + (this.g.noon ?? 0)), at = near.length ? near.map((q) => [q.u.x, q.u.y]) : [[clamp(u.x + f * 140, ...this.bounds), null]]; for (const [x, y] of at) { const g = y ?? this.land.floorAt(x, u.y - 120) ?? u.y; this.marks.push({ x, y: g, r: S.r, t: 0, wait: .28, dmg, side: 0, push: S.lift ? 40 : 160, S, color: S.color ?? '#9ff4ff', kind: 'strike' }); if (this.g.bell) this.marks.push({ x, y: g, r: S.r, t: 0, wait: .72, dmg: dmg * .5, side: 0, push: 120, S, color: S.color ?? '#ffe89a', kind: 'strike' }); } }
-    else if (S.do === 'spend') { const all = m.force + (echo ? 0 : cost(S)), k2 = all / 100, q = this.nearest(m, S.far), x = q ? q.u.x : clamp(u.x + f * 150, ...this.bounds), y = q ? q.u.y : this.land.floorAt(x, u.y - 120) ?? u.y; if (!echo) m.force = 0; this.events.push(['spent', m, Math.round(all)]); this.marks.push({ x, y, r: S.r * (.6 + k2 * .6), t: 0, wait: .5, dmg: dmg * k2, side: 0, push: 300, S, color: S.color, kind: 'strike', huge: 1 }); }
+    else if (S.do === 'spend') { const all = m.force + (echo ? 0 : cost(S)), k2 = all <= BASE.force ? all / BASE.force : 1 + (all - BASE.force) / 75, q = this.nearest(m, S.far), x = q ? q.u.x : clamp(u.x + f * 150, ...this.bounds), y = q ? q.u.y : this.land.floorAt(x, u.y - 120) ?? u.y; if (!echo) m.force = 0; this.events.push(['spent', m, Math.round(all)]); this.marks.push({ x, y, r: S.r * (.6 + k2 * .6), t: 0, wait: .5, dmg: dmg * k2, side: 0, push: 300, S, color: S.color, kind: 'strike', huge: 1 }); }
     else if (S.do === 'dare') { m.dared = S; for (const q of ['bare', 'dug', 'cheek']) if (S[q]) m[q] = S[q]; if (S.dug) { u.vx = 0; m.lunge = null; } this.events.push(['dare', m, S]); }
     else if (S.do === 'wave') this.march(m, S, dmg, u.face, 0); else if (S.do === 'decoy') this.decoy(S, dmg); else if (S.do === 'flurry') { m.flurry = { n: S.n, i: 0, t: 0, dmg, S, hit: new Map() }; m.safe = Math.max(m.safe, .3); } else if (S.do === 'toss') this.toss(S, dmg, slot); else if (S.do === 'pull') this.pull(S, dmg);
     else if (S.do === 'lamp' || S.do === 'trap' || S.do === 'field') this.plant(m, S, dmg, S.do === 'field' ? 0 : u.face * 26);
@@ -460,7 +464,7 @@ export class Brawl {
     if (K === 'paladin' && this.owed >= 1) { const o = this.owed; this.owed = 0; dmg += o; this.events.push(['paid', m, o]); if (this.g.kept && o >= 20) this.blast(m.u.x, m.u.y - 20, 104, o * .6, 0, 240, 'nova', '#ffe89a'); } return dmg;
   }
   /** How full your knack is, from 0 to 1, for the little bar. */
-  get knack() { const K = this.g.knack; return K === 'warrior' ? this.heat : K === 'hunter' ? Math.min(1, this.wait / 1.2) : K === 'priest' ? (this.me.shell ?? 0) / 40 : K === 'paladin' ? this.owed / (this.g.kept ? 80 : 40) : K === 'mage' ? +this.up(1).some((q) => q.slow > 0 || q.frozen > 0) : 0; }
+  get knack() { const K = this.g.knack; return K === 'warrior' ? this.heat : K === 'hunter' ? Math.min(1, this.wait / 1.2) : K === 'priest' ? (this.me.shell ?? 0) / 20 : K === 'paladin' ? this.owed / (this.g.kept ? 80 : 40) : K === 'mage' ? +this.up(1).some((q) => q.slow > 0 || q.frozen > 0) : 0; }
   /** One after another, along the ground and away from somebody. */
   march(f, S, dmg, dir, side) { const u = f.u; let y = u.y; for (let i = 0; i < S.n; i++) { const x = u.x + dir * (38 + i * S.gap), g = this.land.floorAt(x, y - 60); if (x < this.bounds[0] || x > this.bounds[1] || g == null || Math.abs(g - y) > 60) break; y = g; this.marks.push({ x, y, r: S.r, t: 0, wait: (side ? .3 : .1) + i * .09, dmg, side, push: S.push ?? 60, S, by: side ? f : null, color: side ? '#ff5a4a' : S.color, kind: 'spike' }); } }
   /** A you that isn't. Everybody would rather hit that one. */
@@ -494,7 +498,7 @@ export class Brawl {
    * Raise it at the last moment and it costs nothing, and whoever swung is left wide open. Run out of life energy and it breaks.
    */
   block(on) {
-    const m = this.me; if (!on) { m.block = false; return; } if (m.block || m.hp <= 0 || m.frozen > 0 || m.dash || m.slam || this.charge || m.broken > 0 || (m.ward === 'ward' ? m.force < 8 : this.breath.out || this.breath.left < .08) || m.cheek > 0) return; if (m.bare > 0) { if (this.t - (this.dry ?? -9) > 1.2) { this.dry = this.t; this.events.push(['say', m, 'No guard!']); } return; } m.block = true; m.blockAt = this.t; this.events.push(['raise', m]);
+    const m = this.me; if (!on) { m.block = false; return; } if (m.block || m.hp <= 0 || m.frozen > 0 || m.dash || m.slam || this.charge || m.broken > 0 || (m.ward === 'ward' ? m.force < 2 : this.breath.out || this.breath.left < .08) || m.cheek > 0) return; if (m.bare > 0) { if (this.t - (this.dry ?? -9) > 1.2) { this.dry = this.t; this.events.push(['say', m, 'No guard!']); } return; } m.block = true; m.blockAt = this.t; this.events.push(['raise', m]);
   }
   /** Down. That's a heart gone. If there's another, you get back up with room to breathe. */
   fall(dt) {
@@ -502,11 +506,11 @@ export class Brawl {
     if ((m.rise -= dt) > 0) return; m.rise = 0; m.hp = Math.round(m.maxHp * .6); m.force = Math.max(m.force, m.maxForce * .5); m.safe = 2; m.broken = 0; u.loose = false; u.vx = u.vy = 0; this.events.push(['rise', m]);
     for (const q of this.up(1)) { const d = q.u.x - u.x; q.rest = Math.max(q.rest, 1.2); if (Math.abs(d) < 110) { q.act = null; q.u.vx = (Math.sign(d) || 1) * (q.F.heavy ? 90 : 240); } }
   }
-  heal(f, n, quiet) { const over = f.hp + n - f.maxHp; if (f.you && this.g.knack === 'priest' && over > 0 && this.fighting) f.shell = Math.min(40, (f.shell ?? 0) + over); f.hp = Math.min(f.maxHp, f.hp + n); if (!quiet || this.t - (f.told ?? -9) > .9) { f.told = this.t; this.events.push(['heal', f, Math.round(quiet ? n * 2 : n)]); } }
-  drink(k) { if (k === 'health') this.heal(this.me, 50); else if (k === 'stone') { this.me.force = this.me.maxForce; this.me.broken = 0; this.events.push(['filled', this.me]); } else { this.swift = 10; Object.assign(this.breath, { left: 1, out: false }); for (const q in this.me.cool) this.me.cool[q] = 0; this.events.push(['swift', this.me]); } }
+  heal(f, n, quiet) { if (f.you) n *= this.g.mend; const over = f.hp + n - f.maxHp; if (f.you && this.g.knack === 'priest' && over > 0 && this.fighting) f.shell = Math.min(20, (f.shell ?? 0) + over); f.hp = Math.min(f.maxHp, f.hp + n); if (!quiet || this.t - (f.told ?? -9) > .9) { f.told = this.t; this.events.push(['heal', f, Math.round(quiet ? n * 2 : n)]); } }
+  drink(k) { if (k === 'health') this.heal(this.me, 25); else if (k === 'stone') { this.me.force = this.me.maxForce; this.me.broken = 0; this.events.push(['filled', this.me]); } else { this.swift = 10; Object.assign(this.breath, { left: 1, out: false }); for (const q in this.me.cool) this.me.cool[q] = 0; this.events.push(['swift', this.me]); } }
 
   // ---------- hits ----------
-  sweep(f, S) { let n = 0; for (const q of this.up(1 - f.side)) { const dx = (q.u.x - f.u.x) * f.u.face; if ((dx > -14 || (S.round && dx > -S.reach)) && dx < S.reach + 8 * (q.big ?? 1) && Math.abs(q.u.y - f.u.y) < 54) { const dir = S.round ? Math.sign(q.u.x - f.u.x) || f.u.face : f.u.face, Z = S.Z; if (Z?.trip) { q.open = Math.max(q.open ?? 0, .4); q.brace = 0; } let hard = S.dmg; if (Z?.first && q.act?.move.do === 'swing' && !q.act.feint && !q.F.heavy && !q.boss && q.act.t / q.act.move.wind > .6) { hard *= 1.35; q.act = null; q.open = .8; q.rest = Math.max(q.rest, .8); this.me.force = Math.min(this.me.maxForce, this.me.force + 6); this.events.push(['first', q]); } this.hurt(q, hard, dir * (S.push ?? 120), f, S.S ?? null, S.lift ?? 0); n++;
+  sweep(f, S) { let n = 0; for (const q of this.up(1 - f.side)) { const dx = (q.u.x - f.u.x) * f.u.face; if ((dx > -14 || (S.round && dx > -S.reach)) && dx < S.reach + 8 * (q.big ?? 1) && Math.abs(q.u.y - f.u.y) < 54) { const dir = S.round ? Math.sign(q.u.x - f.u.x) || f.u.face : f.u.face, Z = S.Z; if (Z?.trip) { q.open = Math.max(q.open ?? 0, .4); q.brace = 0; } let hard = S.dmg; if (Z?.first && q.act?.move.do === 'swing' && !q.act.feint && !q.F.heavy && !q.boss && q.act.t / q.act.move.wind > .6) { hard *= 1.35; q.act = null; q.open = .8; q.rest = Math.max(q.rest, .8); this.me.force = Math.min(this.me.maxForce, this.me.force + 1.5); this.events.push(['first', q]); } this.hurt(q, hard, dir * (S.push ?? 120), f, S.S ?? null, S.lift ?? 0); n++;
     if (Z && q.hp > 0 && !q.F.heavy) { if (Z.trip && !(q.wary > 0)) { q.wary = 4; this.daze(q, Z.trip, 'Whoops'); } if (Z.bowl) q.thrown = { t: .45, dmg: 8 * this.power, dir, hit: new Set([q]) }; if (Z.spike && !q.u.ground) { q.u.vy = 560; q.u.loose = true; q.spiked = 1; } } } } this.events.push(['swing', f, S.reach, n]); return n; }
   blast(x, y, r, dmg, side, push = 160, kind = 'boom', color, S = null) { this.events.push(['boom', x, y, r, kind, color]); for (const q of this.up(1 - side)) { const d = Math.hypot(q.u.x - x, q.u.y - 22 - y); if (d < r + 14) this.hurt(q, dmg * (d < r * .6 ? 1 : .7), (Math.sign(q.u.x - x) || 1) * push, null, S, S?.lift ?? 0); } }
   /** Down for good, or until a friend gets their breath back. */
@@ -515,15 +519,15 @@ export class Brawl {
   /** A run of hits. Getting hit yourself ends it. */
   tally(n) { if (n) { this.comboT = 2.2; this.best = Math.max(this.best, ++this.combo); this.events.push(['combo', this.combo]); } else if (this.combo) { this.events.push(['combo', 0, this.combo]); this.combo = 0; } }
   hurt(q, dmg, push = 0, by = null, S = null, lift = 0) {
-    if (by && by !== q && by.side === q.side) return; // nobody ever hits their own side
+    if (by && by !== q && by.side === q.side) return; if (q.you) dmg *= SMALL; // nobody ever hits their own side
     const g = this.g, mine = q.side && !(by && !by.you), me = this.me; if (q.you && q.hp > 0 && !(q.safe > 0) && !q.block && g.dodge && this.rng() < g.dodge) { q.safe = .3; this.events.push(['miss', q]); return; }
-    if (mine && q.hp > 0) { const far = Math.abs(q.u.x - me.u.x); if (far > 190) dmg *= g.far; if (far < 70) dmg *= g.close; if (!q.u.ground) dmg *= g.air; if (g.show) dmg *= 1 + Math.min(.3, this.combo * g.show); if (q.marked > 0) dmg *= 1.5; if (me.bare > 0) dmg *= me.dared.hits; if (q.dizzy > 0) dmg *= 1.4; if (g.knack === 'mage' && S?.el === 'fire' && (q.slow > 0 || q.frozen > 0)) { dmg *= 1.5; q.slow = q.frozen = 0; const big = g.weather ? 2 : 1; this.events.push(['steam', q.u.x, q.u.y - 26, 70 * big]); for (const o of this.up(1)) if (o !== q && Math.abs(o.u.x - q.u.x) < 70 * big && Math.abs(o.u.y - q.u.y) < 80) { this.hurt(o, 8 * big * this.power, 0); if (g.weather) o.slow = 1.5; } } if (q.trick === 'stone' && !(q.safe > 0)) { const back = Math.sign(me.u.x - q.u.x) !== q.u.face; dmg *= back ? 1.8 : q.dizzy > 0 ? 1 : .5; if (back) this.tricked(q); if (this.t - (q.rang ?? -9) > .7) { q.rang = this.t; this.events.push(['say', q, back ? 'Crack!' : 'Clonk']); } } if ((g.crit && this.rng() < g.crit) || (S?.fx?.[0] === 'crit' && this.rng() < S.fx[1])) { dmg *= 2; this.events.push(['say', q, 'Double!']); } }
+    if (mine && q.hp > 0) { const far = Math.abs(q.u.x - me.u.x); dmg *= 1 + ((far > 190 ? g.far : 0) + (far < 70 ? g.close : 0) + (q.u.ground ? 0 : g.air) + Math.min(15, this.combo * g.show)) / BASE.strength / this.power; if (q.marked > 0) dmg *= 1.5; if (me.bare > 0) dmg *= me.dared.hits; if (q.dizzy > 0) dmg *= 1.4; if (g.knack === 'mage' && S?.el === 'fire' && (q.slow > 0 || q.frozen > 0)) { dmg *= 1.5; q.slow = q.frozen = 0; const big = g.weather ? 2 : 1; this.events.push(['steam', q.u.x, q.u.y - 26, 70 * big]); for (const o of this.up(1)) if (o !== q && Math.abs(o.u.x - q.u.x) < 70 * big && Math.abs(o.u.y - q.u.y) < 80) { this.hurt(o, 8 * big * this.power, 0); if (g.weather) o.slow = 1.5; } } if (q.trick === 'stone' && !(q.safe > 0)) { const back = Math.sign(me.u.x - q.u.x) !== q.u.face; dmg *= back ? 1.8 : q.dizzy > 0 ? 1 : .5; if (back) this.tricked(q); if (this.t - (q.rang ?? -9) > .7) { q.rang = this.t; this.events.push(['say', q, back ? 'Crack!' : 'Clonk']); } } if ((g.crit && this.rng() < g.crit) || (S?.fx?.[0] === 'crit' && this.rng() < S.fx[1])) { dmg *= 2; this.events.push(['say', q, 'Double!']); } }
     if (!mine && q.trick === 'stone') dmg *= .55; // they haven't worked it out. That's for you to do
     if (q.side && q.hp > 0 && !(q.safe > 0) && (q.F.shield ? !(q.open > 0) : q.brace > 0) && S?.fx?.[0] !== 'pierce' && !q.act && !q.rush && !(q.dizzy > 0) && !(q.frozen > 0) && q.u.ground && push && Math.sign(push) !== q.u.face) {
       if (lift || Math.abs(push) >= 240) { q.brace = q.clanks = 0; q.open = 2.6; this.events.push(['open', q]); } else { dmg *= 1 - (q.F.shield || .8); push *= .3; q.clank = this.t; this.events.push(['clank', q]); const M = q.F.moves.find((m) => m.do === 'swing'); if (by?.you && M && this.H.bluff && !q.boss && (q.clanks = (q.clanks ?? 0) + 1) >= 3) { q.clanks = 0; q.act = { move: { ...M, wind: .42 }, base: M, t: 0, x: by.u.x, y: by.u.y, q: by }; this.events.push(['wind', q, M]); this.events.push(['say', q, 'My turn']); } }
     }
-    if (q.hp <= 0) return; if (q.you && q.roll && !q.roll.near) { q.roll.near = 1; q.sharp = 1.6; q.force = Math.min(q.maxForce, q.force + 10); this.breath.left = Math.min(1, this.breath.left + BREATH.near); this.events.push(['near', q]); return; } if (q.safe > 0 || (q.guard > 0 && q.take === 0)) { this.events.push(['miss', q]); return; } if (q.block && (!push || Math.sign(push) !== q.u.face)) {
-      const quick = this.t - q.blockAt < .22, toll = dmg * GUARD[q.ward].toll, arms = q.ward !== 'ward'; if (quick || (arms ? this.breath.left * 100 * this.chest : q.force) >= toll * g.brace) { q.safe = .25; if (quick && by && !by.you) q.ripe = .9; if (g.knack === 'paladin') this.owed = Math.max(this.owed, Math.min(g.kept ? 80 : 40, this.owed + dmg * (quick ? 1.5 : 1))); if (!quick) { if (arms) this.tire(toll * g.brace / 100); else q.force -= toll * g.brace; } else { if (arms) this.breath.left = Math.min(1, this.breath.left + .08); q.force = Math.min(q.maxForce, q.force + 8); if (by && !by.you) { by.act = null; by.rest = 1.5; if (by.rush) this.daze(by, 1.8); else by.open = Math.max(by.open ?? 0, 1.3); by.u.vx = by.u.face * -(by.F?.heavy ? 60 : 200); } } if (by?.trick === 'look' && by.hp > 0) { this.tricked(by); this.daze(by, 2, '...?'); } q.u.vx = Math.sign(push) * 60; const whole = Math.max(1, Math.round(dmg * g.take)), past = quick || !arms ? 0 : Math.min(q.hp - 1, Math.round(dmg * (1 - g.block) * g.take)); q.hp -= past; this.events.push(['block', q, quick, by, whole - past, past]); return; } // what gets past a shield never finishes you off
+    if (q.hp <= 0) return; if (q.you && q.roll && !q.roll.near) { q.roll.near = 1; q.sharp = 1.6; q.force = Math.min(q.maxForce, q.force + 3); this.breath.left = Math.min(1, this.breath.left + BREATH.near); this.events.push(['near', q]); return; } if (q.safe > 0 || (q.guard > 0 && q.take === 0)) { this.events.push(['miss', q]); return; } if (q.block && (!push || Math.sign(push) !== q.u.face)) {
+      const quick = this.t - q.blockAt < .22, toll = dmg * GUARD[q.ward].toll, arms = q.ward !== 'ward'; if (quick || (arms ? this.breath.left * BASE.stamina * this.chest : q.force) >= toll * g.brace) { q.safe = .25; if (quick && by && !by.you) q.ripe = .9; if (g.knack === 'paladin') this.owed = Math.max(this.owed, Math.min(g.kept ? 80 : 40, this.owed + dmg / SMALL * (quick ? 1.5 : 1))); if (!quick) { if (arms) this.tire(toll * g.brace / BASE.stamina); else q.force -= toll * g.brace; } else { if (arms) this.breath.left = Math.min(1, this.breath.left + .08); q.force = Math.min(q.maxForce, q.force + 2); if (by && !by.you) { by.act = null; by.rest = 1.5; if (by.rush) this.daze(by, 1.8); else by.open = Math.max(by.open ?? 0, 1.3); by.u.vx = by.u.face * -(by.F?.heavy ? 60 : 200); } } if (by?.trick === 'look' && by.hp > 0) { this.tricked(by); this.daze(by, 2, '...?'); } q.u.vx = Math.sign(push) * 60; const whole = Math.max(1, Math.round(dmg * g.take)), past = quick || !arms ? 0 : Math.min(q.hp - 1, Math.round(dmg * (1 - g.stop) * g.take)); q.hp -= past; this.events.push(['block', q, quick, by, whole - past, past]); return; } // what gets past a shield never finishes you off
       q.block = false; if (q.ward === 'ward') q.force = 0; else Object.assign(this.breath, { left: 0, out: true, rest: BREATH.wait }); q.broken = 1.2; dmg *= .5; this.events.push(['broken', q]);
     }
     if (q.you && q.carry) this.let(); const u = q.u; let n = Math.max(1, Math.round(dmg * (q.guard > 0 ? q.take : 1) * (q.you ? (q.shade ?? 1) * g.take * (q.u.ground ? 1 : g.float) : 1) * (.92 + this.rng() * .16)));
@@ -531,7 +535,7 @@ export class Brawl {
     if (q.you) { this.wait = 0; if (g.knack === 'warrior' && this.fighting) { this.heat = Math.min(1, this.heat + .16 * (g.boil ? 2 : 1)); this.heatT = 0; } if (q.shell > 0) { const soak = Math.min(q.shell, n); q.shell -= soak; n -= soak; if (n < 1) { q.safe = .45; this.events.push(['soak', q]); return; } n = Math.round(n); } }
     if (q.side) this.dealt[mine ? 'you' : 'pals'] += Math.min(n, q.hp);
     q.hp = Math.max(!mine && q.boss ? 1 : 0, q.hp - n); q.hitAt = this.t; if (q.you) this.tally(0); if (q.you && q.hp <= 0 && g.caught && !q.caught) { q.caught = true; q.hp = Math.max(1, Math.round(q.maxHp * .15)); q.safe = 1.6; this.events.push(['caught', q]); this.events.push(['hurt', q, n, by]); return; }
-    if (q.you && q.guard > 0 && q.spikes && by && by.hp > 0) this.hurt(by, q.spikes, 0, q); if (mine) { me.force = Math.min(me.maxForce, me.force + 4 + g.drink); if (me.ward !== 'ward') this.breath.left = Math.min(1, this.breath.left + BREATH.land); this.tally(1); if (g.knack === 'warrior' && this.fighting) { this.heat = Math.min(1, this.heat + .055 * (g.boil ? 2 : 1)); this.heatT = 0; } if (S?.burn || g.burn) q.burn = Math.max(q.burn ?? 0, S?.burn ?? 2); if (g.static && this.combo % 5 === 0) { const o = this.up(1).filter((v) => v !== q && Math.abs(v.u.x - q.u.x) < 220)[0]; if (o) { this.events.push(['boom', o.u.x, o.u.y - 20, 24, 'strike', '#9ff4ff']); this.hurt(o, g.static); } } } this.events.push(['hurt', q, n, by]); const heavy = q.F?.heavy, p = push * (heavy ? .35 : 1) * (q.guard > 0 ? .2 : 1) * (q.you ? (q.dug > 0 ? 0 : g.still) : 1), up = mine && !heavy && !u.ground && u.loose; u.vx = up ? p * .5 : p; u.vy = Math.min(u.vy, -Math.abs(p) * .45); if (lift && !q.you) { u.vy = -lift * (heavy ? .3 : 1); u.ground = false; if (!heavy) { u.loose = true; q.act = null; } } else if (up) u.vy = Math.min(u.vy, -Math.max(50, 235 - 22 * (q.air = (q.air ?? 0) + 1))); if (Math.abs(p) > 20) u.ground = false; if (Math.abs(p) > 230 || q.hp <= 0) u.loose = true;
+    if (q.you && q.guard > 0 && q.spikes && by && by.hp > 0) this.hurt(by, q.spikes, 0, q); if (mine) { me.force = Math.min(me.maxForce, me.force + 1 + g.drink); if (me.ward !== 'ward') this.breath.left = Math.min(1, this.breath.left + BREATH.land); this.tally(1); if (g.knack === 'warrior' && this.fighting) { this.heat = Math.min(1, this.heat + .055 * (g.boil ? 2 : 1)); this.heatT = 0; } if (S?.burn || g.burn) q.burn = Math.max(q.burn ?? 0, S?.burn ?? 2); if (g.static && this.combo % 5 === 0) { const o = this.up(1).filter((v) => v !== q && Math.abs(v.u.x - q.u.x) < 220)[0]; if (o) { this.events.push(['boom', o.u.x, o.u.y - 20, 24, 'strike', '#9ff4ff']); this.hurt(o, g.static); } } } this.events.push(['hurt', q, n, by]); const heavy = q.F?.heavy, p = push * (heavy ? .35 : 1) * (q.guard > 0 ? .2 : 1) * (q.you ? (q.dug > 0 ? 0 : g.still) : 1), up = mine && !heavy && !u.ground && u.loose; u.vx = up ? p * .5 : p; u.vy = Math.min(u.vy, -Math.abs(p) * .45); if (lift && !q.you) { u.vy = -lift * (heavy ? .3 : 1); u.ground = false; if (!heavy) { u.loose = true; q.act = null; } } else if (up) u.vy = Math.min(u.vy, -Math.max(50, 235 - 22 * (q.air = (q.air ?? 0) + 1))); if (Math.abs(p) > 20) u.ground = false; if (Math.abs(p) > 230 || q.hp <= 0) u.loose = true;
     if (q.F?.post) { u.vx = u.vy = 0; u.loose = false; u.ground = true; } if (q.carried) u.vx = u.vy = 0;
     if (q.trick === 'coin' && q.hp > 0 && (q.purse += n) > q.maxHp * .07 && !this.loot.some((c) => c.bait)) { q.purse = 0; this.drop(q, 'coin'); const c = this.loot.at(-1); c.bait = q; c.vx = (Math.sign(q.u.x - me.u.x) || 1) * (90 + this.rng() * 90); }
     if (q.you) q.safe = .45; else if (!q.F?.heavy && q.act && Math.abs(p) > 100) { q.act = null; q.rest = .35; } // a good hit stops them mid-swing
@@ -557,10 +561,10 @@ export class Brawl {
 
   // ---------- 20 times a second, after you have moved ----------
   step(want = 0) {
-    const dt = TICK, m = this.me, u = m.u; this.t += dt; this.want = want; if (m.broken > 0) m.broken -= dt; if (!m.block || m.ward !== 'ward') m.force = Math.min(m.maxForce, m.force + (this.fighting ? 7 : 22) * dt); catchBreath(this.breath, dt, Math.abs(u.vx) < 12, this.g.lungs); if (!this.fighting) m.hp = m.maxHp;
-    if (m.block) { if (m.ward !== 'ward') { this.tire(GUARD.brace.drain / 100 * dt); if (this.breath.out) { m.block = false; m.broken = .8; } } else if ((m.force -= GUARD.ward.drain * dt) <= 0) { m.force = 0; m.block = false; m.broken = .8; this.events.push(['empty', m]); } if (m.hp <= 0 || m.frozen > 0) m.block = false; const q = this.fighting && this.nearest(m); if (q) u.face = Math.sign(q.u.x - u.x) || u.face; } if (this.swift > 0) this.swift -= dt;
+    const dt = TICK, m = this.me, u = m.u; this.t += dt; this.want = want; if (m.broken > 0) m.broken -= dt; if (!m.block || m.ward !== 'ward') m.force = Math.min(m.maxForce, m.force + (this.fighting ? 1.75 : 5.5) * dt); catchBreath(this.breath, dt, Math.abs(u.vx) < 12, this.g.lungs); if (!this.fighting) m.hp = m.maxHp;
+    if (m.block) { if (m.ward !== 'ward') { this.tire(GUARD.brace.drain / BASE.stamina * dt); if (this.breath.out) { m.block = false; m.broken = .8; } } else if ((m.force -= GUARD.ward.drain * dt) <= 0) { m.force = 0; m.block = false; m.broken = .8; this.events.push(['empty', m]); } if (m.hp <= 0 || m.frozen > 0) m.block = false; const q = this.fighting && this.nearest(m); if (q) u.face = Math.sign(q.u.x - u.x) || u.face; } if (this.swift > 0) this.swift -= dt;
     for (const f of [m, ...this.foes, ...this.friends]) for (const k of ['safe', 'guard', 'slow', 'frozen', 'dizzy', 'marked', 'free', 'open', 'brace', 'cross', 'firm', 'keen', 'wary', 'sharp', 'fresh', 'ripe', 'mix', 'bare', 'dug']) if (f[k] > 0) f[k] = Math.max(0, f[k] - dt);
-    for (const k in m.cool) m.cool[k] = Math.max(0, m.cool[k] - dt * (m.quick && k !== 'attack' ? 2 : 1)); if (this.charge) this.charge.t += dt; if ((this.chainT -= dt) <= 0) this.chain = 0; if (this.combo && (this.comboT -= dt) <= 0) this.tally(0); if (m.free > 0) m.force = Math.min(m.maxForce, m.force + 14 * dt);
+    for (const k in m.cool) m.cool[k] = Math.max(0, m.cool[k] - dt * (m.quick && k !== 'attack' ? 2 : 1)); if (this.charge) this.charge.t += dt; if ((this.chainT -= dt) <= 0) this.chain = 0; if (this.combo && (this.comboT -= dt) <= 0) this.tally(0); if (m.free > 0) m.force = Math.min(m.maxForce, m.force + 3.5 * dt);
     for (const f of this.foes) { if (f.u.ground) { if (f.air && this.H.brace && !f.F.heavy && !f.u.loose && this.rng() < this.H.brace) f.brace = .9; if (!f.u.loose) f.air = 0; } if (f.burn > 0 && f.hp > 0) { const was = Math.ceil(f.burn / .5); f.burn -= dt; if (Math.ceil(f.burn / .5) < was) { f.hp = Math.max(0, f.hp - 2); this.events.push(['burn', f]); if (f.hp <= 0) this.fell(f); } } if (f.poison > 0 && f.hp > 0) { const was = Math.ceil(f.poison); f.poison -= dt; if (Math.ceil(f.poison) < was) { f.hp = Math.max(0, f.hp - 2); this.events.push(['burn', f]); if (f.hp <= 0) this.fell(f); } } }
     for (const f of [m, ...this.foes]) if (f.tow) { const T = f.tow, d = T.by.u.x - f.u.x; T.t -= dt; if (T.t <= 0 || Math.abs(d) < 40 * (f.big ?? 1) || !(f.hp > 0) || !(T.by.hp > 0)) { f.tow = null; f.u.vx *= .2; } else f.u.vx = Math.sign(d) * Math.min(700, 230 + Math.abs(d) * 3); } // on the end of a rope: all the way over, whatever your feet say
     this.gather(dt); this.clutter(dt); this.wait += dt; if (u.ground) m.airs = 0; const next = this.soon; if (next) { if (this.t > next.till) this.soon = null; else if (!(m.cool[next.slot] > 0)) { this.soon = null; this.press(next.slot, next.o); } }
@@ -579,7 +583,7 @@ export class Brawl {
   gather(dt) {
     const m = this.me, u = m.u; for (const c of this.loot) { c.at = [c.x, c.y]; c.t += dt; if (c.bait) { if (c.bait.hp <= 0) c.bait = null; else if (c.t > .5 && Math.abs(c.bait.u.x - c.x) < 24 && c.bait.u.ground) { c.done = true; this.tricked(c.bait); this.daze(c.bait, 1.9, 'MINE!'); continue; } } const dx = u.x - c.x, dy = u.y - 24 - c.y, d = Math.hypot(dx, dy); if (c.t > .45 && d < 90 && m.hp > 0 && !c.bait) { c.x += dx / d * Math.min(d, 420 * dt); c.y += dy / d * Math.min(d, 420 * dt); } else { c.vy += 900 * dt; c.x = clamp(c.x + c.vx * dt, ...this.bounds); const g = this.land.floorAt(c.x, c.y - 16), y = c.y + c.vy * dt; if (g != null && y > g - 8) { c.y = g - 8; c.vy = c.vy > 90 ? -c.vy * .45 : 0; c.vx *= .6; } else c.y = y; } if (c.t > .45 && d < 26 && m.hp > 0) this.take(c); else if (c.y > this.water + 60) c.done = true; } this.loot = this.loot.filter((c) => !c.done);
   }
-  take(c) { c.done = true; if (c.kind === 'food') this.heal(this.me, 15); this.events.push(['loot', c.kind, c.x, c.y]); }
+  take(c) { c.done = true; if (c.kind === 'food') this.heal(this.me, 8); this.events.push(['loot', c.kind, c.x, c.y]); }
   fence(f) { const [a, b] = this.bounds, u = f.u; if (u.x < a) { u.x = a; u.vx = Math.max(0, u.vx); } if (u.x > b) { u.x = b; u.vx = Math.min(0, u.vx); } }
   fly(dt) {
     const N = 4, e = dt / N; for (let i = 0; i < N; i++) for (const s of this.shots) {

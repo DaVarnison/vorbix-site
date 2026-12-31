@@ -21,7 +21,7 @@ export const WORLD_NAME = 'Windloft';
 
 /** Things that end up in your bag and stay there. */
 export const TREASURES = {
-  gauntlet: ['Storm gauntlet', 'Everything you do in a fight hits 15% harder. It fits, which is the strange part.'], boots: ['Cloud boots', 'Your skills come back 20% faster. The soles are always damp.'],
+  gauntlet: ['Storm gauntlet', '+8 Strength. It fits, which is the strange part.'], boots: ['Cloud boots', '+30 Speed. The soles are always damp.'],
   wheel: ['Brass wheel on a string', 'It was in the basket with you. Eleven teeth. It is always a little bit cold.'], moonfruit: ['Moonfruit', 'It glows, and it smells of custard. Somebody around here would do anything for this.'],
   jour1: ['Journal page: sand', 'Out of a wall on Everrise. Small, quick writing. It leans, as if it was in a hurry.'], jour2: ['Journal page: soup', 'Out of a wall on Everrise. There is a ring on it from a cup.'], jour3: ['Journal page: a drawing', 'Out of a wall on Everrise. Something small and round, drawn four times, until it was right. The ink has run.'], jour4: ['Journal page: supper', 'Out of a wall on Everrise. A list of five chairs, and who does not like sitting next to who.'], jour5: ['Journal page: midnight', 'Out of a wall on Everrise. It was written in the dark. You can tell, because the lines cross.'],
   card: ["Adventurer's card", 'Your name, your face, and a stamp. The ink of your name is a good deal older than the rest.'], badge: ["Adventurer's badge", 'Tin. There is room on it for a lot more scratches.'], whistle: ['Pigeon whistle', 'Brings you the job board, wherever you are. It is in your journal, under You.'],
@@ -48,15 +48,15 @@ export const TREASURES = {
 export const PARTS_BAG = { iron: ['Sky iron', 'From chests, and from winning fights'], cloth: ['Good cloth', 'From chests and floating boxes'], dust: ['Skystone dust', 'From bell kites and vaults'] };
 /** Each step of making gear better: what it takes, and the level you need. A kit from a shop does any one step by itself. */
 export const UPGRADES = {
-  forge: { name: 'Weapon', gives: '+10% damage', steps: [{ lvl: 1, iron: 2 }, { lvl: 3, iron: 3, dust: 1 }, { lvl: 5, iron: 5, dust: 3 }] },
-  armour: { name: 'Padding', gives: '+15 health', steps: [{ lvl: 1, iron: 1, cloth: 1 }, { lvl: 3, iron: 2, cloth: 3 }, { lvl: 5, iron: 4, cloth: 3, dust: 2 }] },
+  forge: { name: 'Weapon', gives: '+5 Strength', steps: [{ lvl: 1, iron: 2 }, { lvl: 3, iron: 3, dust: 1 }, { lvl: 5, iron: 5, dust: 3 }] },
+  armour: { name: 'Padding', gives: '+8 Health', steps: [{ lvl: 1, iron: 1, cloth: 1 }, { lvl: 3, iron: 2, cloth: 3 }, { lvl: 5, iron: 4, cloth: 3, dust: 2 }] },
 };
 
 /** What shops sell. */
 export const GOODS = {
   forge:  { name: 'Whetstone', about: 'It puts a better edge on any weapon you hold. Use it from your bag', price: 70, kind: 'kit' },
   armour: { name: 'Armour plates', about: 'They go inside whatever you are wearing. Use them from your bag', price: 70, kind: 'kit' },
-  health: { name: 'Health potion', about: 'Drink it in a fight for 50 health', price: 12, kind: 'bag' },
+  health: { name: 'Health potion', about: 'Drink it in a fight for 25 health', price: 12, kind: 'bag' },
   swift:  { name: 'Swift tonic', about: 'Your attacks and skills come back faster for 10 seconds', price: 12, kind: 'bag' },
   stone:  { name: 'Life stone', about: 'A chip of skystone with crumbly little stones grown round it. Crush it in a fight and your life energy is full again', price: 14, kind: 'bag' },
   ...STOCK,
@@ -606,7 +606,7 @@ export const LOOKS = {
 };
 /** Experience needed to leave a level, and what each level lets you pick. */
 export const need = (level) => 40 + level * 40;
-export const BOOSTS = { heart: ['Tougher', 'You can take more'], might: ['Stronger', 'Everything you do hits harder'], feet: ['Quicker', 'Attacks and skills both'], wind: ['Longer legs', 'It takes more to puff you out'], mind: ['Wiser', 'Skills come back sooner still', 'mage'] };
+export const BOOSTS = { health: ['Health', 'You can take more'], force: ['Life energy', 'More specials before you run dry'], stamina: ['Stamina', 'Sprint, swing and block for longer'], strength: ['Strength', 'Everything you do hits harder'] };
 
 /** What the adventure is called, part by part, in the journal. A part with no island isn't built yet. */
 export const PARTS = [
