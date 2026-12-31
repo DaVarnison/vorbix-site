@@ -9,7 +9,7 @@ import { EDGE, LETTERS, ROOMS, roomLand, spotIn } from '../src/games/stickfront/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { footing } from '../src/games/stickfront/land.js';
-import { ALSO, BIRTHDAY, CALLED, called, DIARY, EDGES, FOLK, GOODS, GOSSIP, REMARKS, JOBS, HANDIN, MASTERS, LORE, PARTS, PARTS_BAG, PRACTICE, RANKS, SHOPS, STANDING, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, adrift, fallen, favour, nameOf, rank, renown, standing, woken, written } from '../src/games/stickfront/quest.js';
+import { ALSO, BIRTHDAY, CALLED, called, DIARY, EDGES, FOLK, GOODS, GOSSIP, REMARKS, JOBS, posted, BILLS, HANDIN, MASTERS, LORE, PARTS, PARTS_BAG, PRACTICE, RANKS, SHOPS, STANDING, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, adrift, fallen, favour, nameOf, rank, renown, standing, woken, written } from '../src/games/stickfront/quest.js';
 import { battle, seeded } from './battle.mjs';
 import { GOALS, award } from '../src/games/stickfront/goals.js';
 import { HEARTS, perish, strength } from '../src/games/stickfront/lives.js';
@@ -437,4 +437,11 @@ test('you arrive by falling, getting up and jumping twice, and only then choose 
   for (const t of [HOP, TWICE, DOWN]) assert.ok(Math.abs(arriving(t - .001).up - arriving(t).up) < .06, `no jolt at ${t}`);
   const top = (a, b) => { let m = 0; for (let t = a; t < b; t += .01) m = Math.max(m, arriving(t).up); return m; }; assert.ok(top(TWICE, DOWN) > top(HOP, TWICE) + 1); assert.equal(arriving(99).up, 0);
   assert.ok(Math.abs(give(2.4)) < .01); assert.ok(leaving(.5).up > .5 && leaving(1.5).up < -3);
+});
+
+test('the job board always has work you can take, and seals what is above your rank', async () => {
+  const { fresh } = await import('../src/games/stickfront/adventure.js'), { SKETCH } = await import('../src/games/stickfront/world/board.js'), all = Object.fromEntries(Object.keys(MASTERS).map((k) => [k, 1]));
+  for (const [k, j] of Object.entries(JOBS)) { assert.ok(SKETCH[k], `${k} has a drawing`); assert.ok(HANDIN[k], k); assert.ok(!j.rank || RANKS[j.rank], k); }
+  for (const isle of Object.keys(MASTERS)) { assert.equal(BILLS[isle].length, 2); for (const seen of [{ highcrown: 1 }, all]) for (const n of [0, 3, 7, 12, 20, 32]) { const s = { ...fresh(), isle, seen, jobs: { nettie: n } }, p = posted(s); assert.equal(p.open.length, 5, `${isle} ${n}`); assert.ok(p.open.every((k) => (JOBS[k].rank ?? 0) <= rank(s))); assert.ok(p.shut.every((k) => JOBS[k].rank > rank(s))); assert.equal(p.shut.length > 0, rank(s) < 4); } }
+  const s = { ...fresh(), isle: 'highcrown', seen: { highcrown: 1 }, jobs: {}, job: { id: 'apples', got: [] } }; assert.ok(!posted(s).open.includes('apples'), 'the one you have is not up for grabs');
 });

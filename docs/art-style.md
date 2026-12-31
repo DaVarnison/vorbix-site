@@ -144,3 +144,7 @@ The name in white Grenze Gotisch with an ink line round it, and our mark: two cu
 ## Planning a town
 
 Start from a generated town plan (we use watabou's city generator for ideas), then read it from left to right: what's outside the gate, where the lanes are tight, where it opens out, what stands over the square, and where the green is. Highcrown runs fields, gate, lanes, market square with the chapel over it, dock on the edge, green, then the castle inside its own wall.
+
+## Job boards
+
+One drawing does both jobs: the board on the wall and the board you read are `jobBoard()` in `world/board.js`, so they can't drift apart. Each island has its own wood, frame, roof and crest there. Jobs are carved tags hung on nails by string, with paper on them. Each job needs its own small drawing in `SKETCH`. Work above your rank is greyed and tied with the island's ribbon.

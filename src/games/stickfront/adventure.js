@@ -3,6 +3,7 @@ import { NEWS, PAPERS, fresh as unread, printed } from './news.js';
 import { TRICKS, TREES, Brawl, CALLINGS, GIFT, HARD, PASSIVES, SHARED, SHARED_PASSIVES, SKILLS, SLOTS, SPECIALS, TAUGHT, before, cost, gifted, gifts, knows, loadout, opened, ready as buyable, rival } from './brawl.js';
 import { createCombat } from './combat.js';
 import { again as twin, satchel } from './satchel.js';
+import { board, roomFor } from './jobs.js';
 import { FACTIONS } from './data.js';
 import { atlas, drawing, islandCard } from './atlas.js';
 import { book as openBook, box, doodle, scribble, selfie, stuck, tally } from './book.js';
@@ -12,7 +13,7 @@ import { GOALS, award, earned } from './goals.js';
 import { HEARTS, TAGS, mendLives, perish, strength } from './lives.js';
 import { armArt, fitArt, glyph, itemArt, medalArt, portrait, wareArt } from './icons.js';
 import { perch } from './isles.js';
-import { BONKS, BOOSTS, LATER, EDGES, FACES, FOLK, GOODS, GOSSIP, REMARKS, JOBS, MEDALS, lit as treeAwake, medals, written, RANKS, HANDIN, MASTERS, STANDING, favour, rank, renown, standing, BIRTHDAY, LOOKS, LORE, ALSO, PARTS, PARTS_BAG, PRACTICE, RUMOURS, SHOPS, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, WORLD_NAME, CALLED, adrift, called, fallen, rebuilt, nameOf, need, woken } from './quest.js';
+import { BONKS, BOOSTS, LATER, EDGES, FACES, FOLK, GOODS, GOSSIP, REMARKS, JOBS, MEDALS, lit as treeAwake, medals, written, RANKS, posted, BILLS, HANDIN, MASTERS, STANDING, favour, rank, renown, standing, BIRTHDAY, LOOKS, LORE, ALSO, PARTS, PARTS_BAG, PRACTICE, RUMOURS, SHOPS, SIDE, TREASURES, UPGRADES, VOYAGE, WORLD, WORLD_NAME, CALLED, adrift, called, fallen, rebuilt, nameOf, need, woken } from './quest.js';
 import { B, CELL, footing } from './land.js';
 import { SATCHEL } from './frames.js';
 import { action, hold, keyFor, prefs, setPref, settingsTabs } from './settings.js';
@@ -24,6 +25,7 @@ import { Beast, Critters } from './world/beasts.js';
 import { paperPlace } from './world/paper.js';
 import { X, Y } from './world/places.js';
 import { thing as drawnThing } from './world/arena.js';
+import { boardOf, streetBoard, STREET } from './world/board.js';
 import { roomPlace } from './world/room.js';
 import { createGuide, createKeys } from './guide.js';
 import { EDGE, LEAVES, LETTERS, LOFT, PAGES, ROOMS, SCRAPS, VERSES, spotIn } from './rooms.js';
@@ -320,14 +322,18 @@ export function createAdventure(ui) {
   }
   const deal = (price) => (price == null ? null : Math.max(1, Math.round(price * (1 - .05 * (!MAIN.includes(s.isle) ? 0 : standing(s, s.isle))))));
   /** The board on the wall: a few jobs, the ones you've done least first. */
+  let posting = null;
   function jobBoard() {
     if (s.step.highcrown < 2 && !s.own.card) return say([['', 'A board covered in little notes. JOBS. Along the bottom it says: SEE THE GUILD HALL IN HIGHCROWN. NO CARD, NO JOB.']]);
-    const J = job(), open = Object.entries(JOBS).filter(([k, j]) => k !== s.job?.id && s.seen[j.isle] && (!j.ok || j.ok(s))).map(([k, j], i) => [k, j, (s.jobs[k] ?? 0) * 20 + (j.isle === s.isle ? 0 : 4) + i * .1]).sort((m, n) => m[2] - n[2]).slice(0, 5), again = () => { store(); if (!inside) jobItems(); jobBoard(); hud(); };
-    panel('journal board', h('.sf-row.sf-head', {}, h('h1', {}, 'Job board'), crossBtn(close)), h('.sf-page', {}, J ? [h('h2', {}, 'Your job'), jobRow(again)] : h('p', {}, 'Pick one. When it is done, tell the guild master, and you get paid.'), h('h2', {}, J ? 'More work, when you have finished' : 'Wanted'),
-      open.map(([k, j]) => row('open', j.name, `"${j.about}"`, [h('small', {}, `${j.by}. ${nameOf(s, j.isle)}. ${j.pay} coins${s.jobs[k] ? `. Done ${s.jobs[k] === 1 ? 'once' : `${s.jobs[k]} times`}` : ''}`), btn('sf-small', J ? 'One at a time' : 'Take this job', () => { s.job = { id: k, got: [], on: true }; s.track = null; sound.play('page'); store(); if (!inside) jobItems(); close(); toast(j.name, jobGoal()); }, { disabled: !!J })])))); if (!J && !s.seen.board && s.cls) { s.seen.board = 1; guide.run([{ on: '.sf-page .sf-part.open', title: 'Jobs', text: 'Somebody needs something, and says what they will pay. The small print is who asked, which island, and how much.' }, { on: '.sf-page .sf-part.open .sf-small', title: 'Take one', text: 'Any of them will do. You can only carry one at a time. The arrow at the top gets you there. If you are looking for something, it only gets you close. When you have finished, come back and tell the guild master, and you get paid.', until: () => !!s.job || mode !== 'sheet' }], () => {}); }
+    const J = job(), P = posted(s), old = view.hidden ? null : view.querySelector('.sf-nails'), y = old?.scrollTop ?? 0, me = rank(s), full = view.parentElement, home = boardOf(s.isle), go = () => { store(); if (!inside) jobItems(); jobBoard(); hud(); };
+    const tagged = (k) => { const j = JOBS[k], n = j.rank ?? 0; return { id: k, name: j.name, sort: j.fight ? 'A fight' : j.fetch ? 'Something to find' : 'Something to carry', by: j.by, where: nameOf(s, j.isle), about: j.about, pay: j.pay, xp: j.xp, lines: j.fight ? 2 : 1, times: s.jobs[k] ?? 0, need: n > me && k !== s.job?.id ? RANKS[n].name : null, short: RANKS[n].need - renown(s), mine: k === s.job?.id, goal: k === s.job?.id ? `${jobGoal()}.` : null }; };
+    const list = [...(J ? [s.job.id] : []), ...P.open, ...P.shut], tags = list.map(tagged), it = tags.find((t) => t.id === posting) ?? tags[0]; posting = it?.id ?? null;
+    const take = () => { s.job = { id: it.id, got: [], on: true }; s.track = null; posting = null; sound.play('page'); store(); if (!inside) jobItems(); const J2 = job(), end = () => { close(); toast(J2.name, jobGoal()); }, el = view.querySelector('.sf-hung.sel'); if (CALM || !el) return end(); view.querySelector('.sf-jobs').inert = true; el.animate([{ translate: '0 0' }, { translate: '0 -12px', rotate: '-7deg', offset: .35 }, { translate: '30px 160px', rotate: '18deg', opacity: 0 }], { duration: 430, easing: 'ease-in', fill: 'forwards' }); setTimeout(end, 430); };
+    const acts = !it ? [] : it.mine ? [[s.job.on ? 'Follow the story instead' : 'Follow this job', () => { s.job.on = !s.job.on; go(); }], ['Give it up', () => { s.job = null; posting = null; go(); }]] : [[it.need ? `Needs ${it.need}` : J ? 'One job at a time' : 'Take this job', take, !!it.need || !!J]];
+    panel(old ? 'journal jobboard again' : 'journal jobboard', board({ room: roomFor(full.clientWidth, full.clientHeight), isle: home, title: 'Job board', rank: RANKS[me].name, tags, it, bills: BILLS[home], acts, pick: (k) => { posting = k; sound.play('page'); jobBoard(); view.querySelector('.sf-hung.sel')?.focus({ preventScroll: true }); }, close })); const nails = view.querySelector('.sf-nails'); if (nails) nails.scrollTop = y;
+    if (!J && !s.seen.board && s.cls) { s.seen.board = 1; guide.run([{ on: '.sf-hung', title: 'Jobs', text: 'Every tag is a job. Pick one, and you can read its paper. The ones tied up with a ribbon are for higher ranks. Every job you finish gets you closer.' }, { on: '.sf-askacts .sf-small', title: 'Take one', text: 'Any of them will do. You can only carry one at a time. The arrow at the top gets you there. If you are looking for something, it only gets you close. When you have finished, come back and tell the guild master, and you get paid.', until: () => !!s.job || mode !== 'sheet' }], () => {}); }
   }
   const jobGoal = () => { const J = job(), n = s.job.got.length; if (s.job.done) { const m = master(); return `Go and tell ${m.p.name}${m.k === s.isle ? m.k === 'highcrown' ? ', in the Guild hall' : ', by the job board' : `, on ${nameOf(s, m.k)}`},`.replace(/,$/, ''); } return J.fetch ? `Find the ${J.of} (${n} of ${J.fetch.length})` : J.to ? `Take it to ${WORLD[J.isle].people.find((p) => p.id === J.to).name}` : J.fight.brief; };
-  const jobRow = (again) => { const J = job(); return row('now', J.name, `"${J.about}"`, [h('small', {}, `${jobGoal()}. ${nameOf(s, J.isle)}. ${J.pay} coins`), h('.sf-row', {}, btn('sf-small', s.job.on ? 'Follow the story instead' : 'Follow this job', () => { s.job.on = !s.job.on; again(); }), btn('sf-small', 'Give it up', () => { s.job = null; again(); }))]); };
   /** Your own bed. It cures whatever losing your last heart did to you. */
   function rest() { busy = true; keys.clear(); through(() => { busy = false; const ill2 = !!s.weak; s.weak = null; store(); calm(); hud(); toast('You slept', ill2 ? 'You feel like yourself again.' : 'The bed creaks. Next door, somebody snores.'); }); }
 
@@ -374,7 +380,7 @@ export function createAdventure(ui) {
     const el = openBook({ tab: t, tabs: TABS, name: s.name, page, was, stay, room, go: (k) => { if (k !== t) sound.play('page'); journal(k); }, close });
     panel('journal open', el); view.querySelector('.sf-tab.on').focus({ preventScroll: true });
   }
-  let fit = 0; addEventListener('resize', () => { clearTimeout(fit); fit = setTimeout(() => { if (mode === 'sheet' && !view.hidden && view.querySelector('.sf-satchel')) return bag(); if (mode !== 'sheet' || view.hidden || !view.querySelector('.sf-book') || view.parentElement.querySelector('.sf-veil')) return; if (tab === 'Map') openMap(); else journal(tab, true); }, 220); });
+  let fit = 0; addEventListener('resize', () => { clearTimeout(fit); fit = setTimeout(() => { if (mode === 'sheet' && !view.hidden && view.querySelector('.sf-satchel')) return bag(); if (mode === 'sheet' && !view.hidden && view.querySelector('.sf-jobs')) return jobBoard(); if (mode !== 'sheet' || view.hidden || !view.querySelector('.sf-book') || view.parentElement.querySelector('.sf-veil')) return; if (tab === 'Map') openMap(); else journal(tab, true); }, 220); });
   const row = (cls, name, about, extra) => h(`.sf-part.${cls}`, {}, h('b', {}, name), h('span', {}, about), extra);
   /** Which quest you're following: a job, a side quest, a story on another island, or (if you haven't picked one) the story where you are. */
   const following = () => (s.job?.on ? 'job' : s.track && s.track !== s.isle && canFollow(s.track) ? s.track : s.isle);
@@ -964,7 +970,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
   function thing(b, o, x, y, t, q) {
     if (o.kind === 'look') { const k = (t * .8 + x) % 1; b.spark([x + Math.sin(x * 9 + Math.floor(t * .8 + x)) * .5, y + .9 + Math.sin(Math.floor(t * .8 + x) * 7) * .4, -1.2], .09 * Math.sin(k * Math.PI), '#ffffff'); return; }
     const z = -1.05;
-    if (o.kind === 'jobs') { for (const d of [-1, 1]) b.rod([x + d * .8, y, z], [x + d * .8, y + 1.95, z], .07, '#5f4127'); b.box([x, y + 1.25, z], 1.8, 1.1, .08, '#8d5f3b'); b.box([x, y + 1.95, z], 2, .14, .3, '#c94f4f'); [[-.5, 1.45, .1], [.08, 1.5, -.08], [.55, 1.38, .12], [-.3, 1, -.1], [.32, .98, .06]].forEach(([p, u, g]) => { b.box([x + p, y + u, z + .06], .4, .34, .03, '#fff4d2', 0, g); b.spark([x + p, y + u + .12, z + .12], .035, '#e0404f'); }); }
+    if (o.kind === 'jobs') { const q = b.card(o); q.mesh.scale.set(STREET.w, STREET.h, 1); q.mesh.position.set(x, y + STREET.h / 2 - .04, z); if (q.size(STREET.w * 40, STREET.h * 40, 1 / 40)) { q.g.setTransform(1, 0, 0, 1, 0, 0); q.g.clearRect(0, 0, q.canvas.width, q.canvas.height); q.g.drawImage(streetBoard(s.isle), 0, 0, q.canvas.width, q.canvas.height); q.mat.map.needsUpdate = true; } }
     else if (o.kind === 'sign' || o.kind === 'board') { const w = o.kind === 'board' ? 1.7 : 1, u = o.kind === 'board' ? 1.4 : .95; for (const d of [-1, 1]) b.rod([x + d * w * .38, y, z], [x + d * w * .38, y + u, z], .05, '#7d5230'); b.box([x, y + u, z], w, w * .52, .08, '#b98249'); b.box([x, y + u, z + .05], w - .14, w * .52 - .14, .03, '#f3e4c0'); for (const e of [-.06, .06]) b.box([x, y + u + e * w, z + .07], w * .6, .025, .02, '#8d6a4b'); }
     else if (o.kind === 'chest') { const open = s.got[s.isle + o.id]; b.box([x, y + .2, z + .3], .62, .4, .42, '#8d5f3b'); b.box([x, y + .2, z + .3], .14, .43, .46, '#ffce4a'); open ? b.box([x, y + .55, z + .08], .64, .3, .06, '#7d5230') : b.box([x, y + .47, z + .3], .66, .16, .46, '#7d5230'); if (!open) b.spark([x + Math.sin(t * 2) * .3, y + .75, z + .4], .035, '#ffe89a'); }
     else if (o.kind === 'bell') { for (const d of [-.45, .45]) b.rod([x + d, y, z], [x + d, y + 1.6, z], .06, '#7d5230'); b.rod([x - .5, y + 1.6, z], [x + .5, y + 1.6, z], .06, '#7d5230'); const w = Math.sin(t * 2) * .05; b.cone([x + w, y + 1.05, z], [x, y + 1.6, z], .24, '#ffce4a'); b.ball([x + w * 1.4, y + 1.02, z], .06, '#a8740f'); }
