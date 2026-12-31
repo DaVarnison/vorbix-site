@@ -10,6 +10,7 @@ import { book as openBook, box, doodle, scribble, selfie, stuck, tally, shutting
 import { DOWN, HOP, LAND, READY as RISEN, TWICE, arriving, give, leaving as goDown } from './arrive.js';
 import { classPicker, designer, hardPicker } from './designer.js';
 import { GOALS, award, earned } from './goals.js';
+import { BREWS, POCKET } from './brews.js';
 import { BASE, RAISE, RATINGS, TOP_LEVEL, USUAL_BREATH, foeLevel, mendPicks, owed, worth } from './stats.js';
 import { FIRST, TAGS, gain as heartUp, mendLives, perish, strength } from './lives.js';
 import { carries, first as firstBirds, many, mendBirds, rest as birdRest } from './birds.js';
@@ -51,7 +52,6 @@ function mendLook(l) {
   f.outfit = typeof l.outfit === 'string' && Object.hasOwn(FITS, l.outfit) ? l.outfit : null; if (!f.outfit) f.hat = 'band'; for (const [k, slot] of [['chest', 'Chest'], ['back', 'Back'], ['shield', 'Shield']]) f[k] = typeof l[k] === 'string' && Object.hasOwn(BITS, l[k]) && BITS[l[k]].slot === slot ? l[k] : null; if (l.cape === true) f.back ??= 'cape'; for (const k in f) if (['outfit', 'chest', 'back', 'shield'].includes(k)) continue; else if (typeof f[k] === 'boolean') f[k] = l[k] === true; else if (LOOKS[k].some((v) => (Array.isArray(v) ? v[0] : v) === l[k]) || (k === 'hat' && Object.hasOwn(BITS, l[k] ?? '') && BITS[l[k]].slot === 'Hat')) f[k] = l[k]; return f;
 }
 /** What fits in your quick pocket. */
-export const POCKET = ['health', 'swift', 'stone'];
 export const fresh = () => ({ v: 1, at: 0, made: false, name: 'You', cls: null, look: plain(), lvl: 1, xp: 0, boosts: {}, skills: {}, pick: {}, extra: 0, coins: 0, gear: {}, bag: {}, pocket: 'health', hats: [], fits: [], arms: [], arm: null, myhat: 'band', own: {}, got: {}, won: {}, step: { highcrown: 0, rootholm: 0, sunspire: 0, emberfell: 0, crowsrest: 0, halfpenny: 0, pigeonrock: 0, frostlight: 0, glass: 0, lostisle: 0, practice: 0 }, seen: {}, notes: [], birds: 0, trips: 0, awards: {}, homes: {}, told: {}, chats: {}, nods: {}, parts: { iron: 0, cloth: 0, dust: 0 }, hearts: FIRST, most: FIRST, flock: 0, weak: null, tags: 0, again: 0, city: 'highcrown', job: null, track: null, jobs: {}, medals: {}, medal: null, combo: 0, rank: 0, r: 7, isle: 'highcrown', x: null });
 /** A save from the browser or the account server, made safe to use. */
 /** Who is inside, and where. */
@@ -755,7 +755,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
     const foes = call(F.foes, s).map(([n, c, hp, o = {}, r]) => { looks[n] = personLook(actor(n, side)); if (o.hat) looks[n] = { ...looks[n], hat: o.hat }; return { name: n, hp, lvl, x: mid(c), y: footing(L, { c, r }), kind: o.kind ?? 'grunt', wave: o.wave, boss: o.boss, trick: o.trick }; }), things = (F.things ?? []).map(([k, c]) => ({ k, x: mid(c), y: footing(L, { c, r: F.r }) })), ward = F.ward && { ...F.ward, x: mid(F.ward.c), y: footing(L, { c: F.ward.c, r: F.r }) };
     const start = () => {
       const [c0, c1] = F.c; keys.clear(); hero.loose = false; actors = []; brawl = setup({ foes, things, ward, ...(F.teach ? { hard: 'easy' } : null), hold: F.hold ?? 0, prizes: !F.spar, lives: F.spar ? 1 : s.hearts, level: F.level, bounds: [Math.min(mid(c0), x0 - 60), Math.max(mid(c1), x0 + 60)] }); bout = { key, done, near, F, lvl, boss: !!boss, x0, y0, names: new Set(foes.map((f) => f.name)), end: 0 };
-      mode = 'fight'; talkBox.hidden = true; walkBox.hidden = false; walkBox.classList.add('fighting'); combat.setLooks(looks); combat.build(brawl, { fighting: true, open: opened(s), item: pocketed() }); buildHud(); arriveEnd = 0; stage.glide(.6); sound.play('turn'); sound.music(fightTune(F, foes)); if (!foes.some((f) => f.boss)) toast(`${F.spar ? 'Practice bout' : 'Fight!'} Level ${lvl}`, F.brief); lesson = null; spokeTill = foes.some((f) => f.boss) ? 7 : 5;
+      mode = 'fight'; talkBox.hidden = true; walkBox.hidden = false; walkBox.classList.add('fighting'); combat.setLooks(looks); combat.build(brawl, { fighting: true, open: opened(s), item: pocketed() }); buildHud(); arriveEnd = 0; stage.glide(.6); sound.play('turn'); sound.music(fightTune(F, foes)); if (!foes.some((f) => f.boss)) toast(F.spar ? `Practice bout, level ${lvl}` : `Fight! Level ${lvl}`, F.brief); lesson = null; spokeTill = foes.some((f) => f.boss) ? 7 : 5;
     };
     const go = () => (F.talk && !cool[key] ? say(F.talk, start) : start()); boss && !again && !F.teach ? brace(boss[0], lvl, go, () => aside(key, near, L, x0, y0)) : go();
   }
@@ -763,7 +763,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
   function brace(name, lvl, go, back) {
     const n = (k) => s.bag[k] ?? 0, some = (k, one, many) => `${n(k)} ${n(k) === 1 ? one : many}`, short = n('health') < 2 || n('stone') < 1; keys.clear(); mode = 'result'; sound.play('page');
     const then = (f) => () => { overlay.hidden = true; mode = 'walk'; f(); };
-    ui.result(name, `Level ${lvl}. You are level ${s.lvl}, and this will hurt. You have ${some('health', 'health potion', 'health potions')} and ${some('stone', 'life stone', 'life stones')}.${short ? ' You will want more than that. Shops sell both, and winning ordinary fights gets you a potion.' : ' Use them.'}`, btn('sf-go', "I'm ready", then(go)), btn('sf-small', 'Not yet', then(back)));
+    ui.result(name, `Level ${lvl}. You are level ${s.lvl}, and this will hurt. You have ${some('health', 'health potion', 'health potions')} and ${some('stone', 'life stone', 'life stones')}.${Object.keys(BREWS).some((k) => n(k)) ? ` And ${Object.keys(BREWS).reduce((t, k) => t + n(k), 0)} to give you a boost.` : ''}${short ? ' You will want more than that. Shops sell both, and winning ordinary fights gets you a potion.' : ' Use them.'}`, btn('sf-go', "I'm ready", then(go)), btn('sf-small', 'Not yet', then(back)));
   }
   /** Not now: a few steps back from whoever it is, so they don't start on you again. */
   function aside(key, near, L, x0, y0) { cool[key] = 1; if (near) { const y = L.floorAt(x0 - 120, y0 - 70), ok = y != null && Math.abs(y - y0) < 70; drop(ok ? x0 - 120 : x0, ok ? y : y0); } }
@@ -803,7 +803,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
   function setPocket(k) { s.pocket = k; sound.play('click'); store(); combat.pocket(pocketed()); }
   function swapPocket() { const l = POCKET.filter((k) => s.bag[k] > 0); if (l.length > 1) setPocket(l[(l.indexOf(inPocket()) + 1) % l.length]); }
   function drink() {
-    const k = inPocket(); if (!k) return toast('Nothing in your pocket', 'Shops sell potions and life stones.'); if (mode !== 'fight') return toast(GOODS[k].name, 'Save it for a fight.'); const m = brawl.me; if (m.hp <= 0) return; if (k === 'health' && brawl.sip > 0) return toast('Let the last one go down first', `${Math.ceil(brawl.sip)} more second${Math.ceil(brawl.sip) === 1 ? '' : 's'}.`); if (k === 'health' && m.hp >= m.maxHp) return toast('You feel fine', 'Save it for later.'); if (k === 'stone' && m.force >= m.maxForce) return toast('It is already full', 'Use some life energy first.');
+    const k = inPocket(); if (!k) return toast('Nothing in your pocket', 'Shops sell potions and life stones.'); if (k === 'stamina' && (mode === 'walk' || mode === 'fight')) { if (breath.left >= .98) return toast('You are not out of breath', 'Save it for later.'); if (mode === 'walk') { s.bag[k]--; Object.assign(breath, { left: 1, out: false, rest: 0, show: now + 1.5 }); sound.play('pickup'); burst(hero.x, hero.y - 24, '#5fbf5a', 14); combat.pocket(pocketed()); return store(); } } if (mode !== 'fight') return toast(GOODS[k].name, 'Save it for a fight.'); const m = brawl.me; if (m.hp <= 0) return; if (brawl.brew?.k === k && brawl.brew.left > 3) return toast(`${GOODS[k].name} is still going`, `${Math.ceil(brawl.brew.left)} more seconds. Another one now would be wasted.`); if (k === 'health' && brawl.sip > 0) return toast('Let the last one go down first', `${Math.ceil(brawl.sip)} more second${Math.ceil(brawl.sip) === 1 ? '' : 's'}.`); if (k === 'health' && m.hp >= m.maxHp) return toast('You feel fine', 'Save it for later.'); if (k === 'stone' && m.force >= m.maxForce) return toast('It is already full', 'Use some life energy first.');
     s.bag[k]--; brawl.drink(k); sound.play('pickup'); combat.pocket(pocketed()); store();
   }
 

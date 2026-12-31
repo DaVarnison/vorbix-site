@@ -1,8 +1,9 @@
 // The brass birds. A few land near you now and then, and one of them has something for you. Mostly a thing you can use; hardly ever coins; a heart is luck.
+import { BREWS } from './brews.js';
 import { HEARTS } from './lives.js';
 /** Seconds of real time between one visit and the next. It is kept in the save, so changing islands or closing the page doesn't bring them sooner. */
 export const REST = [300, 1500];
-const THINGS = [['cloth', 30], ['iron', 26], ['dust', 16], ['health', 14], ['swift', 7], ['stone', 7]], ALL = THINGS.reduce((n, [, w]) => n + w, 0);
+const THINGS = [['cloth', 30], ['iron', 26], ['dust', 16], ['health', 14], ['stone', 7], ['stamina', 7], ...Object.keys(BREWS).map((k) => [k, 1])], ALL = THINGS.reduce((n, [, w]) => n + w, 0);
 /** Anything from five minutes to twenty five. Often about ten, and now and then a long time, so you can't set your watch by them. */
 export const rest = (rng = Math.random) => (REST[0] + rng() ** 1.7 * (REST[1] - REST[0])) * 1000;
 /** The first ones ever come sooner: two to five minutes after you start walking about. */

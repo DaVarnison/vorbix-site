@@ -9,6 +9,7 @@
 //   { goal, fight: key, near: column, talk }       starts when you get there
 //   Lines are [who, words]; 'me' is the player and {me} is their name. See `a` (the helper object) in adventure.js.
 
+import { BREWS } from './brews.js';
 import { BEATS } from './beats.js';
 import { STOCK } from './wares.js';
 import { OLD } from './talk.js';
@@ -57,13 +58,14 @@ export const GOODS = {
   forge:  { name: 'Whetstone', about: 'It puts a better edge on any weapon you hold. Use it from your bag', price: 70, kind: 'kit' },
   armour: { name: 'Armour plates', about: 'They go inside whatever you are wearing. Use them from your bag', price: 70, kind: 'kit' },
   health: { name: 'Health potion', about: 'Drink it in a fight and get half your health back. Then give it a few seconds to go down', price: 12, kind: 'bag' },
-  swift:  { name: 'Swift tonic', about: 'Your attacks and skills come back faster for 10 seconds', price: 12, kind: 'bag' },
+  stamina: { name: 'Stamina potion', about: 'Your stamina is full again. You can drink it anywhere, not only in a fight', price: 10, kind: 'bag' },
+  ...Object.fromEntries(Object.entries(BREWS).map(([k, b]) => [k, { name: b.name, about: b.about, price: b.price, kind: 'bag' }])),
   stone:  { name: 'Life stone', about: 'A chip of skystone with crumbly little stones grown round it. Crush it in a fight and your life energy is full again', price: 14, kind: 'bag' },
   ...STOCK,
 };
 export const SHOPS = {
-  smith: { name: 'Blacksmith', goods: ['forge', 'knife', 'pan', 'candle', 'pigeon', 'sling', 'kettle', 'lid'] }, armour: { name: 'Armourer', goods: ['armour', 'quilt', 'jerkin', 'mail', 'breast', 'bucket', 'helm', 'coif', 'shellback', 'roundel', 'longshield'] }, potion: { name: 'Potions', goods: ['health', 'swift', 'stone'] }, tailor: { name: 'Tailor', goods: ['raincape', 'sunday', 'lamplighter', 'cap', 'straw', 'hood', 'plume', 'cape', 'pack'] },
-  dock: { name: 'Dockside stall', goods: ['health', 'swift', 'stone', 'waders', 'bees', 'harpoon', 'oar', 'bog', 'bark', 'cap', 'diver', 'quiver', 'barkshield'] }, bazaar: { name: 'The bazaar', goods: ['health', 'swift', 'stone', 'stripes', 'linen', 'dunes', 'reed', 'gamp', 'crown', 'wizard', 'sunwrap', 'kitepack'] }, newbazaar: { name: 'The bazaar, again', goods: ['health', 'swift', 'stone', 'lights', 'brolly', 'stripes', 'linen', 'dunes', 'reed', 'gamp', 'wires', 'scales', 'crown', 'wizard', 'sunwrap', 'spotters', 'kitepack', 'shardjar', 'foldout'] }, sunsmith: { name: 'Bronze and gold', goods: ['forge', 'armour', 'scales', 'sunface'] }, ember: { name: 'Trading post', goods: ['health', 'swift', 'forge', 'longship', 'clatter', 'gong', 'ladle', 'meat', 'gate', 'bearish', 'hood', 'horned', 'tent', 'furcloak', 'ringboard'] },
+  smith: { name: 'Blacksmith', goods: ['forge', 'knife', 'pan', 'candle', 'pigeon', 'sling', 'kettle', 'lid'] }, armour: { name: 'Armourer', goods: ['armour', 'quilt', 'jerkin', 'mail', 'breast', 'bucket', 'helm', 'coif', 'shellback', 'roundel', 'longshield'] }, potion: { name: 'Potions', goods: ['health', 'stone', 'stamina', 'swift', 'ox', 'chew'] }, tailor: { name: 'Tailor', goods: ['raincape', 'sunday', 'lamplighter', 'cap', 'straw', 'hood', 'plume', 'cape', 'pack'] },
+  dock: { name: 'Dockside stall', goods: ['health', 'stone', 'stamina', 'swift', 'chew', 'eel', 'waders', 'bees', 'harpoon', 'oar', 'bog', 'bark', 'cap', 'diver', 'quiver', 'barkshield'] }, bazaar: { name: 'The bazaar', goods: ['health', 'stone', 'stamina', 'swift', 'clover', 'honey', 'drops', 'stripes', 'linen', 'dunes', 'reed', 'gamp', 'crown', 'wizard', 'sunwrap', 'kitepack'] }, newbazaar: { name: 'The bazaar, again', goods: ['health', 'stone', 'stamina', 'swift', 'clover', 'honey', 'drops', 'melt', 'lights', 'brolly', 'stripes', 'linen', 'dunes', 'reed', 'gamp', 'wires', 'scales', 'crown', 'wizard', 'sunwrap', 'spotters', 'kitepack', 'shardjar', 'foldout'] }, sunsmith: { name: 'Bronze and gold', goods: ['forge', 'armour', 'scales', 'sunface'] }, ember: { name: 'Trading post', goods: ['health', 'stone', 'stamina', 'swift', 'ox', 'melt', 'forge', 'longship', 'clatter', 'gong', 'ladle', 'meat', 'gate', 'bearish', 'hood', 'horned', 'tent', 'furcloak', 'ringboard'] },
 };
 
 /** What you tell the general you can do. */

@@ -837,3 +837,6 @@ body:has(#stickfront) > :is(nav, footer) { display: none; }
 .sf-midnight { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; background: #2c2352; }
 .one .sf-kind { padding: 3px 0 2px; } .one .sf-kind svg { width: 22px; height: 22px; } .one .sf-pockets { gap: 5px; }
 .low .four .sf-wornside { gap: 1px; } .low .four .sf-worn > :first-child { width: 45px; height: 45px; } .one .four .sf-wornside { gap: 0; } .one .four .sf-worn > :first-child { width: 40px; height: 40px; } .one .four .sf-worn > svg:first-child { padding: 9px; } .four .sf-wornside { gap: 8px; } .four .sf-dollme .sf-selfie { margin: 0 -28px 0 -52px; }
+/* What you've drunk, and how long it has left. */
+.sf-brewed { display: flex; align-items: center; gap: 7px; width: 100%; color: #fff; font-size: .84rem; font-weight: 800; text-shadow: 0 0 4px var(--out), 0 1px 3px var(--out); } .sf-brewed[hidden] { display: none; } .sf-brewed canvas { width: 34px; height: 34px; flex: none; filter: drop-shadow(1px 2px 0 rgba(43, 26, 51, .45)); } .sf-brewed span { flex: 1; display: grid; gap: 2px; }
+.sf-brewed div { height: 9px; border: 2px solid var(--out); border-width: 2px 2.5px 3px 2px; border-radius: 9px 6px 8px 5px / 7px 9px 6px 8px; background: #3b2a4c; overflow: hidden; } .sf-brewed i { display: block; height: 100%; background: var(--c); }
