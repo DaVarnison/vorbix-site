@@ -153,3 +153,12 @@ Start from a generated town plan (we use watabou's city generator for ideas), th
 ## Job boards
 
 One drawing does both jobs: the board on the wall and the board you read are `jobBoard()` in `world/board.js`, so they can't drift apart. Each island has its own wood, frame, roof and crest there. Jobs are carved tags hung on nails by string, with paper on them. Each job needs its own small drawing in `SKETCH`. Work above your rank is greyed and tied with the island's ribbon.
+
+## Hands and what's in them
+
+- A fist turns with the handle, not with the arm. Fingers go across the handle, one above the other, with the thumb over the top. Some of the handle shows on both sides of the fist.
+- Axes, hammers, spears, staffs and anything with a barrel want both hands in a fight. The second hand slides along the handle to wherever it can reach.
+- Nothing held goes across its owner's face, except for a moment in the middle of a throw.
+- Swings go round the body, near to far or far to near. A blade pointing at you is shorter and a little bigger. Behind the body it is drawn behind the body.
+- The cut in the air is a hoop round the person: cream in front, violet behind, thin where it started and thick at the blade. It goes under the weapon, never over it. Only the strike gets one.
+- A point goes straight at whoever it's for.
