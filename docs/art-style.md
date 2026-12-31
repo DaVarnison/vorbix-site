@@ -162,3 +162,10 @@ One drawing does both jobs: the board on the wall and the board you read are `jo
 - Swings go round the body, near to far or far to near. A blade pointing at you is shorter and a little bigger. Behind the body it is drawn behind the body.
 - The cut in the air is a hoop round the person: cream in front, violet behind, thin where it started and thick at the blade. It goes under the weapon, never over it. Only the strike gets one.
 - A point goes straight at whoever it's for.
+
+## Going from place to place
+
+- The shape says which way you went. A door is a gold ring closing on the door itself. Walking off the edge is cloud blowing across from that side. A voyage is two banks of cloud meeting. Sleep is a pair of eyelids.
+- Clouds are the same clouds as everywhere else: cream, a violet shade, a heavy plum line, and a curl or two. No two lumps next to each other are the same size.
+- Quick to shut, quick to open. The name and a tip only show when there's a wait to fill.
+- It never fades to plain black, and it never cuts.

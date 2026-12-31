@@ -1,4 +1,5 @@
 // Menus, controls and game flow. The rules are in sim.js and the drawing is in render.js.
+import { createWipe } from './wipe.js';
 import { Computer, LEVELS } from './ai.js';
 import { friendsPage, hasServer, loginSheet, me, sync, wakeUp } from './account.js';
 import { hang } from './frames.js';
@@ -56,9 +57,10 @@ function quit() { adventure.quit(); match?.net?.close(); match = null; overlay.h
 function sky(where, cut = stage.place !== stage.home) { stage.sky(); stage.home.sinkTo = save.done >= MISSIONS.length ? -2 : save.done * .45; stage.visit(where, { cut }); }
 /** Hide a change of place behind a bank of cloud. */
 let fading = 0;
-function through(fn, tips = false) { // tips: show the name and a hint while a big place is being painted
-  const id = ++fading; tip.textContent = TIPS[Math.floor(Math.random() * TIPS.length)]; fade.classList.toggle('tips', tips); fade.classList.add('on');
-  setTimeout(() => { if (id !== fading) return; fn(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => id === fading && fade.classList.remove('on'))), tips && !CALM ? 900 : 0); }, CALM ? 0 : 420);
+const wipe = createWipe(fade);
+function through(fn, tips = false, how = 'plain', at = null) { // tips: show the name and a hint while a big place is being painted. how: see wipe.js. at: says where you are on the screen, before and after
+  const id = ++fading; if (CALM) how = 'plain'; if (fade.dataset.how !== how) { fade.classList.add('still'); wipe(how, at?.()); fade.offsetWidth; fade.classList.remove('still'); } else wipe(how, at?.()); tip.textContent = TIPS[Math.floor(Math.random() * TIPS.length)]; fade.classList.toggle('tips', tips); fade.classList.add('on');
+  setTimeout(() => { if (id !== fading) return; fn(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => { if (id !== fading) return; if (at) wipe(how, at()); fade.classList.remove('on'); })), tips && !CALM ? 900 : 0); }, CALM ? 0 : 420);
 }
 
 const adventure = createAdventure({ stage, through, talkBox, view, overlay, walkBox, field, title, sync, result, restart: () => restart(),

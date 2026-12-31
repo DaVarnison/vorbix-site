@@ -7,6 +7,8 @@ import { RUNS, THINGS as LYING, runOf } from '../../src/games/stickfront/runs.js
 import { thingPicture } from '../../src/games/stickfront/world/arena.js';
 import { GOALS } from '../../src/games/stickfront/goals.js';
 import { ROOMS } from '../../src/games/stickfront/rooms.js';
+import { DAYS } from '../../src/games/stickfront/days.js';
+import { CHATS } from '../../src/games/stickfront/talk.js';
 import { FACTIONS } from '../../src/games/stickfront/data.js';
 import { beast } from '../../src/games/stickfront/world/beasts.js';
 import { picture } from '../../src/games/stickfront/world/paint.js';
@@ -61,9 +63,11 @@ export function gather() {
   const DOES = { roll: 'Rolls through a few of them', pot: 'Breaks on the first one it hits, and may have something in it', boom: 'Goes off a moment after you touch it' };
   for (const [k, t] of Object.entries(LYING)) put('items', `lying-${k}`, t.name, 'Things to throw', '', [['In a fight', DOES[t.do]], ['Damage', `${t.dmg}`]], () => thingPicture(k, 3)); put('items', 'lying-cart', 'Turnip cart', 'Things to throw', 'Not for throwing. For looking after.', [], () => thingPicture('cart', 2));
   const face = faces((id, name, group, about, facts, draw, find) => put('faces', id, name, group, about, facts, draw, { find }));
+  const life = (id) => { const d = Object.values(DAYS).map((v) => v[id]).find(Boolean), c = CHATS[id], at2 = [...new Set((d?.stops ?? []).map((q) => String(q[1])))], rooms = [...new Set(at2.map((q) => ROOMS[q.split(' ')[0]]?.name).filter(Boolean))], heard = (d?.stops ?? []).flatMap((q) => q[3]?.say ?? []);
+    return [['Their day', d ? `${at2.length} places to be${rooms.length ? `, and one of them is ${rooms.join(' or ')}` : ''}` : ''], ['Overheard', heard[0] ?? ''], ['You can ask', (c?.ask ?? []).map((q) => q.q).join(' ')]]; };
   const folkSeen = {}; const inside = {}; for (const R of Object.values(ROOMS)) for (const [id] of R.people ?? []) (inside[id] ??= []).push(R.name);
   for (const [w, W] of Object.entries(WORLD)) for (const p of W.people ?? []) { const q = folkSeen[p.name] ??= { p, isles: new Set(), says: new Set(), rooms: new Set(), shop: null }; q.isles.add(W.name); if (say(p.about)) q.says.add(p.about); for (const r of inside[p.id] ?? []) q.rooms.add(r); q.shop ??= SHOPS[p.shop]?.name; }
-  for (const [name, q] of Object.entries(folkSeen)) put('people', q.p.id, name, [...q.isles][0], [...q.says][0], [['Later in the story', [...q.says].slice(1).join('. ')], ['Where', [...q.isles].join(', ')], ['Inside', [...q.rooms].join(', ')], ['Runs', q.shop], ['Made from', face(name)]], () => (q.p.id.includes('goat') ? drawn((g) => beast(g, 'goat')) : figure(q.p)), { isle: [...q.isles][0] });
+  for (const [name, q] of Object.entries(folkSeen)) put('people', q.p.id, name, [...q.isles][0], [...q.says][0], [['Later in the story', [...q.says].slice(1).join('. ')], ['Where', [...q.isles].join(', ')], ['Inside', [...q.rooms].join(', ')], ['Runs', q.shop], ...life(q.p.id), ['Made from', face(name)]], () => (q.p.id.includes('goat') ? drawn((g) => beast(g, 'goat')) : figure(q.p)), { isle: [...q.isles][0] });
   for (const name of Object.keys(WHO)) if (!folkSeen[name] && !['Ash', 'Thud', 'Wren', 'King Osric', 'General Thorne', 'Queen Amunet'].includes(name)) put('people', name.toLowerCase(), name, 'Seen in scenes', 'Appears in the story, and is not standing on any street.', [['Made from', face(name)]], () => figure({ name, hat: 'none' }));
   const foes = {}; for (const [w, W] of Object.entries(WORLD)) for (const F of Object.values(W.fights ?? {})) for (const mood of ['free', 'jail']) for (const [n, , hp, o = {}] of typeof F.foes === 'function' ? F.foes({ skeg: mood, won: {}, step: {}, got: {} }) : F.foes ?? []) foes[n] ??= { hp, o, W, F }; for (const J of Object.values(JOBS)) for (const [n, , hp, o = {}] of J.fight?.foes ?? []) foes[n] ??= { hp, o, W: WORLD[J.isle], F: J.fight, job: J.name };
   const KIND = Object.fromEntries(Object.entries(FOES).map(([k, F]) => [k, F.name]));

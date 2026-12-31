@@ -131,7 +131,7 @@ export function createAdventure(ui) {
     /** Sandspire goes, and you wake up in somebody else's bed. */
     washed() {
       s.step.sunspire = WORLD.sunspire.quest.length - 1; s.xp += 12; s.got.carried = 1; if (job()?.isle === 'sunspire') s.job = null; if (s.homes.sunhome) { delete s.homes.sunhome; s.got.sunrefund = 1; } s.city = 'lostisle'; busy = true;
-      through(() => { busy = false; load('lostisle', mid(ROOMS.lonehouse.c)); openRoom('lonehouse', 3.6); buildHud(); mode = 'event'; walkBox.hidden = true; setTimeout(() => { if (!on || s.isle !== 'lostisle') return; mode = 'walk'; walkBox.hidden = false; say([['', 'A clock, ticking. A fire. Somebody has just stopped singing.'], ['', 'You are in a bed, in a house you have never seen, and you are not dead. You check. You check again.'], ['me', '...Hello?'], ['', 'Nobody. But the kettle is warm, and there is a plate of sandwiches with the crusts cut off.'], ['me', 'I jumped. And I jumped again. And there was a hand.'], ['', 'Your boots are by the bed, side by side. They are on the right feet, this time.']], () => { store(); hud(); }); }, CALM ? 300 : 2400); }, true);
+      through(() => { busy = false; load('lostisle', mid(ROOMS.lonehouse.c)); openRoom('lonehouse', 3.6); buildHud(); mode = 'event'; walkBox.hidden = true; setTimeout(() => { if (!on || s.isle !== 'lostisle') return; mode = 'walk'; walkBox.hidden = false; say([['', 'A clock, ticking. A fire. Somebody has just stopped singing.'], ['', 'You are in a bed, in a house you have never seen, and you are not dead. You check. You check again.'], ['me', '...Hello?'], ['', 'Nobody. But the kettle is warm, and there is a plate of sandwiches with the crusts cut off.'], ['me', 'I jumped. And I jumped again. And there was a hand.'], ['', 'Your boots are by the bed, side by side. They are on the right feet, this time.']], () => { store(); hud(); }); }, CALM ? 300 : 2400); }, false, 'lids');
     },
     /** A front page in the middle of a scene. */
     paper(id, then) { deliver(NEWS.find((n) => n.id === id), () => { close(); then(); }); },
@@ -165,8 +165,10 @@ export function createAdventure(ui) {
     ask(null, `FOR SALE. ${R.name}. ${R.buy} coins, and it is yours for good. It has a bed, and a wardrobe.`, [[`Buy it for ${R.buy}`, () => { s.coins -= R.buy; s.homes[key] = 1; sound.play('win'); store(); setDoors(); hud(); toast('It is yours', 'You can change your look here, and set sail from here.'); }], ['Not now', a.done]]);
   }
   /** Through a door. The way back out is the same door. */
-  function goIn(key, x, up) { busy = true; keys.clear(); sound.play('crate'); through(() => { busy = false; openRoom(key, x, up); }); }
-  function goOut() { const { x, key } = inside, R = ROOMS[key]; busy = true; keys.clear(); sound.play('crate'); through(() => { busy = false; load(s.isle, R.r == null ? x : mid(R.c)); if (R.r != null) drop(mid(R.c), footing(isle.land, { c: R.c, r: R.r })); }); // some doors are underground, or have a roof over them
+  /** Where you are on the screen, for a door to shut round. */
+  const spotMe = () => { const p = hero && place && stage.spot(stage.pos.clone().set(X(hero.x), Y(hero.y) + 1, 0)); return p ? [Math.max(0, Math.min(stage.w, p[0])), Math.max(0, Math.min(stage.h, p[1]))] : null; };
+  function goIn(key, x, up) { busy = true; keys.clear(); sound.play('crate'); through(() => { busy = false; openRoom(key, x, up); }, false, 'door', spotMe); }
+  function goOut() { const { x, key } = inside, R = ROOMS[key]; busy = true; keys.clear(); sound.play('crate'); through(() => { busy = false; load(s.isle, R.r == null ? x : mid(R.c)); if (R.r != null) drop(mid(R.c), footing(isle.land, { c: R.c, r: R.r })); }, false, 'door', spotMe); // some doors are underground, or have a roof over them
   }
   function openRoom(key, x1, up1) {
     const R = ROOMS[key], home = WORLD[s.isle], at = (x, up) => { const q = spotIn(R, x, up); return { c: q.c, x: (q.c + .5) * CELL, y: footing(isle.land, q) }; }; const hand = isle.hand; leavePlace(); place = stage.go(roomPlace(R, hand)); isle = { hand, land: place.land, torches: [] }; inside = { key, x: s.x };
@@ -197,13 +199,13 @@ export function createAdventure(ui) {
 
   /** Travel by ship. The first trip can't be skipped, because it's lovely. */
   function sail(to) {
-    if (to === s.isle) return through(() => { view.hidden = true; walkBox.hidden = false; load(to, s.x); }, true);
+    if (to === s.isle) return through(() => { view.hidden = true; walkBox.hidden = false; load(to, s.x); }, true, 'bank');
     through(() => {
       view.hidden = true; walkBox.hidden = false; leavePlace(); const n = s.trips++; s.isle = to; s.x = mid(WORLD[to].start); store(); W = { ...VOYAGE, people: [VOYAGE.captain], quest: null, fights: {} }; isle = VOYAGE.build(); place = stage.go(paperPlace(isle)); trip = { to, t: 0, n, spawn: 1 };
       people = [{ ...VOYAGE.captain, lines: ['Not long now. Jump for the coins!'], body: new Figure(), yaw: -Math.PI / 2 }]; things = []; items = []; coins = []; folk = []; wild = null; W.edges = { left: mid(9), right: mid(57) }; drop(mid(VOYAGE.start), footing(isle.land, { c: VOYAGE.start, r: 44 })); sound.music('sail'); sound.air('wind'); buildHud(); hud(); toast(`Sailing to ${WORLD[to].name}`); trip.ready = now + 2;
-    }, true);
+    }, true, 'bank');
   }
-  const land = () => { if (!trip || trip.done) return; trip.done = true; const to = trip.to; through(() => { trip = null; mode = 'walk'; hush(); walkBox.hidden = false; load(to, mid(WORLD[to].start)); buildHud(); }, true); };
+  const land = () => { if (!trip || trip.done) return; trip.done = true; const to = trip.to; through(() => { trip = null; mode = 'walk'; hush(); walkBox.hidden = false; load(to, mid(WORLD[to].start)); buildHud(); }, true, 'bank'); };
 
   // ---------- what everybody does all day: see days.js ----------
   let dayOff = 0; const dayNow = () => Date.now() / 1000 + dayOff, HOME = { n: -1, since: 1e9, where: 'home', prev: 'home', room: null, pose: null, v: PACE };
@@ -242,7 +244,7 @@ export function createAdventure(ui) {
 /** Lines are [who, words]. Anything else in the list is a stage direction: see direct(). */
   function say(lines, done) {
     lines = lines.map((l) => (typeof l === 'string' ? ['', l] : l)); if (!lines.length) return done?.();
-    mode = 'talk'; keys.clear(); walkBox.hidden = true; let i = 0, typing = null, full = '', text, over = false, rest = 0; const acting = lines.some((l) => !Array.isArray(l)); if (acting) { if (!cue && !inside) gather(lines); cue ??= {}; }
+    mode = 'talk'; keys.clear(); walkBox.hidden = true; lean = 1; let i = 0, typing = null, full = '', text, over = false, rest = 0; const acting = lines.some((l) => !Array.isArray(l)); if (acting) { if (!cue && !inside) gather(lines); cue ??= {}; }
     const finish = () => { if (over) return; over = true; clearInterval(typing); talk.next = talk.skip = talk.wait = null; mode = 'walk'; said = null; hush(); walkBox.hidden = false; endCue(); done?.(); }, onward = () => { if (++i < lines.length) show(); else finish(); };
     const next = () => { if (busy || over) return; if (talk.wait) { if (now - talk.wait.t > .3) arriveNow(); return; } if (typing) { clearInterval(typing); typing = null; text.textContent = full; return; } sound.play('page'); onward(); };
     const show = () => {
@@ -298,8 +300,9 @@ export function createAdventure(ui) {
     talkBox.hidden = false; place && float(true); talkBox.querySelector('button:last-of-type')?.focus({ preventScroll: true });
   }
   const hush = () => { talkBox.hidden = true; talkBox.className = 'sf-talk'; talkBox.replaceChildren(); };
-  function ask(who, w, options) {
-    endCue(); mode = 'talk'; keys.clear(); walkBox.hidden = true; said = who; talk.next = talk.skip = null;
+  let lean = 1; // the camera comes in a bit when somebody asks you something that matters
+  function ask(who, w, options, close = false) {
+    endCue(); lean = close ? .8 : 1; mode = 'talk'; keys.clear(); walkBox.hidden = true; said = who; talk.next = talk.skip = null;
     speak([h('p.sf-line', {}, words(w)), h('.sf-answers', {}, options.map(([label, fn]) => btn('sf-answer', label, () => { hush(); mode = 'walk'; walkBox.hidden = false; said = null; fn(); })))], null, null); talkBox.querySelector('button').focus({ preventScroll: true });
   }
   /** Keeps the speech bubble over whoever is talking, and on the screen. */
@@ -320,7 +323,7 @@ export function createAdventure(ui) {
     const bye = () => say([[p.name, c.busy]]), left = () => chatWith(p.id, s).left;
     // whatever they said last stays up while you pick, so it reads like one talk
     const turn = (lines) => { const more = left(); if (!more.length || n >= 2) return say([...lines, ...(n ? [[p.name, c.busy]] : [])]); const end2 = lines.at(-1), hold = end2[0] === p.name; say(hold ? lines.slice(0, -1) : lines, () => ask(p.name, hold ? end2[1] : 'Anything else?', [...more.slice(0, 2).map(([q, i]) => [q.q, () => pick(q, i)]), [n ? 'That is all. Thank you' : 'I will let you get on', n ? bye : a.done]])); };
-    const pick = (q, i) => { r.had.push(i); n++; store(); const said2 = [['me', q.q], ...q.a.map(line2)], back = chatWith(p.id, s).yours, on2 = () => { if (q.note) note(`old-${q.note}`); }; if (n === 1 && back) return say(said2, () => { on2(); ask(p.name, back.w, back.say.map(([w, how, re]) => [w, () => { r.how = how; store(); say([['me', w], [p.name, re], [p.name, c.busy]]); }])); }); if (q.note) return say(said2, () => { on2(); if (left().length && n < 2) turn([[p.name, 'What else?']]); else bye(); }); turn(said2); };
+    const pick = (q, i) => { r.had.push(i); n++; store(); const said2 = [['me', q.q], ...q.a.map(line2)], back = chatWith(p.id, s).yours, on2 = () => { if (q.note) note(`old-${q.note}`); }; if (n === 1 && back) return say(said2, () => { on2(); ask(p.name, back.w, back.say.map(([w, how, re]) => [w, () => { r.how = how; store(); say([['me', w], [p.name, re], [p.name, c.busy]]); }]), true); }); if (q.note) return say(said2, () => { on2(); if (left().length && n < 2) turn([[p.name, 'What else?']]); else bye(); }); turn(said2); };
     learn(p.id); turn(open);
   }
   /** Whatever somebody has to say when they aren't part of the current step. */
@@ -388,7 +391,7 @@ export function createAdventure(ui) {
   }
   const jobGoal = () => { const J = job(), n = s.job.got.length; if (s.job.done) { const m = master(); return `Go and tell ${m.p.name}${m.k === s.isle ? m.k === 'highcrown' ? ', in the Guild hall' : ', by the job board' : `, on ${nameOf(s, m.k)}`},`.replace(/,$/, ''); } return J.fetch ? `Find the ${J.of} (${n} of ${J.fetch.length})` : J.to ? `Take it to ${WORLD[J.isle].people.find((p) => p.id === J.to).name}` : J.fight.brief; };
   /** Your own bed. It cures whatever losing your last heart did to you. */
-  function rest() { busy = true; keys.clear(); through(() => { busy = false; const ill2 = !!s.weak; s.weak = null; store(); calm(); hud(); toast('You slept', ill2 ? 'You feel like yourself again.' : 'The bed creaks. Next door, somebody snores.'); }); }
+  function rest() { busy = true; keys.clear(); through(() => { busy = false; const ill2 = !!s.weak; s.weak = null; store(); calm(); hud(); toast('You slept', ill2 ? 'You feel like yourself again.' : 'The bed creaks. Next door, somebody snores.'); }, false, 'lids'); }
 
   // ---------- shops, bag, journal ----------
   const sheet = (...kids) => { mode = 'sheet'; keys.clear(); walkBox.hidden = overlay.hidden = true; hush(); view.hidden = false; view.className = `sf-screen sheet ${kids.cls ?? ''}`; view.replaceChildren(...kids); view.scrollTop = 0; view.querySelector('button')?.focus({ preventScroll: true }); };
@@ -568,7 +571,7 @@ export function createAdventure(ui) {
     book('Map', { across: map.el });
   }
   /** The small sky ship that hops between places you have already walked to. */
-  const fly = (to) => through(() => { view.hidden = true; walkBox.hidden = false; s.x = null; load(to); buildHud(); toast('The sky ship puts you down', WORLD[to].name); }, true);
+  const fly = (to) => through(() => { view.hidden = true; walkBox.hidden = false; s.x = null; load(to); buildHud(); toast('The sky ship puts you down', WORLD[to].name); }, true, 'bank');
   function finale() { through(() => { openMap(); view.parentElement.append(h('.sf-result.sf-end', {}, h('h2', {}, 'End of the first part'), h('p', {}, `Four seals, four cold coins, and a bell ringing underneath the very middle of the map. ${WORLD_NAME} has a bigger secret than falling islands, and now it knows your name.`), h('p.sf-fine', {}, 'You can keep exploring, and there is plenty left to find.'), h('.sf-row', {}, btn('sf-go', 'Keep exploring', (e) => e.target.closest('.sf-end').remove())))); sound.play('win'); }); }
 
   // ---------- being made ----------
@@ -727,7 +730,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
     if (!won && !F.spar) {
       if (bout.fled && s.hearts > 1) { s.hearts--; store(); leave(); return toast('You ran for it', `It cost you a heart. ${s.hearts} left.`); }
       mode = 'result'; keys.clear(); sound.play('lose'); const { coins, weak } = perish(s); s.got.carried = 1; store(); const to = nameOf(s, s.city);
-      return ui.result('Out of hearts', `You wake up ${s.city === 'lostisle' ? 'back on the island' : `in ${to}`}. Somebody carried you. Nobody saw who. ${coins ? `Your purse is ${coins} coin${coins === 1 ? '' : 's'} lighter.` : `You had no coins to lose, so it cost you something else: ${weak.pct}% less ${weak.k === 'force' ? 'life energy' : 'health'}, for ${Math.round((weak.until - Date.now()) / 60000)} minutes.`} You still have one heart. You get another for finishing an island, and now and then a brass bird has one.`, btn('sf-go', s.city === 'lostisle' ? 'Wake up' : `Wake up in ${to}`, () => { bout = null; through(() => { overlay.hidden = true; s.x = null; load(s.city); buildHud(); }); }));
+      return ui.result('Out of hearts', `You wake up ${s.city === 'lostisle' ? 'back on the island' : `in ${to}`}. Somebody carried you. Nobody saw who. ${coins ? `Your purse is ${coins} coin${coins === 1 ? '' : 's'} lighter.` : `You had no coins to lose, so it cost you something else: ${weak.pct}% less ${weak.k === 'force' ? 'life energy' : 'health'}, for ${Math.round((weak.until - Date.now()) / 60000)} minutes.`} You still have one heart. You get another for finishing an island, and now and then a brass bird has one.`, btn('sf-go', s.city === 'lostisle' ? 'Wake up' : `Wake up in ${to}`, () => { bout = null; through(() => { overlay.hidden = true; s.x = null; load(s.city); buildHud(); }, false, 'lids'); }));
     }
     if (!won) { mode = 'result'; keys.clear(); sound.play('lose'); return ui.result('You wake up cross', `Knocked cold, but fine. ${s.bag.health ? 'You have a health potion you could use.' : 'A health potion might help. Shops sell them.'} You can also change your skills in your journal.`, btn('sf-go', 'Try again', () => { after(x0, y0); fight(key, done, { near }); }), ...softer(() => { after(x0, y0); fight(key, done, { near }); }), btn('sf-small', 'Not now', leave)); }
     if (F.teach) { sound.play('win'); after(at[0], L.floorAt(at[0], at[1] - 30) ?? y0); return done?.(); }
@@ -1010,7 +1013,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
 
   // ---------- every frame ----------
   const far = () => { const k = { near: .78, normal: 1, far: 1.3 }[prefs.camera]; return (stage.w / stage.h < 1 ? 19 : 14) * k; };
-  function camera() { const x = X(hero.x), y = Y(hero.y), d = far(); if (mode === 'talk' && cue?.shot) { const S = cue.shot, tall = stage.w / stage.h < 1, R = place.room, D = R ? Math.min(S.near, (R.tall + 2.6) / .728) : S.near * (tall ? 1.35 : 1), half = D * .364 * stage.w / stage.h, m0 = X(S.at ? whereIs(S.at) : S.x), pad = R ? Math.max(0, (R.x1 - R.x0) / 2 + .9 - half) : 0, mx = R ? (R.x0 + R.x1) / 2 : 0, m = R ? Math.max(mx - pad, Math.min(mx + pad, m0)) : m0, low = said === '' ? Math.min(1.15, D * .125) : 0, b = Y(S.y ?? (S.at === 'me' ? hero.y : cast(S.at)?.y ?? hero.y)); return [[m, b + S.up + .5 - low, D], [m, b + S.up - low, 0]]; } if (mode === 'talk') { const p = said && who(said), px = p ? X(p.px ?? mid(call(p.c, s))) : x, r = stage.w / stage.h < 1 ? 12 : 9, R = place.room, wide = r * .364 * stage.w / stage.h, half = R ? Math.min(wide - 1, (R.x1 - R.x0) / 2) : 0, both = Math.abs(px - x) < wide * 2 - 2.6, m0 = both ? (x + px) / 2 : px, up = p && !both ? Y(p.y ?? hero.y) : y, m = R ? Math.max(R.x0 + half, Math.min(R.x1 - half, m0)) : m0; return [[m + .8, up + 2.9, r], [m, up + 2.05, 0]]; } if (made?.nest && (made.off || !made.asked)) { const b = Y(made.nest) + (made.off ? 0 : Math.max(0, made.at.up - .5)); return [[x, b + 1.9, 8.6], [x, b + 1.5, 0]]; } if (mode === 'sheet' || mode === 'create' || made?.off) { // the panel covers one side (or the bottom on a phone), so stand in the middle of what's left
+  function camera() { const x = X(hero.x), y = Y(hero.y), d = far(); if (mode === 'talk' && cue?.shot) { const S = cue.shot, tall = stage.w / stage.h < 1, R = place.room, D = R ? Math.min(S.near, (R.tall + 2.6) / .728) : S.near * (tall ? 1.35 : 1), half = D * .364 * stage.w / stage.h, m0 = X(S.at ? whereIs(S.at) : S.x), pad = R ? Math.max(0, (R.x1 - R.x0) / 2 + .9 - half) : 0, mx = R ? (R.x0 + R.x1) / 2 : 0, m = R ? Math.max(mx - pad, Math.min(mx + pad, m0)) : m0, low = said === '' ? Math.min(1.15, D * .125) : 0, b = Y(S.y ?? (S.at === 'me' ? hero.y : cast(S.at)?.y ?? hero.y)); return [[m, b + S.up + .5 - low, D], [m, b + S.up - low, 0]]; } if (mode === 'talk') { const p = said && who(said), px = p ? X(p.px ?? mid(call(p.c, s))) : x, r = (stage.w / stage.h < 1 ? 12 : 9) * lean, R = place.room, wide = r * .364 * stage.w / stage.h, half = R ? Math.min(wide - 1, (R.x1 - R.x0) / 2) : 0, both = Math.abs(px - x) < wide * 2 - 2.6, m0 = both ? (x + px) / 2 : px, up = p && !both ? Y(p.y ?? hero.y) : y, m = R ? Math.max(R.x0 + half, Math.min(R.x1 - half, m0)) : m0; return [[m + .8, up + 2.9, r], [m, up + 2.05, 0]]; } if (made?.nest && (made.off || !made.asked)) { const b = Y(made.nest) + (made.off ? 0 : Math.max(0, made.at.up - .5)); return [[x, b + 1.9, 8.6], [x, b + 1.5, 0]]; } if (mode === 'sheet' || mode === 'create' || made?.off) { // the panel covers one side (or the bottom on a phone), so stand in the middle of what's left
       const tall = (stage.w < 760 && stage.h > 480) || stage.w / stage.h < 1, panel = made?.off ? 0 : mode === 'create' ? (stage.h <= 480 ? 392 : view.querySelector('.class') ? 490 : 590) : Math.min(stage.w * .62, view.classList.contains('shop') ? 760 : 640), near = mode === 'create' && made?.near, D = tall ? (mode === 'create' ? (near ? 7.6 : 9.4) : 12) : mode === 'create' ? (near ? 3.5 : 4.6) : 7.4, half = D * .364; if (made?.off) return [[x, y + 1.9, 7], [x, y + 1.3, 0]];
       const b = made?.nest ? Y(made.nest) : y; if (tall) return [[x, b + 1.2 - half * .52, D], [x, b + 1.2 - half * .52, 0]]; const side = -half * stage.w / stage.h * panel / stage.w; if (mode === 'create') return [[x + side, b + (near ? 1.15 : .98), D], [x + side, b + (near ? 1.12 : .8), 0]]; return [[x + side, y + 1.9, D], [x + side, y + 1.35, 0]]; }
     if (mode === 'fight' || mode === 'pause' || mode === 'result') { const wide = stage.w / stage.h, D = wide < 1 ? 25 : 17, half = D * .364 * wide, q = brawl.fighting ? brawl.nearest(brawl.me) : null, dx = q ? Math.max(-half * 1.1, Math.min(half * 1.1, X(q.u.x) - x)) * .5 : 0, low = wide < 1 ? 1 : 2.9; return [[x + dx, y + low + 1.2, D], [x + dx, y + low, 0]]; }
@@ -1031,7 +1034,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
     const d = ['left', 'right'].find((d) => W[d]?.to && !trip && !inside && (!W[d].when || W[d].when(s)) && Math.abs(hero.x - W.edges[d]) < 56);
     if (d) { if (!leaving) { leaving = { p: 0, d }; sound.play('page'); veil.replaceChildren(h('span', {}, 'On to'), h('b', {}, nameOf(s, W[d].to)), h('i', {}, 'Turn back now to stay here')); } leaving.p += dt / 2.6; } else if (leaving) leaving.p -= dt / .6;
     if (!leaving) return false; veil.classList.add('on'); veil.style.setProperty('--p', Math.max(0, Math.min(1, leaving.p)).toFixed(3)); if (leaving.p <= 0) { stay(); return false; } if (leaving.p < 1) return false;
-    const e = W[leaving.d], lore = EDGES[`${s.isle}:${leaving.d}`]; busy = true; keys.clear(); steer = null; if (q?.exit === leaving.d) { s.step[s.isle]++; s.xp += 12; } if (lore) note(lore[0]); through(() => { busy = false; load(e.to, mid(e.at)); }); return true;
+    const e = W[leaving.d], lore = EDGES[`${s.isle}:${leaving.d}`]; busy = true; keys.clear(); steer = null; if (q?.exit === leaving.d) { s.step[s.isle]++; s.xp += 12; } if (lore) note(lore[0]); through(() => { busy = false; load(e.to, mid(e.at)); }, false, leaving.d); return true;
   }
   function stay() { leaving = null; veil.classList.remove('on'); veil.style.setProperty('--p', 0); }
 
@@ -1170,7 +1173,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
     { if (!cine.isConnected) { talkBox.before(cine); walkBox.before(tint); } const c = !!cue || mode === 'event'; cine.classList.toggle('on', c); cine.classList.toggle('can', !!cue && !!talk.skip); }
     showKeys(x, y);
     // the talk prompt over whoever is near, or what a passer-by is saying
-    const spot = (el, wx, wy) => { const p = stage.spot(stage.pos.clone().set(X(wx), Y(wy) + 1.75, -.6)); if (p) el.style.translate = `calc(${Math.max(90, Math.min(stage.w - 90, p[0])).toFixed(1)}px - 50%) calc(${Math.max(120, p[1]).toFixed(1)}px - 100%)`; };
+    const spot = (el, wx, wy) => { el.hidden = false; const half = Math.max(90, el.offsetWidth / 2 + 10), p = stage.spot(stage.pos.clone().set(X(wx), Y(wy) + 1.75, -.6)); if (p) el.style.translate = `calc(${Math.max(half, Math.min(stage.w - half, p[0])).toFixed(1)}px - 50%) calc(${Math.max(120, p[1]).toFixed(1)}px - 100%)`; };
     const f = mode === 'walk' && !busy ? focus : null; prompt.hidden = !f || (now < arriveEnd - .7 && innerWidth <= 760 && innerHeight > 480); if (f) { const label = f.label ?? (f.who ? (f.goat ? 'Say hello' : `Talk to ${f.who}`) : { chest: 'Open', lever: `${f.verb ?? 'Pull'}: ${f.name}`, bell: 'Ring the bell', look: 'Look', door: 'Look at the door', board: 'Read the road board', jobs: 'Read the job board' }[f.kind] ?? 'Read'); if (prompt.dataset.t !== label) { prompt.dataset.t = label; prompt.replaceChildren(...(touch ? [] : [h('kbd', {}, keyFor('use'))]), label); } spot(prompt, f.x, f.y ?? hero.y); }
     const ear = !f && mode === 'walk' && !inside ? overhear() : null, g = !f && !ear && mode === 'walk' ? folk.find((w) => !(w.hush > now) && Math.abs(w.x - x) < 90 && Math.abs((w.y ?? 0) - y) < 80) : null; if (g) { if (!g.gossip || now > g.until) { if (Math.random() > .45) g.hush = now + 25; else { const l = GOSSIP[quaking() ? 'breaking' : (s.isle === 'rootholm' ? treeAwake(s) : rebuilt(s)) && GOSSIP[`${s.isle}+`] ? `${s.isle}+` : s.isle]; const eyes = !quaking() && REMARKS[s.look.outfit]; g.gossip = eyes && g.eyed !== s.look.outfit && Math.random() < .2 ? (g.eyed = s.look.outfit, eyes[Math.floor(Math.random() * eyes.length)]) : l[Math.floor(Math.random() * l.length)]; g.until = now + 9; } } if (bubble.textContent !== g.gossip) bubble.textContent = g.gossip; spot(bubble, g.x, g.y); } if (ear) { if (bubble.textContent !== ear[1]) bubble.textContent = ear[1]; spot(bubble, ear[0].px, ear[0].y); } bubble.hidden = !ear && !(g?.gossip && !(g.hush > now));
   }
