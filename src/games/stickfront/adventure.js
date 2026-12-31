@@ -215,10 +215,12 @@ export function createAdventure(ui) {
   const dayOf = (id) => (!DAYS[s.isle]?.[id] || trip || drill != null ? null : quaking() || (s.isle === 'highcrown' && s.step.highcrown < (INDOORS[id] === 'guardhall' ? 4 : 1)) || sought(id) ? HOME : stopAt(s.isle, id, dayNow()));
   const roomOf = (p, st) => st.room ?? (st.where === 'home' ? INDOORS[p.id] ?? null : null), spotOf = (p, where) => { const m = typeof where === 'string' && where !== 'home' ? where.split(' ')[0] : null; return mid(typeof where === 'number' ? where : m ? ROOMS[m].c : INDOORS[p.id] ? DAYS[s.isle][p.id].door ?? ROOMS[INDOORS[p.id]].c : call(p.c, s)); };
   const gotThere = (p, st) => st.since * st.v * 40 >= Math.abs(spotOf(p, st.where) - spotOf(p, st.prev)), paving = (x) => { const L = isle.land, r = isle.top?.[Math.floor(x / CELL)]; return L.floorAt(x, r == null ? undefined : L.top(r) - 4) ?? 200; };
+  /** The ground somebody is walking on. Never the ledge over their head, or they'd climb it. */
+  const underfoot = (x, y) => { const L = isle.land, r = isle.top?.[Math.floor(x / CELL)]; return r != null ? L.floorAt(x, L.top(r) - 4) : L.floorAt(x, y == null ? undefined : y - 24); };
   function stopHere(p, st) { p.stroll = 0; p.doing = st; p.in = roomOf(p, st); p.away = !!p.in; if (p.away || st.where === 'home') p.cx = p.at = null; else p.cx = spotOf(p, st.where); p.act = st.pose; p.turn = st.face ?? null; }
   /** You've just arrived. Everybody is already half way through whatever they were doing. */
   function dropIn(p) {
-    const st = dayOf(p.id); if (!st) { if (INDOORS[p.id]) p.away = true; return; } if (gotThere(p, st)) { stopHere(p, st); if (p.cx != null) p.y = paving(p.cx); return; }
+    const st = dayOf(p.id); if (!st) { if (INDOORS[p.id]) p.away = true; return; } if (gotThere(p, st)) { stopHere(p, st); if (p.cx != null) { p.at = call(p.c, s); p.y = paving(p.cx); } return; }
     const a0 = spotOf(p, st.prev), b0 = spotOf(p, st.where); p.away = false; p.at = call(p.c, s); p.cx = a0 + Math.sign(b0 - a0) * st.since * st.v * 40; p.y = paving(p.cx);
   }
   function living(dt) {
@@ -227,7 +229,7 @@ export function createAdventure(ui) {
       if (p.away) { if (roomOf(p, st) === p.in) continue; p.away = false; p.at = call(p.c, s); p.cx = p.in && p.in !== INDOORS[p.id] ? mid(ROOMS[p.in].c) : spotOf(p, 'home'); p.y = paving(p.cx); }
       const to = spotOf(p, st.where), x = p.cx ?? spotOf(p, 'home'), d = to - x, n = st.v * 40 * dt; if (Math.abs(d) <= n || (p.doing === st && !d)) { if (p.doing?.n !== st.n || p.stroll || p.doing.where !== st.where) stopHere(p, st); else p.doing = st; continue; }
       p.act = p.turn = null; if (Math.abs(hero.x - x) < 70 && Math.abs(hero.y - (p.y ?? hero.y)) < 60 && Math.abs(hero.vx) < .4) { p.stroll = 0; p.cx = x; continue; } // they stop, if you've stopped
-      p.doing = null; p.cx = x + Math.sign(d) * n; p.stroll = Math.sign(d) * st.v; p.y ??= paving(x); const y = isle.land.floorAt(p.cx, p.y - 46); if (y != null) p.y += (y - p.y) * Math.min(1, dt * 14);
+      p.doing = null; p.cx = x + Math.sign(d) * n; p.stroll = Math.sign(d) * st.v; p.y ??= paving(x); const y = underfoot(p.cx, p.y); if (y != null) p.y += (y - p.y) * Math.min(1, dt * 14);
     }
   }
   /** Who's in a room just now: whoever lives there, less anybody who's out, plus anybody who has come in. */
@@ -1121,7 +1123,7 @@ const lessonText = () => ({ walk: 'Walk over to Captain Wren', jump: 'Jump over 
     for (const f of folk) { // out for a stroll
       if (cue?.alone) break;
       if (quaking()) { /* running */ } else if (f.wait > 0) { f.wait -= dt; f.v = 0; } else { f.x += f.dir * dt * 46; f.v = 46 / 40; if (f.x < f.c0 || f.x > f.c1) { f.dir *= -1; f.x += f.dir * 4; f.wait = 2 + Math.random() * 3; } else if (Math.random() < dt * .08) f.wait = 2 + Math.random() * 4; }
-      const y = L.floorAt(f.x, (f.y ?? L.top(isle.top?.[Math.floor(f.x / CELL)] ?? 0)) - 44) ?? (quaking() ? f.y ?? 200 : null); if (y == null) { f.dir *= -1; f.x += f.dir * 20; continue; } f.y = (f.y ?? y) + (y - (f.y ?? y)) * Math.min(1, dt * 12); if (!near(f.x)) continue;
+      const y = underfoot(f.x, f.y) ?? (quaking() ? f.y ?? 200 : null); if (y == null) { f.dir *= -1; f.x += f.dir * 20; continue; } f.y = (f.y ?? y) + (y - (f.y ?? y)) * Math.min(1, dt * 12); if (!near(f.x)) continue;
       const want = f.dir > 0 ? -.25 : .25 - Math.PI; f.yaw += (want - f.yaw) * Math.min(1, dt * 6); f.body.draw(b, dt, { ...personLook(f), x: X(f.x), y: Y(f.y) + (f.v ? 0 : f.lift ?? 0), z: f.z, yaw: f.yaw, s: SIZE * f.tall, pose: f.v ? 'walk' : 'idle', speed: f.v, time: t + f.c0 });
     }
     if (!fighting && !cue?.alone) wild?.draw(b, dt, t, X, Y, puppet ? null : hero, near);

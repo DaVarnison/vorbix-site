@@ -285,6 +285,9 @@ test('ranks and standing come from jobs, and the right rank opens an island', as
   RANKS.forEach((R, i) => { assert.ok(!i || (R.need > RANKS[i - 1].need && R.gives && R.prize)); s.jobs = { sacks: R.need }; assert.equal(rank(s), i); assert.equal(renown(s), R.need); for (const k of Object.keys(R.prize?.bag ?? {})) assert.ok(GOODS[k], k); for (const [k, w] of Object.entries(WORLD)) if (w.lead) { assert.equal(reached(s, k), i >= w.lead, `${k} at rank ${i}`); assert.equal(heard(s, k), i >= w.lead); if (i >= w.lead) assert.equal(passage(s, k, true), 'sky'); } });
   assert.ok(Object.values(WORLD).filter((w) => w.lead).every((w) => RANKS[w.lead] && (w.left.map || w.right.map)), 'a way back'); s.jobs = { mine: 1 }; assert.equal(renown(s), 2, 'a fight is worth two'); assert.equal(favour(s, 'rootholm'), 2); assert.equal(favour(s, 'sunspire'), 0); s.step.rootholm = 7; assert.equal(STANDING[standing(s, 'rootholm')][0], 'Welcome'); assert.equal(mend({ ...fresh(), rank: -3 }).rank, 0);
 });
+test('nothing that holds up a ledge is in front of the people walking under it', () => {
+  for (const [k, w] of Object.entries(WORLD)) for (const p of w.build({ lit: true, risen: true, rebuilt: true }).pics) if (p.name === 'limb' || (p.name === 'prop' && !p.o.wall)) assert.ok(p.z < -1.36, `${k}: ${p.name} at ${p.c}`);
+});
 test('the way in to a building is at its door, not on whatever is over it', () => {
   const HIGH = new Set(['lookout', 'postloft', 'clockwork', 'belfry', 'under']), bad = []; // these really are up a tower, or down a hole
   for (const [k, w] of Object.entries(WORLD)) { const { land, top } = w.build({ lit: true, risen: true, rebuilt: true }); for (const [id, R] of Object.entries(ROOMS)) if (R.isle === k && !R.from && !HIGH.has(id) && Math.abs(footing(land, { c: R.c, r: R.r }) - (top[R.c] - 20) * 20) > 10) bad.push(id); }
