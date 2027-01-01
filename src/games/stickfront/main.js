@@ -75,7 +75,7 @@ let opened = false; // the opening plays once each time you load the page
 function title() {
   const go = () => {
     quit(); try { tag = tagline(adventure.save, tag || localStorage.getItem('windloft-tag')); localStorage.setItem('windloft-tag', tag); } catch { tag ||= tagline(adventure.save); } sound.music('story'); view.hidden = overlay.hidden = field.hidden = talkBox.hidden = true;
-    if (!opened && !CALM) { opened = true; above(); return playIntro(root, stage, { names: charted(adventure.save), city: rebuilt(adventure.save), fallen: fallen(adventure.save), land: () => { front({ ease: 1.1 }); start(); }, done: () => view.querySelector('.sf-any')?.focus({ preventScroll: true }) }); }
+    if (!opened && !CALM) { opened = true; above(); stage.chart.plain = true; return playIntro(root, stage, { land: () => { front({ ease: 1.15 }); start(); }, done: () => view.querySelector('.sf-any')?.focus({ preventScroll: true }) }); }
     front({ cut: true }); if (opened) return home(); opened = true; start();
   };
   match || scene || adventure.on || (stage.place && stage.place !== stage.chart) ? through(go) : go();

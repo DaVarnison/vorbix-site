@@ -7,6 +7,7 @@ import { board, roomFor } from './jobs.js';
 import { FACTIONS } from './data.js';
 import { atlas, drawing, islandCard } from './atlas.js';
 import { book as openBook, box, doodle, faceOf, scribble, selfie, stuck, tally, shutting, fly as carryBook, IN } from './book.js';
+import { CHAPTERS, playChapter } from './chapter.js';
 import { DOWN, HOP, LAND, READY as RISEN, TWICE, arriving, give, leaving as goDown } from './arrive.js';
 import { classPicker, designer, hardPicker } from './designer.js';
 import { GOALS, award, earned } from './goals.js';
@@ -153,7 +154,7 @@ export function createAdventure(ui) {
     /** Sandspire goes, and you wake up in somebody else's bed. */
     washed() {
       s.step.sunspire = WORLD.sunspire.quest.length - 1; s.xp += 12; s.got.carried = 1; s.held = (s.held ?? []).filter((q) => JOBS[q.id].isle !== 'sunspire'); if (job()?.isle === 'sunspire') dropJob(s.job.id); if (s.homes.sunhome) { delete s.homes.sunhome; delete s.house.sunhome; s.got.sunrefund = 1; for (const k in s.away) if (s.away[k].startsWith('sunhome/')) s.away[k] = 'chest'; } s.city = 'lostisle'; busy = true;
-      through(() => { busy = false; load('lostisle', mid(ROOMS.lonehouse.c)); openRoom('lonehouse', 3.6); buildHud(); mode = 'event'; walkBox.hidden = true; setTimeout(() => { if (!on || s.isle !== 'lostisle') return; mode = 'walk'; walkBox.hidden = false; say([['', 'A clock, ticking. A fire. Somebody has just stopped singing.'], ['', 'You are in a bed, in a house you have never seen, and you are not dead. You check. You check again.'], ['me', '...Hello?'], ['', 'Nobody. But the kettle is warm, and there is a plate of sandwiches with the crusts cut off.'], ['me', 'I jumped. And I jumped again. And there was a hand.'], ['', 'Your boots are by the bed, side by side. They are on the right feet, this time.']], () => { store(); hud(); }); }, CALM ? 300 : 2400); }, false, 'lids');
+      chapter('lostisle', () => { load('lostisle', mid(ROOMS.lonehouse.c)); openRoom('lonehouse', 3.6); buildHud(); mode = 'event'; walkBox.hidden = true; setTimeout(() => { if (!on || s.isle !== 'lostisle') return; mode = 'walk'; walkBox.hidden = false; say([['', 'A clock, ticking. A fire. Somebody has just stopped singing.'], ['', 'You are in a bed, in a house you have never seen, and you are not dead. You check. You check again.'], ['me', '...Hello?'], ['', 'Nobody. But the kettle is warm, and there is a plate of sandwiches with the crusts cut off.'], ['me', 'I jumped. And I jumped again. And there was a hand.'], ['', 'Your boots are by the bed, side by side. They are on the right feet, this time.']], () => { store(); hud(); }); }, CALM ? 300 : 2400); }, false, 'lids');
     },
     /** A front page in the middle of a scene. */
     paper(id, then) { deliver(NEWS.find((n) => n.id === id), () => { close(); then(); }); },
@@ -241,7 +242,9 @@ export function createAdventure(ui) {
       people = [{ ...VOYAGE.captain, lines: ['Not long now. Jump for the coins!'], body: new Figure(), yaw: -Math.PI / 2 }]; things = []; items = []; coins = []; folk = []; wild = null; W.edges = { left: mid(9), right: mid(57) }; drop(mid(VOYAGE.start), footing(isle.land, { c: VOYAGE.start, r: 44 })); sound.music('sail'); sound.air('wind'); buildHud(); hud(); toast(`Sailing to ${WORLD[to].name}`); trip.ready = now + 2;
     }, true, 'bank');
   }
-  const land = () => { if (!trip || trip.done) return; trip.done = true; const to = trip.to; through(() => { trip = null; mode = 'walk'; hush(); walkBox.hidden = false; load(to, mid(WORLD[to].start)); buildHud(); }, true, 'bank'); };
+  /** The picture and the name that go in front of a chapter. then() gets the next place ready while the clouds are across. */
+  const chapter = (k, then, tips = false, how = 'bank') => through(() => { if (!on) return; busy = true; mode = 'event'; walkBox.hidden = talkBox.hidden = true; keys.clear(); hush(); sound.play('open'); playChapter(walkBox.parentElement, k, { look: s.look, calm: CALM, sound: () => sound.play('win'), done: (close) => { if (!on) return close(); through(() => { close(); if (!on) return; busy = false; mode = 'walk'; walkBox.hidden = false; then(); }, tips, how); } }); }, false, 'bank');
+  const land = () => { if (!trip || trip.done) return; trip.done = true; const to = trip.to, go = () => { trip = null; mode = 'walk'; hush(); walkBox.hidden = false; load(to, mid(WORLD[to].start)); buildHud(); }; CHAPTERS[to] && !s.seen[to] ? chapter(to, go, true) : through(go, true, 'bank'); };
 
   // ---------- what everybody does all day: see days.js ----------
   const dayNow = () => routine(s.clock), HOME = { n: -1, since: 1e9, where: 'home', prev: 'home', room: null, pose: null, v: PACE };
@@ -857,7 +860,7 @@ export function createAdventure(ui) {
   /** Your first night in your own room, and then it's tomorrow. */
   function night() {
     s.got.room = 1; s.clock = sunrise(s.clock); s.step.highcrown = Math.max(3, s.step.highcrown); s.xp += 12; s.bag.health = (s.bag.health ?? 0) + 1; store(); keys.clear(); busy = true;
-    through(() => { busy = false; openRoom('lodge', 13.4, 0); arriveEnd = 0; banner.classList.remove('on'); say([{ see: 13.4, near: 8, cut: true, hide: true, dark: 'Next Day....', wait: 3.4 }, { dark: false, hide: false, play: 'crate', wait: 1 }, ['', 'There is somebody singing in the street, and there is sun on the floor. It is your floor.'], ['me', '...It is still here. I thought I might have dreamed the door.'], ['', 'Somebody has pushed a bottle under it, with a note. ONE HEALTH POTION. YOU WILL NEED IT. T.'], ['me', 'Right, then. To work.']], () => { haul('health', 1); arrive(`Chapter 1: ${PARTS[0].name}`, 'The Guild board has new papers on it'); hud(); }); }, false, 'lids');
+    through(() => { busy = false; openRoom('lodge', 13.4, 0); arriveEnd = 0; banner.classList.remove('on'); say([{ see: 13.4, near: 8, cut: true, hide: true, dark: 'Next Day....', wait: 3.4 }, { dark: false, hide: false, play: 'crate', wait: 1 }, ['', 'There is somebody singing in the street, and there is sun on the floor. It is your floor.'], ['me', '...It is still here. I thought I might have dreamed the door.'], ['', 'Somebody has pushed a bottle under it, with a note. ONE HEALTH POTION. YOU WILL NEED IT. T.'], ['me', 'Right, then. To work.']], () => chapter('highcrown', () => { haul('health', 1); arrive('A new day', 'The Guild board has new papers on it'); hud(); })); }, false, 'lids');
   }
   /** You've walked past the yard, and Captain Wren has seen you. */
   const passing = () => !inside && !trip && !race && s.isle === 'highcrown' && step() >= 3 && !s.got.square && hero.ground && Math.abs(hero.x - mid(238)) < 130 && Math.abs(hero.y - footing(isle.land, { c: 238 })) < 60;
@@ -1434,5 +1437,5 @@ export function createAdventure(ui) {
     /** For tests in the browser. */
     /** The world's clock. It stops while there's a label up. */
     get clock() { return now; }, get still() { return !!showing; },
-    get debug() { return { dayNow, trick(k) { const was = showOff; showOff = () => k; return was; }, day(t) { s.clock = s.clock - s.clock % WHOLE + t * LIGHT / 600; for (const p of people) dropIn(p); }, dayOf, chat, pins, aim, pin, learned, lesson: LESSONS[drill], a, mode, hero, isle, W, birds, soon() { s.birds ||= 1; s.flock = 1; }, folk, people, things, items, present, use, sail, fight, s, trip, inside, doors, coins, goIn, goOut, drop, load, finishTrip: land, brawl, eyes, scene: event, drill, journal, bag, port, openMap, seen: (x, y) => stage.spot(stage.pos.clone().set(X(x), Y(y), 0)) }; } };
+    get debug() { return { chapter, dayNow, trick(k) { const was = showOff; showOff = () => k; return was; }, day(t) { s.clock = s.clock - s.clock % WHOLE + t * LIGHT / 600; for (const p of people) dropIn(p); }, dayOf, chat, pins, aim, pin, learned, lesson: LESSONS[drill], a, mode, hero, isle, W, birds, soon() { s.birds ||= 1; s.flock = 1; }, folk, people, things, items, present, use, sail, fight, s, trip, inside, doors, coins, goIn, goOut, drop, load, finishTrip: land, brawl, eyes, scene: event, drill, journal, bag, port, openMap, seen: (x, y) => stage.spot(stage.pos.clone().set(X(x), Y(y), 0)) }; } };
 }

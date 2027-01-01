@@ -174,3 +174,8 @@ One drawing does both jobs: the board on the wall and the board you read are `jo
 - Clouds are the same clouds as everywhere else: cream, a violet shade, a heavy plum line, and a curl or two. No two lumps next to each other are the same size.
 - Quick to shut, quick to open. The name and a tip only show when there's a wait to fill.
 - It never fades to plain black, and it never cuts.
+
+## Chapters and the opening
+
+- Each chapter has a badge, a ribbon with its number, and its name in big inked letters. A new chapter needs a badge in `world/emblems.js` and an entry in `chapter.js`: its sky, its words and a few of the island's own paintings.
+- The opening happens in the title's own sky. Names are carried in by something and carried off again (`world/signs.js`), and then the camera looks down at the world.
