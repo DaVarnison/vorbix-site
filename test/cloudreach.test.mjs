@@ -661,3 +661,8 @@ test('what turns up is always for the class you are', async () => {
     for (const k of Object.values(ROOMS).flatMap((R) => (R.finds ?? []).map((f) => f.of)).filter((k) => ARMS[k])) assert.equal(ARMS[leftFor(k, cls)].cls, cls, k); }
   assert.ok(Object.values(GEAR_ODDS).every((n) => n > 0 && n <= 1)); assert.equal(gearFor({ cls: 'seer', fits: [], hats: [], arms: [] }, 'chest', null, () => .9), null);
 });
+test('everything a spell is drawn with can really be drawn, and every special that lands on somebody has a drawing', async () => {
+  const { DRAWN } = await import('../src/games/stickfront/world/arena.js'), { Spells } = await import('../src/games/stickfront/world/spells.js'), many = { bezierCurveTo: 6, quadraticCurveTo: 4, moveTo: 2, lineTo: 2 }, c = new Proxy({}, { get: (o, k) => (k in o ? o[k] : (...a) => { if (many[k]) assert.ok(a.length === many[k] && a.every(Number.isFinite), `${k} ${a}`); return { addColorStop() {} }; }), set: (o, k, v) => { o[k] = v; return true; } });
+  for (const [k, [w, h, , paint]] of Object.entries(DRAWN)) { assert.ok(w > 0 && h > 0, k); paint(c); }
+  const sp = new Spells(); for (const [k, S] of Object.entries(SKILLS)) if (!S.attack && ['nova', 'strike', 'spend', 'slow'].includes(S.do)) assert.ok(sp.has(S), k);
+});

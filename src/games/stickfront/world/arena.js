@@ -1,13 +1,13 @@
 // Things you can pick up, roll or break in a fight, and the big things that stand about in one. Each is one drawing on a card of its own.
 import { INK, blob, both, dark, ell, light, poly } from './folk.js';
 
-const TAU = Math.PI * 2, UNIT = .0146, SHADE = '#5b3f8c';
+const TAU = Math.PI * 2, line = (...a) => inkline(...a), UNIT = .0146, SHADE = '#5b3f8c';
 /** Fills a shape: light where the sun is, violet where it isn't, and one heavy line round the outside. path draws the shape and nothing else. */
-function solid(c, path, col, w = 5.6, { lit = .34, deep = .34, box = 34 } = {}) {
+export function solid(c, path, col, w = 5.6, { lit = .34, deep = .34, box = 34 } = {}) {
   c.beginPath(); path(); c.lineWidth = w; c.strokeStyle = INK; c.stroke(); c.save(); c.beginPath(); path(); c.clip(); c.fillStyle = col; c.fill(); c.globalAlpha = deep; c.fillStyle = SHADE; c.beginPath(); c.moveTo(box * 1.4, -box * .9); c.bezierCurveTo(box * .95, box * .2, box * .5, box * .72, -box * 1.2, box * .74); c.lineTo(box * 2, box * 2); c.closePath(); c.fill();
   c.globalAlpha = lit; c.fillStyle = '#fff6df'; c.beginPath(); c.ellipse(-box * .42, -box * .5, box * .5, box * .3, -.7, 0, TAU); c.fill(); c.restore(); c.globalAlpha = 1;
 }
-const line = (c, pts, w = 1.8, col = INK) => { c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 4) c.quadraticCurveTo(pts[i], pts[i + 1], pts[i + 2], pts[i + 3]); c.lineWidth = w; c.strokeStyle = col; c.lineCap = 'round'; c.stroke(); };
+export const inkline = (c, pts, w = 1.8, col = INK) => { c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 4) i + 2 < pts.length ? c.quadraticCurveTo(pts[i], pts[i + 1], pts[i + 2], pts[i + 3]) : c.lineTo(pts[i], pts[i + 1]); c.lineWidth = w; c.strokeStyle = col; c.lineCap = 'round'; c.stroke(); };
 /** Something to notice from across the street: a pale edge outside the ink, so it stands out in front of anything. */
 function sign(c, path, col, low) {
   c.lineJoin = 'round'; for (const [w, k] of [[17, '#fffaf0'], [10.5, INK]]) { c.beginPath(); path(); c.lineWidth = w; c.strokeStyle = k; c.stroke(); } c.beginPath(); path(); c.fillStyle = col; c.fill(); c.save(); c.beginPath(); path(); c.clip(); c.fillStyle = low; c.globalAlpha = .75; c.beginPath(); c.moveTo(44, -44); c.quadraticCurveTo(6, 0, 7, 48); c.lineTo(60, 48); c.lineTo(60, -44); c.closePath(); c.fill(); c.globalAlpha = .9; c.fillStyle = '#fff8dc'; c.beginPath(); c.ellipse(-6, -26, 3.4, 9, .16, 0, TAU); c.fill(); c.restore(); c.globalAlpha = 1;
@@ -50,8 +50,8 @@ export const DRAWN = {
     for (const x of [-42, 40]) { ell(c, x, 42, 27); both(c, '#a9743f', 6); ell(c, x, 42, 18); both(c, '#e6d3a8', 3); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .2; line(c, [x, 42, x + Math.cos(a) * 9, 42 + Math.sin(a) * 9, x + Math.cos(a) * 18, 42 + Math.sin(a) * 18], 5); line(c, [x, 42, x + Math.cos(a) * 9, 42 + Math.sin(a) * 9, x + Math.cos(a) * 18, 42 + Math.sin(a) * 18], 2.4, '#8a5a34'); } ell(c, x, 42, 6); both(c, '#e8b23a', 3); } }],
 };
 /** Stands one of them up in the scene. who: whatever it belongs to, so it keeps its own card. x, y: where it touches the ground. turn: clockwise. */
-export function thing(b, who, kind, x, y, { z = -.12, turn = 0, s = 1, flat = 1, tint = null, fade = 1 } = {}) {
-  const [w, h, up, paint] = DRAWN[kind], q = b.card(who), u = UNIT * s; q.mesh.scale.set(w * u * flat, h * u, 1); q.mesh.position.set(x, y + up * u, z + q.n % 24 * .0035); q.mesh.rotation.z = -turn; q.mat.color.set(tint ?? '#ffffff'); q.mat.opacity = fade;
+export function thing(b, who, kind, x, y, { z = -.12, turn = 0, s = 1, flat = 1, tall = 1, tint = null, fade = 1 } = {}) {
+  const [w, h, up, paint] = DRAWN[kind], q = b.card(who), u = UNIT * s; q.mesh.scale.set(w * u * flat, h * u * tall, 1); q.mesh.position.set(x, y + up * u * tall, z + q.n % 24 * .0035); q.mesh.rotation.z = -turn; q.mat.color.set(tint ?? '#ffffff'); q.mat.opacity = fade;
   if (!q.size(w, h, u) && q.kind === kind) return; q.kind = kind; const g = q.g, f = q.fine; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, q.canvas.width, q.canvas.height); g.setTransform(f, 0, 0, f, w / 2 * f, h / 2 * f); g.O = 3.4; g.lineJoin = 'round'; paint(g); q.mat.map.needsUpdate = true;
 }
 /** The same drawing on a plain canvas, for a page. */
