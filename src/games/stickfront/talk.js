@@ -73,7 +73,7 @@ export const CHATS = {
     yours: { w: 'Two islands, and one rope. Which do you throw it to?', say: [
       ['The nearest. Then I run.', 'warm', 'Hm. Most people pick one and explain it to me. You are the first who thought of running.'],
       ['The one with the soup.', 'joke', 'Dex told you to say that. ...It is not a bad way to choose, as it goes. Somebody has to feed the other one.'],
-      ['I do not know.', 'hush', 'Good. Keep hold of that. The day you know, come and give me back the badge.']] },
+      ['I do not know.', 'hush', 'Good. Keep hold of that. The day you know, come and give me back the token.']] },
     then: { warm: 'I have changed the drill. Everybody runs now. They blame you.', joke: 'I asked the whole guard your question. Nineteen of them said soup.', hush: 'Still do not know? Nor do I. Carry on.' },
     again: ['You had something else to ask. You had that face on when you left.'], busy: 'That is enough. I have a list, and it is not getting shorter.',
   },
@@ -101,9 +101,9 @@ export const CHATS = {
     ],
     yours: { w: 'Why did you sign up? I ask everybody. I write it down.', say: [
       ['Somebody has to go and look.', 'warm', 'Somebody has to go and look. ...I am going to put that on the wall. In a frame.'],
-      ['I heard there was a badge.', 'joke', 'There IS a badge! It is a very good badge! I wish more people were honest about the badge.'],
+      ['I heard there was a token.', 'joke', 'There IS a token! It is a very good token! I wish more people were honest about the token.'],
       ['My name was already on the card.', 'hush', 'So it was. I noticed that, too. The ink was older than my desk. I did not write it down.']] },
-    then: { warm: 'You see it? In the frame? Three people have signed up this week because of that.', joke: 'I polished a badge for you. Not yours. I just thought that you would like to see one.', hush: 'I had another look at your card. That is good ink. They stopped making it ten years ago.' },
+    then: { warm: 'You see it? In the frame? Three people have signed up this week because of that.', joke: 'I polished a token for you. Not yours. I just thought that you would like to see one.', hush: 'I had another look at your card. That is good ink. They stopped making it ten years ago.' },
     again: ['Ask away. I only have forty things to file.'], busy: 'Right. That heap will not sort itself. I did wait, once, to see.',
   },
   corrie: {
@@ -266,8 +266,8 @@ export const NOTICE = [
   { k: 'free', when: (s) => s.skeg === 'free', say: ['I heard about that raider. You let them go. My mother would have liked you.', 'You let one of them walk. People are arguing about it. I think they are arguing nicely.'] },
   { k: 'jail', when: (s) => s.skeg === 'jail', say: ['I heard you caught a raider. I slept very well. Then I wondered if they did.'] },
   { k: 'eleven', when: (s) => (s.step.lostisle ?? 0) >= 9, say: ['You were in the paper. They spelled your name wrong again.', 'I had an uncle who always said there was somebody down there. We used to pat him on the head. I owe him a letter.'] },
-  { k: 'rank4', when: (s) => s.rank >= 4, say: ['That is a Far Traveller\'s badge. I will stand up straight, then.'] },
-  { k: 'rank2', when: (s) => s.rank >= 2, say: ['Pathfinder! Could you find mine? I had it this morning.'] },
+  { k: 'rank4', when: (s) => s.rank >= 4, say: ['That is a B! An actual B! I will stand up straight, then.'] },
+  { k: 'rank2', when: (s) => s.rank >= 2, say: ['D already? It took my brother four years to get a D. In anything.'] },
   { k: 'fits', when: (s) => s.look.hat === 'plume', say: ['With a hat like that, I nearly bowed. I am a little bit annoyed about it.'] },
   { k: 'wiz', when: (s) => s.look.hat === 'wizard', say: ['Is that a real Seer\'s hat? ...Does it know?'] },
   { k: 'straw', when: (s) => s.look.hat === 'straw', say: ['Straw hat! Turnips or barley? I can always tell. ...I can not always tell.'] },

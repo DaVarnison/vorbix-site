@@ -352,7 +352,7 @@ function buildHud() {
   hud.replaceChildren(
     ui.rack = h('.sf-weapons'),
     h('.sf-pads', {}, hold('walk', ink('left'), 'Walk left', 'left'), hold('walk', ink('right'), 'Walk right', 'right'), hold('jump', 'Jump', 'Jump', 'jump'), hold('fire', 'Fire', 'Fire', 'fire')),
-    h('.sf-row', {}, h('.sf-steps', {}, 'Steps left', h('.sf-meter', {}, ui.walk)), ui.bag = h('.sf-row'), ui.end = btn('sf-small', [peace ? 'Stand still' : 'End turn', h('kbd', {}, keyFor('end'))], () => { if (myTurn()) order({ c: 'skip' }); }), muteBtn(), btn('sf-small', 'Quit', () => (match?.mode === 'story' ? chapters() : title()))),
+    h('.sf-row', {}, h('.sf-steps', {}, 'Steps left', h('.sf-meter', {}, ui.walk)), ui.bag = h('.sf-row'), ui.end = btn('sf-small', [peace ? 'Stand still' : 'End turn', h('kbd', {}, keyFor('end'))], () => { if (myTurn()) order({ c: 'skip' }); }), btn('sf-small', 'Quit', () => (match?.mode === 'story' ? chapters() : title()))),
     h('p.sf-help', {}, h('kbd', {}, keyFor('left')), h('kbd', {}, keyFor('right')), ' walk  ', h('kbd', {}, keyFor('jump')), ' jump, hold to go higher  ', prefs.charge === 'tap' ? 'Mouse to aim, click to fire. Click twice for bombs and spells.  No mouse: ' : 'Mouse to aim, click to fire. Hold the click for bombs, rockets and some spells.  No mouse: ', h('kbd', {}, keyFor('up')), h('kbd', {}, keyFor('down')), ' aim, ', h('kbd', {}, keyFor('fire')), ' fire'));
   ui.kit = null;
 }

@@ -155,7 +155,7 @@ export class Isle {
 export function highcrown({ proud = false } = {}) {
   const i = new Isle({ nation: 'aurel', cols: 360, seed: 23 }), S = 30, T = S - 5, at = (...a) => i.art(...a);
   i.mass(3, 336, (c) => (c < 5 ? S + 1 : c < 258 ? S : c < 268 ? S - Math.floor((c - 256) / 2) : T), 21); i.bridge(337, 359, T, true); i.pave(5, 78, B.path); i.pave(79, 336, B.cobble); i.pave(232, 256, B.sand);
-  // outside the wall: the long house, right on the edge, with the school and the post up the lane
+  // outside the wall: the orphanage, right on the edge, with the school and the post up the lane
   at('house', 16, { nation: 'farm', n: 1, w: 5.4, floors: 2 }, NEAR); at('fence', 8, { w: 3 }, -1.6); at('kit', 22.5, { name: 'veg', k: 1.1 }, -1.4); at('tree', 5.5, { n: 1, s: .9 }, -3); at('dovecote', 75, {}, NEAR);
   at('house', 34, { nation: 'farm', n: 2, w: 4.4, floors: 1 }, NEAR); at('school', 62, {}, NEAR); at('fence', 26, { w: 3.6 }, -1.6); at('crops', 48, { w: 8 }, -3); at('scarecrow', 48, {}, -2.7); at('kit', 41, { name: 'wagon' }, -1.4); at('kit', 55, { name: 'hay' }, -1.4);
   const out = i.tier(20, 78, 1.5, -8, { wall: '#9c8a6a' }); out('windmill', 28, { nation: 'farm' }); out('crops', 42, { w: 9 }); out('house', 57, { nation: 'farm', n: 4, w: 4, floors: 1 }); out('tree', 68, { n: 1 }); out('tree', 51, { n: 0 });
@@ -269,7 +269,7 @@ export function skyship() {
 /** The field behind the orphanage, the year before. A log to jump, a straw man, and a kite in a tree you can't reach in one jump. */
 export function practice() {
   const i = new Isle({ nation: 'aurel', cols: 110, seed: 19 }), S = 30, at = (...a) => i.art(...a); i.mass(8, 100, () => S, 17); i.pave(8, 30, B.cobble); i.pave(31, 72, B.sand); i.box(33, 34, S - 2, S - 1, B.log);
-  at('house', 16, { nation: 'aurel', n: 9, w: 6, floors: 2, sign: 'TRAINING', a: '#c94f4f' }); at('lamp', 23, {}, -1.95); at('fence', 30, { w: 4 }, -2.4); for (const c of [40, 46]) at('target', c, {}, -3); at('scarecrow', 56, {}, -1.2); at('kit', 51, { name: 'crate' }, -1.9); at('kit', 62, { name: 'hay' }, -2.1); at('fence', 66, { w: 5 }, -3.2); at('tree', 76, { n: 1, s: 1.15 }, -2.3);
+  at('house', 16, { nation: 'aurel', n: 9, w: 6, floors: 2, sign: 'TRAINING', a: '#c94f4f' }); at('lamp', 23, {}, -1.95); at('fence', 30, { w: 4 }, -2.4); for (const c of [40, 46]) at('target', c, {}, -3); at('kit', 51, { name: 'crate' }, -1.9); at('kit', 62, { name: 'hay' }, -2.1); at('fence', 66, { w: 5 }, -3.2); at('tree', 76, { n: 1, s: 1.15 }, -2.3);
   const t = i.tier(10, 72, 2.4, -8, {}); i.row(t, 'aurel', [22, 31, [40, 4.4, 2], 49, 58, 66]); at('castle', 88, {}, -22, 1); at('wall', 52, { w: 34, h: 2.4 }, -6.4); i.green(74, 98, { every: 12, z: -5 }); return i;
 }
 export function perch() {

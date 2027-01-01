@@ -179,14 +179,14 @@ export const PASSIVES = {
   lungs:   { name: 'Good lungs', about: '+15 Stamina, and it comes back faster', icon: 'air', fx: { stamina: 15, lungs: 1 } },
   highjump: { name: 'Higher still', about: 'Hold Jump and you go higher. It works off a cloud too', icon: 'wing', fx: { hold: 1 } },
   // part of the gift
-  skystep: { name: 'Cloud step', about: 'You can jump off nothing. You always could', icon: 'wing', gift: 1, fx: {} },
+  skystep: { name: 'Cloud step', about: 'You can jump, and then jump again off nothing at all', icon: 'wing', gift: 1, fx: {} },
   cushion: { name: 'Soft air', about: '+60 Defence while you are off the ground', icon: 'air', gift: 1, fx: { airdef: 60 } },
   someone: { name: 'Somebody has you', about: 'Once a fight, the hit that should have knocked you down does not', icon: 'heart', gift: 1, fx: { caught: 1 } },
 };
 const TIMES = ['still'];
 /** The gift: nobody sells it and nobody can teach it. It wakes up as the story goes. [key, when, what the journal says until then] */
 export const GIFT = [
-  ['skystep', () => true, ''],
+  ['skystep', (s) => !!s.got?.twice || (s.lvl >= 5 && (s.step?.highcrown ?? 0) >= 4) || (s.step?.highcrown ?? 0) >= 9, 'Level 5, and both of the jobs in Your Journey Begins'],
   ['cushion', (s) => (s.step?.rootholm ?? 0) >= 6, 'Something is asleep, under a tree a long way from here'],
   ['cloudburst', (s) => (s.step?.highcrown ?? 0) >= 5, 'A King knows something about this'],
   ['someone', (s) => (s.step?.highcrown ?? 0) >= 8, 'One more anchor'],
@@ -231,7 +231,7 @@ export const rival = (s, k) => { const all = (TREES[s.cls] ?? TREES.reaver).limb
 /** Can you learn it now, if you have the point? */
 export const ready = (s, k) => { const B = before(s.cls, k); return !knows(s, k) && !TAUGHT.includes(k) && !rival(s, k) && (!B.length || B.some((q) => knows(s, q))); };
 /** The four special buttons, and what opens each one. */
-export const SPECIALS = { one: ['Captain Wren shows you your first', (s) => (s.step?.practice ?? 0) >= 6], two: ['Reach level 3', (s) => s.lvl >= 3], three: ['Earn 5 awards', (s) => Object.keys(s.awards ?? {}).length >= 5], four: ['Reach level 6', (s) => s.lvl >= 6] };
+export const SPECIALS = { one: ['Your trainer shows you your first', (s) => (s.step?.practice ?? 0) >= 5], two: ['Reach level 3', (s) => s.lvl >= 3], three: ['Earn 5 awards', (s) => Object.keys(s.awards ?? {}).length >= 5], four: ['Reach level 6', (s) => s.lvl >= 6] };
 /** The sort of weapon an attack is done with. */
 export const kindOf = (k) => (k === 'sunblade' ? 'hammer' : { staff: 'staff', holy: 'bell', hammer: 'hammer', bow: 'bow' }[SKILLS[k]?.held] ?? 'blade');
 export const SLOTS = Object.keys(SPECIALS), opened = (s) => { const n = SLOTS.findIndex((k) => !SPECIALS[k][1](s)); return SLOTS.slice(0, n < 0 ? SLOTS.length : n); }; // always in order: 3 never opens before 2
@@ -265,6 +265,9 @@ export const FOES = {
   // hangs back, runs through you, and is puffed out afterwards
   dasher:  { name: 'Runner', walk: .68, held: 'kick', keep: 130, moves: [{ do: 'swing', far: 42, wind: .45, dmg: 6, rest: 1.2, reach: 50, push: 140 }, { do: 'charge', how: 'dive', far: 260, near: 70, wind: .6, dmg: 8, rest: 2.4, secs: .75, puff: 1.1 }] },
   brute:   { name: 'Brute', walk: .34, held: 'kick', keep: 48, big: 1.35, heavy: 1, moves: [{ do: 'swing', far: 76, wind: .85, dmg: 18, rest: 1, reach: 92, push: 340, late: .35 }, { do: 'quake', how: 'stomp', far: 200, below: .5, wind: 1.1, dmg: 14, rest: 5, r: 120 }, { do: 'charge', how: 'dive', far: 340, near: 110, wind: .85, dmg: 13, rest: 5.5 }, { do: 'lob', how: 'hurl', far: 420, near: 130, wind: .8, dmg: 12, rest: 2.6, r: 56 }] },
+  // four legs, a hard head, and no brakes
+  goat:    { name: 'Cross goat', beast: 'redgoat', walk: .62, held: null, keep: 60, moves: [{ do: 'swing', far: 46, wind: .5, dmg: 6, rest: 1.1, reach: 54, push: 190 }, { do: 'charge', how: 'dive', far: 300, near: 70, wind: .75, dmg: 9, rest: 2.6, secs: .8, puff: 1.3 }] },
+  goatlord: { name: 'Goat Lord', walk: .44, held: 'staff', keep: 90, big: 1.2, heavy: 1, moves: [{ do: 'swing', far: 74, wind: .75, dmg: 12, rest: 1.1, reach: 88, push: 280, combo: .35, then: [{ wind: .6, how: 'rise', dmg: 9 }] }, { do: 'charge', how: 'dive', far: 380, near: 110, wind: .9, dmg: 14, rest: 3, secs: .9, puff: 1.5 }, { do: 'bottle', how: 'hurl', far: 400, near: 80, wind: .9, dmg: 8, rest: 3.4, r: 46 }, { do: 'quake', how: 'stomp', far: 190, below: .5, wind: 1.1, dmg: 13, rest: 3.5, r: 120 }] },
   // the ones who do what you do
   duelist: { name: 'Warrior', like: 'warrior', walk: .58, held: 'sword', keep: 40, moves: [{ do: 'whirl', how: 'spin', far: 74, wind: .8, dmg: 9, rest: 4.5, r: 84, push: 240 }, { do: 'swing', far: 58, wind: .45, dmg: 8, rest: .9, reach: 66, push: 130, feint: .3, combo: .45, then: [{ wind: .34, how: 'rise', dmg: 6 }, { wind: .62, how: 'finish', dmg: 9, push: 220 }] }, { do: 'charge', how: 'dive', far: 280, near: 120, wind: .65, dmg: 8, rest: 5, secs: .7, puff: .8 }] },
   archer:  { name: 'Hunter', like: 'hunter', walk: .52, held: 'bow', keep: 190, moves: [{ do: 'hop', how: 'flip', far: 64, wind: .3, dmg: 0, rest: 3.4 }, { do: 'volley', how: 'shoot', far: 340, near: 60, wind: .95, dmg: 6, rest: 3.6, speed: 340, n: 3, spread: .34 }, { do: 'shot', how: 'shoot', far: 400, wind: .7, dmg: 8, rest: 1.5, speed: 380 }] },

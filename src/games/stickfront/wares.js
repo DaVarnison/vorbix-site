@@ -27,7 +27,7 @@ export const FITS = {
   clatter: O('shop', 'Winter noise', 'Runa’s trade hall, Emberfell. For scaring winter off', { wear: 'coat', top: '#8a6a4f', trim: '#5d4330', legs: '#4a3f52', boots: '#3a2a2a', belt: '#3a2a2a', pat: 'shag', patCol: '#a98a68', bells: 1, hat: 'muffle', hatCol: '#8a6a4f' }, 95),
   lights: O('shop', 'Street lights', 'Everrise', { wear: 'coat', top: '#2b2f45', trim: '#7fe0f0', legs: '#23263a', boots: '#23263a', pat: 'lines', patCol: '#7fe0f0', hat: 'goggles', hatCol: '#2b2f45' }, 120),
   brolly: O('shop', 'No hands', 'Everrise. It has never rained there', { wear: 'coat', top: '#e8f4fa', trim: '#e85f9a', legs: '#2b2f45', boots: '#e85f9a', pat: 'lines', patCol: '#7fc8e0', hat: 'brolly', hatCol: '#e85f9a' }, 130),
-  adventurer: O('unlock', 'Adventurer’s coat', 'The day you sign up', { wear: 'coat', top: '#6d5236', trim: '#f2c14e', legs: '#4c5a6a', boots: '#4a3424', belt: '#3a2a20', scarf: '#3c8c9e', badge: 1, pads: '#8a6a4a' }),
+  adventurer: O('unlock', 'Adventurer’s Cloak', 'From Perrin at the Guild, after your first two big jobs', { wear: 'coat', top: '#6d5236', trim: '#f2c14e', legs: '#4c5a6a', boots: '#4a3424', belt: '#3a2a20', scarf: '#3c8c9e', badge: 1, pads: '#8a6a4a', cape: '#3c6a5a', hat: 'brim', hatCol: '#6d5236' }),
   bridgehand: O('unlock', 'Bridge hand', 'Highcrown’s medal', { wear: 'vest', top: '#f3ead6', trim: '#3f6fd0', legs: '#6b5a4a', boots: '#4a3424', belt: '#8a5a34', pat: 'coil', patCol: '#e0bf7a', hat: 'mason', hatCol: '#e8b23a' }),
   greenleaf: O('unlock', 'The Green Leaf', 'Rootholm’s medal', { wear: 'tunic', top: '#2f6a45', trim: '#9ccf6a', legs: '#5a4632', boots: '#4a3424', pat: 'leaf', patCol: '#6fb04c', hat: 'leaves', hatCol: '#6fb04c' }),
   lastoff: O('unlock', 'The Last One Off', 'Sandspire’s medal', { wear: 'tabard', top: '#e9c46a', trim: '#8a2f4a', legs: '#7a5236', boots: '#5a3b2a', cape: '#8a2f4a', belt: '#5a3b2a' }),
@@ -62,7 +62,7 @@ export const FITS = {
 export const SPEC = {
   doorstep: ['Light', { hp: 4 }], yard: ['Light', { nimble: 6 }], sleeves: ['Light', { speed: 6 }], frock: ['Light', { coins: 10 }], jumper: ['Padded', { def: 6 }], kitchen: ['Light', { heal: 12 }], captain: ['Light', { luck: 6 }], sleptin: ['Light', { force: 2 }], toobig: ['Padded', { hp: 4 }],
   raincape: ['Light', { def: 6, force: 2 }], sunday: ['Light', { coins: 15, luck: 6 }], lamplighter: ['Light', { force: 2, luck: 6 }], waders: ['Padded', { def: 6, hp: 4 }], bees: ['Padded', { def: 12 }], stripes: ['Light', { coins: 10, nimble: 6 }], linen: ['Light', { speed: 6, force: 2 }], dunes: ['Light', { nimble: 6, speed: 6 }], longship: ['Padded', { hp: 8 }], clatter: ['Padded', { hp: 4, grip: 30 }], lights: ['Light', { speed: 10, force: 2 }], brolly: ['Light', { grip: 30, nimble: 8 }],
-  adventurer: ['Padded', { hp: 4, def: 6 }], bridgehand: ['Padded', { hp: 8, grip: 30 }], greenleaf: ['Light', { drink: .5, force: 4 }], lastoff: ['Plated', { def: 12, rest: 2 }], leaning: ['Light', { force: 6, luck: 6 }], goodguest: ['Plated', { def: 16, hp: 4 }], wayfarer: ['Padded', { coins: 20, hp: 4, nimble: 6 }], buttons: ['Light', { coins: 25, luck: 6 }], crumbs: ['Light', { nimble: 10, force: 2 }], norman: ['Plated', { def: 18 }],
+  adventurer: ['Padded', { hp: 2.5, def: 3, either: 3 }], bridgehand: ['Padded', { hp: 8, grip: 30 }], greenleaf: ['Light', { drink: .5, force: 4 }], lastoff: ['Plated', { def: 12, rest: 2 }], leaning: ['Light', { force: 6, luck: 6 }], goodguest: ['Plated', { def: 16, hp: 4 }], wayfarer: ['Padded', { coins: 20, hp: 4, nimble: 6 }], buttons: ['Light', { coins: 25, luck: 6 }], crumbs: ['Light', { nimble: 10, force: 2 }], norman: ['Plated', { def: 18 }],
   lampasker: ['Light', { force: 5, speed: 4 }], firstover: ['Padded', { hp: 6, luck: 8 }], bellringer: ['Light', { drink: .5, hp: 4 }], stringarcher: ['Light', { luck: 8, nimble: 8 }], ropewarden: ['Plated', { def: 12, grip: 30 }],
   keeper: ['Light', { nimble: 10, speed: 6 }], goatsuit: ['Padded', { hp: 8, nimble: 6 }], moth: ['Light', { nimble: 12, force: 2 }], oilskin: ['Padded', { def: 12, grip: 30 }], redsail: ['Light', { luck: 10, speed: 6 }], underroot: ['Light', { rest: 3, force: 2 }], goldleaf: ['Light', { force: 4, def: 6 }], lightsoff: ['Padded', { speed: 10, hp: 4 }], miner: ['Padded', { hp: 12 }], crows: ['Light', { luck: 12, nimble: 6 }],
 };
@@ -128,18 +128,20 @@ export const pieces = (s, slot) => [...new Set(s.hats ?? [])].filter((k) => Obje
 /** An outfit that brings its own hat is a bit better with it on. */
 export const OWN_HAT = { hp: 4 };
 /** What one thing does, whether it's an outfit or a piece. */
+/** Some things give you more of whichever you run on: life energy, or stamina. */
+const suits = ({ either, ...fx }, cls) => (either ? { ...fx, [cls === 'reaver' ? 'stamina' : 'force']: either } : fx);
 export const fxOf = (k) => (k && typeof k === 'object' ? k : SPEC[k]?.[1] ?? (Object.hasOwn(BITS, k ?? '') ? BITS[k].fx : {}));
 /** Everything you've got on that does something: the outfit, or your chest and back, and then your hat. */
 export function wearing(s) {
   const L = s.look ?? {}, F = Object.hasOwn(FITS, L.outfit ?? '') ? FITS[L.outfit] : null, mine = (k, slot) => pieces(s, slot).includes(k);
-  return [...(F ? [fxOf(L.outfit)] : [mine(L.chest, 'Chest') && fxOf(L.chest), mine(L.back, 'Back') && fxOf(L.back)]), F?.hat && L.hat === 'own' ? OWN_HAT : mine(L.hat, 'Hat') && fxOf(L.hat), BEARERS.includes(s.cls) && (mine(L.shield, 'Shield') ? fxOf(L.shield) : FIRST_SHIELD)].filter(Boolean);
+  return [...(F ? [suits(fxOf(L.outfit), s.cls)] : [mine(L.chest, 'Chest') && fxOf(L.chest), mine(L.back, 'Back') && fxOf(L.back)]), F?.hat && L.hat === 'own' ? OWN_HAT : mine(L.hat, 'Hat') && fxOf(L.hat), BEARERS.includes(s.cls) && (mine(L.shield, 'Shield') ? fxOf(L.shield) : FIRST_SHIELD)].filter(Boolean);
 }
 /** Several of them as one, to compare with. */
 export const together = (l) => { const out = {}; for (const fx of l) for (const [k, n] of Object.entries(fx)) out[k] = (out[k] ?? 0) + n; return out; };
 
 /** The same thing in words, for a label: [what, how much, is it better than than]. Everything is points out of 100, except what you get for a knockout or a hit. */
-const plus = (n) => `${n < 0 ? '-' : '+'}${Math.abs(n)}`, ORDER = ['block', 'def', 'hp', 'force', 'strength', 'stamina', 'heal', 'speed', 'luck', 'nimble', 'grip', 'coins', 'rest', 'drink'];
-const NAMED = { hp: 'Health', force: 'Life energy', strength: 'Strength', stamina: 'Stamina', rest: 'Health for each knockout', drink: 'Life energy every other hit' };
+const plus = (n) => `${n < 0 ? '-' : '+'}${Math.abs(n)}`, ORDER = ['block', 'def', 'hp', 'force', 'strength', 'stamina', 'either', 'heal', 'speed', 'luck', 'nimble', 'grip', 'coins', 'rest', 'drink'];
+const NAMED = { hp: 'Health', force: 'Life energy', strength: 'Strength', stamina: 'Stamina', either: 'Life energy or stamina, whichever you use', rest: 'Health for each knockout', drink: 'Life energy every other hit' };
 export const specOf = (k, than) => { const a = fxOf(k), b = fxOf(than); return ORDER.filter((q) => q in a).map((q) => [NAMED[q] ?? RATINGS[q][0], q === 'block' ? `${a[q]}` : plus(q === 'drink' ? a[q] * 2 : a[q]), than === k ? 0 : Math.sign(a[q] - (b[q] ?? 0))]); };
 
 /** What a weapon can do to somebody besides hurt: [name, what happens, colour]. */
@@ -218,7 +220,7 @@ const heard = (k) => (s) => !!s.notes?.includes(`old-${k}`);
 /** Things you're given for doing something, and what that was. */
 export const EARNED = {
   noticeboard: (s, m, n) => n.jobs >= 5, guildmail: (s, m, n) => n.jobs >= 10,
-  adventurer: (s) => !!s.own.badge, greenleaf: (s, m) => m.includes('rootholm'), rootwood: (s, m) => m.includes('rootholm'), lastoff: (s, m) => m.includes('sunspire'), sun: (s, m) => m.includes('sunspire'), leaning: (s, m) => m.includes('lostisle'), goodguest: (s, m) => m.includes('emberfell'), axe: (s, m) => m.includes('emberfell'), mallet: (s, m) => m.includes('highcrown'), bridgehand: (s, m) => m.includes('highcrown'),
+  adventurer: (s) => (s.step?.highcrown ?? 0) >= 5, greenleaf: (s, m) => m.includes('rootholm'), rootwood: (s, m) => m.includes('rootholm'), lastoff: (s, m) => m.includes('sunspire'), sun: (s, m) => m.includes('sunspire'), leaning: (s, m) => m.includes('lostisle'), goodguest: (s, m) => m.includes('emberfell'), axe: (s, m) => m.includes('emberfell'), mallet: (s, m) => m.includes('highcrown'), bridgehand: (s, m) => m.includes('highcrown'),
   buttons: (s) => Object.keys(s.awards ?? {}).length >= 20, crumbs: (s) => ['crowsrest', 'halfpenny', 'pigeonrock', 'frostlight', 'glass'].every((k) => s.seen?.[k]),
   wayfarer: (s, m, n) => n.jobs >= 20, longview: (s, m, n) => n.jobs >= 20, norman: (s, m, n) => n.papers, lampasker: heard('mage'), firstover: heard('warrior'), bellringer: heard('priest'), stringarcher: heard('hunter'), ropewarden: heard('paladin'), crows: (s) => !!s.own.gauntlet, crow: (s) => !!s.own.gauntlet,
 };
