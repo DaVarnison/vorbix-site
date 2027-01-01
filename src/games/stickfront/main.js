@@ -23,6 +23,7 @@ import { CHART, overview, place as whereIs } from './world/chart.js';
 import { fieldOf } from './world/places.js';
 import { Scene } from './world/scene.js';
 import { CALM, Stage } from './world/stage.js';
+import { Hours, LIGHT, WHOLE, darken, lightAt } from './hours.js';
 
 const root = document.getElementById('stickfront');
 hang(root);
@@ -415,11 +416,20 @@ const pads = { top: 0, bottom: 0 }; // how much of the screen the battle HUD cov
 const measure = () => { if (!field.hidden) { pads.top = top.offsetHeight + 12; pads.bottom = hud.offsetHeight + 8; } };
 new ResizeObserver(measure).observe(hud); new ResizeObserver(measure).observe(top);
 
+/** Behind the title, the days go by on their own, and no two of them take the same time. */
+const hours = new Hours(CALM); gl.after(hours.el); let days = { t: null, v: 12 };
+function skies(now, dt) {
+  const C = stage.chart, on = C && stage.place === C && !adventure.on; hours.el.hidden = !on; if (!on) { days.t = null; return; }
+  if (root.querySelector('.sf-intro')) days.t = LIGHT * .4; else if (days.t == null) days.t = Math.random() * WHOLE; const half = Math.floor(days.t / LIGHT); if (!CALM) days.t += dt * days.v; if (Math.floor(days.t / LIGHT) !== half) days.v = LIGHT / (26 + Math.random() * 50);
+  const L = lightAt(days.t), lights = []; darken(C.dome, 'day', L.night);
+  if (L.night > .02) for (const n of Object.keys(CHART)) { const [x, z] = whereIs(n, C.city), v = stage.pos.clone().set(x, 3, z), p = (n !== 'sunspire' || !C.fallen) && C.known.includes(n) && stage.spot(v); if (p) lights.push([p[0], p[1], stage.h * .06, 1]); }
+  hours.draw({ ...L, lights, w: stage.w, h: stage.h, t: now, soft: .86 });
+}
 let was = performance.now();
 function frame(ms) {
   requestAnimationFrame(frame);
   const dt = Math.min(.1, (ms - was) / 1000), now = performance.now() / 1000; was = ms;
-  if (!match?.snap) { adventure.frame(now, dt); return stage.draw(adventure.clock, adventure.still ? 0 : dt); }
+  if (!match?.snap) { adventure.frame(now, dt); skies(now, dt); return stage.draw(adventure.clock, adventure.still ? 0 : dt); }
   if (now > sayUntil) banner.classList.remove('on');
   const mine = myTurn();
   if (mine) {
@@ -440,4 +450,4 @@ function frame(ms) {
 title();
 requestAnimationFrame(frame);
 document.fonts?.load('700 16px "Alegreya Sans"');
-if (import.meta.env?.DEV || root.dataset.test != null) globalThis.windloft = { adventure, stage, get match() { return match; } };
+if (import.meta.env?.DEV || root.dataset.test != null) globalThis.windloft = { adventure, stage, days, get match() { return match; } };

@@ -8,6 +8,8 @@
 // Nobody who keeps a shop or pays you for work ever leaves it. Anybody you've been sent to find stays in the usual place until you've found them.
 
 export const DAY = 600, PACE = 1.7;
+/** The daytime in hours.js is longer than the days here, so they are played slower, and people walk a bit quicker through them to come out the same. */
+export const HURRY = 1.5;
 
 export const DAYS = {
   highcrown: {
@@ -65,7 +67,7 @@ export const TALKS = {
 /** What somebody is meant to be doing at this moment of the day, and for how long. */
 export function stopAt(isle, id, t) {
   const D = DAYS[isle]?.[id]; if (!D) return null; const T = ((t % DAY) + DAY) % DAY, n = D.stops.findLastIndex((q) => q[0] <= T), [at, where, pose, more] = D.stops[n], prev = D.stops[(n + D.stops.length - 1) % D.stops.length], m = typeof where === 'string' ? where.match(/^(\w+) ([\d.]+)$/) : null;
-  return { n, since: T - at, where, room: m?.[1] ?? null, x: m ? +m[2] : null, pose: pose ?? null, v: D.v ?? PACE, prev: prev[1], ...more };
+  return { n, since: T - at, where, room: m?.[1] ?? null, x: m ? +m[2] : null, pose: pose ?? null, v: (D.v ?? PACE) * HURRY, prev: prev[1], ...more };
 }
 /** The line being said just now in a conversation, or null: [who, words]. */
-export function overheard(key, t) { const K = TALKS[key], i = Math.floor((((t % DAY) + DAY) % DAY - K.at) / 4.2); return K.say[i] ?? null; }
+export function overheard(key, t) { const K = TALKS[key], i = Math.floor((((t % DAY) + DAY) % DAY - K.at) / 4.2 * HURRY); return K.say[i] ?? null; }

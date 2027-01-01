@@ -142,7 +142,7 @@ export function overview() {
   const spot = (n) => (isles[n] ? isles[n].position : new THREE.Vector3(CHART[n][0], 0, CHART[n][1]));
   /** Everything in a flock, a little further downwind than last time. */
   const drift = (m, t, cam) => { m.userData.at.forEach(([x, y, z, w, o, v], i) => { const X = v ? ((x + t * v + SPAN * 1.5) % SPAN) - SPAN / 2 : x + Math.sin(t * .16 + o) * 1.3; m.setMatrixAt(i, M.compose(P.set(X, y + Math.sin(t * .4 + o) * .35, z), cam.quaternion, S.set(w, w, 1))); }); m.instanceMatrix.needsUpdate = true; };
-  const world = { scene, batch, known: ['highcrown'], names: {}, plain: false, // plain: no names yet, only the sky
+  const world = { scene, batch, dome, known: ['highcrown'], names: {}, plain: false, // plain: no names yet, only the sky
      // known: the places the cloud has cleared from
     fallen: false, city: false, // city: the Lost Isle is up here with everybody else now
     fall: 0, // fall: 0 when you're only looking, up to 1 when you're dropping through the cloud

@@ -28,6 +28,7 @@ export const SIDES = {
   bonk: { who: 'Thud', how: 'You found a very large drawing of a very small house.' },
   face: { who: 'Sena', how: 'You found a piece of somebody\'s nose. It was carved, which helped.' },
   jobs: { who: 'Tully', how: 'They gave you a token, and the token works on every board there is.' },
+  dark: { who: null, how: 'The sun went down, and all the shops went with it.' },
   tags: { who: null, how: 'A heart came with a tag on it, and the tag had writing on.' },
   eyes: { who: null, how: 'You hit a kite, and it rang.' },
   bird: { who: null, how: 'A small brass bird landed next to you, and seemed to be counting.' },
