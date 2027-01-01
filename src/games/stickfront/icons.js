@@ -66,9 +66,9 @@ Object.assign(ART, {
   ...Object.fromEntries([1, 2, 3, 4].map((n) => [`piece${n}`, (a) => { const p = [[.5, .2], [1.3, .15], [1.7, .9], [1.2, 1.85], [.35, 1.3]].map(([x, y]) => { const q = n * 1.4; return [1 + (x - 1) * Math.cos(q) - (y - 1) * Math.sin(q), 1 + (x - 1) * Math.sin(q) + (y - 1) * Math.cos(q)]; }); a.part(p, '#5fd6ff', O); a.part([p[0], p[1], [1, 1], p[4]], '#c8f6ff', { ...O, line: 0 }); }])),
   moonfruit: (a) => { a.round(1, .9, .68, .7, '#cfe0f5', O); a.round(.78, 1.1, .2, .22, '#ffffff', { ...O, line: 0 }); a.beam(1, 1.55, 1.12, 1.88, .08, '#5b4329'); a.part([[1.1, 1.7], [1.7, 1.9], [1.5, 1.5]], '#4c8a4a', O); },
   clipping: (a) => { a.part([[.3, .2], [.62, .28], [.9, .18], [1.2, .27], [1.68, .2], [1.62, 1.8], [1.3, 1.72], [.96, 1.82], [.36, 1.74]], '#efe6cf', O); a.box(1, 1.42, 1.02, .16, '#4a3b52', { dots: 0, line: 0 }); a.box(.72, .82, .46, .46, '#b9aebf', { dots: 0, line: .03 }); for (const y of [1.2, 1.06, .92, .78, .64, .5]) a.box(1.26, y, .44, .05, '#8a7f9c', { dots: 0, line: 0 }); for (const y of [.6, .46]) a.box(.72, y, .46, .05, '#8a7f9c', { dots: 0, line: 0 }); },
-  card: (a) => { a.part([[.16, .34], [1.84, .28], [1.88, 1.56], [.2, 1.62]], '#fbf3df', O); a.part([[.3, .62], [.9, .6], [.92, 1.42], [.32, 1.44]], '#bfe0f2', O); a.round(.61, 1.06, .2, .2, '#f2c9a0', O); a.part([[.38, 1.1], [.46, 1.32], [.78, 1.32], [.85, 1.08], [.62, 1.2]], '#5a3a2e', O); a.part([[.4, .62], [.46, .84], [.76, .84], [.83, .6]], '#6d63a8', O); for (const [y, w] of [[1.28, .7], [1.08, .58], [.88, .36]]) a.box(1.04 + w / 2, y, w, .07, '#8a7f9c', { dots: 0, line: 0 }); a.round(1.56, .64, .19, .19, '#d8433f', O); },
+  
   watch: (a) => { a.round(1, 1.72, .2, .17, '#b98a3a', O); a.round(1, .9, .78, .78, '#d9a441', O); a.round(1, .9, .56, .56, '#9fd6f2', O); a.part([[.47, .9], [1.53, .88], [1.36, .5], [1, .36], [.64, .5]], '#3b3f86', O); a.beam(1, .9, 1.36, 1.14, .1, '#fff6df', O); },
-  badge: (a) => { a.part([[1, .1], [1.65, .6], [1.65, 1.6], [1, 1.85], [.35, 1.6], [.35, .6]], '#ffce4a', O); a.part([[1, .4], [1.35, .9], [1, 1.5], [.65, .9]], '#6d63a8', O); }, whistle: (a) => { a.round(.75, .85, .52, .52, '#d9a441', O); a.box(.75, .95, 1.1, .42, '#d9a441', O); a.round(.75, .85, .2, .2, '#4a3a20', O); },
+  badge: (a) => token(a, 'F'), whistle: (a) => { a.round(.75, .85, .52, .52, '#d9a441', O); a.box(.75, .95, 1.1, .42, '#d9a441', O); a.round(.75, .85, .2, .2, '#4a3a20', O); },
   ledger: (a) => { a.box(.3, .2, 1.4, 1.6, '#5a6b7a', O); a.box(.55, 1.1, .9, .4, '#fff4d2', O); a.beam(.42, .2, .42, 1.8, .06, '#3b4152'); },
 });
 Object.assign(ART, AGAIN);
@@ -88,6 +88,20 @@ const CUT = {
 };
 export function toothArt(k) { const a = new Art(2, 2, 5, 70); CUT[k](a); a.canvas.setAttribute('aria-hidden', 'true'); return a.canvas; }
 /** A painting of something you can own, about as big as a button. */
+/** What the letter on a Guild token is painted with. It changes colour as the letter does. */
+const GUILDPAINT = { F: '#f4ecff', E: '#9be36a', D: '#5fd0ff', C: '#b78bff', B: '#ff8a5c', A: '#ffd54a', S: '#fff3a8' };
+/** The Guild's token: a slice of old wood with a tin rim, a cord through the top, and your rank cut into it and painted. a: two units square. */
+function token(a, letter) {
+  const c = GUILDPAINT[letter] ?? GUILDPAINT.F, rim = []; for (let i = 0; i < 30; i++) { const q = i / 30 * Math.PI * 2, r = .8 + Math.sin(i * 2.1) * .012 + Math.sin(i * 5.3) * .01; rim.push([1 + Math.cos(q) * r, .88 + Math.sin(q) * r * .97]); }
+  a.stroke([[.86, 1.56], [.7, 1.84], [.86, 1.97], [1.1, 1.92], [1.28, 1.8], [1.12, 1.56]], '#c8473f', .075, .045);
+  a.part(rim, '#aab4c8', { line: .07, dots: 0, lo: .34, hi: .1 }); a.round(1, .88, .635, .61, '#8a5433', { line: .04, dots: 0, lo: .24, hi: .06 });
+  const g = a.g; g.save(); g.beginPath(); g.ellipse(1, .88, .61, .585, 0, 0, 7); g.clip(); g.strokeStyle = '#6a3b26'; g.lineWidth = .022; for (const [r, o] of [[.2, .1], [.34, .05], [.47, .02], [.58, 0]]) { g.beginPath(); g.ellipse(.94 + o, .8 + o, r * 1.06, r, .3, .5, 6); g.stroke(); } const glow = g.createRadialGradient(1, .88, .05, 1, .88, .6); glow.addColorStop(0, `${c}aa`); glow.addColorStop(1, `${c}00`); g.fillStyle = glow; g.fillRect(0, 0, 2, 2); g.restore();
+  for (const q of [.55, 2.5, 3.75, 5.6]) { const x = 1 + Math.cos(q) * .715, y = .88 + Math.sin(q) * .69; a.round(x, y, .042, .042, '#e6ebf5', { line: .022, dots: 0 }); }
+  a.round(1, 1.585, .085, .075, '#3a2130', { line: .03, dots: 0, lo: 0, hi: 0 });
+  a.text(letter, 1, .86, .84, c); for (const [x, y, r] of letter === 'S' ? [[.56, 1.2, .05], [1.47, .62, .045], [1.42, 1.22, .035], [.6, .55, .03]] : [[.57, 1.16, .035], [1.44, .6, .03]]) { g.save(); g.translate(x, y); g.fillStyle = '#fffbe9'; g.beginPath(); for (let i = 0; i < 8; i++) { const q = i / 8 * Math.PI * 2, k = i % 2 ? r * .35 : r * 1.5; g[i ? 'lineTo' : 'moveTo'](Math.cos(q) * k, Math.sin(q) * k); } g.closePath(); g.fill(); g.restore(); }
+}
+/** Your token, as it is now. letter: your rank. */
+export function tokenArt(letter) { const a = new Art(2, 2, 5, 110); token(a, letter); a.canvas.className = 'sf-item-art'; a.canvas.setAttribute('aria-hidden', 'true'); return a.canvas; }
 export function itemArt(k) { const a = new Art(2, 2, 5, 80); (ART[k] ?? (/^(jour|leaf|note)/.test(k) ? ART.page : ART.bare))(a); a.canvas.className = 'sf-item-art'; a.canvas.setAttribute('aria-hidden', 'true'); return a.canvas; }
 
 /** Something from folk.js, drawn as big as it'll go. */

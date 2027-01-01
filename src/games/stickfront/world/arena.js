@@ -50,8 +50,8 @@ export const DRAWN = {
     for (const x of [-42, 40]) { ell(c, x, 42, 27); both(c, '#a9743f', 6); ell(c, x, 42, 18); both(c, '#e6d3a8', 3); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .2; line(c, [x, 42, x + Math.cos(a) * 9, 42 + Math.sin(a) * 9, x + Math.cos(a) * 18, 42 + Math.sin(a) * 18], 5); line(c, [x, 42, x + Math.cos(a) * 9, 42 + Math.sin(a) * 9, x + Math.cos(a) * 18, 42 + Math.sin(a) * 18], 2.4, '#8a5a34'); } ell(c, x, 42, 6); both(c, '#e8b23a', 3); } }],
 };
 /** Stands one of them up in the scene. who: whatever it belongs to, so it keeps its own card. x, y: where it touches the ground. turn: clockwise. */
-export function thing(b, who, kind, x, y, { z = -.12, turn = 0, s = 1, flat = 1, tint = null } = {}) {
-  const [w, h, up, paint] = DRAWN[kind], q = b.card(who), u = UNIT * s; q.mesh.scale.set(w * u * flat, h * u, 1); q.mesh.position.set(x, y + up * u, z + q.n % 24 * .0035); q.mesh.rotation.z = -turn; q.mat.color.set(tint ?? '#ffffff');
+export function thing(b, who, kind, x, y, { z = -.12, turn = 0, s = 1, flat = 1, tint = null, fade = 1 } = {}) {
+  const [w, h, up, paint] = DRAWN[kind], q = b.card(who), u = UNIT * s; q.mesh.scale.set(w * u * flat, h * u, 1); q.mesh.position.set(x, y + up * u, z + q.n % 24 * .0035); q.mesh.rotation.z = -turn; q.mat.color.set(tint ?? '#ffffff'); q.mat.opacity = fade;
   if (!q.size(w, h, u) && q.kind === kind) return; q.kind = kind; const g = q.g, f = q.fine; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, q.canvas.width, q.canvas.height); g.setTransform(f, 0, 0, f, w / 2 * f, h / 2 * f); g.O = 3.4; g.lineJoin = 'round'; paint(g); q.mat.map.needsUpdate = true;
 }
 /** The same drawing on a plain canvas, for a page. */
