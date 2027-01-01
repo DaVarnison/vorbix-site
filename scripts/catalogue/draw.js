@@ -19,6 +19,8 @@ import { at as onMap } from '../../src/games/stickfront/atlas.js';
 import { sketch } from '../../src/games/stickfront/world/sketch.js';
 import { mark } from '../../src/games/stickfront/mark.js';
 import { faces } from './faces.js';
+import { FURNITURE, HANGINGS, RARITY, thingFor } from '../../src/games/stickfront/home.js';
+import { pieceArt } from '../../src/games/stickfront/world/room.js';
 import { ORDER, story } from './story.js';
 
 const SIZE = 220, COLS = 10, ROWS = 8, THINGS = { staff: 'staff', holy: 'bell', sword: 'sword', axe: 'axe', spear: 'spear', hammer: 'hammer', rifle: 'gun', club: 'club', mace: 'mace' };
@@ -56,6 +58,7 @@ export function gather() {
   const LOOK = { skin: '#f0b98d', hair: '#5a3420', cut: 'messy', head: 'pebble', trim: '#6b4630' };
   for (const [k, f] of Object.entries(FITS)) put('outfits', k, f.name, { start: 'From the start', shop: 'Sold' }[f.from] ?? (lying(k) || /chest|Sandspire\u2019s small|parcel/.test(f.how) ? 'Found' : 'Rewards'), f.about, [['How you get it', f.how], ['Island', home(k, f.how, '')], ['Room', lying(k)?.room], ['Price', coins(f.price ?? GOODS[k]?.price)], ['Sold at', soldAt(k)]], () => fitArt(k, LOOK), { isle: f.from === 'start' ? undefined : home(k, f.how, '') });
   for (const [k, a] of Object.entries(ARMS)) put('weapons', k, a.name, CALLINGS[a.cls]?.name ?? 'Anyone', a.about, [['How you get it', a.how], ['Blows', `${RUNS[runOf(a)].name}. ${RUNS[runOf(a)].about}`], ['Damage', `${a.dmg}`], ['Time between hits', `${a.wait} s`], ['Damage a second', (a.dmg / a.wait).toFixed(1)], ['Reach', `${a.reach} steps`], ['Extra', a.fx ? `${chance(a.fx)}. ${STATUS[a.fx[0]]?.[1] ?? ''}` : ''], ['Price', coins(a.price)], ['Sold at', soldAt(k)]], () => armArt(k));
+  for (const k of [...Object.keys(FURNITURE), ...Object.keys(HANGINGS)]) { const q = thingFor(k); put('items', `home-${k}`, q.name, q.rare ? 'Rare furniture' : 'Furniture', q.say, q.rare ? [['How rare', RARITY[q.rare][0]], ['How you get it', 'Chests, bosses and other fights, jobs, and brass birds, now and then']] : [['Price', coins(q.price)], ['Sold at', 'The plans in your own house']], () => pieceArt(q.set)); }
   const at = {}; for (const [w, W] of Object.entries(WORLD)) for (const t of W.items ?? []) at[t.id] = W.name;
   for (const [k, [name, about]] of Object.entries(PARTS_BAG)) put('items', k, name, 'Materials', about, [], () => itemArt(k));
   for (const [k, v] of Object.entries(GOODS)) if (!ARMS[k] && !FITS[k] && !BITS[k]) put('items', k, v.name, { kit: 'Upgrades', bag: 'Potions' }[v.kind] ?? 'Shop things', v.about, [['Price', coins(v.price)], ['Sold at', soldAt(k)]], () => itemArt(k));
