@@ -1,4 +1,4 @@
-// The map in your journal: a page you drew yourself, taped in, that folds out a bit bigger than the book. And the card you get when you choose an island.
+// The map: a page you drew yourself. (roll.js rolls it up and lets you move it about.) And the card you get when you choose an island.
 import { itemArt } from './icons.js';
 import { backBtn, btn, h } from './ui.js';
 import { place as where, portrait, topOf, vignette } from './world/chart.js';
@@ -46,20 +46,21 @@ export const taped = (page, cls = '') => h(`.sf-foldout${cls}`, {}, h('.sf-leaf'
 export const wobble = () => { const s = document.createElementNS(N, 'svg'); s.setAttribute('width', 0); s.setAttribute('height', 0); s.setAttribute('aria-hidden', 'true'); s.style.position = 'absolute'; s.innerHTML = '<filter id="sf-hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>'; return s; };
 
 /** places: [{ key, name, note, state: here | open | shut | heard | unknown | gone | lost, done, of }]. pick(place) is called when one is chosen. */
-export function atlas({ places, here, city, afloat = true, spans = [], gone = [], hint, pick }) {
+export function atlas({ places, here, city, afloat = true, spans = [], gone = [], you, pick }) {
   const seen = (k) => places.some((p) => p.key === k && ['here', 'open'].includes(p.state)), lines = sheet('sf-roads', '0 0 100 100'); lines.setAttribute('preserveAspectRatio', 'none');
   for (const [a, b] of roads({ lost: gone.includes('sunspire'), city })) if (seen(a) && seen(b)) { const [x0, y0] = at(a, city), [x1, y1] = at(b, city); lines.append(line(`M${x0} ${y0}Q${(x0 + x1) / 2} ${(y0 + y1) / 2 - 5} ${x1} ${y1}`)); }
   for (const [a, b] of spans) { const [x0, y0] = at(a, city), [x1, y1] = at(b, city); lines.append(line(`M${x0} ${y0}L${x1} ${y1}`, 'span')); }
   const ship = picture('ship', { w: 9, sail: '#fff6e2', stripe: '#2fc4bc' }, .35).canvas; ship.className = 'sf-mapship'; ship.hidden = !afloat; const move = (k) => { const [x, y] = at(k, city); ship.style.left = `${x}%`; ship.style.top = `${y}%`; }; move(here);
-  const page = h('.sf-parch', {}, wobble(), doodles(), copy(penned(city), 'sf-way'), lines, places.map((p) => { const [x, y] = at(p.key, city), known = ['here', 'open', 'gone'].includes(p.state); return btn(`sf-spot.${p.state}${where(p.key, city)[2] > 1 ? '.big' : ''}${p.city ? '.city' : ''}${p.hub ? '.hub' : ''}`, [known ? named(drawing(p.key, p), p.name, { struck: p.state === 'gone' }) : drawing(p.key, p), p.state === 'lost' || known ? null : h('b', {}, '?'), p.of ? bar(p.done, p.of) : null, known || p.state === 'lost' ? h('span', {}, p.note) : null].filter(Boolean), () => pick(p), { style: `left:${x}%;top:${y}%`, 'aria-label': `${known ? p.name : p.state === 'lost' ? 'Something scribbled out' : 'Unknown island'}. ${p.note}` }); }), ship);
+  const me = you ? h('.sf-youpin', { style: `left:${at(here, city)[0]}%;top:${at(here, city)[1]}%` }, h('i', {}, you), h('b', {}, 'You are here')) : null;
+  const page = h('.sf-parch', {}, wobble(), doodles(), copy(penned(city), 'sf-way'), lines, places.map((p) => { const [x, y] = at(p.key, city), known = ['here', 'open', 'gone'].includes(p.state); return btn(`sf-spot.${p.state}${where(p.key, city)[2] > 1 ? '.big' : ''}${p.city ? '.city' : ''}${p.hub ? '.hub' : ''}`, [known ? named(drawing(p.key, p), p.name, { struck: p.state === 'gone' }) : drawing(p.key, p), p.state === 'lost' || known ? null : h('b', {}, '?'), p.of ? bar(p.done, p.of) : null, known || p.state === 'lost' ? p.state === 'here' && you ? null : h('span', {}, p.note) : null].filter(Boolean), () => pick(p), { style: `left:${x}%;top:${y}%`, 'aria-label': `${known ? p.name : p.state === 'lost' ? 'Something scribbled out' : 'Unknown island'}. ${p.note}` }); }), ship, me);
   /** Slides the ship over to where you're going, then calls back. */
   const go = (k, done, sky) => { if (sky) { const b = picture('balloon', {}, .5).canvas; b.className = 'sf-mapship sky'; b.style.left = ship.style.left; b.style.top = ship.style.top; ship.replaceWith(b); void b.offsetWidth; const [x, y] = at(k, city); b.style.left = `${x}%`; b.style.top = `${y}%`; return setTimeout(done, 1500); } const [x] = at(k, city); ship.classList.toggle('back', x < at(here, city)[0]); move(k); setTimeout(done, 1500); };
-  const roll = h('.sf-roll', { tabIndex: -1 }, page), el = taped(roll); if (hint) el.append(h('p.sf-mapinfo', { 'aria-live': 'polite' }, hint)); const centre = () => { roll.scrollLeft = page.clientWidth * at(here, city)[0] / 100 - roll.clientWidth / 2; }; requestAnimationFrame(centre); return { el, go };
+return { page, go, spot: (k) => at(k, city) };
 }
 
 /** The card for one island. levels: how strong people are there, from the weakest to the strongest. prize: something from icons.js you win there, and whether you have it. */
-export function islandCard({ place, unknown, about, levels, prize, won, label, note, go, close }) {
+export function islandCard({ place, unknown, about, levels, prize, won, label, note, go, look, close }) {
   return h('.sf-veil', { onclick: (e) => e.target === e.currentTarget && close() }, h(`.sf-card${unknown ? '.unknown' : ''}`, { role: 'dialog', 'aria-label': unknown ? 'Unknown island' : place.name }, h('.sf-poster', {}, place.state === 'lost' ? drawing(place.key, place) : portrait(place.key, .5, place.city)), h('.sf-cardside', {}, h('h2', {}, unknown ? '? ? ?' : place.name),
     !levels ? null : h('.sf-hard', {}, h('span', {}, 'Levels'), h('span', {}, `${levels[0]} to ${levels[1]}`)), prize ? h(`.sf-prize${won ? '.won' : ''}`, {}, itemArt(prize), h('span', {}, won ? 'Its anchor is safe, and you have its seal' : 'It has a great anchor, and a seal to earn')) : null,
-    place.of ? h('.sf-hard', {}, h('span', {}, 'Story'), bar(place.done, place.of), h('span', {}, `${Math.round(place.done / place.of * 100)}%`)) : null, h('p.sf-torn', {}, about), note ? h('p.sf-fine', {}, note) : null, h('.sf-row', {}, backBtn(close), go ? btn('sf-play', label, go) : null))));
+    place.of ? h('.sf-hard', {}, h('span', {}, 'Story'), bar(place.done, place.of), h('span', {}, `${Math.round(place.done / place.of * 100)}%`)) : null, h('p.sf-torn', {}, about), note ? h('p.sf-fine', {}, note) : null, h('.sf-row', {}, backBtn(close), look ? btn('sf-small', 'See it up close', look) : null, go ? btn('sf-play', label, go) : null))));
 }

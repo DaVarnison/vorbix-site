@@ -495,7 +495,7 @@ export const shareOf = (s, j) => { const n = rank(s), to = RANKS[n + 1]; return 
 export const renown = (s) => lines(s) + (s.lines ?? 0), rank = (s) => RANKS.findLastIndex((r) => renown(s) >= r.need);
 /** What's on the board: up to five jobs you can have, the ones you've done least first, and up to three that are sealed until your rank goes up. */
 export function posted(s) {
-  const mine = rank(s), all = Object.entries(JOBS).filter(([k, j]) => k !== s.job?.id && s.seen[j.isle] && !(j.once && s.jobs[k]) && (!j.ok || j.ok(s)) && (s.step.highcrown > 2 || k === 'first')), by = (score) => (m, n) => score(...m) - score(...n), away = (j) => (j.isle === s.isle ? 0 : 1);
+  const mine = rank(s), all = Object.entries(JOBS).filter(([k, j]) => k !== s.job?.id && !s.held?.some((q) => q.id === k) && s.seen[j.isle] && !(j.once && s.jobs[k]) && (!j.ok || j.ok(s)) && (s.step.highcrown > 2 || k === 'first')), by = (score) => (m, n) => score(...m) - score(...n), away = (j) => (j.isle === s.isle ? 0 : 1);
   return { open: all.filter(([, j]) => (j.rank ?? 0) <= mine).sort(by((k, j) => (s.jobs[k] ?? 0) * 5 + away(j))).slice(0, 5).map(([k]) => k), shut: all.filter(([, j]) => (j.rank ?? 0) > mine).sort(by((k, j) => j.rank * 2 + away(j))).slice(0, 3).map(([k]) => k) };
 }
 /** Scraps of paper on each island's board that nobody is going to pay you for. */

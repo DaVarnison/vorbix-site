@@ -51,6 +51,8 @@ export function selfie(o, held, arms, guard) {
   let last = -1, seen = false; const draw = (ms = 0) => { if (seen && !c.isConnected) return; seen ||= c.isConnected; const t = ms / 1000; if (t - last > .045 || last < 0) { last = t; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 620, 640); g.setTransform(K, 0, 0, K, 280, 600); windfolk(g, who, guard && !['staff', 'bell'].includes(held) ? { ...pose('idle', t, held), ax: -.5, ay: .56, wp: -.8, bx: .8, by: .2, shield: 1 } : pose('idle', t, held), { t, plain: true, look: .2 + Math.sin(t * .7) * .3 }); } if (!CALM) requestAnimationFrame(draw); };
   draw(1000); return c;
 }
+/** Somebody's face, the way you drew it in the margin. */
+export const faceOf = (look, name) => copy(`f${name}`, () => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 220; g.setTransform(2.5, 0, 0, 2.5, 117, 287); windfolk(g, { ...folk(recipe(look), name), tall: 1 }, { ...pose('idle', .4, null) }, { t: .5, plain: true, noShadow: true, look: .3 }); return { canvas: c }; }, 'sf-giver');
 /** A picture stuck in with tape. */
 export const stuck = (pic, words) => h('figure.sf-stuck', {}, h('i.sf-tape.a'), h('i.sf-tape.b'), pic, words ? h('figcaption', {}, words) : null);
 /** A box you drew, and the tick you put in it. */
@@ -65,7 +67,7 @@ export function tally(n) { const f = Math.min(30, n), d = []; for (let i = 0; i 
 /** Is there only room for one page at a time? */
 const thin = matchMedia('(max-width: 760px) and (max-aspect-ratio: 1/1)');
 /**
- * The whole book. tabs: { name: symbol }. page: { left, right }, or { across } for something that lies over both.
+ * The whole book. tabs: { name: symbol }. page: { left, right }.
  * was: the book this one takes the place of, if it was open already. Going to another tab turns the page; the same tab stays where you had scrolled to if stay is set.
  */
 export function book({ tab, tabs, name, page, notes = {}, was, stay, room, go, close }) {
