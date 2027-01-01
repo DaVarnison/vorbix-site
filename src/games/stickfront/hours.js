@@ -43,7 +43,7 @@ export function weatherAt(isle, t) {
 
 /** Shops with a door, which close when the sun goes down, and what they say about it. Anything that isn't here is a stand, or a Guild hall, and those never close. */
 export const SHUT = {
-  smith: 'The fire is for me now, not for you. Come back when the sun is up, and bring the same money.', armour: 'We are shut. Nobody ever buys a breastplate in the dark and goes home happy.', potion: 'Not at night. I do not pour anything that I can not see.', tailor: 'Everything looks blue at night. Come back in the morning, and then you will know if it is.', sunsmith: 'Gold is for daylight. Come back when there is some.',
+  smith: 'At this hour the fire is for my benefit, not yours. Come back when the sun is up, and bring the same money with you.', armour: 'We\'re closed. Nobody has ever bought a breastplate in the dark and gone home happy about it.', potion: 'Not at night. I have a strict rule against pouring anything I can\'t see.', tailor: 'Everything looks blue after dark. Come back in the morning, when you\'ll be able to tell whether it really is.', sunsmith: 'Gold ought to be looked at in daylight. Come back when there is some.',
 };
 export const shutAt = (shop, t) => dark(t) && !!SHUT[shop];
 /** Where the clock posts stand, more or less. Each one finds itself a clear bit of street near there. */
