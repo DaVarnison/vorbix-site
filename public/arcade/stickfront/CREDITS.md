@@ -3,7 +3,7 @@
 Players see these in the game under "Credits", which is `src/games/stickfront/credits.js`. Change both together.
 
 The story, the quests and the ideas are human, from Vorbix Studios, and so are the changes to the artwork. The parts of the game were built with
-AI: the code, the art, and putting the story into words. AI also filled some gaps in the story and puzzles, which people will slowly replace.
+AI: the code, the art, a few of the sounds, and putting the story into words. AI also filled some gaps in the story and puzzles, which people will slowly replace.
 
 Windloft is a game by Vorbix Studios and Varnison, made with the help of Claude. The credits page names all three. The opening shows Vorbix Studios and Claude.
 
@@ -40,7 +40,8 @@ All tracks were re-encoded at a lower bitrate, and most were shortened, with a f
 credit on the game page: keep it there for as long as they're used.**
 
 ## Sound effects
-All CC0 1.0, via the `game-sound-effects` package. Most are by
+`chapter`, `wheel` and `puff` were generated for this game with [ElevenLabs](https://elevenlabs.io) (Text to Sound v3)
+on a paid plan. Everything else is CC0 1.0, via the `game-sound-effects` package. Most are by
 [Kenney](https://kenney.nl) (Impact Sounds, Sci-fi Sounds, RPG Audio, Interface
 Sounds, Music Jingles). `rifle`, `shotgun`, `throw`, `splash`, `swing`, `cast`
 and everything in `air/` except `bells` are by

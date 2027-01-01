@@ -26,13 +26,15 @@ export const PARTS = [
   ['Pictures', 'The islands, people, ships and buildings are drawn by the game itself while you play, from shapes and rules.', [
     ['Windcut', 'is what we call our art style: cut-out shapes, inked by hand and left out in the wind. Every island, person, creature, cloud, button and sign is drawn in it.', null],
     ['The two curls', 'in our logo are one of cloud and one of sky, dancing round each other. They are on your journal as well, in gold.', null],
+    ['Chapter badges', 'are drawn one by one, each with something from the place it opens.', null],
     ['Windfolk', 'is what we call the way our people look: round, warm, and a bit blown about. We designed them ourselves. One body fits every face, haircut and outfit, and their mouths follow the words.', null],
     ['Your map', 'is a page drawn in crayon and taped into your journal. It is made from the same paintings as the islands.', null],
     ['CraftPix', 'made the free boss characters that gave us the first idea for big heads.', 'https://craftpix.net'],
     ['Grenze Gotisch', 'by Omnibus-Type is the fancy lettering (SIL Open Font License).', 'https://github.com/Omnibus-Type/Grenze-Gotisch'], ['Alegreya Sans', 'by Juan Pablo del Peral is the lettering you read (SIL Open Font License).', 'https://github.com/huertatipografica/Alegreya-Sans'],
     ['Patrick Hand', 'by Patrick Wagesreiter is your handwriting, on the map (SIL Open Font License).', 'https://fonts.google.com/specimen/Patrick+Hand']]],
-  ['Sounds', 'Every sound effect is CC0, which means it was given away for anybody to use.', [
-    ['Kenney', 'made most of them: thumps, clicks, coins, footsteps, the menu sounds, and little tunes for winning and losing.', 'https://kenney.nl'], ['OpenGameArt', 'is where people shared the shots, throws, swings, spells and bells, and the birds, wind and fires you hear on the islands.', 'https://opengameart.org']]],
+  ['Sounds', 'Most of the sound effects are CC0, which means they were given away for anybody to use. A few were made with AI, or with code.', [
+    ['Kenney', 'made most of them: thumps, clicks, coins, footsteps, the menu sounds, and little tunes for winning and losing.', 'https://kenney.nl'], ['OpenGameArt', 'is where people shared the shots, throws, swings, spells and bells, and the birds, wind and fires you hear on the islands.', 'https://opengameart.org'],
+    ['ElevenLabs', 'is the AI that made three sounds for us: the start of a chapter, the big iron wheel, and the air that carries you up.', 'https://elevenlabs.io'], ['Our own bells', 'were made with code.', null]]],
   ['Movement', 'When somebody runs, jumps or throws, a real person did it first.', [
     ['CMU Graphics Lab', 'recorded people moving and lets everybody use it. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. Bruce Hahne converted the files.', 'http://mocap.cs.cmu.edu']]],
   ['Tools', 'The game runs in your browser, with nothing to install.', [['Three.js', 'draws the world (MIT).', 'https://threejs.org'], ['Astro', 'builds the site (MIT).', 'https://astro.build']]],
@@ -59,9 +61,9 @@ export function credits({ back, assets, calm }) {
   const [vorbix, varnison, claude] = makers(assets), part = (name, ...kids) => h('.sf-made', {}, h('h2', {}, name), ...kids);
   const roll = h('.sf-credroll', { tabIndex: 0, role: 'region', 'aria-label': 'Credits' }, h('.sf-credin', {}, windy('h1.sf-credname', {}, h('span', { 'data-c': WORLD_NAME }, WORLD_NAME)), h('p.sf-credby', {}, 'A game by'), vorbix, varnison, claude,
     part('Who did what', h('h3', {}, 'People'), h('p', {}, 'The story, the quests and the world were all human ideas, slowly built into something more. Every idea for how things look and work came from people, and so did every change to the artwork.'),
-      h('h3', {}, 'AI'), h('p', {}, 'The parts of the game were built with AI: the code, the artwork, and putting the story into words. AI also filled some of the gaps in the story and the puzzles.'),
+      h('h3', {}, 'AI'), h('p', {}, 'The parts of the game were built with AI: the code, the artwork, a few of the sounds, and putting the story into words. AI also filled some of the gaps in the story and the puzzles.'),
       h('h3', {}, 'What happens to the gaps'), h('p', {}, 'People will slowly replace them with stories and puzzles of their own.')),
-    part('Where the game is now', h('p', {}, `${WORLD_NAME} can be played today, and it is not finished. The main story runs across four big islands, with small ones in between, and it stops at the end of what has been written so far. Every island has been drawn again in our own style, and every class has a new skill tree. New islands, new story and new things to wear and swing keep being added.`),
+    part('Where the game is now', h('p', {}, `${WORLD_NAME} can be played today, and it is not finished. The main story runs across four big islands, with small ones in between, and it stops at the end of what has been written so far. Every island has been drawn again in our own style, and every class has a new skill tree. Days turn to night, the weather changes, and people keep their own hours. New islands, new story and new things to wear and swing keep being added.`),
       h('ul.sf-counts', { 'aria-label': 'What is in the game so far' }, counts().map(([n, what]) => h('li', {}, h('b', {}, String(n)), what)))),
     ...PARTS.filter((p) => p[0].startsWith('Where')).concat(PARTS.filter((p) => !p[0].startsWith('Where'))).map(([name, about, list]) => part(name, h('p.sf-fine', {}, about), h('ul.sf-notes', {}, list.map(([n, what, href]) => h('li', {}, link(n, href), `${/^[A-Z]/.test(what) ? '. ' : ' '}${what}`))))),
     part('Music', h('p.sf-fine', {}, 'Shortened and made smaller so that it loads quickly.'), tunes), h('p.sf-credend', {}, 'Thank you for playing.', ink('swirl'))));
