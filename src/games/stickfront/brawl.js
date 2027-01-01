@@ -52,49 +52,49 @@ export const SKILLS = {
   // ---------- the special buttons ----------
   // seer, elementalist
   ringfire: { name: 'Ring of fire', about: 'All round you, and it keeps burning', move: 'spin', el: 'fire', icon: 'ring', do: 'nova', dmg: 16, wait: 8, r: 118, push: 200, burn: 5, color: '#ff9a3c' },
-  icewalk: { name: 'Winter walks', about: 'Ice comes up out of the ground, one spike after another, away from you', move: 'stomp', icon: 'spikes', do: 'wave', n: 6, gap: 46, dmg: 15, wait: 8, r: 28, slow: 2.6, lift: 150, color: '#a8e8ff' },
+  icewalk: { name: 'Winter walks', about: 'Ice comes up out of the ground, one spike after another, away from you', move: 'sweep', icon: 'spikes', do: 'wave', n: 6, gap: 46, dmg: 15, wait: 8, r: 28, slow: 2.6, lift: 150, color: '#a8e8ff' },
   teeth:   { name: 'Stone teeth', about: 'The ground bites three of them, and throws them up', move: 'stomp', icon: 'slam', do: 'strike', n: 3, dmg: 24, wait: 9, r: 50, far: 380, lift: 440, color: '#d9b48a' },
-  cyclone: { name: 'Cyclone', about: 'Everybody near you goes round, and then up', move: 'spin', icon: 'whirl', do: 'nova', dmg: 20, wait: 8, r: 130, push: 40, lift: 480, color: '#dff6ff' },
+  cyclone: { name: 'Cyclone', about: 'Everybody near you goes round, and then up', move: 'stir', icon: 'whirl', do: 'nova', dmg: 20, wait: 8, r: 130, push: 40, lift: 480, color: '#dff6ff' },
   // seer, dark wizardry
-  raise:   { name: 'Get up', about: 'Somebody made of bones gets up and fights for you for 14 seconds', move: 'raise', icon: 'skull', do: 'call', pal: 'bones', wait: 12, secs: 14, color: '#9dff8a' },
+  raise:   { name: 'Get up', about: 'Somebody made of bones gets up and fights for you for 14 seconds', move: 'exhume', icon: 'skull', do: 'call', pal: 'bones', wait: 12, secs: 14, color: '#9dff8a' },
   hex:     { name: 'Bad luck', about: 'For 6 seconds, everybody is slow and takes half as much again', move: 'conduct', icon: 'eye', do: 'slow', wait: 15, secs: 6, mark: 1, color: '#b58aff' },
-  graveyard: { name: 'Hands', about: 'They come up out of the floor, and they hold on', move: 'stomp', icon: 'palms', do: 'strike', n: 4, dmg: 16, wait: 10, r: 42, far: 420, fx: ['stun', 1, 2], color: '#9dff8a' },
+  graveyard: { name: 'Hands', about: 'They come up out of the floor, and they hold on', move: 'beckon', icon: 'palms', do: 'strike', n: 4, dmg: 16, wait: 10, r: 42, far: 420, fx: ['stun', 1, 2], color: '#9dff8a' },
   harvest: { name: 'Harvest', about: 'Takes a little from everybody near you, and gives it to you as health', move: 'gather', icon: 'drop', do: 'nova', dmg: 16, wait: 12, r: 130, push: -60, leech: 4, color: '#9dff8a' },
   // seer, astromancer
   gravity: { name: 'Gravity', about: 'Everybody comes here. They have no say in it', move: 'yank', icon: 'gather', do: 'pull', all: 1, dmg: 12, wait: 10, far: 300, stun: 1.2, color: '#c9a4ff' },
-  blink:   { name: 'Blink', about: 'Be over there instead', move: 'dive', icon: 'wing', do: 'dash', wait: 5, go: 720, safe: .4, blink: 1 },
-  meteor:  { name: 'Falling star', about: 'Big. Hot. From above', move: 'callsky', el: 'fire', icon: 'comet', do: 'strike', dmg: 40, wait: 11, r: 90, far: 420, color: '#ff9a3c' },
-  moons:   { name: 'Three small moons', about: 'They go round you for 8 seconds, and they do not stop for anybody', move: 'raise', icon: 'circle', do: 'field', wait: 14, secs: 8, r: 84, dmg: 10, follow: 1, moons: 3, color: '#e0d0ff' },
+  blink:   { name: 'Blink', about: 'Be over there instead', move: 'step', icon: 'wing', do: 'dash', wait: 5, go: 720, safe: .4, blink: 1 },
+  meteor:  { name: 'Falling star', about: 'Big. Hot. From above', move: 'dragdown', el: 'fire', icon: 'comet', do: 'strike', dmg: 40, wait: 11, r: 90, far: 420, color: '#ff9a3c' },
+  moons:   { name: 'Three small moons', about: 'They go round you for 8 seconds, and they do not stop for anybody', move: 'twirl', icon: 'circle', do: 'field', wait: 14, secs: 8, r: 84, dmg: 10, follow: 1, moons: 3, color: '#e0d0ff' },
   // reaver, weapons master
   whirl:   { name: 'Whirlwind', about: 'All the way round, with the blade out', move: 'spin', icon: 'whirl', do: 'nova', dmg: 30, wait: 6, r: 92, push: 300 },
   cleave:  { name: 'Rising cut', about: 'Everyone near you goes up', move: 'rise', icon: 'rise', do: 'nova', dmg: 16, wait: 7, r: 92, push: 30, lift: 460 },
-  waltz:   { name: 'Sword waltz', about: 'Four steps, four cuts, and nobody can keep up', move: 'dive', icon: 'steps', do: 'flurry', n: 4, dmg: 15, wait: 9, far: 300 },
+  waltz:   { name: 'Sword waltz', about: 'Four steps, four cuts, and nobody can keep up', move: 'waltz', icon: 'steps', do: 'flurry', n: 4, dmg: 15, wait: 9, far: 300 },
   fault:   { name: 'Fault line', about: 'The ground throws three of them', move: 'stomp', icon: 'slam', do: 'strike', n: 3, dmg: 24, wait: 9, r: 50, far: 360, lift: 440, color: '#d9b48a' },
   // reaver, beastmaster
   whistle: { name: 'Whistle', about: 'Your hound comes, and fights beside you for 30 seconds', move: 'roar', icon: 'paw', do: 'call', pal: 'hound', wait: 16, secs: 30, color: '#ffce8a' },
   rope:    { name: 'Lead', about: 'Pulls somebody over to you. If they are too big, it pulls you over to them', move: 'yank', icon: 'hook', do: 'pull', dmg: 12, wait: 7, far: 420, stun: 1.2 },
   pounce:  { name: 'Get them', about: 'Your animal lands on the nearest one. If it is not out, it comes specially', move: 'thrust', icon: 'kick', do: 'sic', dmg: 30, wait: 7, far: 440, stun: 1.4, color: '#ffce8a' },
-  stampede: { name: 'Stampede', about: 'Four of its friends, going that way', move: 'roar', icon: 'wing', do: 'herd', n: 4, dmg: 17, wait: 12, speed: 380, push: 300, color: '#ffce8a' },
+  stampede: { name: 'Stampede', about: 'Four of its friends, going that way', move: 'onward', icon: 'wing', do: 'herd', n: 4, dmg: 17, wait: 12, speed: 380, push: 300, color: '#ffce8a' },
   // reaver, wraith
-  vanish:  { name: 'Not here', about: 'You leave a smoky one of you behind for them to hit, and for 4 seconds nobody can see the real one. Your first hit does more than double', move: 'dive', icon: 'feather', do: 'hide', wait: 12, secs: 4, leaves: { secs: 4, tough: 30, dmg: 12, r: 84, color: '#a99ad8' }, color: '#a99ad8' },
-  behindyou: { name: 'Behind you', about: 'You are behind the nearest one. They find out the hard way', move: 'dive', icon: 'steps', do: 'flurry', n: 1, behind: 1, dmg: 32, wait: 7, far: 380 },
-  knifework: { name: 'Everywhere at once', about: 'Seven cuts, and nobody sees all of them', move: 'dive', icon: 'crescent', do: 'flurry', n: 7, dmg: 9, wait: 11, far: 320 },
+  vanish:  { name: 'Not here', about: 'You leave a smoky one of you behind for them to hit, and for 4 seconds nobody can see the real one. Your first hit does more than double', move: 'fold', icon: 'feather', do: 'hide', wait: 12, secs: 4, leaves: { secs: 4, tough: 30, dmg: 12, r: 84, color: '#a99ad8' }, color: '#a99ad8' },
+  behindyou: { name: 'Behind you', about: 'You are behind the nearest one. They find out the hard way', move: 'pounceon', icon: 'steps', do: 'flurry', n: 1, behind: 1, dmg: 32, wait: 7, far: 380 },
+  knifework: { name: 'Everywhere at once', about: 'Seven cuts, and nobody sees all of them', move: 'needle', icon: 'crescent', do: 'flurry', n: 7, dmg: 9, wait: 11, far: 320 },
   smoke:   { name: 'Smoke', about: 'Everybody near you coughs, and for a moment you are not there', move: 'shove', icon: 'air', do: 'nova', dmg: 8, wait: 12, r: 140, push: 0, fx: ['stun', 1, 1.5], hide: 1.5, color: '#8a80a8' },
   // lampbearer, wardkeeper
-  kindle:  { name: 'Kindle', about: 'Light goes into your weapon for 8 seconds. It hits harder, and whatever it hits burns', move: 'raise', icon: 'fire', do: 'light', wait: 14, secs: 8, color: '#ffe89a' },
-  shieldrush: { name: 'Shield rush', about: 'Straight through them, shield first. A better shield hits harder', bash: 1, move: 'dive', icon: 'ram', do: 'dash', wait: 6, go: 520, safe: .45, dmg: 24, push: 300 },
+  kindle:  { name: 'Kindle', about: 'Light goes into your weapon for 8 seconds. It hits harder, and whatever it hits burns', move: 'ignite', icon: 'fire', do: 'light', wait: 14, secs: 8, color: '#ffe89a' },
+  shieldrush: { name: 'Shield rush', about: 'Straight through them, shield first. A better shield hits harder', bash: 1, move: 'ram', icon: 'ram', do: 'dash', wait: 6, go: 520, safe: .45, dmg: 24, push: 300 },
   judgement: { name: 'Judgement', about: 'A hammer made of light. It lands on somebody', move: 'slam', icon: 'slam', do: 'strike', dmg: 32, wait: 7, r: 54, far: 380, color: '#ffe89a' },
-  thorns:  { name: 'Shining armour', about: 'Half damage for 6 seconds, and it hurts to hit you', move: 'raise', icon: 'thorns', do: 'guard', wait: 14, secs: 6, take: .5, spikes: 12 },
+  thorns:  { name: 'Shining armour', about: 'Half damage for 6 seconds, and it hurts to hit you', move: 'brace', icon: 'thorns', do: 'guard', wait: 14, secs: 6, take: .5, spikes: 12 },
   // lampbearer, mender
   prayer:  { name: 'Prayer', about: '22 health back', move: 'kneel', icon: 'heart', do: 'mend', wait: 14, hp: 22 },
-  warmth:  { name: 'Warm circle', about: 'Stand in it and it mends you. Anybody else gets warmer than they like', move: 'kneel', icon: 'circle', do: 'field', wait: 15, secs: 6, r: 96, heal: 3, dmg: 4, color: '#ffe89a' },
-  bolster: { name: 'Chin up', about: 'For 7 seconds you hit harder, and everything hurts a third less', move: 'roar', icon: 'star', do: 'bold', wait: 15, secs: 7, take: .67, color: '#ffc9d8' },
-  sanctuary: { name: 'Sanctuary', about: 'Nothing can touch you for 2 seconds', move: 'raise', icon: 'house', do: 'guard', wait: 13, secs: 2, take: 0 },
+  warmth:  { name: 'Warm circle', about: 'Stand in it and it mends you. Anybody else gets warmer than they like', move: 'cradle', icon: 'circle', do: 'field', wait: 15, secs: 6, r: 96, heal: 3, dmg: 4, color: '#ffe89a' },
+  bolster: { name: 'Chin up', about: 'For 7 seconds you hit harder, and everything hurts a third less', move: 'rally', icon: 'star', do: 'bold', wait: 15, secs: 7, take: .67, color: '#ffc9d8' },
+  sanctuary: { name: 'Sanctuary', about: 'Nothing can touch you for 2 seconds', move: 'shelter', icon: 'house', do: 'guard', wait: 13, secs: 2, take: 0 },
   // lampbearer, sunslinger
   lightfall: { name: 'Lightfall', about: 'A pillar of light, on whoever is nearest', move: 'callsky', icon: 'beam', do: 'strike', dmg: 30, wait: 6, r: 46, far: 440, color: '#ffe89a' },
   sunlance: { name: 'Sun lance', about: 'One long bright throw, through everybody in the way', icon: 'beam', do: 'bolt', dmg: 34, wait: 7, speed: 760, pierce: 1, push: 240, color: '#ffe89a' },
   lamp:    { name: 'Lighthouse', about: 'A small lamp that throws light at people for 9 seconds', move: 'plant', icon: 'lamp', do: 'lamp', wait: 14, secs: 9, dmg: 8, every: .75, far: 330, color: '#ffe89a' },
-  dawn:    { name: 'Dawn', about: 'Six pillars of light, wherever they are', move: 'callsky', icon: 'dawn', do: 'strike', n: 6, dmg: 24, wait: 13, r: 46, far: 560, color: '#ffe89a' },
+  dawn:    { name: 'Dawn', about: 'Six pillars of light, wherever they are', move: 'sunrise', icon: 'dawn', do: 'strike', n: 6, dmg: 24, wait: 13, r: 46, far: 560, color: '#ffe89a' },
   // the dares: one for each class, and every one of them costs you something
   lastdrop: { name: 'Every last drop', about: 'Spends all the life energy you have. The more there was, the bigger it lands', move: 'gather', icon: 'emptied', dare: 1, do: 'spend', price: 8, dmg: 80, wait: 16, r: 74, far: 460, color: '#d9b0ff' },
   guarddown: { name: 'Guard down', about: 'You hit much harder for 6 seconds. You can not block, and everything hurts more', move: 'fling', icon: 'split', dare: 1, do: 'dare', price: 4, wait: 15, bare: 6, hits: 1.6, hurts: 1.35 },
@@ -127,7 +127,7 @@ export const TREES = {
     { k: 'elementalist', name: 'Elementalist', about: 'Fire, frost, stone and wind', attack: 'elements', skills: ['ringfire', 'icewalk', 'teeth', 'cyclone'], passive: 'badweather', crown: 'weather' },
     { k: 'dark', name: 'Dark Wizardry', about: 'The ones who got up again', attack: 'gravebolt', skills: ['raise', 'hex', 'graveyard', 'harvest'], passive: 'reaper', crown: 'legion' },
     { k: 'astromancer', name: 'Astromancer', about: 'Stars, and what pulls on them', attack: 'seeker', skills: ['gravity', 'blink', 'meteor', 'moons'], passive: 'echo', crown: 'twice' }] },
-  reaver: { attacks: ['longsword', 'longbow'], mid: 'showoff', dare: 'guarddown', knack: { name: 'Temper', icon: 'vein', about: 'Every hit you land or take gives you life energy. When it is full, your next special hits far harder' }, limbs: [
+  reaver: { attacks: ['longsword', 'longbow'], mid: 'showoff', dare: 'guarddown', knack: { name: 'Temper', icon: 'vein', about: 'Every hit you land or take gives you life energy. When it is full, your next special hits far harder. Anybody close enough to touch hurts you less, because you are used to it' }, limbs: [
     { k: 'weapons', name: 'Weapons Master', about: 'Better at it than they are', attack: 'airstrike', skills: ['whirl', 'cleave', 'waltz', 'fault'], passive: 'wrecker', crown: 'fourth' },
     { k: 'beast', name: 'Beastmaster', about: 'Never fights alone', attack: 'spear', skills: ['whistle', 'rope', 'pounce', 'stampede'], passive: 'goodboy', crown: 'pack' },
     { k: 'wraith', name: 'Wraith', about: 'From behind, and then gone', attack: 'knives', skills: ['vanish', 'behindyou', 'knifework', 'smoke'], passive: 'backstab', crown: 'nobody' }] },
@@ -201,7 +201,7 @@ export const ofLight = (S) => !!S?.light || S?.held === 'staff' || S?.held === '
 /** The stamina bar goes from 0 to 1. fill, still: how much comes back each second, moving and standing. wait: how long after using some. dodge, near: what a dodge costs, and what a very close one gives back. enough: how much you need before you stop being out of breath. tired: what a swing is worth until then. land: what hitting somebody gives back. */
 export const BREATH = { fill: .13, still: .19, wait: .7, dodge: .18, near: .09, enough: .25, tired: .75, land: .015 };
 /** What the knacks give, all of it life energy: a Reaver's hit landed and hit taken, a Lampbearer's spare health, and a Lampbearer's block (and how much of the blow goes back). */
-const KNACK = { gave: 2, took: 7, spare: 1, kept: 5, back: 1 };
+const KNACK = { hide: .82, gave: 2, took: 7, spare: 1, kept: 5, back: 1 };
 /** Getting it back, a little at a time, once you've stopped using it. */
 export function catchBreath(B, dt, still, lungs) { if ((B.rest -= dt) > 0 || B.left >= 1) return; B.left = Math.min(1, B.left + dt * (still ? BREATH.still : BREATH.fill) * (lungs ? 1.35 : 1)); if (B.left > BREATH.enough) B.out = false; }
 /** What one swing (or one arrow) costs: slow, heavy things cost more. */
@@ -560,7 +560,7 @@ export class Brawl {
       const quick = this.t - q.blockAt < .22, toll = dmg * GUARD[q.ward].toll, arms = q.ward !== 'ward'; if (quick || (arms ? this.breath.left * USUAL_BREATH * this.chest : q.force) >= toll * g.brace) { q.safe = .25; if (quick && by && !by.you) q.ripe = .9; if (g.knack === 'lampbearer') { this.fuel(KNACK.kept * (quick ? 1.5 : 1)); const back = Math.max(6, dmg / SMALL * KNACK.back) * (quick ? 1.5 : 1) * this.power; if (g.kept) this.blast(q.u.x, q.u.y - 20, 104, back * 2, 0, 240, 'nova', '#ffe89a'); else if (by && !by.you && Math.abs(by.u.x - q.u.x) < 130) this.hurt(by, back, 0, null); } if (!quick) { if (arms) this.tire(toll * g.brace / USUAL_BREATH); else q.force -= toll * g.brace; } else { if (arms) this.breath.left = Math.min(1, this.breath.left + .08); q.force = Math.min(q.maxForce, q.force + 2); if (by && !by.you) { by.act = null; by.rest = 1.5; if (by.rush) this.daze(by, 1.8); else by.open = Math.max(by.open ?? 0, 1.3); by.u.vx = by.u.face * -(by.F?.heavy ? 60 : 200); } } if (by?.trick === 'look' && by.hp > 0) { this.tricked(by); this.daze(by, 2, '...?'); } q.u.vx = Math.sign(push) * 60; const whole = Math.max(1, Math.round(dmg * g.take)), past = quick || !arms ? 0 : Math.min(q.hp - 1, Math.round(dmg * (1 - g.stop) * g.take)); q.hp -= past; this.events.push(['block', q, quick, by, whole - past, past]); return; } // what gets past a shield never finishes you off
       q.block = false; if (q.ward === 'ward') q.force = 0; else Object.assign(this.breath, { left: 0, out: true, rest: BREATH.wait }); q.broken = 1.2; dmg *= .5; this.events.push(['broken', q]);
     }
-    if (q.you && q.carry) this.let(); const u = q.u; let n = Math.max(1, Math.round(dmg * (q.guard > 0 ? q.take : 1) * (q.you ? (q.shade ?? 1) * g.take * (q.u.ground ? 1 : g.float) : 1) * (.92 + this.rng() * .16)));
+    if (q.you && q.carry) this.let(); const u = q.u; let n = Math.max(1, Math.round(dmg * (q.guard > 0 ? q.take : 1) * (q.you ? (q.shade ?? 1) * g.take * (q.u.ground ? 1 : g.float) * (g.knack === 'reaver' && by && Math.abs(by.u.x - u.x) < 120 ? KNACK.hide : 1) : 1) * (.92 + this.rng() * .16)));
     if (q.you && q.bare > 0) n = Math.round(n * q.dared.hurts); if (q.you && q.cheek > 0) { q.cheek = 0; push = 0; q.force = q.maxForce; this.blast(u.x, u.y - 20, 130, (g.kept ? 90 : 60) * this.power, 0, 260, 'nova', '#ffe89a'); this.events.push(['turned', q, by]); }
     if (q.you && g.knack === 'reaver') this.fuel(KNACK.took);
     if (q.side) this.dealt[mine ? 'you' : 'pals'] += Math.min(n, q.hp);

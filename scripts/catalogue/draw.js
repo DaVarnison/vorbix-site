@@ -2,7 +2,7 @@
 import { armArt, bitArt, fitArt, glyph, itemArt, medalArt } from '../../src/games/stickfront/icons.js';
 import { ARMS, BITS, FITS, STATUS, chance, specOf } from '../../src/games/stickfront/wares.js';
 import { GOODS, JOBS, MEDALS, PARTS_BAG, SHOPS, TREASURES, WORLD } from '../../src/games/stickfront/quest.js';
-import { CALLINGS, FOES, PASSIVES, PATHS, SHARED, SKILLS, ofLight, spell, sweat } from '../../src/games/stickfront/brawl.js';
+import { CALLINGS, FOES, PASSIVES, PATHS, SHARED, SKILLS, TREES, ofLight, spell, sweat } from '../../src/games/stickfront/brawl.js';
 import { RUNS, THINGS as LYING, runOf } from '../../src/games/stickfront/runs.js';
 import { thingPicture } from '../../src/games/stickfront/world/arena.js';
 import { GOALS } from '../../src/games/stickfront/goals.js';
@@ -53,16 +53,18 @@ const MEDALED = Object.fromEntries(Object.keys(WORLD).map((k) => [WORLD[k].name.
 /** The island a thing belongs to, from where it's lying or from the words about how you get it. */
 const home = (k, how, shop) => lying(k)?.isle ?? Object.entries({ ...MEDALED, everrise: 'Everrise', 'crow\u2019s rest': "The Crow's Rest", 'red camp': 'Rootholm', 'lost post': 'Highcrown' }).find(([n]) => `${how} ${shop}`.toLowerCase().includes(n))?.[1];
 
+const whose = (q) => (q.line ? `${CALLINGS[q.cls].name}, ${TREES[q.cls].limbs.find((l) => l.k === q.line).name}` : '');
+
 export function gather() {
   const { chapters, quests, letters } = story();
   const LOOK = { skin: '#f0b98d', hair: '#5a3420', cut: 'messy', head: 'pebble', trim: '#6b4630' };
-  for (const [k, f] of Object.entries(FITS)) put('outfits', k, f.name, { start: 'From the start', shop: 'Sold' }[f.from] ?? (lying(k) || /chest|Sandspire\u2019s small|parcel/.test(f.how) ? 'Found' : 'Rewards'), f.about, [['How you get it', f.how], ['Island', home(k, f.how, '')], ['Room', lying(k)?.room], ['Price', coins(f.price ?? GOODS[k]?.price)], ['Sold at', soldAt(k)]], () => fitArt(k, LOOK), { isle: f.from === 'start' ? undefined : home(k, f.how, '') });
-  for (const [k, a] of Object.entries(ARMS)) put('weapons', k, a.name, CALLINGS[a.cls]?.name ?? 'Anyone', a.about, [['How you get it', a.how], ['Blows', `${RUNS[runOf(a)].name}. ${RUNS[runOf(a)].about}`], ['Damage', `${a.dmg}`], ['Time between hits', `${a.wait} s`], ['Damage a second', (a.dmg / a.wait).toFixed(1)], ['Reach', `${a.reach} steps`], ['Extra', a.fx ? `${chance(a.fx)}. ${STATUS[a.fx[0]]?.[1] ?? ''}` : ''], ['Price', coins(a.price)], ['Sold at', soldAt(k)]], () => armArt(k));
+  for (const [k, f] of Object.entries(FITS)) put('outfits', k, f.name, { start: 'From the start', shop: 'Sold', drop: 'Made for a class' }[f.from] ?? (lying(k) || /chest|Sandspire\u2019s small|parcel/.test(f.how) ? 'Found' : 'Rewards'), f.about, [['Made for', whose(f)], ['How you get it', f.how], ['Island', home(k, f.how, '')], ['Room', lying(k)?.room], ['Price', coins(f.price ?? GOODS[k]?.price)], ['Sold at', soldAt(k)]], () => fitArt(k, LOOK), { isle: f.from === 'start' ? undefined : home(k, f.how, '') });
+  for (const [k, a] of Object.entries(ARMS)) put('weapons', k, a.name, CALLINGS[a.cls]?.name ?? 'Anyone', a.about, [['Made for', whose(a)], ['How you get it', a.how], ['Blows', `${RUNS[runOf(a)].name}. ${RUNS[runOf(a)].about}`], ['Damage', `${a.dmg}`], ['Time between hits', `${a.wait} s`], ['Damage a second', (a.dmg / a.wait).toFixed(1)], ['Reach', `${a.reach} steps`], ['Extra', a.fx ? `${chance(a.fx)}. ${STATUS[a.fx[0]]?.[1] ?? ''}` : ''], ['Price', coins(a.price)], ['Sold at', soldAt(k)]], () => armArt(k));
   for (const k of [...Object.keys(FURNITURE), ...Object.keys(HANGINGS)]) { const q = thingFor(k); put('items', `home-${k}`, q.name, q.rare ? 'Rare furniture' : 'Furniture', q.say, q.rare ? [['How rare', RARITY[q.rare][0]], ['How you get it', 'Chests, bosses and other fights, jobs, and brass birds, now and then']] : [['Price', coins(q.price)], ['Sold at', 'The plans in your own house']], () => pieceArt(q.set)); }
   const at = {}; for (const [w, W] of Object.entries(WORLD)) for (const t of W.items ?? []) at[t.id] = W.name;
   for (const [k, [name, about]] of Object.entries(PARTS_BAG)) put('items', k, name, 'Materials', about, [], () => itemArt(k));
   for (const [k, v] of Object.entries(GOODS)) if (!ARMS[k] && !FITS[k] && !BITS[k]) put('items', k, v.name, { kit: 'Upgrades', bag: 'Potions' }[v.kind] ?? 'Shop things', v.about, [['Price', coins(v.price)], ['Sold at', soldAt(k)]], () => itemArt(k));
-  for (const [k, b] of Object.entries(BITS)) put('items', k, b.name, { Hat: 'Hats', Chest: 'Chest pieces', Back: 'Back pieces', Shield: 'Shields' }[b.slot], b.about, [['What it does', specOf(k).map(([n, v]) => `${n} ${v}`).join(', ')], ['How you get it', b.how], ['Room', lying(k)?.room], ['Price', coins(b.price)], ['Sold at', soldAt(k)]], () => bitArt(k, LOOK), { isle: home(k, b.how, '') });
+  for (const [k, b] of Object.entries(BITS)) put('items', k, b.name, { Hat: 'Hats', Chest: 'Chest pieces', Back: 'Back pieces', Shield: 'Shields' }[b.slot], b.about, [['What it does', specOf(k).map(([n, v]) => `${n} ${v}`).join(', ')], ['Made for', whose(b)], ['How you get it', b.how], ['Room', lying(k)?.room], ['Price', coins(b.price)], ['Sold at', soldAt(k)]], () => bitArt(k, LOOK), { isle: home(k, b.how, '') });
   for (const [k, [name, about]] of Object.entries(TREASURES)) if (!/^((jour|leaf|song|scrap|page|note|bonk|face)\d|reply)/.test(k)) put('items', k, name, 'Story things', about, [['Found on', at[k]]], () => itemArt(k), { isle: at[k] });
   const DOES = { roll: 'Rolls through a few of them', pot: 'Breaks on the first one it hits, and may have something in it', boom: 'Goes off a moment after you touch it' };
   for (const [k, t] of Object.entries(LYING)) put('items', `lying-${k}`, t.name, 'Things to throw', '', [['In a fight', DOES[t.do]], ['Damage', `${t.dmg}`]], () => thingPicture(k, 3)); put('items', 'lying-cart', 'Turnip cart', 'Things to throw', 'Not for throwing. For looking after.', [], () => thingPicture('cart', 2));

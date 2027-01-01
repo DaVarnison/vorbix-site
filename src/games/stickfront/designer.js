@@ -2,7 +2,7 @@
 import { CALLINGS, HARD, TREES } from './brawl.js';
 import { GOODS, LOOKS } from './quest.js';
 import { btn, h, ink } from './ui.js';
-import { FITS, closet } from './wares.js';
+import { BITS, FITS, closet } from './wares.js';
 import { loosePage, marker } from './book.js';
 import { glyph, portrait } from './icons.js';
 
@@ -29,7 +29,7 @@ export function designer({ look, name, hats = [], fits = [], touched, spin, done
   const wearing = (k, v) => (k === 'extra' ? { [v]: !look[v] } : k === 'outfit' ? { outfit: v, hat: 'own' } : ['wear', 'top', 'trim', 'legs'].includes(k) && (look.outfit || (look.chest && k !== 'legs')) ? { [k]: v, ...(look.outfit ? { outfit: null } : null), ...(k === 'legs' ? null : { chest: null }), ...(look.hat === 'own' ? { hat: 'band' } : null) } : { [k]: v });
   const resting = () => trial(PAGES[page][0] === 'Hair' ? { ...look, hat: 'bare' } : null); // nobody can see your hair under a hat
   const row = (label, k, view) => {
-    const list = k === 'outfit' ? closet({ fits }).map((q) => [q, FITS[q].name, FITS[q].how]) : [...LOOKS[k].map((q) => (Array.isArray(q) ? q : [q])), ...(k === 'hat' ? hats.map((q) => [q, GOODS[q].name]) : [])], dab = view === 'dab', cloth = ['wear', 'top', 'trim', 'legs'].includes(k), on = (v) => (k === 'extra' ? look[v] : look[k] === v && !(cloth && (look.outfit || (look.chest && k !== 'legs'))));
+    const list = k === 'outfit' ? closet({ fits }).map((q) => [q, FITS[q].name, FITS[q].how]) : [...LOOKS[k].map((q) => (Array.isArray(q) ? q : [q])), ...(k === 'hat' ? hats.map((q) => [q, (GOODS[q] ?? BITS[q]).name]) : [])], dab = view === 'dab', cloth = ['wear', 'top', 'trim', 'legs'].includes(k), on = (v) => (k === 'extra' ? look[v] : look[k] === v && !(cloth && (look.outfit || (look.chest && k !== 'legs'))));
     return h(`.sf-mkrow.${k}`, {}, k === 'outfit' ? null : h('h3', {}, label), h(dab ? '.sf-mkdabs' : `.sf-mkcards.${view}`, { role: 'group', 'aria-label': label }, list.map(([v, n, how], i) => { const go = () => ({ ...look, ...wearing(k, v), ...(PAGES[page][0] === 'Hair' ? { hat: 'bare' } : null) });
       return btn(`${dab ? 'sf-dab' : 'sf-mkcard'}${on(v) ? '.on' : ''}`, dab ? '' : [portrait(k === 'extra' ? { ...look, [v]: true } : go(), view), h('span', {}, n)], () => { Object.assign(look, wearing(k, v)); open(page, false, true); box.querySelector(`.sf-mkrow.${k}`).querySelectorAll('button')[i].focus({ preventScroll: true }); touched(); },
         { 'aria-pressed': String(!!on(v)), style: dab ? `--c:${v}` : `--lean:${[-1.2, .8, -.5, 1.3, .3][i % 5]}deg`, ...(how ? { title: how } : null), ...(dab ? { 'aria-label': `${label} ${i + 1}` } : null), onpointerenter: (e) => { if (e.pointerType !== 'touch') trial(go()); }, onpointerleave: resting }); })));

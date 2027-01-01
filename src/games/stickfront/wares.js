@@ -1,5 +1,6 @@
 // Everything you can wear and everything you can hit people with: what it's called, where it comes from, how it looks and what it does.
-// from: start (free), shop (coins), unlock (for doing something) or find (lying about somewhere).
+// from: start (free), shop (coins), unlock (for doing something), find (lying about somewhere) or drop (made for one class: see sets.js).
+import { MADE, SETS } from './sets.js';
 import { RATINGS } from './stats.js';
 
 /** What an outfit covers, in the words folk.js uses. Anything an outfit leaves out isn't there. */
@@ -53,6 +54,7 @@ export const FITS = {
   lightsoff: O('find', 'Lights-off coat', 'The room with the lights off', { wear: 'coat', top: '#e8ecf0', trim: '#aab6c6', legs: '#4c5a6a', boots: '#3a3f50', pat: 'patch', patCol: '#aab6c6', hat: 'goggles', hatCol: '#5a3b2a' }),
   miner: O('find', 'Deep miner', 'Past the river of fire', { wear: 'vest', top: '#c98a5e', trim: '#5a4a42', legs: '#4c4a5c', boots: '#2f2430', belt: '#e8b23a', hat: 'lamp', hatCol: '#e8b23a' }),
   crows: O('find', 'All the crows', 'The Crow’s Rest vault', { wear: 'coat', top: '#2b2438', trim: '#5b4bb5', legs: '#231c2c', boots: '#231c2c', pat: 'feather', patCol: '#40365a', cape: '#231c2c', hat: 'beak', hatCol: '#2b2438' }),
+  ...Object.fromEntries(SETS.map(({ fit: [k, name, about, parts], how, cls, line }) => [k, { ...O('drop', name, `${how}. ${about}`, parts), cls, line }])),
 };
 
 /**
@@ -65,6 +67,7 @@ export const SPEC = {
   adventurer: ['Padded', { hp: 2.5, def: 3, either: 3 }], bridgehand: ['Padded', { hp: 8, grip: 30 }], greenleaf: ['Light', { drink: .5, force: 4 }], lastoff: ['Plated', { def: 12, rest: 2 }], leaning: ['Light', { force: 6, luck: 6 }], goodguest: ['Plated', { def: 16, hp: 4 }], wayfarer: ['Padded', { coins: 20, hp: 4, nimble: 6 }], buttons: ['Light', { coins: 25, luck: 6 }], crumbs: ['Light', { nimble: 10, force: 2 }], norman: ['Plated', { def: 18 }],
   lampasker: ['Light', { force: 5, speed: 4 }], firstover: ['Padded', { hp: 6, luck: 8 }], bellringer: ['Light', { drink: .5, hp: 4 }], stringarcher: ['Light', { luck: 8, nimble: 8 }], ropewarden: ['Plated', { def: 12, grip: 30 }],
   keeper: ['Light', { nimble: 10, speed: 6 }], goatsuit: ['Padded', { hp: 8, nimble: 6 }], moth: ['Light', { nimble: 12, force: 2 }], oilskin: ['Padded', { def: 12, grip: 30 }], redsail: ['Light', { luck: 10, speed: 6 }], underroot: ['Light', { rest: 3, force: 2 }], goldleaf: ['Light', { force: 4, def: 6 }], lightsoff: ['Padded', { speed: 10, hp: 4 }], miner: ['Padded', { hp: 12 }], crows: ['Light', { luck: 12, nimble: 6 }],
+  ...Object.fromEntries(SETS.map(({ fit: [k, , , parts, fx] }) => [k, [parts.wear === 'plate' ? 'Plated' : parts.fur || parts.wear === 'apron' ? 'Padded' : 'Light', fx]])),
 };
 /**
  * Single pieces, for when you aren't wearing a whole outfit. slot: where it goes. parts: how it looks, in the words folk.js uses, and anything it leaves out stays your own.
@@ -116,6 +119,7 @@ export const BITS = {
   ringboard: P('Shield', 'shop', 'Plank shield', 'Runa’s trade hall, Emberfell', 'It was a very good door', { block: 88, def: 10, grip: -20, hp: 7 }, { shield: 'plank', col: '#a8703f' }, 70),
   foldout: P('Shield', 'shop', 'Fold-out shield', 'Everrise', 'It is the size of a coin until it hears shouting', { block: 90, def: 10, grip: 40 }, { shield: 'fold', col: '#3a4460' }, 110),
   noticeboard: P('Shield', 'unlock', 'Bit of the job board', 'Five jobs off the boards', 'One of the papers still says LOST: HAT', { block: 84, def: 8, coins: 12 }, { shield: 'board', col: '#b98a55' }),
+  ...Object.fromEntries(SETS.flatMap(({ hat: [k, name, about, fx, parts], chest: [k2, name2, about2, fx2, parts2, made], how, cls, line }) => [[k, { ...P('Hat', 'drop', name, how, about, fx, parts), cls, line }], [k2, { ...P('Chest', 'drop', name2, how, about2, fx2, parts2, undefined, made), cls, line }]])),
 };
 /** The places a piece can go. */
 export const PLACES = ['Hat', 'Chest', 'Back', 'Shield'];
@@ -129,12 +133,15 @@ export const pieces = (s, slot) => [...new Set(s.hats ?? [])].filter((k) => Obje
 export const OWN_HAT = { hp: 4 };
 /** What one thing does, whether it's an outfit or a piece. */
 /** Some things give you more of whichever you run on: life energy, or stamina. */
-const suits = ({ either, ...fx }, cls) => (either ? { ...fx, [cls === 'reaver' ? 'stamina' : 'force']: either } : fx);
+export const suits = ({ either, ...fx }, cls) => {
+  const out = either ? { ...fx, [cls === 'reaver' ? 'stamina' : 'force']: either } : { ...fx }, turn = (a, b, n = 1) => { if (a in out && !(b in out)) { out[b] = out[a] * n; delete out[a]; } };
+  if (cls === 'reaver') { turn('force', 'stamina'); turn('drink', 'rest', 4); } else if (cls) turn('stamina', 'force'); return out; // made for somebody else, and taken in to fit you
+};
 export const fxOf = (k) => (k && typeof k === 'object' ? k : SPEC[k]?.[1] ?? (Object.hasOwn(BITS, k ?? '') ? BITS[k].fx : {}));
 /** Everything you've got on that does something: the outfit, or your chest and back, and then your hat. */
 export function wearing(s) {
   const L = s.look ?? {}, F = Object.hasOwn(FITS, L.outfit ?? '') ? FITS[L.outfit] : null, mine = (k, slot) => pieces(s, slot).includes(k);
-  return [...(F ? [suits(fxOf(L.outfit), s.cls)] : [mine(L.chest, 'Chest') && fxOf(L.chest), mine(L.back, 'Back') && fxOf(L.back)]), F?.hat && L.hat === 'own' ? OWN_HAT : mine(L.hat, 'Hat') && fxOf(L.hat), BEARERS.includes(s.cls) && (mine(L.shield, 'Shield') ? fxOf(L.shield) : FIRST_SHIELD)].filter(Boolean);
+  const fit = (k) => suits(fxOf(k), s.cls); return [...(F ? [fit(L.outfit)] : [mine(L.chest, 'Chest') && fit(L.chest), mine(L.back, 'Back') && fit(L.back)]), F?.hat && L.hat === 'own' ? OWN_HAT : mine(L.hat, 'Hat') && fit(L.hat), BEARERS.includes(s.cls) && (mine(L.shield, 'Shield') ? fxOf(L.shield) : FIRST_SHIELD)].filter(Boolean);
 }
 /** Several of them as one, to compare with. */
 export const together = (l) => { const out = {}; for (const fx of l) for (const [k, n] of Object.entries(fx)) out[k] = (out[k] ?? 0) + n; return out; };
@@ -142,7 +149,7 @@ export const together = (l) => { const out = {}; for (const fx of l) for (const 
 /** The same thing in words, for a label: [what, how much, is it better than than]. Everything is points out of 100, except what you get for a knockout or a hit. */
 const plus = (n) => `${n < 0 ? '-' : '+'}${Math.abs(n)}`, ORDER = ['block', 'def', 'hp', 'force', 'strength', 'stamina', 'either', 'heal', 'speed', 'luck', 'nimble', 'grip', 'coins', 'rest', 'drink'];
 const NAMED = { hp: 'Health', force: 'Life energy', strength: 'Strength', stamina: 'Stamina', either: 'Life energy or stamina, whichever you use', rest: 'Health for each knockout', drink: 'Life energy every other hit' };
-export const specOf = (k, than) => { const a = fxOf(k), b = fxOf(than); return ORDER.filter((q) => q in a).map((q) => [NAMED[q] ?? RATINGS[q][0], q === 'block' ? `${a[q]}` : plus(q === 'drink' ? a[q] * 2 : a[q]), than === k ? 0 : Math.sign(a[q] - (b[q] ?? 0))]); };
+export const specOf = (k, than, cls) => { const a = cls ? suits(fxOf(k), cls) : fxOf(k), b = cls ? suits(fxOf(than), cls) : fxOf(than); return ORDER.filter((q) => q in a).map((q) => [NAMED[q] ?? RATINGS[q][0], q === 'block' ? `${a[q]}` : plus(q === 'drink' ? a[q] * 2 : a[q]), than === k ? 0 : Math.sign(a[q] - (b[q] ?? 0))]); };
 
 /** What a weapon can do to somebody besides hurt: [name, what happens, colour]. */
 export const STATUS = {
@@ -196,6 +203,7 @@ export const ARMS = {
   nightlight: w('bell', 'shop', 'Night light', 'Sandspire bazaar', 'For people who are not afraid of the dark, but would like to see it.', 12, .38, 9, ['mend', .3, 2], 'holy', { head: 'candle' }, 75),
   noonbell: w('bell', 'shop', 'Noon bell', 'Runa’s trade hall, Emberfell', 'It’s always right once a day.', 18, .5, 10, ['burn', .4, 3], 'holy', { head: 'sun' }, 90),
   lamppost: w('hammer', 'shop', 'Lamp post', 'Highcrown smithy', 'They were replacing it anyway. Probably.', 24, .58, 5, ['burn', .4, 3], 'hammer', { metal: '#ffe08a', band: '#2f3556', size: 1.1 }, 80),
+  ...Object.fromEntries(SETS.map(({ arm: [k, kind, name, about, dmg, wait, reach, fx, held, look, run], how, line }) => [k, { ...w(kind, 'drop', name, how, about, dmg, wait, reach, fx, held, look, undefined, run), line }])),
 };
 export const perSecond = (q) => q.dmg / q.wait;
 /** The plain one of a sort, which you start with. Everything else of that sort is measured against it. */
@@ -231,3 +239,5 @@ export const STOCK = Object.fromEntries([...Object.entries(FITS), ...Object.entr
 /** Shops get new things in this often, in seconds of playing. Something rare is only on the shelf one time in four. */
 export const RESTOCK = 1800;
 export const inStock = (k, clock = 0) => { if (!STOCK[k]?.rare) return true; let n = 7 + Math.floor(clock / RESTOCK) * 31; for (const c of k) n = (n * 33 + c.charCodeAt(0)) >>> 0; n ^= n >>> 7; return n % 4 === 0; };
+/** Who a piece was made for: which limb of the tree, if it was made for one. */
+export const madeFor = (k) => MADE[k] ?? null;

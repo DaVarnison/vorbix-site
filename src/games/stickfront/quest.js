@@ -10,6 +10,7 @@
 //   Lines are [who, words]; 'me' is the player and {me} is their name. See `a` (the helper object) in adventure.js.
 
 import { BREWS } from './brews.js';
+import { SETS } from './sets.js';
 import { STOCK } from './wares.js';
 import { OLD } from './talk.js';
 import { CLOAK, DUEL, FARMERS, SEND, SIXTEEN, TOUR } from './opener.js';
@@ -614,6 +615,7 @@ export const FOLK = {
 /** What they say as you walk past. */
 /** What people in the street say about whatever you've got on. */
 export const REMARKS = {
+  ...Object.fromEntries(SETS.map(({ fit }) => [fit[0], fit[5]])),
   doorstep: ['Nettie made that coat. You can tell by the pockets.'], yard: ['There is grass on your back.'], sleeves: ['Rolled sleeves! Can you lift this?'], frock: ['Is there a fair? Nobody told me there was a fair.'], jumper: ['Good elbows.'], kitchen: ['You have got porridge on you. No, the other side.'],
   captain: ['I have not finished reading your hat.', 'Your hat says it will rain on Thursday.'], sleptin: ['Good morning! It is four in the afternoon.', 'Did the house burn down? Are you all right?'], toobig: ['I had a coat like that. I had THAT coat.', 'Is somebody else in there with you?'],
   raincape: ['Do you know something about the weather?'], sunday: ['Is it a wedding or a funeral?', 'It is Tuesday.'], lamplighter: ['Sorry, your hat is on fire. Oh. It is meant to be.', 'You missed the one outside my house.'], waders: ['How deep is it?'], bees: ['Do NOT open that hat near me.', 'One of them is looking at me.'], stripes: ['You look like a tent. A good tent.'], linen: ['How do you keep it that white?'],
