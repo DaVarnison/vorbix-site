@@ -71,9 +71,9 @@ export const SPEC = {
  * fx: what it does, in the same words as SPEC. A shield has two numbers of its own: block, how much of a hit it stops while it's up, and def, your defence, which works all the time. The big ones cost more stamina. A hat or a back piece is worth one thing and a chest piece two, so a hat, chest and back together keep up with an outfit without beating it.
  * They all live in the save's hats list, which is older than the other slots. A hat counts with any outfit. An outfit covers your chest and back, so those stop counting until it comes off. A shield counts for anybody who carries one.
  */
-const P = (slot, from, name, how, about, fx, parts, price, made) => ({ slot, from, name, how, about, fx, parts, price, made });
+const P = (slot, from, name, how, about, fx, parts, price, made, rare) => ({ slot, from, name, how, about, fx, parts, price, made, ...(rare ? { rare } : null) });
 export const BITS = {
-  straw: P('Hat', 'shop', 'Straw hat', 'Highcrown tailor', 'For the farm in you', { hp: 2 }, {}, 10),
+  straw: P('Hat', 'shop', 'Straw hat', 'Highcrown tailor, now and then', 'I\'m going to be.....!', { hp: 10, force: 10, stamina: 10, strength: 10, block: 10, def: 10, heal: 10, speed: 10, luck: 10, nimble: 10, grip: 10, coins: 10 }, {}, 50, undefined, 1),
   cap: P('Hat', 'shop', 'Felt cap', 'Highcrown tailor', 'A sensible hat', { hp: 3 }, {}, 15),
   hood: P('Hat', 'shop', 'Traveller’s hood', 'Highcrown tailor', 'Keeps the cloud out', { nimble: 4 }, {}, 20),
   bucket: P('Hat', 'shop', 'The good bucket', 'Highcrown armourer', 'It has been washed. The other one is for the goat', { grip: 16 }, { hat: 'bucket', hatCol: '#aab6c6' }, 25),
@@ -209,4 +209,7 @@ export const EARNED = {
 /** Anything you've earned since last time. m: the islands you have a medal for. n: jobs done, and whether you've read every paper. */
 export function earn(s, m, n) { const got = []; for (const [k, f] of Object.entries(EARNED)) { const l = ARMS[k] ? s.arms : BITS[k] ? (s.hats ??= []) : s.fits; if (!l.includes(k) && f(s, m, n)) { l.push(k); got.push(k); } } return got; }
 /** For shops: the same things, with a price on. */
-export const STOCK = Object.fromEntries([...Object.entries(FITS), ...Object.entries(ARMS), ...Object.entries(BITS)].filter(([, q]) => q.from === 'shop').map(([k, q]) => [k, { name: q.name, about: q.about ?? 'A whole outfit. It comes with the hat, if there is one', price: q.price, kind: FITS[k] ? 'fit' : ARMS[k] ? 'arm' : BITS[k].slot.toLowerCase() }]));
+export const STOCK = Object.fromEntries([...Object.entries(FITS), ...Object.entries(ARMS), ...Object.entries(BITS)].filter(([, q]) => q.from === 'shop').map(([k, q]) => [k, { name: q.name, about: q.about ?? 'A whole outfit. It comes with the hat, if there is one', price: q.price, kind: FITS[k] ? 'fit' : ARMS[k] ? 'arm' : BITS[k].slot.toLowerCase(), rare: q.rare }]));
+/** Shops get new things in this often, in seconds of playing. Something rare is only on the shelf one time in four. */
+export const RESTOCK = 1800;
+export const inStock = (k, clock = 0) => { if (!STOCK[k]?.rare) return true; let n = 7 + Math.floor(clock / RESTOCK) * 31; for (const c of k) n = (n * 33 + c.charCodeAt(0)) >>> 0; n ^= n >>> 7; return n % 4 === 0; };

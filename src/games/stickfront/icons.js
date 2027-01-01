@@ -72,7 +72,7 @@ export function medalArt(k) {
   a.part([[.75, 3.1], [1.35, 3.1], [1.75, 2.1], [1.3, 2]], rib, O); a.part([[2.25, 3.1], [1.65, 3.1], [1.25, 2.1], [1.7, 2]], shade(rib, .15), O); a.round(1.5, 1.4, 1.02, 1.02, disc, O); a.round(1.5, 1.4, .8, .8, shade(disc, .25), O); f(a); a.canvas.className = 'sf-medal-art'; a.canvas.setAttribute('aria-hidden', 'true'); return a.canvas;
 }
 /** A painting of something you can own, about as big as a button. */
-export function itemArt(k) { const a = new Art(2, 2, 5, 80); (ART[k] ?? (/^(page|jour|leaf|scrap|note|song)|reply/.test(k) ? ART.page : ART.bare))(a); a.canvas.className = 'sf-item-art'; a.canvas.setAttribute('aria-hidden', 'true'); return a.canvas; }
+export function itemArt(k) { const a = new Art(2, 2, 5, 80); (ART[k] ?? (/^(jour|leaf|note)/.test(k) ? ART.page : ART.bare))(a); a.canvas.className = 'sf-item-art'; a.canvas.setAttribute('aria-hidden', 'true'); return a.canvas; }
 
 /** Something from folk.js, drawn as big as it'll go. */
 function trimmed(draw) {

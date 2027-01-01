@@ -266,7 +266,7 @@ export function skyship() {
 }
 
 // ---------- a very small island, where you're made before the story starts ----------
-/** The field behind the long house, the year before. A log to jump, a straw man, and a kite in a tree you can't reach in one jump. */
+/** The field behind the orphanage, the year before. A log to jump, a straw man, and a kite in a tree you can't reach in one jump. */
 export function practice() {
   const i = new Isle({ nation: 'aurel', cols: 110, seed: 19 }), S = 30, at = (...a) => i.art(...a); i.mass(8, 100, () => S, 17); i.pave(8, 30, B.cobble); i.pave(31, 72, B.sand); i.box(33, 34, S - 2, S - 1, B.log);
   at('house', 16, { nation: 'aurel', n: 9, w: 6, floors: 2, sign: 'TRAINING', a: '#c94f4f' }); at('lamp', 23, {}, -1.95); at('fence', 30, { w: 4 }, -2.4); for (const c of [40, 46]) at('target', c, {}, -3); at('scarecrow', 56, {}, -1.2); at('kit', 51, { name: 'crate' }, -1.9); at('kit', 62, { name: 'hay' }, -2.1); at('fence', 66, { w: 5 }, -3.2); at('tree', 76, { n: 1, s: 1.15 }, -2.3);

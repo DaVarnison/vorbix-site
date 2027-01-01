@@ -137,6 +137,7 @@ body:has(#stickfront) > :is(nav, footer) { display: none; }
 .sf-wall { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 6px 34px; }
 .sf-wall li { padding: 4px 0; border-bottom: 1px solid var(--line); }
 .sf-fine { color: var(--soft) !important; }
+.sf-rare { font-weight: 700; color: #8a4fc9 !important; }
 
 /* story scenes */
 .sf-talk { position: absolute; left: 50%; bottom: clamp(14px, 4vh, 40px); translate: -50% 0; width: min(780px, calc(100% - 24px)); }
