@@ -1,24 +1,25 @@
 // What your bag holds. Every square is one thing you can carry: a weapon or a piece of armour takes a whole one, and small things stack.
-// What you've got on, your outfits, your papers, your keepsakes and anything for a quest never take up room, and neither do the bags themselves.
+// What you've got on, your outfits, your papers, your keepsakes and anything for a quest never take up room, and neither does the satchel itself.
 // Things that aren't with you are in s.away (weapons and pieces: 'chest', or the spot in a house where they're on show) and s.trunk (everything you can count).
+import { grown } from './stats.js';
 import { ARMS, BEARERS, BITS, armed } from './wares.js';
 
 /** How many go in one square. Small things pile up; a kit is a big heavy box. */
 const EACH = { stone: 10, iron: 10, cloth: 10, dust: 20, forge: 2, armour: 2 }, BOTTLES = 5;
 export const perSquare = (k) => EACH[k] ?? BOTTLES;
 const LOOSE = ['iron', 'cloth', 'dust'];
-/** The bags, smallest first, and how much each one holds. They're back pieces, in wares.js. */
-export const BAGS = Object.fromEntries(Object.entries(BITS).filter(([, b]) => b.room).sort((m, n) => m[1].room - n[1].room).map(([k, b]) => [k, b.room]));
-/** The biggest bag you own is the one you carry, whatever else is over the top of it. */
-export const myBag = (s) => Object.keys(BAGS).filter((k) => s.hats?.includes(k)).at(-1) ?? 'satchel';
-export const roomIn = (s) => BAGS[myBag(s)];
+/** You have one bag, and you've always had it. It holds half your life energy, and it grows when that does. Only the energy that's yours counts, not what your clothes lend you. */
+export const bagFor = (force) => Math.floor(force / 2);
+export const roomIn = (s) => bagFor(grown('force', s.boosts?.force));
+/** How awake it is, from 0 to 3. It shows in the stitches. */
+export const stirred = (s) => [20, 30, 40].filter((n) => roomIn(s) >= n).length;
 /** How many squares the chest at home has, and what the next size costs. */
 export const CHESTS = [{ room: 20 }, { room: 30, coins: 40 }, { room: 45, coins: 90, iron: 4 }, { room: 60, coins: 160, iron: 8, dust: 4 }];
 export const chestRoom = (s) => CHESTS[Math.min(s.chest ?? 0, CHESTS.length - 1)].room;
 
 /** Have you got it on, or in your hand? Your own hat is still yours while an outfit's hat is over it. */
 export const wornNow = (s, k) => { const L = s.look ?? {}; return ARMS[k] ? armed(s) === k : [L.chest, L.back, L.shield, L.hat === 'own' ? s.myhat : L.hat].includes(k); };
-const mine = (s, k) => (ARMS[k] ? ARMS[k].cls === s.cls : BITS[k] && !BITS[k].room && (BITS[k].slot !== 'Shield' || BEARERS.includes(s.cls)));
+const mine = (s, k) => (ARMS[k] ? ARMS[k].cls === s.cls : BITS[k] && k !== 'satchel' && (BITS[k].slot !== 'Shield' || BEARERS.includes(s.cls)));
 /** Every weapon and piece you own that takes up room somewhere. */
 export const kept = (s) => [...new Set([...(s.arms ?? []), ...(s.hats ?? [])])].filter((k) => mine(s, k));
 const piles = (of) => Object.entries(of).flatMap(([k, n]) => { const e = perSquare(k), out = []; for (let left = n; left > 0; left -= e) out.push({ k, n: Math.min(left, e) }); return out; });
@@ -61,6 +62,6 @@ export function mendPack(f, spots = {}) {
   const obj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {}), whole = (n) => Number.isInteger(n) && n > 0;
   if (!f.hats.includes('satchel')) { f.hats = ['satchel', ...f.hats]; if (!f.look.back) f.look.back = 'satchel'; } f.chest = Number.isInteger(f.chest) ? Math.max(0, Math.min(CHESTS.length - 1, f.chest)) : 0;
   f.trunk = Object.fromEntries(Object.entries(obj(f.trunk)).filter(([k, n]) => whole(n) && (Object.hasOwn(EACH, k) || !(ARMS[k] || BITS[k])) && /^[a-z]+$/.test(k))); const full = {};
-  f.away = Object.fromEntries(Object.entries(obj(f.away)).filter(([k]) => (ARMS[k] ? f.arms : f.hats).includes(k) && (ARMS[k] || BITS[k]) && !BITS[k]?.room).map(([k, at]) => { if (at === 'chest' || !Object.hasOwn(spots, at) || (full[at] = (full[at] ?? 0) + 1) > spots[at]) return [k, 'chest']; return [k, at]; }));
+  f.away = Object.fromEntries(Object.entries(obj(f.away)).filter(([k]) => (ARMS[k] ? f.arms : f.hats).includes(k) && (ARMS[k] || BITS[k]) && k !== 'satchel').map(([k, at]) => { if (at === 'chest' || !Object.hasOwn(spots, at) || (full[at] = (full[at] ?? 0) + 1) > spots[at]) return [k, 'chest']; return [k, at]; }));
   for (const k of Object.keys(f.away)) doff(f, k); const sent = settle(f); f.sent = (Number.isInteger(f.sent) ? f.sent : 0) + Object.keys(sent).length; return sent;
 }

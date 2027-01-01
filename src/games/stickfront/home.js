@@ -34,6 +34,12 @@ export const FURNITURE = {
   bigurn: f('Painted urn', 25, ['urn', { c: '#3f7fc4', s: 1.1 }], 'There is something in it that croaks.', { seen: 'sunspire' }),
   shieldthrone: f('A bit of a throne', 90, ['throne', { c: '#c94f3a', fur: 1 }], 'You sit up very straight in it. You cannot help it.', { seen: 'emberfell' }),
   shards: f('Bowl of shards', 80, ['crystals', { s: .8 }], 'You do not need a lamp any more.', { seen: 'lostisle', when: (s) => s.step.lostisle >= 5 }),
+  hornbox: f('Singing horn', 0, ['hornbox', {}], 'It only knows one song, and it does not know all of it.', { rare: 1 }),
+  moonlamp: f('Moon on a stick', 0, ['moonlamp', {}], 'Somebody asked for it, and somebody else went and got it.', { rare: 1 }),
+  oldknight: f('Empty knight', 0, ['oldknight', {}], 'You have looked inside. You look again every night, just in case.', { rare: 1 }),
+  starjar: f('Jar of night', 0, ['starjar', {}], 'You opened it once. It took an hour to get it all back in.', { rare: 2 }),
+  hoard: f('Somebody’s treasure', 0, ['hoard', {}], 'It is glued together. You have tried.', { rare: 2 }),
+  spareseat: f('The King’s spare throne', 0, ['spareseat', {}], 'He says he wondered where that went. He says you can keep it.', { rare: 3 }),
 };
 export const HANGINGS = {
   drawing: f('A drawing', 6, ['drawing', { up2: 1.2 }], 'It is an island. Or it is a potato.'),
@@ -46,13 +52,27 @@ export const HANGINGS = {
   crests: f('Three shields', 30, ['shields', { y: 3.5 }], 'You did not win any of them. You do not say so.'),
   skyrug: f('Wall rug', 35, ['carpet', {}], 'It is the wrong way up. You have decided not to notice.', { seen: 'sunspire' }),
   horns: f('Antlers', 30, ['antlers', { y: 3.3 }], 'Found, not hunted. The label is very firm about that.', { seen: 'emberfell' }),
+  windframe: f('Framed bit of wind', 0, ['windframe', {}], 'It is a good bit, too.', { rare: 1 }),
+  latemirror: f('Mirror that is late', 0, ['latemirror', {}], 'You wave. You go and make some tea. It waves back.', { rare: 2 }),
+  firstkite: f('A very old kite', 0, ['firstkite', {}], 'It has been patched with everything except kite.', { rare: 2 }),
+  thirteen: f('Clock with thirteen hours', 0, ['thirteen', {}], 'The extra one is between four and five. You get a lot done.', { rare: 3 }),
 };
 export const thingFor = (k) => FURNITURE[k] ?? HANGINGS[k];
+/** Things no shop has ever had. They turn up in chests, on people you've beaten, after jobs and under brass birds. [name, how likely next to the others] */
+export const RARITY = [null, ['Rare', 70], ['Very rare', 24], ['One of a kind', 6]];
+export const RARES = Object.keys({ ...FURNITURE, ...HANGINGS }).filter((k) => thingFor(k).rare);
+/** How often each of them has one. Every time there's nothing, the next is a bit more likely. */
+export const FIND = { chest: .04, deep: .12, boss: .18, fight: .015, job: .02, bird: .03 }, LUCKIER = .025;
+/** Looks for one: its key, or null. Never one you've already got. It goes straight home, so it's never in your bag. dice: a number from 0 to 1. */
+export function rummage(s, where, dice = Math.random) {
+  const left = RARES.filter((k) => !s.furn[k]); if (!left.length) return null; if (dice() >= FIND[where] * (1 + LUCKIER * (s.dry ?? 0))) { s.dry = (s.dry ?? 0) + 1; return null; }
+  let n = dice() * left.reduce((t, k) => t + RARITY[thingFor(k).rare][1], 0); const k = left.find((q) => (n -= RARITY[thingFor(q).rare][1]) < 0) ?? left[0]; s.furn[k] = 1; s.dry = 0; return k;
+}
 /** Can you buy it yet? You have to have been where it comes from. */
-export const known = (s, o) => (!o.seen || !!s.seen?.[o.seen]) && (!o.when || o.when(s));
+export const known = (s, o) => !o.rare && (!o.seen || !!s.seen?.[o.seen]) && (!o.when || o.when(s));
 
 /** How much higher something hangs than it would by itself, so that it clears whatever stands under it. */
-const LIFT = { drawing: 1.8, carpet: 1.7, kites: 1, clock: .6, shields: .5, antlers: .5 }, RACK = 3, STAND = 3;
+const LIFT = { windframe: 1.7, latemirror: 1.7, firstkite: 1.9, thirteen: 1, drawing: 1.8, carpet: 1.7, kites: 1, clock: .6, shields: .5, antlers: .5 }, RACK = 3, STAND = 3;
 /** A house as it is now: { size, style, paint, spots: { f0: 'armchair', w0: 'drawing' } }. */
 export const houseOf = (s, key) => s.house?.[key] ?? { size: 0, style: null, paint: null, spots: {} };
 /** What you've bought of something, and how many of those are standing about already. */
@@ -85,6 +105,6 @@ export function homeRoom(key, s, a, shown) {
 /** Makes a loaded save's houses sensible. */
 export function mendHomes(f) {
   const obj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {}), one = (o, k) => typeof k === 'string' && Object.hasOwn(o, k); f.homes = Object.fromEntries(Object.keys(obj(f.homes)).filter((k) => HOMES.includes(k) && k !== 'lodge').map((k) => [k, 1]));
-  f.furn = Object.fromEntries(Object.entries(obj(f.furn)).filter(([k, n]) => (one(FURNITURE, k) || one(HANGINGS, k)) && Number.isInteger(n) && n > 0)); f.styles = Object.fromEntries(Object.keys(obj(f.styles)).filter((k) => one(STYLES, k)).map((k) => [k, 1])); const used = {};
+  f.furn = Object.fromEntries(Object.entries(obj(f.furn)).filter(([k, n]) => (one(FURNITURE, k) || one(HANGINGS, k)) && Number.isInteger(n) && n > 0)); f.dry = Number.isInteger(f.dry) && f.dry > 0 ? Math.min(f.dry, 200) : 0; f.styles = Object.fromEntries(Object.keys(obj(f.styles)).filter((k) => one(STYLES, k)).map((k) => [k, 1])); const used = {};
   f.house = Object.fromEntries(Object.entries(obj(f.house)).filter(([k, H]) => HOMES.includes(k) && ownsHome(f, k) && H && typeof H === 'object').map(([k, H]) => { const size = [0, 1, 2].includes(H.size) ? H.size : 0; return [k, { size, style: one(STYLES, H.style) && f.styles[H.style] ? H.style : null, paint: one(PAINTS, H.paint) && H.paint !== 'none' ? H.paint : null, spots: Object.fromEntries(Object.entries(obj(H.spots)).filter(([id, q]) => /^[fw][0-4]$/.test(id) && +id[1] <= size * 2 && one(id[0] === 'f' ? FURNITURE : HANGINGS, q) && (used[q] = (used[q] ?? 0) + 1) <= (f.furn[q] ?? 0))) }]; }));
 }

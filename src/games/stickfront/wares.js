@@ -71,7 +71,7 @@ export const SPEC = {
  * fx: what it does, in the same words as SPEC. A shield has two numbers of its own: block, how much of a hit it stops while it's up, and def, your defence, which works all the time. The big ones cost more stamina. A hat or a back piece is worth one thing and a chest piece two, so a hat, chest and back together keep up with an outfit without beating it.
  * They all live in the save's hats list, which is older than the other slots. A hat counts with any outfit. An outfit covers your chest and back, so those stop counting until it comes off. A shield counts for anybody who carries one.
  */
-const P = (slot, from, name, how, about, fx, parts, price, made) => ({ slot, from, name, how, about, fx, parts, price, made }), bag = (room, ...q) => ({ ...P('Back', ...q), room }); // room: how many things it holds
+const P = (slot, from, name, how, about, fx, parts, price, made) => ({ slot, from, name, how, about, fx, parts, price, made });
 export const BITS = {
   straw: P('Hat', 'shop', 'Straw hat', 'Highcrown tailor', 'For the farm in you', { hp: 2 }, {}, 10),
   cap: P('Hat', 'shop', 'Felt cap', 'Highcrown tailor', 'A sensible hat', { hp: 3 }, {}, 15),
@@ -98,11 +98,8 @@ export const BITS = {
   guildmail: P('Chest', 'unlock', 'Guild plate', 'Ten jobs off the boards', 'Tully had it made. She will say it was lying about', { def: 10, coins: 15 }, { wear: 'plate', top: '#6d5236', trim: '#e0bf7a', sleeve: '#6d5236', belt: '#3a2a20', pads: '#e0bf7a', badge: 1 }, undefined, 'Plated'),
 
   cape: P('Back', 'shop', 'Cape', 'Highcrown tailor', 'It swishes', { nimble: 4 }, { cape: 'team' }, 50),
-  satchel: bag(15, 'start', 'Satchel', 'You have always had it', 'The strap has been mended twice, in two different colours', {}, { back: 'satchel', backCol: '#a8703f' }),
-  pack: bag(20, 'shop', 'Travel pack', 'Highcrown tailor', 'It has a loaf in it. It has always had a loaf in it', { hp: 5 }, { back: 'pack', backCol: '#a8703f' }, 40),
-  haversack: bag(25, 'unlock', 'Guild haversack', 'Put two islands right', 'Eleven pockets. Tully knows what is meant to be in every one of them', { coins: 10 }, { back: 'pack', backCol: '#6d63a8' }),
-  frame: bag(30, 'shop', 'Porter’s frame', 'Runa’s trade hall, Emberfell', 'It was built for carrying doors', { hp: 7 }, { back: 'frame', backCol: '#7a5a3a' }, 110),
-  deeppack: bag(40, 'shop', 'The deep pack', 'Everrise', 'You put your arm in up to the shoulder, and there was still more bag', { force: 4 }, { back: 'pack', backCol: '#3a4460' }, 160),
+  satchel: P('Back', 'start', 'Satchel', 'It was in the basket with you', 'It was a very small bag then. The strap has been mended twice, and nobody has ever let it out', {}, { back: 'satchel', backCol: '#a8703f' }),
+  pack: P('Back', 'shop', 'Loaf pack', 'Highcrown tailor', 'It has a loaf in it. That is all it will ever hold', { hp: 5 }, { back: 'pack', backCol: '#a8703f' }, 40),
   tent: P('Back', 'shop', 'Rolled tent', 'Runa’s trade hall, Emberfell', 'Sleeps one, or two who are not speaking', { heal: 14 }, { back: 'roll', backCol: '#c9503f' }, 45),
   quiver: P('Back', 'shop', 'Spare quiver', 'Hettie’s stall, Rootholm', 'You do not need a bow. People still get out of the way', { luck: 6 }, { back: 'quiver', backCol: '#7a4a2c' }, 55),
   shellback: P('Back', 'shop', 'Borrowed shell', 'Highcrown armourer', 'The tortoise got a bigger one. Everybody is happy', { def: 6 }, { back: 'shell', backCol: '#6f9a4a' }, 65),
@@ -204,7 +201,7 @@ export const chance = (fx) => (fx ? `${STATUS[fx[0]][0]}${fx[1] < 1 ? `, ${fx[1]
 const heard = (k) => (s) => !!s.notes?.includes(`old-${k}`);
 /** Things you're given for doing something, and what that was. */
 export const EARNED = {
-  haversack: (s, m) => m.length >= 2, noticeboard: (s, m, n) => n.jobs >= 5, guildmail: (s, m, n) => n.jobs >= 10,
+  noticeboard: (s, m, n) => n.jobs >= 5, guildmail: (s, m, n) => n.jobs >= 10,
   adventurer: (s) => !!s.own.badge, greenleaf: (s, m) => m.includes('rootholm'), rootwood: (s, m) => m.includes('rootholm'), lastoff: (s, m) => m.includes('sunspire'), sun: (s, m) => m.includes('sunspire'), leaning: (s, m) => m.includes('lostisle'), goodguest: (s, m) => m.includes('emberfell'), axe: (s, m) => m.includes('emberfell'), mallet: (s, m) => m.includes('highcrown'), bridgehand: (s, m) => m.includes('highcrown'),
   buttons: (s) => Object.keys(s.awards ?? {}).length >= 20, crumbs: (s) => ['crowsrest', 'halfpenny', 'pigeonrock', 'frostlight', 'glass'].every((k) => s.seen?.[k]),
   wayfarer: (s, m, n) => n.jobs >= 20, longview: (s, m, n) => n.jobs >= 20, norman: (s, m, n) => n.papers, lampasker: heard('mage'), firstover: heard('warrior'), bellringer: heard('priest'), stringarcher: heard('hunter'), ropewarden: heard('paladin'), crows: (s) => !!s.own.gauntlet, crow: (s) => !!s.own.gauntlet,

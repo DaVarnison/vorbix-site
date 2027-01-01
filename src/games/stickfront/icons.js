@@ -94,7 +94,7 @@ export function bitArt(k, look = {}) {
   const { slot, parts } = BITS[k]; if (slot === 'Chest') return bodyArt({ chest: k }, look);
   if (slot === 'Back' && parts.cape) return trimmed((g) => alone(g, (c) => cloak(c, parts.cape === 'team' ? look.trim ?? '#c93f4f' : parts.cape, parts.fur)));
   if (slot === 'Shield') return trimmed((g) => alone(g, (c) => SHIELDS[parts.shield](c, parts.col)));
-  if (slot === 'Back') return trimmed((g) => alone(g, (c) => BACKS[parts.back](c, parts.backCol, .24)));
+  if (slot === 'Back') return trimmed((g) => alone(g, (c) => BACKS[parts.back](c, parts.backCol, .24, look.lit)));
   const who = folk(recipe({ look: { ...look, outfit: null, hat: k }, color: look.trim ?? '#8b7bff', dark: look.trim ?? '#8b7bff' })), H = HATS[who.hat]; return trimmed((g) => alone(g, (c) => { H.back(c, 21, 19.5, .24, who.hatCol); H.front(c, 21, 19.5, .24, who.hatCol); }));
 }
 /** You with one thing changed, for the character screen. view: how much of you to show. held: something to hold, ready to use it. */

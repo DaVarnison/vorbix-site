@@ -303,7 +303,7 @@ test('scenes only use people and moves that exist, and Highcrown starts out know
 test('the diary only knows what you know', async () => {
   const { fresh } = await game(), s = fresh(), order = []; assert.equal(written(s).length, 0); s.step.practice = 8; let had = written(s).length; assert.equal(had, 2);
   for (const [isle, n] of [['highcrown', 7], ['rootholm', 7], ['highcrown', 8], ['sunspire', 7], ['lostisle', 9], ['highcrown', 10], ['emberfell', 5], ['highcrown', 12]]) while (s.step[isle] < n) { s.own.wheel = s.own.card = 1; s.step[isle]++; const now = written(s); assert.ok(now.length >= had, 'nothing gets rubbed out'); had = now.length; }
-  s.tags = 1; s.got.carried = 1; s.got.book = s.got.song = s.got.lesson = s.got.face = s.got.bonk = s.got.kings = s.got.swepte = s.got.sweptw = s.got.windeast = s.got.windwest = s.got.cartup = s.got.cartdown = s.got.quizjo = s.got.quizmabel = s.got.sapeast = s.got.sapwest = 1; s.own.whistle = 1; assert.equal(written(s).length, DIARY.length); for (const [, title, text] of DIARY) assert.ok(title && text && !/bloodline|Evermade|water|\bsea\b/i.test(text), title);
+  s.tags = 1; s.boosts.force = 3; s.got.carried = 1; s.got.book = s.got.song = s.got.lesson = s.got.face = s.got.bonk = s.got.kings = s.got.swepte = s.got.sweptw = s.got.windeast = s.got.windwest = s.got.cartup = s.got.cartdown = s.got.quizjo = s.got.quizmabel = s.got.sapeast = s.got.sapwest = 1; s.own.whistle = 1; assert.equal(written(s).length, DIARY.length); for (const [, title, text] of DIARY) assert.ok(title && text && !/bloodline|Evermade|water|\bsea\b/i.test(text), title);
   const early = fresh(); early.step.practice = 8; early.own.wheel = 1; early.step.highcrown = 4; assert.ok(!written(early).some((d) => /What the King saw|tree/.test(d[1])), 'no spoilers before you have met him');
 });
 test('Sandspire falls, everybody gets off, and nobody can lose anything by it', async () => {
@@ -584,13 +584,13 @@ test('every drink does what it says, one boost at a time, and wears off', async 
 
 test('a bag holds what it says, and nothing you are given is ever lost', async () => {
   const P = await import('../src/games/stickfront/pack.js'), { fresh, mend } = await game(), { BITS } = await import('../src/games/stickfront/wares.js'), rich = (o) => mend({ ...fresh(), cls: 'warrior', ...o });
-  let s = rich({}); assert.equal(P.myBag(s), 'satchel'); assert.equal(P.roomIn(s), 15); assert.equal(P.inBag(s).length, 0); assert.equal(s.look.back, 'satchel');
-  assert.deepEqual(Object.values(P.BAGS), [...Object.values(P.BAGS)].sort((m, n) => m - n)); for (const k of Object.keys(P.BAGS)) assert.equal(BITS[k].slot, 'Back');
+  let s = rich({}); assert.equal(P.roomIn(s), 15); assert.equal(P.inBag(s).length, 0); assert.equal(s.look.back, 'satchel'); assert.equal(P.stirred(s), 0);
+  const { picksFor } = await import('../src/games/stickfront/stats.js'); let was = 15; for (let n = 1; n <= picksFor('force'); n++) { const r = P.roomIn({ boosts: { force: n } }); assert.ok(r > was, `pick ${n} makes it bigger`); was = r; } assert.equal(was, 50); assert.equal(P.stirred({ boosts: { force: 13 } }), 3);
   s = rich({ own: { wheel: 1, card: 1, badge: 1, page1: 1, coin1: 1 }, fits: ['raincape', 'longship'], hats: ['satchel', 'pack', 'helm'], arms: ['knife', 'oar'], arm: 'knife', bag: { health: 11 }, parts: { iron: 10, cloth: 11, dust: 0 } });
-  assert.equal(P.roomIn(s), 20); assert.deepEqual(P.inBag(s).map((q) => q.k).sort(), ['cloth', 'cloth', 'health', 'health', 'health', 'helm', 'iron', 'oar']); // not the knife in your hand, the papers, the outfits or the bags
+  assert.deepEqual(P.inBag(s).map((q) => q.k).sort(), ['cloth', 'cloth', 'health', 'health', 'health', 'helm', 'iron', 'oar', 'pack']); // not the knife in your hand, the papers, the outfits or the satchel
   assert.ok(P.inBag({ ...s, cls: 'mage' }).every((q) => q.k !== 'oar'), 'somebody else’s weapon');
   // an old save with too much in it: the spare gear goes home, what you have on stays, and it all adds up
-  const all = Object.keys(BITS).filter((k) => !BITS[k].room), old = { ...fresh(), cls: 'warrior', look: { ...fresh().look, outfit: null, hat: 'helm', chest: 'mail' }, hats: all, arms: ['knife', 'oar', 'harpoon'], bag: { health: 9, stone: 25 }, parts: { iron: 44, cloth: 3, dust: 70 } }; delete old.away; delete old.trunk;
+  const all = Object.keys(BITS).filter((k) => k !== 'satchel'), old = { ...fresh(), cls: 'warrior', look: { ...fresh().look, outfit: null, hat: 'helm', chest: 'mail' }, hats: all, arms: ['knife', 'oar', 'harpoon'], bag: { health: 9, stone: 25 }, parts: { iron: 44, cloth: 3, dust: 70 } }; delete old.away; delete old.trunk;
   s = mend(JSON.parse(JSON.stringify(old))); assert.ok(P.inBag(s).length <= 15); assert.equal(s.look.hat, 'helm'); assert.equal(s.look.chest, 'mail'); assert.ok(s.sent > 0); for (const k of all) assert.ok(s.hats.includes(k), k);
   const count = (k) => (s.bag[k] ?? 0) + (s.parts[k] ?? 0) + (s.trunk[k] ?? 0); for (const [k, n] of Object.entries({ health: 9, stone: 25, iron: 44, cloth: 3, dust: 70 })) assert.equal(count(k), n, k); assert.deepEqual(mend(JSON.parse(JSON.stringify(s))), s, 'loading it twice changes nothing');
   // what you're given while it's full goes home, and nothing else moves
@@ -616,4 +616,11 @@ test('every house has a chest, somewhere to show things, and room to grow', asyn
   s.look.outfit = null; s.look.chest = 'mail'; P.show(s, 'mail', 'lodge/s0'); P.show(s, 'oar', 'lodge/r0'); assert.equal(s.look.chest, null); let t = mend(JSON.parse(JSON.stringify(s))); assert.deepEqual(P.shownAt(t, 'lodge/s0'), ['mail']); assert.deepEqual(P.shownAt(t, 'lodge/r0'), ['oar']); assert.ok(!P.inBag(t).some((q) => q.k === 'oar'));
   t = mend({ ...JSON.parse(JSON.stringify(s)), away: { oar: 'emberhome/r2' } }); assert.equal(t.away.oar, 'chest', 'a rack that is not there');
   t = mend({ ...JSON.parse(JSON.stringify(s)), furn: { armchair: 1, sofa: 4 }, house: { lodge: { size: 9, style: 'jet', paint: 'sky', spots: { f0: 'armchair', f4: 'armchair', w0: 'armchair' } } } }); assert.deepEqual(t.house.lodge, { size: 0, style: null, paint: 'sky', spots: { f0: 'armchair' } }); assert.equal(H.spare(t, 'armchair'), 0); assert.deepEqual(t.furn, { armchair: 1 });
+});
+
+test('rare furniture turns up now and then, once each, and never in a shop', async () => {
+  const H = await import('../src/games/stickfront/home.js'), { fresh, mend } = await game(), { readFileSync: read } = await import('node:fs'), src = read(new URL('../src/games/stickfront/world/room.js', import.meta.url), 'utf8'); assert.equal(H.RARES.length, 10);
+  for (const k of H.RARES) { const q = H.thingFor(k); assert.ok(H.RARITY[q.rare], k); assert.ok(!H.known({ seen: {}, step: {} }, q), `${k} is for sale`); assert.ok(new RegExp(`[ {,]${q.set[0]}: `).test(src), k); }
+  const s = mend({ ...fresh(), cls: 'warrior' }); assert.equal(H.rummage(s, 'chest', () => .99), null); assert.equal(s.dry, 1); for (let i = 0; i < 400 && H.RARES.some((k) => !s.furn[k]); i++) H.rummage(s, 'boss'); for (const k of H.RARES) assert.equal(s.furn[k], 1); assert.equal(H.rummage(s, 'boss', () => 0), null, 'you have them all');
+  let seed = 7; const dice = () => (seed = (seed * 16807) % 2147483647) / 2147483647, got = [0, 0, 0, 0]; for (let i = 0; i < 3000; i++) { const t = { furn: {}, dry: 0 }, k = H.rummage(t, 'boss', dice); if (k) got[H.thingFor(k).rare]++; } assert.ok(got[1] > got[2] && got[2] > got[3] && got[3] > 0, got.join()); assert.deepEqual(mend(JSON.parse(JSON.stringify(s))).furn, s.furn);
 });

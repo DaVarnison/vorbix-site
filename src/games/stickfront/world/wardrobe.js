@@ -117,7 +117,7 @@ export function recipe(o) {
   if (!set.hat && !kind) r.hat = o.hat === 'helm' ? (LOCAL[o.nation]?.helm ?? 'helm') : o.hat === 'none' ? 'band' : o.hat ?? 'band';
   r.team = f.color; r.cape = o.cape ?? r.cape; if (r.hat === 'own') r.hat = 'bare';
   const H = BITS[r.hat]; if (H?.parts.hat) { r.hatCol = H.parts.hatCol; r.hat = H.parts.hat; }
-  if (!FITS[r.outfit]) { const B = BITS[r.back]?.parts; r.piece = BITS[r.chest]?.parts; if (B) { if (B.cape) r.cape = B.cape === 'team' ? true : B.cape; r.furCol = B.fur ?? r.furCol; r.onBack = B.back && { k: B.back, col: B.backCol }; } }
+  if (!FITS[r.outfit]) { const B = BITS[r.back]?.parts; r.piece = BITS[r.chest]?.parts; if (B) { if (B.cape) r.cape = B.cape === 'team' ? true : B.cape; r.furCol = B.fur ?? r.furCol; r.onBack = B.back && { k: B.back, col: B.backCol, lit: r.lit }; } }
   const F = FITS[r.outfit]; if (F) { r.fit = F; if (set.hat === 'own') { r.hat = F.hat ?? 'bare'; r.hatCol = F.hatCol; } if (r.neck === 'scarf') r.neck = 'none'; if (r.cape) r.fit = { cape: r.team, ...F }; } return r;
 }
 
