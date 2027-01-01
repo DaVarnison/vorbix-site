@@ -69,6 +69,7 @@ After each one, the newspaper reports it. At the very end, somebody else takes t
 - **Three layers at least.** A pale, slow background; the place you walk in; and a few big dark things close to you, passing in front.
 - **Far means paler and simpler.** Save outlines, strong colour and detail for what you can touch. If everything is equally loud, it goes flat.
 - **Rooms go back.** Put things against the back wall and on the floor in front, so people stand between them.
+- **No two rooms alike.** Every room has a line in `decor.js`: its walls, ceiling, lamps, a way through the back wall, and something big and dark at the very front. Upstairs is reached by stairs along the back wall, never by ledges you have to climb over.
 
 ## People
 

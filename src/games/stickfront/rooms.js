@@ -13,10 +13,12 @@
 //   straw   places where there's a straw man to hit
 //   page    [id, x, up]: one of Wick's letters.
 import { B, CELL, Land } from './land.js';
+import { dressed } from './decor.js';
 import { GOATLORD, GOATWON } from './opener.js';
 
 export const LOFT = 4.5, FLOOR = 30, EDGE = 2;
-const steps = (x, d = 1) => [[x, x + 1.4, 1.5], [x + d * 1.7, x + d * 1.7 + 1.4, 3]];
+/** The stairs up to a loft: where they start, along the back wall. They always finish where the loft begins. */
+const steps = (x) => [x - 1.3];
 
 export const ROOMS = {
   // ---------- Highcrown, outside the wall ----------
@@ -132,7 +134,7 @@ export const ROOMS = {
     set: [['window', 6, { w: 1.4 }], ['kit', 1, { name: 'plant' }], ['bed', 12, { c: '#2f7a72', w: 1.8 }], ['shelf', 9.6, { of: 'books', y: 2.4 }], ['stool', 6.1], ['cauldron', 14], ['lamp', 5], ['beacon', 13, { up: 1 }], ['kit', 10, { up: 1, name: 'crate' }]],
     look: [['lh1', 9.6, ['Her log. Three hundred and sixty-five lines for every year, and they all say the same thing: THREE SHORT, ONE LONG.', 'One night, in 209, it says: I ANSWERED. The next line says: IT STOPPED. The one after that says: IT IS FASTER NOW.']], ['lh2', 1, ['A rope with a basket on it, for sending things up. There is a note in the basket.', 'NO MORE SOUP. THANK YOU. IT HAS BEEN THREE YEARS OF SOUP.']], ['lh3', 13, ['The lookout lamp. If you look along the beam, there is one place it never quite reaches. It is the middle.'], { up: 1 }]], coins: [[11.6, 1], [14.4, 0]], page: ['leaf4', 14.2, 1] },
   den: { isle: 'rootholm', c: 292, name: 'The red camp', about: 'They were not planning to stay. It is quite homely.', w: 18, style: 'cave', door: 3, seed: 281, wall: '#5f5a4a', dark: .3, lock: (s) => !!s.won.raid, shut: ['A hole under a big root, with a red sail hung over it. Somebody inside says, "There is nobody in here."', 'Somebody else says, "Shh."'],
-    set: [['sacks', 14, { n: 4 }], ['kit', 6, { name: 'crate' }], ['kit', 7, { name: 'crate' }], ['table', 9.6, { w: 2, on: 'mugs' }], ['stool', 8.2], ['rack', 11.8, { of: 'hammers' }], ['roots', 16.4], ['ropes', 2, {}], ['lamp', 5], ['lamp', 12]],
+    set: [['sacks', 14, { n: 4 }], ['kit', 6, { name: 'crate' }], ['kit', 7, { name: 'crate' }], ['table', 9.6, { w: 2, on: 'mugs' }], ['stool', 8.2], ['rack', 11.8, { of: 'hammers' }], ['roots', 16.4], ['ropes', 1.1, {}], ['lamp', 5], ['lamp', 12]],
     look: [['dn1', 6.6, ['Two crates, lined with straw. Each has four dents in it, the right size for a piece of anchor.', 'There are six more crates behind them. They are for other islands. They are already empty.']], ['dn2', 9.6, ['A note, in very tidy brass-coloured ink. FOUR PIECES, PLEASE. MIND THE TREE. SHE HAS BEEN THROUGH ENOUGH.', 'And under that: IF ANYBODY COMES TO STOP YOU, WOULD YOU BE KIND ENOUGH TO WRITE DOWN HOW THEY JUMP?']], ['dn3', 11.8, ['Hammers, and a saw with every tooth gone.', 'They must have been at it all night. You are not sure that the tree did not let them.']]], finds: [{ id: 'w-redsail', kind: 'ware', of: 'redsail', x: 16 }], coins: [[17, 0], [1, 0]], page: ['leaf5', 14.6, 0] },
   rootshome: { isle: 'rootholm', c: 245, name: 'The leaf house', about: 'The roof grows back if you break it.', w: 16, style: 'farm', door: 8, seed: 73, wall: '#a8c4a0', buy: 120,
     set: [['bed', 2, { c: '#2f7a72' }], ['wardrobe', 5.4], ['mirror', 10.4], ['globe', 12.4], ['bookcase', 14.4], ['window', 12.4, { y: 1.9 }], ['rug', 8, { w: 4, c: '#2f7a72' }], ['lamp', 3.8], ['lamp', 11.4]], look: [['wd-q', 5.4, (a) => a.wardrobe(), { label: 'Open the wardrobe' }], ['qh1', 12.4, ['It came with a globe. The last owner has drawn a face on the hole in the middle.']]], coins: [] },
@@ -246,6 +248,9 @@ export const ROOMS = {
     set: [['counter', 11, { w: 5, on: 'soup' }], ['stool', 8.6], ['stool', 10.2], ['stool', 11.8], ['stool', 13.4], ['shelf', 11, { of: 'mugs', y: 2.8 }], ['cauldron', 15.4], ['cauldron', 17.4], ['window', 6.4, { y: 1.7, w: 1.6 }], ['lamp', 8.6], ['lamp', 13.4], ['clock', 18.6, { y: 3.4 }]],
     look: [['di1', 11, ['A brass tray comes along the counter by itself, with a bowl on it, and waits.', 'You have the soup. The tray does not leave until you say thank you.']], ['di2', 15.4, ['Two pots, side by side, with a line painted on the floor between them.']], ['di3', 6.4, ['A drawing in a frame, very old, and very neat. A house on one leg. A car with no wheels.', 'They found it in the counting room, behind the blackboard. Nobody here remembers drawing it. There is a little brass wheel in the corner, where a name should be.']]], coins: [[18.6, 0], [1, 0], [13.4, 1]] },
 };
+for (const k of Object.keys(ROOMS)) ROOMS[k] = dressed(k, ROOMS[k]);
+/** Where the stairs go from and to: [foot, top], along the floor. */
+export const stairsIn = (R) => (R.loft ? [R.loft[2], R.loft[0] + .5] : null);
 
 /** Everything that is written on something you pick up: the journal in the walls, the measuring book, and what Thud drew. */
 export const LETTERS = {
@@ -277,10 +282,10 @@ export const LEAVES = Object.keys(LETTERS).filter((k) => k.startsWith('leaf'));
 
 /** The ground of a room, for walking on. Painting it is world/room.js. */
 export function roomLand(R) {
-  const cols = R.w * 2 + EDGE * 2, land = new Land({ cols, rows: 56, y0: -400 }), line = (x0, x1, up) => { for (let c = Math.round(x0 * 2); c < Math.round(x1 * 2); c++) land.set(c + EDGE, FLOOR - Math.round(up * 2), B.plank); };
+  const cols = R.w * 2 + EDGE * 2, land = new Land({ cols, rows: 56, y0: -400 }), line = (x0, x1, up) => { for (let c = Math.round(x0 * 2); c < Math.round(x1 * 2); c++) { const r = FLOOR - Math.round(up * 2); land.set(c + EDGE, r, B.plank); land.thin.add(r * cols + c + EDGE); } };
   for (let c = 0; c < cols; c++) { for (let r = FLOOR; r < FLOOR + 3; r++) land.set(c, r, B.plank); land.set(c, FLOOR - R_TALL(R) * 2 - 1, B.block); }
   for (let r = 0; r < FLOOR; r++) for (const c of [0, 1, cols - 2, cols - 1]) land.set(c, r, B.block);
-  if (R.loft) { const [a, b, ...st] = R.loft; line(a, b, LOFT); for (const q of st) line(...q); } for (const q of R.plats ?? []) line(...q);
+  if (R.loft) { const [a, b, ...st] = R.loft; line(a, b, LOFT); void st; } for (const q of R.plats ?? []) line(...q);
   for (const [x, lo, hi] of R.ropes ?? []) land.ropes.push({ x: (x * 2 + EDGE) * CELL, y0: land.top(FLOOR) - hi * CELL * 2, y1: land.top(FLOOR) - lo * CELL * 2 - 4 }); return land;
 }
 /** How high the ceiling is, in metres. */

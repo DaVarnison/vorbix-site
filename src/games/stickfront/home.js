@@ -13,6 +13,8 @@ export const STYLES = {
   aurel: { name: 'Highcrown timber', price: 30 }, farm: { name: 'Farmhouse', price: 30 }, castle: { name: 'Castle stone', price: 45 }, veyra: { name: 'White boards', price: 35 },
   sun: { name: 'Sandspire plaster', price: 40, seen: 'sunspire' }, ember: { name: 'Emberfell logs', price: 40, seen: 'emberfell' }, jet: { name: 'Everrise glass', price: 70, seen: 'lostisle', when: (s) => s.step.lostisle >= 5 },
 };
+/** What comes with each style besides the walls: the paper, the bottom of the wall, the ceiling and the lamps. */
+const DRESS = { aurel: { paper: 'damask', roof: 'beams', light: 'lantern' }, farm: { paper: 'sprig', roof: 'gable', light: 'basket' }, castle: { paper: 'none', roof: 'vault', light: 'candles' }, veyra: { paper: 'stripe', low: 'rail', roof: 'round', light: 'globe' }, sun: { paper: 'mosaic', roof: 'arches', light: 'glass' }, ember: { paper: 'knot', roof: 'gable', light: 'wheel' }, jet: { paper: 'hex', roof: 'round', light: 'ring' } };
 /** Paint is free. There's a shed full of it. */
 export const PAINTS = { none: ['Bare', null], sky: ['Morning', '#b9c6dc'], moss: ['Moss', '#a8c4a0'], butter: ['Butter', '#ecd394'], rose: ['Rosehip', '#dca3a0'], plum: ['Plum', '#a593bd'], sea: ['Deep cloud', '#7fa9b0'], soot: ['Soot', '#6f6877'] };
 /**
@@ -100,7 +102,7 @@ export function homeRoom(key, s, a, shown) {
     if (kind === 'corner') { const down = FURNITURE[H.spots[`f${id}`]], up = HANGINGS[H.spots[`w${id}`]]; if (up) set.push([up.set[0], x, { ...up.set[1], lift: LIFT[up.set[0]] ?? 1.1 }]); if (down) set.push([down.set[0], x, down.set[1]]); else set.push(['gap', x]); look.push([`${key}-c${id}`, x, () => a.corner(id), { label: down || up ? `Look at the ${(down ?? up).name.toLowerCase().replace(/^an? /, '')}` : 'Put something here' }]); }
   }
   for (let x = R.w + 2.6; x < end - 1; x += 5) set.push(['lamp', x]); if (H.size) set.push(['rug', R.w + 13, { w: 5, c: '#6d63a8' }]);
-  return { ...R, w: P.w, set, look, style: H.style ?? R.style, wall: H.paint ? PAINTS[H.paint][1] : H.style && H.style !== R.style ? undefined : R.wall };
+  return { ...R, ...(H.style && H.style !== R.style ? { paper: undefined, low: undefined, posts: undefined, ...DRESS[H.style] } : null), w: P.w, set, look, style: H.style ?? R.style, wall: H.paint ? PAINTS[H.paint][1] : H.style && H.style !== R.style ? undefined : R.wall };
 }
 /** Makes a loaded save's houses sensible. */
 export function mendHomes(f) {

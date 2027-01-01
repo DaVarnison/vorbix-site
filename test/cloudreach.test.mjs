@@ -6,7 +6,7 @@ import { MOVES } from '../src/games/stickfront/world/folk.js';
 import { GEAR_ODDS, MADE, SETS, gearFor, leftFor } from '../src/games/stickfront/sets.js';
 import { ARMS, BITS, COVERS, EARNED, FITS, STATUS, STOCK, armed, armoury, basic, closet, earn, perSecond, plainOf, wield } from '../src/games/stickfront/wares.js';
 import { Brawl, CALLINGS, FOES, GIFT, HARD, PASSIVES, PATHS, SKILLS, SLOTS, SPECIALS, TREES, TRICKS, after, cost, gifted, gifts, kindOf, knows, leaning, learnable, loadout, opened, ready, rival } from '../src/games/stickfront/brawl.js';
-import { EDGE, LETTERS, ROOMS, roomLand, spotIn } from '../src/games/stickfront/rooms.js';
+import { stairsIn, EDGE, LETTERS, ROOMS, roomLand, spotIn } from '../src/games/stickfront/rooms.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { footing } from '../src/games/stickfront/land.js';
@@ -82,7 +82,7 @@ test('everything inside every room can be reached, and every door is on the stre
   const indoors = new Set(Object.values(ROOMS).flatMap((R) => (R.people ?? []).map((p) => p[0])));
   const bad = []; for (const [key, R] of Object.entries(ROOMS)) {
     for (const p of [...WORLD[R.isle].people, ...WORLD[R.isle].things]) if (!indoors.has(p.id) && p.id !== 'trough' && Math.abs((typeof p.c === 'function' ? p.c({ step: {}, own: {} }) : p.c) - R.c) < 4 && !(p.r && Math.abs(p.r - (R.r ?? 30)) > 3)) bad.push(`${p.id} is standing in the door of ${key}`);
-    const land = roomLand(R), at = (x, up) => { const q = spotIn(R, x, up); return [(q.c + .5) * 20, footing(land, q)]; }, { touched, stuck } = explore(land, ...at(R.door, R.doorUp), [EDGE * 20, (EDGE + R.w * 2) * 20]), home = WORLD[R.isle];
+    const land = roomLand(R), at = (x, up) => { const q = spotIn(R, x, up); return [(q.c + .5) * 20, footing(land, q)]; }, { touched, stuck } = explore(land, ...at(R.door, R.doorUp), [EDGE * 20, (EDGE + R.w * 2) * 20]), home = WORLD[R.isle], st = stairsIn(R); if (st) { assert.ok(near(touched, ...at(st[0], 0), 46, 54), `${key}: the stairs`); touched.push(...explore(land, ...at(st[1], 1), [EDGE * 20, (EDGE + R.w * 2) * 20]).touched); }
     for (const [id, x, up] of R.people ?? []) { if (!home.people.some((p) => p.id === id)) bad.push(`${key}: nobody called ${id}`); if (!near(touched, ...at(x, up), 48, 56)) bad.push(id); }
     for (const [id, x, lines, o = {}] of R.look) { if (!near(touched, ...at(x, o.up), 46, 54)) bad.push(id); if (typeof lines !== 'function') assert.ok(lines.length || o.lever, id); }
     for (const f of R.finds ?? []) { assert.ok(f.of ? (ARMS[f.of] ?? FITS[f.of] ?? BITS[f.of])?.from === 'find' : TREASURES[f.id], f.id); const [x, y] = at(f.x, f.up); if (!near(touched, x, y + 6, 28, 48)) bad.push(f.id); }
@@ -389,9 +389,10 @@ test('the Made with page credits everything that needs it', async () => {
 });
 
 test('every picture an island or a room asks for has been drawn', async () => {
-  const { readFileSync } = await import('node:fs'), read = (f) => readFileSync(new URL(`../src/games/stickfront/${f}`, import.meta.url), 'utf8'), paint = new Set([...`${read('world/paint.js')}\n${read('world/landmarks.js')}\n${read('world/jungle.js')}\n${read('world/drains.js')}\n${read('world/sands.js')}\n${read('world/north.js')}\n${read('world/ever.js')}\n${read('world/small.js')}`.matchAll(/(?:^|[ ;}])(\w+)\([^()]*(?:\{[^}]*\})?[^()]*\) \{/gm)].map((m) => m[1])), room = read('world/room.js');
+  const { readFileSync } = await import('node:fs'), read = (f) => readFileSync(new URL(`../src/games/stickfront/${f}`, import.meta.url), 'utf8'), paint = new Set([...`${read('world/paint.js')}\n${read('world/landmarks.js')}\n${read('world/jungle.js')}\n${read('world/drains.js')}\n${read('world/sands.js')}\n${read('world/north.js')}\n${read('world/ever.js')}\n${read('world/small.js')}`.matchAll(/(?:^|[ ;}])(\w+)\([^()]*(?:\{[^}]*\})?[^()]*\) \{/gm)].map((m) => m[1])), room = read('world/room.js') + read('world/furnish.js');
   for (const [name, w, how] of cases) for (const p of w.build(how).pics) assert.ok(paint.has(p.name), `${name}: no picture called ${p.name}`);
   for (const [k, R] of Object.entries(ROOMS)) for (const [name] of R.set) assert.ok(new RegExp(`[ {,]${name}: `).test(room), `${k}: no picture called ${name}`);
+  const F = await import('../src/games/stickfront/world/furnish.js'), { DECOR } = await import('../src/games/stickfront/decor.js'); for (const [k, D] of Object.entries(DECOR)) { assert.ok(ROOMS[k], k); for (const [f, L] of [['paper', F.PAPER], ['low', F.LOW], ['roof', F.ROOF], ['light', F.LIGHT]]) assert.ok(!D[f] || L[D[f]], `${k} ${f}`); for (const q of D.near ?? []) assert.ok(F.NEARBY[q[0]] && Math.abs(q[1]) < ROOMS[k].w, `${k} ${q[0]}`); } for (const k of Object.keys(ROOMS)) assert.ok(DECOR[k], `${k} has no look of its own`);
 });
 
 test('every outfit and weapon can be got, and does what it says', async () => {
@@ -612,7 +613,7 @@ test('a bag holds what it says, and nothing you are given is ever lost', async (
 });
 
 test('every house has a chest, somewhere to show things, and room to grow', async () => {
-  const H = await import('../src/games/stickfront/home.js'), P = await import('../src/games/stickfront/pack.js'), { fresh, mend } = await game(), { ARMS } = await import('../src/games/stickfront/wares.js'), { readFileSync: read } = await import('node:fs'), src = read(new URL('../src/games/stickfront/world/room.js', import.meta.url), 'utf8'), called = [], a = Object.fromEntries(['chest', 'plans', 'display', 'corner', 'rest', 'wardrobe', 'room'].map((k) => [k, (...q) => called.push([k, ...q])]));
+  const H = await import('../src/games/stickfront/home.js'), P = await import('../src/games/stickfront/pack.js'), { fresh, mend } = await game(), { ARMS } = await import('../src/games/stickfront/wares.js'), { readFileSync: read } = await import('node:fs'), src = read(new URL('../src/games/stickfront/world/room.js', import.meta.url), 'utf8') + read(new URL('../src/games/stickfront/world/furnish.js', import.meta.url), 'utf8'), called = [], a = Object.fromEntries(['chest', 'plans', 'display', 'corner', 'rest', 'wardrobe', 'room'].map((k) => [k, (...q) => called.push([k, ...q])]));
   const s = mend({ ...fresh(), cls: 'reaver', got: { room: 1 }, homes: { rootshome: 1, sunhome: 1, emberhome: 1, skyhome: 1, nowhere: 1 }, hats: ['satchel', 'helm', 'mail', 'roundel', 'cape'], arms: ['oar', 'knife'] }); assert.equal(H.HOMES.length, 5); assert.ok(!s.homes.nowhere); assert.equal(ROOMS.lodge.buy, undefined);
   for (const key of H.HOMES) for (const size of [0, 1, 2]) {
     const on = Object.fromEntries(Array.from({ length: size * 2 + 1 }, (_, i) => [[`f${i}`, 'armchair'], [`w${i}`, 'drawing']]).flat()); s.house[key] = { size, style: null, paint: null, spots: on }; const R = H.homeRoom(key, s, a, () => []), land = roomLand(R); assert.ok(Number.isInteger(R.w * 2), key); assert.equal(R.door, ROOMS[key].door);
