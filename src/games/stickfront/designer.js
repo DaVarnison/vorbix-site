@@ -8,7 +8,7 @@ import { glyph, portrait } from './icons.js';
 
 /** The ribbons: [title, symbol, closer?, [row title, part of the look, how to show it]...]. 'dab' is a colour. Everything else is a picture of you with it on. */
 const PAGES = [
-  ['Body', 'body', 0, ['Head', 'head', 'head'], ['Skin', 'skin', 'dab'], ['Height', 'tall', 'all'], ['Build', 'stout', 'all']], ['Hair', 'hair', 1, ['Style', 'cut', 'head'], ['Colour', 'hair', 'dab']], ['Eyes', 'eyes', 1, ['Shape', 'lids', 'eyes'], ['Mood', 'brow', 'eyes'], ['Colour', 'iris', 'dab']],
+  ['Body', 'body', 0, ['Head', 'head', 'head'], ['Skin', 'skin', 'dab'], ['Height', 'tall', 'all'], ['Build', 'stout', 'all']], ['Hair', 'hair', 1, ['Style', 'cut', 'head'], ['Color', 'hair', 'dab']], ['Eyes', 'eyes', 1, ['Shape', 'lids', 'eyes'], ['Mood', 'brow', 'eyes'], ['Color', 'iris', 'dab']],
   ['Face', 'face', 1, ['Beard', 'beard', 'head'], ['Extras', 'extra', 'head']], ['Clothes', 'wear', 0, ['Whole outfits', 'outfit', 'all']], ['Hat', 'hat', 1, ['On your head', 'hat', 'head'], ['Round your neck', 'neck', 'body']],
 ];
 /** The other half of Clothes. */

@@ -14,7 +14,7 @@ export const picksFor = (k) => { let n = 0; while (grown(k, n) < FULL) n++; retu
 
 /** Everything else you're rated on: [name, what it does]. The first six are always on the You page. */
 export const RATINGS = {
-  def: ['Defence', 'Softens every hit. 100 halves them'], block: ['Block', 'How much your shield stops'], heal: ['Healing', 'Everything that mends you mends more. 100 doubles it'],
+  def: ['Defense', 'Softens every hit. 100 halves them'], block: ['Block', 'How much your shield stops'], heal: ['Healing', 'Everything that mends you mends more. 100 doubles it'],
   speed: ['Speed', 'Attacks and specials come back sooner'], luck: ['Luck', 'How often a hit does double. 100 is every other one'], nimble: ['Evasion', 'How often they miss you. 100 is every other time'],
   grip: ['Grip', 'How easy blocking is on you'], coins: ['Fortune', 'More coins from fights'],
 };

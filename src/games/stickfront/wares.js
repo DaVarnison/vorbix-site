@@ -71,7 +71,7 @@ export const SPEC = {
 };
 /**
  * Single pieces, for when you aren't wearing a whole outfit. slot: where it goes. parts: how it looks, in the words folk.js uses, and anything it leaves out stays your own.
- * fx: what it does, in the same words as SPEC. A shield has two numbers of its own: block, how much of a hit it stops while it's up, and def, your defence, which works all the time. The big ones cost more stamina. A hat or a back piece is worth one thing and a chest piece two, so a hat, chest and back together keep up with an outfit without beating it.
+ * fx: what it does, in the same words as SPEC. A shield has two numbers of its own: block, how much of a hit it stops while it's up, and def, your defense, which works all the time. The big ones cost more stamina. A hat or a back piece is worth one thing and a chest piece two, so a hat, chest and back together keep up with an outfit without beating it.
  * They all live in the save's hats list, which is older than the other slots. A hat counts with any outfit. An outfit covers your chest and back, so those stop counting until it comes off. A shield counts for anybody who carries one.
  */
 const P = (slot, from, name, how, about, fx, parts, price, made, rare) => ({ slot, from, name, how, about, fx, parts, price, made, ...(rare ? { rare } : null) });

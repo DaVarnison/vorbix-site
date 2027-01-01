@@ -155,7 +155,7 @@ export const PASSIVES = {
   grace:   { name: 'Grace', about: 'Each hit gives you 1 more life energy', icon: 'leaf', fx: { drink: 1 } },
   choir:   { name: 'Choir', about: 'Every 5th hit jumps to somebody else', icon: 'book', fx: { static: 10 } },
   oath:    { name: 'Oath', about: 'Knocking somebody out gives you 6 health back', icon: 'heart', fx: { rest: 6 } },
-  rooted:  { name: 'Rooted', about: '+30 Defence, and nobody pushes you far', icon: 'roots', fx: { def: 30, still: .4 } },
+  rooted:  { name: 'Rooted', about: '+30 Defense, and nobody pushes you far', icon: 'roots', fx: { def: 30, still: .4 } },
   wrecker: { name: 'Wrecker', about: '+9 Strength up close', icon: 'kick', fx: { close: 9 } },
   well:    { name: 'Deep well', about: '+8 Life energy', icon: 'drop', fx: { force: 8 } },
   echo:    { name: 'Echo', about: '1 special in 5 is free', icon: 'echo', fx: { echo: .2 } },
@@ -184,7 +184,7 @@ export const PASSIVES = {
   highjump: { name: 'Higher still', about: 'Hold Jump and you go higher. It works off a cloud too', icon: 'wing', fx: { hold: 1 } },
   // part of the gift
   skystep: { name: 'Cloud step', about: 'You can jump, and then jump again off nothing at all', icon: 'wing', gift: 1, fx: {} },
-  cushion: { name: 'Soft air', about: '+60 Defence while you are off the ground', icon: 'air', gift: 1, fx: { airdef: 60 } },
+  cushion: { name: 'Soft air', about: '+60 Defense while you are off the ground', icon: 'air', gift: 1, fx: { airdef: 60 } },
   someone: { name: 'Somebody has you', about: 'Once a fight, the hit that should have knocked you down does not', icon: 'heart', gift: 1, fx: { caught: 1 } },
 };
 const TIMES = ['still'];

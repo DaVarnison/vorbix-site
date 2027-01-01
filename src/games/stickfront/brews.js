@@ -4,7 +4,7 @@
 export const BREWS = {
   swift:   { name: 'Swift tonic', about: 'Everything is ready again at once, and comes back faster for 10 seconds', price: 16, secs: 10, color: '#3fb6e8' },
   ox:      { name: 'Ox broth', about: '+10 Strength for 20 seconds. No oxen. It is only called that', price: 16, secs: 20, up: { strength: 10 }, color: '#e0633f' },
-  chew:    { name: 'Bark brew', about: '+60 Defence for 20 seconds. You have to chew the last bit', price: 16, secs: 20, up: { def: 60 }, color: '#b98249' },
+  chew:    { name: 'Bark brew', about: '+60 Defense for 20 seconds. You have to chew the last bit', price: 16, secs: 20, up: { def: 60 }, color: '#b98249' },
   clover:  { name: 'Clover fizz', about: '+60 Luck for 20 seconds. It goes up your nose', price: 16, secs: 20, up: { luck: 60 }, color: '#8fd14f' },
   drops:   { name: 'Feather drops', about: '+50 Evasion for 20 seconds. Two drops. Not three', price: 16, secs: 20, up: { nimble: 50 }, color: '#b79bf0' },
   honey:   { name: 'Slow honey', about: 'A little health back every second, for 12 seconds', price: 14, secs: 12, mend: .04, color: '#f2a93b' },
