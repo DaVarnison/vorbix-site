@@ -409,7 +409,6 @@ export const WORLD = {
 /** A few steps along from where you're standing, on whichever side there's a street. */
 const beside = (a, n) => a.along(n);
 /** Quests nobody gave you. Each one is only in the journal once you have stumbled into it: { name, about, seen, done, at }. */
-/** The Anchor Song, one line at a time. */
 /** Stories people don't tell the first time you talk to them. */
 export const LATER = { works: () => false, hiding: (s) => (s.step.lostisle ?? 0) >= 4, bonk: (s) => !!s.got.bonk || (!!s.won.cave && (s.step.emberfell !== 1 || !!s.got.bonksock)) };
 /** What Thud drew, the day after, and hung up in the wrong order. */
