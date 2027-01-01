@@ -6,6 +6,11 @@ import { Art, INK, shade } from './world/paint.js';
 import { folk, recipe } from './world/wardrobe.js';
 
 const PATHS = {
+  brush: 'M20.500 1.500c2 1.500 1.700 3.500.3 5.200l-7.600 8.800-4-3.400 7.800-9c1-1.200 2.200-2.200 3.500-1.600zM8 13.500l4 3.500c.4 3.500-2.500 6-6.500 6-2 0-3.500-.6-4-1.500 1.800-.3 2.300-1.400 2.500-3.200.2-2.600 1.700-4.600 4-4.800z',
+  home: 'M12 1.500c3.500 2.500 7.500 6 11 10.300l-2.300 1.400-.7-.7V21c-2.500 1-5 1.200-5.500 1v-6.500h-5V22C7 22.200 5 21.600 4 21v-8.500l-.8.7L1 11.800C4.500 7.800 8.500 4 12 1.500z',
+  seat: 'M6 3c4-1.300 8-1.300 12 0 1 2.500 1.200 4.700 1 7-1.700.6-2.400 2-2.500 4h-9C7.400 12 6.700 10.600 5 10c-.2-2.300 0-4.500 1-7zM2 11.500c2-.8 3.700.3 3.800 2.700l.2 2.300h12l.2-2.300c.1-2.400 1.800-3.500 3.800-2.700.6 3 .3 6-1 8.500h-1.500v2.500h-2.300V20H6.800v2.500H4.500V20H3c-1.300-2.500-1.600-5.500-1-8.500z',
+  hung: 'M12 1l5 4.500h4.500c.7 5.500.7 11 0 16.500-6.300.8-12.700.8-19 0-.7-5.500-.7-11 0-16.500H7zm0 2.800L10 5.500h4zM5 8c-.4 3.800-.4 7.600 0 11.500 4.700.5 9.300.5 14 0 .4-3.900.4-7.700 0-11.500zm1.800 9.500 3.700-6 2.700 3.800 1.800-2 2.700 4.200z',
+  beams: 'M2 3c6.700-.8 13.300-.8 20 0v4l-1.500.2V21h-3.700V7.500h-2L9 15v6H7.200v-6L4.500 21H3.400V7.200L2 7zM7 7.600v4.600l3.500-4.700z',
   cape: 'M8 2h8l1.500 3-1 2C19 12 20.500 16 21.500 21c-2 1.200-3.500 1-5-.5-1.500 1.800-3 2-4.500.5-1.500 1.500-3 1.300-4.500-.5-1.500 1.500-3 1.700-5 .5C3.500 16 5 12 7.500 7l-1-2zM12 3.500a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400z',
   emptied: 'M12 1.500c4 5.500 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7.500 7-13zM12 5.500c-2.800 3.900-4.700 6.500-4.700 9a4.700 4.700 0 0 0 9.400 0c0-2.500-1.900-5.100-4.700-9zM12 10.500l1.100 2.400 2.500.3-1.800 1.800.5 2.600-2.300-1.300-2.300 1.300.5-2.600-1.800-1.800 2.500-.3z', split: 'M3 4c3 0 5-.6 7-2l1 6-2 4 3 4-1.500 6C6 19.500 3 16 3 10zM13.500 2c2.200 1.400 4.500 2 7.500 2v6c0 6-3.200 9.700-7.500 12l1-6-3-4 2.500-4z',
   candle: 'M12 0c3 3 4 4.600 4 6 0 1.700-1.600 2.700-4 2.700S8 7.700 8 6c0-1.400 1-3 4-6zM8 10.500h8v9h4.500V23h-17v-3.500H8zM10 12.500v5h1.500v-5z', boot: 'M6 2h6.500v8.500l5.500 3c1.600.9 2 2 2 4.500H6zM2 19.500h20V22H2z', arms: 'M12 1.500a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM1 5.500l2.200-1.500L7.500 9h9l4.300-5L23 5.500l-5.500 7.500h-1V22H13v-6h-2v6H7.500v-9h-1z',
@@ -78,6 +83,8 @@ function trimmed(draw) {
 /** One of your own chest pieces, in your own colours. */
 export const chestArt = (k, look) => bodyArt({ chest: null, wear: k }, look);
 const bodyArt = (o, look) => trimmed((g) => windfolk(g, folk(recipe({ look: { ...look, outfit: null, back: null, hat: 'bare', neck: 'none', ...o }, color: look.trim, dark: look.trim })), { ...REST, ax: -.52, ay: .78, bx: .62, by: .74 }, { t: .5, noShadow: true, plain: true, stand: true }));
+/** A chest piece and a back piece, on somebody made of wood. */
+export const modelArt = (chest, back) => trimmed((g) => windfolk(g, folk(recipe({ look: { skin: '#c9a06a', wear: 'tunic', top: '#e6d8b8', trim: '#b89a68', outfit: null, hat: 'bare', neck: 'none', chest: chest ?? null, back: back ?? null }, color: '#b89a68', dark: '#b89a68' })), { ...REST, ax: -.52, ay: .78, bx: .62, by: .74 }, { t: .5, noShadow: true, plain: true, stand: true }));
 /** An outfit, on you. look: what you look like. */
 export const fitArt = (k, look) => trimmed((g) => windfolk(g, folk(recipe({ look: { ...look, outfit: k, hat: 'own' }, color: look.trim, dark: look.trim })), { ...REST, ax: -.4, ay: .8, bx: .45, by: .8 }, { t: .5, noShadow: true, plain: true }));
 /** The shield you start with, in your team's colour. */
