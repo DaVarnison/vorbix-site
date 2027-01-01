@@ -12,7 +12,7 @@ const PAGES = [
   ['Face', 'face', 1, ['Beard', 'beard', 'head'], ['Extras', 'extra', 'head']], ['Clothes', 'wear', 0, ['Whole outfits', 'outfit', 'all']], ['Hat', 'hat', 1, ['On your head', 'hat', 'head'], ['Round your neck', 'neck', 'body']],
 ];
 /** The other half of Clothes. */
-const MIX = [['Cut', 'wear', 'body'], ['Main colour', 'top', 'dab'], ['Second colour', 'trim', 'dab'], ['Legs', 'legs', 'dab']];
+const MIX = [['Cut', 'wear', 'body'], ['Main color', 'top', 'dab'], ['Second color', 'trim', 'dab'], ['Legs', 'legs', 'dab']];
 const value = (v) => (Array.isArray(v) ? v[0] : v), any = (l) => l[Math.floor(Math.random() * l.length)];
 /** Somebody completely different. */
 export function shuffle(look) { for (const [k, l] of Object.entries(LOOKS)) if (k !== 'extra') look[k] = value(any(l)); for (const [k] of LOOKS.extra) look[k] = Math.random() < .16; if (Math.random() < .55) look.beard = 'none'; look.outfit = Math.random() < .6 ? any(closet({})) : null; if (look.outfit) look.hat = 'own'; else if (look.chest) look.chest = null; }

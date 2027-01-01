@@ -81,7 +81,11 @@ A page out of the journal, with ribbons. Every choice is a picture of you with i
 
 ## The skill tree
 
-A tree, growing out of the bottom of the page and leaning the way the wind goes. Bare wood is what you haven't learned; learned boughs go brown, get a lit edge and grow leaves. Squares are things you do, circles are always on, gold is the knack in the roots and the crown at the top. A dashed ring means you can have it now. All of it fits on one page at every size, so nothing on it has a label: the left page says what the picked one is. No two icons in a tree are the same.
+A tree, growing out of the bottom of the page and leaning the way the wind goes. Bare wood is what you haven't learned; learned boughs go brown, get a lit edge and grow leaves. Squares are things you do, circles are always on, gold is the knack in the roots and the crown at the top. What you haven't reached yet is behind cloud, and a page that's shut has a padlock on its tab. A dashed ring means you can have it now. All of it fits on one page at every size, so nothing on it has a label: the left page says what the picked one is. No two icons in a tree are the same.
+
+## Spells
+
+A special is a drawing that does something, never a dot and a noise. What you called up has to be seen arriving: hands push up out of a crack and close, ice grows, a star falls and leaves a hole. Each has three moments: it comes, it lands, and it leaves something behind for a second. Same ink, same warm edge and violet side as everything else, with the class's own color in the middle. Every one is in `world/spells.js`.
 
 ## Holding things
 

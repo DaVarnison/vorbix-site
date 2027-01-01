@@ -84,7 +84,7 @@ export const SKILLS = {
   kindle:  { name: 'Kindle', about: 'Light goes into your weapon for 8 seconds. It hits harder, and whatever it hits burns', move: 'ignite', icon: 'fire', do: 'light', wait: 14, secs: 8, color: '#ffe89a' },
   shieldrush: { name: 'Shield rush', about: 'Straight through them, shield first. A better shield hits harder', bash: 1, move: 'ram', icon: 'ram', do: 'dash', wait: 6, go: 520, safe: .45, dmg: 24, push: 300 },
   judgement: { name: 'Judgement', about: 'A hammer made of light. It lands on somebody', move: 'slam', icon: 'slam', do: 'strike', dmg: 32, wait: 7, r: 54, far: 380, color: '#ffe89a' },
-  thorns:  { name: 'Shining armour', about: 'Half damage for 6 seconds, and it hurts to hit you', move: 'brace', icon: 'thorns', do: 'guard', wait: 14, secs: 6, take: .5, spikes: 12 },
+  thorns:  { name: 'Shining armor', about: 'Half damage for 6 seconds, and it hurts to hit you', move: 'brace', icon: 'thorns', do: 'guard', wait: 14, secs: 6, take: .5, spikes: 12 },
   // lampbearer, mender
   prayer:  { name: 'Prayer', about: '22 health back', move: 'kneel', icon: 'heart', do: 'mend', wait: 14, hp: 22 },
   warmth:  { name: 'Warm circle', about: 'Stand in it and it mends you. Anybody else gets warmer than they like', move: 'cradle', icon: 'circle', do: 'field', wait: 15, secs: 6, r: 96, heal: 3, dmg: 4, color: '#ffe89a' },

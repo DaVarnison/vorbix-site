@@ -11,7 +11,7 @@ export const RUNS = {
   long: { name: 'Poke, poke, sweep', about: 'Hits from further off. The third goes all the way round and clears some room', steps: [{ how: 'thrust', arc: 'poke', reach: 1.2 }, { how: 'thrust', arc: 'poke', reach: 1.3 }, { how: 'spin', arc: 'round', round: 1, dmg: 1.4, push: 270, lift: 190, reach: 1.15, bowl: 1 }] },
   wide: { name: 'Round and round', about: 'Every blow hits both sides of you', steps: [{ how: 'spin', arc: 'round', round: 1, dmg: .95, push: 60 }, { how: 'spin', arc: 'round', round: 1, dmg: 1.05, push: 60 }, { how: 'slam', arc: 'over', dmg: 1.5, push: 160, lift: 300, quake: 70 }] },
   wand: { name: 'Tap, twirl, bang', about: 'The third goes off all round you', steps: [{ how: 'thrust', arc: 'poke' }, { how: 'spin', arc: 'round', round: 1 }, { how: 'shove', arc: 'poke', dmg: 1.4, push: 120, lift: 320, burst: 78 }] },
-  bow: { name: 'Shove, clip, and away', about: 'The third jumps you backwards and lets go of three arrows on the way', steps: [{ how: 'shove', arc: 'poke' }, { how: 'backhand', arc: 'back' }, { how: 'flip', arc: 'up', dmg: 1.2, push: 90, lift: 330, back: 1 }] },
+  bow: { name: 'Shove, clip, and away', about: 'The third jumps you backward and lets go of three arrows on the way', steps: [{ how: 'shove', arc: 'poke' }, { how: 'backhand', arc: 'back' }, { how: 'flip', arc: 'up', dmg: 1.2, push: 90, lift: 330, back: 1 }] },
 };
 const BY_HAND = { sword: 'sword', axe: 'heavy', hammer: 'heavy', spear: 'long', staff: 'wand', holy: 'wand', bow: 'bow' };
 /** The run that goes with a weapon: its own, or the one for that sort of thing. */
