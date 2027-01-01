@@ -108,7 +108,7 @@ export const CHATS = {
   },
   corrie: {
     ask: [
-      { q: 'Where do warriors come from?', note: 'warrior', a: ['First Over, they used to be called. When a bridge was new, somebody had to walk it before anybody else would. They gave you a sword, so that you had something to hold.', 'Half of them never drew it. They just walked across, turned round, and waved.', 'If you ever wonder what the shouting is for, it is so that the people behind you know you are still there.'] },
+      { q: 'Where do Reavers come from?', note: 'warrior', a: ['First Over, they used to be called. When a bridge was new, somebody had to walk it before anybody else would. They gave you a sword, so that you had something to hold.', 'Half of them never drew it. They just walked across, turned round, and waved.', 'If you ever wonder what the shouting is for, it is so that the people behind you know you are still there.'] },
       { q: 'What was the best island?', a: ['Little place called Butterwick. Nothing there. One pond, and a man who was proud of it.', 'You will go to grand places. You will remember the pond.'] },
       { q: 'What do you do now?', a: ['I sit here, and people like Nim tell me things I have done. It is very restful.'] },
       { q: 'Do you miss it?', a: ['Every time the door opens. I used to look to see who was coming in. Now I look to see what is out.'] },
@@ -180,7 +180,7 @@ export const CHATS = {
   ], again: ['Have a spoon. You can not talk to a cook without a spoon.'], busy: 'It has started to climb out. Pass me the lid. The BIG lid.' },
   juno: {
     ask: [
-      { q: 'Where did priests come from?', note: 'priest', a: ['Bell ringers. On the little islands, if somebody was hurt, you rang, and whoever heard it came. Then one year there was more ringing than coming.', 'So the ringers started going themselves. They took the bell along, so that people would know somebody was on the way.', 'Half of mending a person is that. The noise of somebody coming.'] },
+      { q: 'Where did Lampbearers come from?', note: 'priest', a: ['Bell ringers. On the little islands, if somebody was hurt, you rang, and whoever heard it came. Then one year there was more ringing than coming.', 'So the ringers started going themselves. They took the bell along, so that people would know somebody was on the way.', 'Half of mending a person is that. The noise of somebody coming.'] },
       { q: 'What is the worst thing you have mended?', a: ['A man who had been hit by his own trap. Twice. He had gone back to see how it worked.'] },
       { q: 'Who mends you?', a: ['...', 'Nobody has asked me that. Hettie brings socks. I think that is what that is.'] },
     ],
@@ -269,25 +269,23 @@ export const NOTICE = [
   { k: 'rank4', when: (s) => s.rank >= 4, say: ['That is a Far Traveller\'s badge. I will stand up straight, then.'] },
   { k: 'rank2', when: (s) => s.rank >= 2, say: ['Pathfinder! Could you find mine? I had it this morning.'] },
   { k: 'fits', when: (s) => s.look.hat === 'plume', say: ['With a hat like that, I nearly bowed. I am a little bit annoyed about it.'] },
-  { k: 'wiz', when: (s) => s.look.hat === 'wizard', say: ['Is that a real mage\'s hat? ...Does it know?'] },
+  { k: 'wiz', when: (s) => s.look.hat === 'wizard', say: ['Is that a real Seer\'s hat? ...Does it know?'] },
   { k: 'straw', when: (s) => s.look.hat === 'straw', say: ['Straw hat! Turnips or barley? I can always tell. ...I can not always tell.'] },
   { k: 'helm', when: (s) => s.look.hat === 'helm', say: ['You can take the helmet off in here. ...Or not. You know your own head.'] },
-  { k: 'mage', when: cls('mage'), say: ['A mage. You would not mind just looking at my lamp, would you? It has been in a mood.', 'Please do not wave that staff near the thatch.'] },
-  { k: 'warrior', when: cls('warrior'), say: ['That is a big sword to bring to a chat.', 'My cousin wanted to be a warrior. He does the shouting beautifully. He is a fishmonger.'] },
-  { k: 'priest', when: cls('priest'), say: ['Oh, a bell! For a moment I thought that I was late for something.', 'I feel better already. Do you charge for that?'] },
-  { k: 'hunter', when: cls('hunter'), say: ['I did not hear you come up. I NEVER hear you people come up.', 'You look at everything as if you are working out how far away it is.'] },
-  { k: 'paladin', when: cls('paladin'), say: ['You could knock a wall down with that. ...Please do not take that as a suggestion.', 'People do stand up straighter when one of you walks past. Look at them all.'] },
+  { k: 'seer', when: cls('seer'), say: ['A Seer. You would not mind just looking at my lamp, would you? It has been in a mood.', 'Please do not wave that staff near the thatch.', 'What does it say when you ask it for something? ...No, do not tell me. I would only worry.'] },
+  { k: 'reaver', when: cls('reaver'), say: ['That is a big thing to bring to a chat.', 'My cousin wanted to be a Reaver. He does the shouting beautifully. He is a fishmonger.', 'I did not hear you come up. I NEVER hear you people come up.'] },
+  { k: 'lampbearer', when: cls('lampbearer'), say: ['Oh, a bell! For a moment I thought that I was late for something.', 'I feel better already. Do you charge for that?', 'People do stand up straighter when one of you walks past. Look at them all.'] },
   { k: 'rich', when: (s) => s.coins >= 400, say: ['You jingle. I would walk on the grass, if I were you.'] },
   { k: 'birds', when: (s) => s.flock >= 8, say: ['You smell of brass. It is those birds, is it not?'] },
 ];
 
 /** The history of each class, for your notebook. Somebody has to tell you it. */
 export const OLD = {
-  mage: 'The first mages were lamplighters. You wake skystone by asking it, and one of them once asked too loudly. (Merrily)',
-  warrior: 'Warriors used to be called First Over. They walked every new bridge before anybody else would, then turned round and waved. (Corrie)',
-  priest: 'Priests were bell ringers on the little islands. When nobody came, they went themselves, and took the bell. (Juno)',
-  hunter: 'Every bridge began with an arrow and a string. The String Archers had one arrow each, so they waited for the wind. (Nim)',
-  paladin: 'Paladins were Rope Wardens. They stood at the end of a bridge and promised not to leave until everybody was across. (Hawser)',
+  mage: 'The first Seers were lamplighters. You wake skystone by asking it, and one of them once asked too loudly. (Merrily)',
+  warrior: 'Reavers used to be called First Over. They walked every new bridge before anybody else would, then turned round and waved. (Corrie)',
+  priest: 'The first Lampbearers were bell ringers on the little islands. When nobody came, they went themselves, and took the bell. (Juno)',
+  hunter: 'The other half of the Reavers had bows. Every bridge began with an arrow and a string. The String Archers had one arrow each, so they waited for the wind. (Nim)',
+  paladin: 'Some Lampbearers were Rope Wardens. They stood at the end of a bridge and promised not to leave until everybody was across. (Hawser)',
 };
 
 const asks = (c, s, had) => c.ask.map((q, i) => [q, i]).filter(([q, i]) => !had.includes(i) && (!q.when || q.when(s)));

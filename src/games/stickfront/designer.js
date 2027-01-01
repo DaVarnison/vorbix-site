@@ -1,5 +1,5 @@
 // Making your character: the designer, and then choosing what you're good at. The figure itself is drawn by adventure.js.
-import { CALLINGS, HARD, SKILLS, starts } from './brawl.js';
+import { CALLINGS, HARD, TREES } from './brawl.js';
 import { GOODS, LOOKS } from './quest.js';
 import { btn, h, ink } from './ui.js';
 import { FITS, closet } from './wares.js';
@@ -53,7 +53,7 @@ export function hardPicker({ now, back, done }) {
 }
 /** The second step. chosen(key) shows the figure holding it; done(key) is the final answer. */
 export function classPicker({ look, name, cls, chosen, done, back }) {
-  let now = cls ?? 'warrior'; const row = h('.sf-callings', { role: 'group', 'aria-label': 'What you are good at' }), pics = {};
-  const paint = () => row.replaceChildren(...Object.entries(CALLINGS).map(([k, c], i) => btn(`sf-calling.pic${k === now ? '.on' : ''}`, [pics[k] ??= portrait(look, 'all', { holy: 'bell' }[c.held] ?? c.held), h('b', {}, c.name), h('em', {}, c.about), h('span', {}, starts(k).map((q) => SKILLS[q].name).join(', '))], () => { now = k; paint(); row.children[i].focus({ preventScroll: true }); chosen(k); }, { 'aria-pressed': String(k === now) }))); paint(); chosen(now);
-  return h('.sf-maker.class', {}, sheet('', h('.sf-mkbox', {}, h('h2', {}, `What are you good at, ${name}?`), h('p.sf-fine', {}, 'This is your class. You start with the attack, and earn the specials as you go. You can learn more, and swap them.'), row)), h('.sf-mkfoot', {}, btn('sf-mkbtn.dice', [ink('left'), h('span', {}, 'Change my look')], back), btn('sf-play.done', 'Next', () => done(now))));
+  let now = cls ?? 'seer'; const row = h('.sf-callings', { role: 'group', 'aria-label': 'What you are good at' }), pics = {};
+  const paint = () => row.replaceChildren(...Object.entries(CALLINGS).map(([k, c], i) => btn(`sf-calling.pic${k === now ? '.on' : ''}`, [pics[k] ??= portrait(look, 'all', { holy: 'bell' }[c.held] ?? c.held), h('b', {}, c.name), h('em', {}, c.about), h('ul', {}, ...TREES[k].limbs.map((l) => h('li', {}, h('b', {}, l.name), ` ${l.about}`)))], () => { now = k; paint(); row.children[i].focus({ preventScroll: true }); chosen(k); }, { 'aria-pressed': String(k === now) }))); paint(); chosen(now);
+  return h('.sf-maker.class', {}, sheet('', h('.sf-mkbox', {}, h('h2', {}, `What are you good at, ${name}?`), h('p.sf-fine', {}, 'This is your class. Each one can go three ways, and you do not have to choose now. You can mix them, too.'), row)), h('.sf-mkfoot', {}, btn('sf-mkbtn.dice', [ink('left'), h('span', {}, 'Change my look')], back), btn('sf-play.done', 'Next', () => done(now))));
 }

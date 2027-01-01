@@ -40,6 +40,19 @@ const KINDS = {
     blob(c, [[0, -.9], [.7, -.76], [1.04, 0], [.8, .72], [0, .92], [-.8, .72], [-1.04, 0], [-.7, -.76]], 18, 15); both(c, fur); ell(c, 7, 6, 8, 5.4); c.fillStyle = belly; c.fill(); const lid = t % 3.7 < .16 ? 1 : .2; eye(c, 1, -1.5, 5, iris, { slit: 1, lid }); eye(c, 13, -1.5, 4.2, iris, { slit: 1, lid }); poly(c, [[6, 3.6], [10.6, 3.6], [8.4, 6.4]]); c.fillStyle = '#e58a92'; c.fill(); line(c, [[3.4, 8.6], [6, 10.6, 8.4, 7.4], [10.6, 10.6, 13, 8.6]], 1.7);
     for (const y of [4, 7.4]) { line(c, [[-3, y + 1], [-9, y, -15, y + 2 - w]], 1.2, light(fur, .7)); line(c, [[15, y + 1], [20, y, 24, y + 2 + w]], 1.2, light(fur, .7)); } c.restore();
   }],
+  hound: [112, 84, (c, { t, go, p, fur = '#8a6a4a', under = '#e6cfa6', iris = '#f2b63c', scarf = '#d8503f', bite = 0 }) => {
+    const q = (n) => (go ? stride(p + n, .7, .42) : [0, 0]), hy = go ? -Math.abs(S(p * TAU)) * 3 : S(t * 2.2) * .7, wag = S(t * (go ? 9 : 13)) * 6, back = dark(fur, .26);
+    c.beginPath(); c.moveTo(-22, -34 + hy); c.bezierCurveTo(-38, -36 + hy, -46, -48 + wag * .5, -40 + wag * .6, -62 + hy); c.bezierCurveTo(-33 + wag * .5, -54, -30, -48, -17, -42 + hy); c.closePath(); both(c, fur);
+    leg(c, -14, -26 + hy, 23 - hy, q(.5), 9, 7, back); leg(c, 15, -26 + hy, 23 - hy, q(0), 9, 7, back);
+    blob(c, [[0, -.86], [.8, -1], [1.14, -.1], [.8, .86], [-.3, .62], [-1, .8], [-1.16, -.1], [-.8, -.9]], 23, 13, 0, -33 + hy); both(c, fur); c.save(); c.clip(); c.fillStyle = under; ell(c, 12, -23 + hy, 16, 8, -.3); c.fill(); c.fillStyle = dark(fur, .15); ell(c, -14, -20 + hy, 16, 7); c.fill(); c.restore();
+    leg(c, -19, -27 + hy, 24 - hy, q(.12), 11, 8, fur); leg(c, 11, -27 + hy, 24 - hy, q(.62), 10.5, 8, fur);
+    c.save(); c.translate(25 + bite * 7, -51 + hy * 1.4); c.rotate(-.06 + S(t * .9) * .05 - bite * .12);
+    poly(c, [[-9, 6], [-20 - wag * .4, 13], [-25 - wag * .6, 4 + wag * .3], [-13, 1]]); both(c, scarf); blob(c, [[-1, -.4], [1, -.5], [.9, .6], [-.8, .9]], 12, 7, -5, 12); both(c, scarf);
+    poly(c, [[-13, -6], [-19, -25], [-3, -14]]); both(c, back); blob(c, [[0, -1], [.7, -.8], [1, 0], [.7, .8], [0, .96], [-.8, .7], [-1, 0], [-.7, -.8]], 16.5, 14.5); both(c, fur);
+    if (bite > .3) { blob(c, [[-.8, -.4], [1, -.1], [.9, .6], [-.5, .9]], 11, 5, 15, 11); both(c, dark(under, .25)); }
+    blob(c, [[-.9, -.6], [.3, -.86], [1, -.4], [1, .5], [0, .9], [-.9, .6]], 13, 7.6, 16, 4.4); both(c, under); ell(c, 27, .6, 4, 3.2); c.fillStyle = INK; c.fill(); ell(c, 26, -.4, 1.1, .8); c.fillStyle = '#fff'; c.fill(); if (bite <= .3) line(c, [[10, 9], [18, 12, 25, 7.4]], 1.9);
+    poly(c, [[-3, -9], [-4, -29], [11, -12]]); both(c, fur); poly(c, [[0, -12], [-1, -22], [7, -13]]); c.fillStyle = '#d98a94'; c.fill(); eye(c, 6, -4, 4.6, iris, { lid: t % 3.9 < .13 ? 1 : .1, brow: bite > .3 ? .8 : .1 }); c.restore();
+  }],
   bird: [70, 64, (c, { t, go, p, wing = 0, up = 0, peck = 0, coat = '#aab2c6', under = '#d9dde8', neck = '#6fae9a', beak = '#e7a24c', iris = '#f07a3a', tail = 12, brass, crest }) => {
     const hop = go ? Math.abs(S(p * TAU)) * 3 : 0, bob = go ? S(p * TAU * 2) * 2 : 0, f = S(t * 24) * wing, by = -19 - hop; c.save(); if (up) c.rotate(-.16);
     if (!up) for (const [x, n] of [[3, .5], [-3, 0]]) { const [a, b] = go ? stride(p + n, .5, .4) : [0, 0]; line(c, [[x, -12 - hop], [x + a * 7, -1 + b * 8]], 4.4); line(c, [[x, -12 - hop], [x + a * 7, -1 + b * 8]], 2, beak); line(c, [[x + a * 7 - 3, -1 + b * 8], [x + a * 7 + 5, -1 + b * 8]], 3.4); line(c, [[x + a * 7 - 2.4, -1 + b * 8], [x + a * 7 + 4.4, -1 + b * 8]], 1.6, beak); }
@@ -67,6 +80,7 @@ const KINDS = {
 /** Birds are one shape in different coats. */
 const COATS = {
   pigeon: { kind: 'bird' }, dove: { kind: 'bird', coat: '#f4f1ea', under: '#ffffff', neck: '#f4f1ea', beak: '#e8a08c', iris: '#8a5a3a' }, hen: { kind: 'bird', coat: '#c9773f', under: '#e3a869', neck: '#c9773f', crest: '#d8493f', tail: 7, iris: '#f2c14e' },
+  hound: { kind: 'hound' }, hound2: { kind: 'hound', fur: '#4f4a66', under: '#c9c3da', iris: '#8fe0c8', scarf: '#3f86c8' },
   magpie: { kind: 'bird', coat: '#2e2a44', under: '#f7f3ec', neck: '#2e2a44', beak: '#5a5468', iris: '#cfd6e6', tail: 20 }, ibis: { kind: 'bird', coat: '#f3ead6', under: '#fffaf0', neck: '#2f2a3a', beak: '#4a4450', iris: '#e0b040', tail: 8 },
   tick: { kind: 'bird', coat: '#d9a441', under: '#f0cc74', neck: '#d9a441', beak: '#8a6238', tail: 9, brass: true }, sandcat: { kind: 'cat', fur: '#d9b070', iris: '#8fd0a0' }, cat: { kind: 'cat' }, goat: { kind: 'goat' }, toad: { kind: 'toad' }, frog: { kind: 'frog' },
 };
@@ -78,7 +92,7 @@ export class Beast {
   constructor(name) { this.name = name; this.flip = this.dir = 1; this.p = Math.random(); this.t0 = Math.random() * 9; const [w, h] = KINDS[COATS[name].kind]; this.w = w + 24; this.h = h + 26; }
   draw(b, dt, { x, y, z = -.6, s = 1.1, face = 1, speed = 0, time = 0, ...o }) {
     const u = STEP * s, q = b.card(this), go = speed > .05 ? 1 : 0; if (face) this.dir = face > 0 ? 1 : -1; this.flip = clamp(this.flip + Math.sign(this.dir - this.flip) * dt * 8, -1, 1); if (go) this.p += speed * dt * 1.5; const k = Math.max(.34, Math.abs(this.flip)) * (this.flip < 0 ? -1 : 1);
-    q.mesh.scale.set(this.w * u * k, this.h * u, 1); q.mesh.position.set(x, y + (this.h / 2 - 10) * u, z + q.n % 24 * .0035); q.mat.color.set(b.tint ?? '#ffffff'); q.next -= dt; q.shown--; if (!q.size(this.w, this.h, u) && (q.next > 0 || q.shown < 0)) return; q.next = go || o.wing ? 0 : .06;
+    q.mesh.scale.set(this.w * u * k, this.h * u, 1); q.mesh.position.set(x, y + (this.h / 2 - 10) * u, z + q.n % 24 * .0035); q.mat.color.set(b.tint ?? '#ffffff'); q.mat.opacity = b.fade ?? 1; q.next -= dt; q.shown--; if (!q.size(this.w, this.h, u) && (q.next > 0 || q.shown < 0)) return; q.next = go || o.wing || o.bite || this.name.startsWith('hound') ? 0 : .06;
     const g = q.g, f = q.fine; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, q.canvas.width, q.canvas.height); g.setTransform(f, 0, 0, f, this.w / 2 * f, (this.h - 10) * f); if (!o.up && this.name !== 'toad') { ell(g, 0, 1, this.w * .24, 3.4); g.fillStyle = 'rgba(30,20,50,.24)'; g.fill(); }
     beast(g, this.name, { ...o, t: time + this.t0, go, p: this.p }); q.mat.map.needsUpdate = true;
   }

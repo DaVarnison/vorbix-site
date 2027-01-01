@@ -34,5 +34,12 @@ export function small(A, x, y, w) {
   const k = w / WIDE, c = curl(1.76, 1.16, .78, { tail: .95, rise: .5, fat: .8, start: 1.9, turn: 5.2, close: .62 });
   for (const [q, color] of [[c, CLOUD], [turned(c), SKY]]) A.part(q.outline.map(([u, v]) => [x + (u - WIDE / 2) * k, y + (v - HIGH / 2) * k]), color, { line: .035, lo: 0, hi: 0, dots: 0 });
 }
+/** The two curls stretched down a page, for the Windborn skills to hang on. Gives the picture, and n places along each curl as [across, down] out of 100. */
+export function gusts(n = 7, dot = 90) {
+  const W = 5, H = 6.3, A = new Art(W, H, 5, dot), c = curl(2.15, 1.74, 1.5, { tail: 1.62, rise: .6, fat: .4, start: 1.85, turn: 6.9, close: .66 }), flip = (P) => P.map(([x, y]) => [W - x, H - y]), d = { left: flip(c.left), right: flip(c.right), outline: flip(c.outline) }; paint(A, c, CLOUD); paint(A, d, SKY);
+  const mid = c.left.map(([x, y], i) => [(x + c.right[i][0]) / 2, (y + c.right[i][1]) / 2]), far = [0]; for (let i = 1; i < mid.length; i++) far.push(far[i - 1] + Math.hypot(mid[i][0] - mid[i - 1][0], mid[i][1] - mid[i - 1][1]));
+  const spot = (q) => { const t = q * far.at(-1), i = Math.max(1, far.findIndex((v) => v >= t)), k = (t - far[i - 1]) / (far[i] - far[i - 1] || 1); return [0, 1].map((e) => mid[i - 1][e] + (mid[i][e] - mid[i - 1][e]) * k); }, one = Array.from({ length: n }, (_, i) => spot(i < 2 ? .05 + i * .1 : .43 + (i - 2) / (n - 3) * .52)), pc = ([x, y]) => [x / W * 100, 100 - y / H * 100];
+  return { canvas: A.canvas, one: one.map(pc), two: flip(one).map(pc) };
+}
 /** Puts the mark under a word, or over it if `over` is in the class. The styles for .sf-logo size it from the letters. */
 export function windy(tag, props, ...kids) { return h(tag, props, ...kids, h('i.sf-wind', { 'aria-hidden': 'true' }, mark())); }

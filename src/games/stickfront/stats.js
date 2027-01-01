@@ -19,7 +19,7 @@ export const RATINGS = {
   grip: ['Grip', 'How easy blocking is on you'], coins: ['Fortune', 'More coins from fights'],
 };
 /** What each class is good at before it puts anything on. */
-export const BORN = { mage: { speed: 6 }, warrior: { def: 6 }, priest: { heal: 20 }, hunter: { nimble: 6 }, paladin: { heal: 10, def: 6 } };
+export const BORN = { seer: { speed: 6 }, reaver: { def: 12 }, lampbearer: { heal: 15, def: 3 } };
 /** A plain shield. */
 export const PLAIN_BLOCK = 70;
 const upTo = (n, low = 0) => Math.max(low, Math.min(FULL, n ?? 0));
