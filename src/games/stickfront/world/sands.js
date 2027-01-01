@@ -116,6 +116,4 @@ export const SANDS = {
   },
   /** Sand, coming down through the roof, as it has every day since anybody started counting. h: how far. */
   sandfall(Art, { h = 3, w = 1.6 }) { const A = new Art(w + 1.6, h + .3, 59), m = w / 2 + .8, c = '#f0cd86'; A.part([[m - w * .3, h], [m + w * .3, h], [m + w * .36, .7], [m + w * .7, 0], [m - w * .7, 0], [m - w * .36, .7]], c, { dots: 0, lo: .12, inside: (g) => { g.strokeStyle = '#d9a852'; g.lineWidth = .05; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(m + i * w * .1, h); g.lineTo(m + i * w * .13, .4); g.stroke(); } } }); for (const s of [-1, 1]) A.curl(m + s * w * .55, .12, .22, s, '#f7dfa8', .1, .03); return A; },
-  /** A round brass grille in the back wall, where the wind comes from. */
-  windgrate(Art) { const A = new Art(2.6, 2.6, 61), p = '#c98a3a'; A.round(1.3, 1.3, 1.1, 1.1, p, { dots: 0 }); A.round(1.3, 1.3, .84, .84, DARK, { dots: 0, lo: 0 }); for (const x of [.8, 1.3, 1.8]) A.beam(x, .55, x, 2.05, .09, p); A.beam(.55, 1.3, 2.05, 1.3, .09, p); return A; },
 };

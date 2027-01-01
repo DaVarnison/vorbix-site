@@ -78,8 +78,6 @@ export const JUNGLE = {
     const A = new Art(2.6, h + .6, 31), m = 1.3, side = (d) => Array.from({ length: 9 }, (_, i) => [m + d * (.62 + Math.sin(i * 1.7 + d) * .09) * (i === 8 ? .3 : i === 0 ? 1.1 : 1), i / 8 * h]); A.part([...side(-1.32), ...side(1.32).reverse()], '#8a6240', { dots: 0 }); A.part([...side(-1), ...side(1).reverse()], on ? '#c9772c' : '#3a2620', { dots: 0, lo: 0 });
     if (on) { A.part([...side(-.5), ...side(.5).reverse()], '#ffc46a', { dots: 0, lo: 0, line: 0 }); for (let y = .8, n = 0; y < h - 1; y += 1.5, n++) A.curl(m + (n % 2 ? .16 : -.16), y, .2, n % 2 ? 1 : -1, '#fff0bd', .08, .02); } return A;
   },
-  /** Sap. It isn't sticky, it's warm, and it's in a hurry. w: how long a bit of it. */
-  saprun(Art, { w = 8 }) { const A = new Art(w, .8, 32); A.part([...Array.from({ length: Math.round(w * 2) + 1 }, (_, i) => [i / 2, .42 + (i % 2 ? .08 : 0)]), [w, 0], [0, 0]], '#f0993a', { dots: 0, lo: 0, hi: 0, line: 0 }); A.part([[0, .1], [w, .1], [w, .28], [0, .28]], '#ffc46a', { dots: 0, lo: 0, line: 0 }); for (let x = .6; x < w - .4; x += 1.3) A.curl(x, .3, .13, 1, '#fff0bd', .05, 0); return A; },
   /** A rib of root, round the tunnel. n picks which way it leans. */
   rootrib(Art, { n = 0 }) { const A = new Art(5, 3.4, 33 + n), d = n % 2 ? -1 : 1, X = (x) => 2.5 + d * x; A.stroke([[X(-1.9), 0], [X(-2.1), 1.3], [X(-1.5), 2.6], [X(-.2), 3.1], [X(1.2), 2.9], [X(2), 1.9], [X(1.9), .8]], '#7d5638', .34); A.stroke([[X(-1.2), 2.8], [X(-.7), 2.1], [X(-.9), 1.6]], '#8a6240', .15); A.stroke([[X(.9), 2.95], [X(1.1), 2.3]], '#8a6240', .12); A.curl(X(-.75), 1.5, .15, d, '#8a6240', .08); return A; },
   /** The root that went looking for the island next door, and found it. It holds the road up from underneath. */

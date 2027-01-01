@@ -70,6 +70,7 @@ After each one, the newspaper reports it. At the very end, somebody else takes t
 - **Far means paler and simpler.** Save outlines, strong colour and detail for what you can touch. If everything is equally loud, it goes flat.
 - **Rooms go back.** Put things against the back wall and on the floor in front, so people stand between them.
 - **No two rooms alike.** Every room has a line in `decor.js`: its walls, ceiling, lamps, a way through the back wall, and something big and dark at the very front. Upstairs is reached by stairs along the back wall, never by ledges you have to climb over.
+- **Things that carry you** are drawn by `world/currents.js`. Give a flow or a lift to the land and it gets its waves, its floating things, or its wind. A lift with a `duct` gets a pipe, a fan and a flag that says whether it's on.
 
 ## People
 

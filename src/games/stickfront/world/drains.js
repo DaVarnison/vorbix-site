@@ -17,11 +17,6 @@ export const DRAINS = {
   },
   /** Where it all goes in. The gaps are too small for you. It's been tried. */
   grille(Art) { const A = new Art(1.6, 2, 7); A.round(.8, 1, .78, .9, A.dim(PIPE, -1), { dots: 0 }); A.round(.8, 1, .6, .72, DARK, { dots: 0 }); for (const x of [.42, .8, 1.18]) A.beam(x, .32, x, 1.68, .1, '#4a4458'); A.curl(.4, .2, .2, 1, '#eafaff', .07); A.curl(1, .15, .22, -1, '#eafaff', .07); return A; },
-  /** Hot, wet, and going up. h: how far. */
-  steamvent(Art, { h = 7 }) {
-    const A = new Art(3, h, 8), t = h - .3;
-    for (let y = .5, i = 0; y < t - .9; y += .5, i++) A.curl(1.5 + Math.sin(i * 2.1) * .8, y, .2 + (i % 3) * .1, i % 2 ? 1 : -1, i % 3 ? '#ffffff' : '#d4e4f4', .12, .02); A.box(.1, 0, 2.8, .3, '#4a4458', { dots: 0 }); for (let x = .3; x < 2.7; x += .4) A.box(x, .06, .2, .16, '#ff9a5c', { dots: 0, line: .02 }); return A;
-  },
   /** A long pipe along a wall. */
   culvert(Art, { w = 8 }) { const A = new Art(w, .8, 3 + w); A.box(0, .16, w, .46, PIPE, { dots: 0 }); for (let x = .5; x < w; x += 2.3) { A.box(x, .06, .28, .66, A.dim(PIPE, -1), { dots: 0 }); A.round(x + .14, .39, .06, .06, GOLD, { dots: 0, line: .02 }); } return A; },
   /** Somebody lives here, and has put up a shelf. */
